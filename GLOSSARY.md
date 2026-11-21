@@ -8,6 +8,9 @@ Murdoku is a logic puzzle inspired by Sudoku and Cluedo: characters are placed o
 One complete Murdoku to solve, consisting of a map and a set of characters with clues.
 _Avoid_: Level, case
 
+**Valid puzzle (German: Gültiges Rätsel)**:
+A puzzle with exactly one solution.
+
 **Map (German: Karte)**:
 The crime scene, made up of cells on a grid; it can have any shape.
 _Avoid_: Board, grid
@@ -23,7 +26,7 @@ A horizontal line of cells on the map.
 A vertical line of cells on the map.
 
 **Area (German: Bereich)**:
-A named, coloured region of the map, such as a room, that groups cells.
+A named region of the map, such as a room, that groups cells and shows a colored texture.
 _Avoid_: Room, zone
 
 **Area border (German: Bereichsgrenze)**:
@@ -49,7 +52,7 @@ _Avoid_: Occupied cell
 ## People
 
 **Character (German: Figur)**:
-A person who must be placed on the map; every character has at least one clue.
+A person who must be placed on the map; a character has any number of clues, including none.
 _Avoid_: Person, player
 
 **Suspect (German: Verdächtiger)**:
@@ -75,12 +78,19 @@ Putting a character on a cell.
 A note on a cell recording that no character can be there; it has no effect on correctness.
 _Avoid_: Cross, note
 
+**Candidate mark (German: Kandidat)**:
+A note on a cell recording that a character might be there; several characters may mark the same cell, and it has no effect on correctness or blocking.
+_Avoid_: Pencil mark, guess
+
 **Solution (German: Lösung)**:
 The placement of every character, including the victim, such that each row and each column holds at most one character and all clues are true.
 _Avoid_: Answer
 
 **Submission (German: Abgabe)**:
 Handing in the map with every character placed for checking; a wrong one reports incorrect placements.
+
+**Reveal (German: Auflösung)**:
+Showing the murderer once a submission is correct.
 
 ## Key terms (German: Schlüsselwörter)
 
