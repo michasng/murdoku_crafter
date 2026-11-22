@@ -4,6 +4,7 @@ import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/editor/index.dart';
 import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/solver/index.dart';
+import 'package:murdoku_maker/src/visualization/index.dart';
 
 import '../create_test_puzzle.dart';
 import '../persistence/puzzle_repository_fake.dart';
@@ -355,6 +356,38 @@ void main() {
         expect(find.text('Mehrere Lösungen'), findsOneWidget);
         expect(dialogMaps(), findsNWidgets(2));
         expect(controller.puzzle.status, PuzzleStatus.invalid);
+      });
+
+      testWidgets('when the solving steps are opened, then they are '
+          'replayed', (tester) async {
+        final [character, ..._] = controller.puzzle.characters;
+        solver.result = SolverResult(
+          status: SolverStatus.none,
+          solutions: const [],
+          steps: [
+            SolverStep(
+              kind: SolverStepKind.contradiction,
+              ruleName: 'Widerspruch',
+              characterId: character.id,
+              cells: const {},
+              description: '${character.name}: kein Feld mehr möglich',
+              optionsByCharacterId: {
+                character.id: {_topLeft},
+              },
+            ),
+          ],
+        );
+        await showEditor(tester);
+        await verify(tester);
+
+        await tester.tap(find.text('Lösungsweg'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(SolverReplayScreen), findsOneWidget);
+        expect(
+          find.text('${character.name}: kein Feld mehr möglich'),
+          findsOneWidget,
+        );
       });
 
       testWidgets('given no solution, then it is reported', (tester) async {

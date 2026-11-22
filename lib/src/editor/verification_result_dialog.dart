@@ -4,13 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import '../map/index.dart';
 import '../solver/index.dart';
+import '../visualization/index.dart';
 import 'verification_report.dart';
 
 const _solutionMapSizePixels = 200.0;
 const _spacingPixels = 12.0;
 
 /// Shows whether a puzzle has exactly one, several or no solution, with the
-/// solutions found.
+/// solutions found; opens the replay of the solver's steps.
 class VerificationResultDialog extends StatelessWidget {
   /// Creates the dialog showing [report] about [puzzle].
   const VerificationResultDialog({
@@ -24,12 +25,6 @@ class VerificationResultDialog extends StatelessWidget {
 
   /// The outcome of the verification.
   final VerificationReport report;
-
-  String get _title => switch (report.result.status) {
-    SolverStatus.unique => 'Eindeutig lösbar',
-    SolverStatus.multiple => 'Mehrere Lösungen',
-    SolverStatus.none => 'Keine Lösung',
-  };
 
   List<Widget> _buildUniqueSolutionNotes(Solution solution) {
     final murderer = findMurderer(puzzle, solution);
@@ -67,7 +62,7 @@ class VerificationResultDialog extends StatelessWidget {
         ? solutions.singleOrNull
         : null;
     return AlertDialog(
-      title: Text(_title),
+      title: Text(formatSolverStatus(report.result.status)),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -85,6 +80,15 @@ class VerificationResultDialog extends StatelessWidget {
         ),
       ),
       actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (context) =>
+                  SolverReplayScreen(puzzle: puzzle, result: report.result),
+            ),
+          ),
+          child: const Text('Lösungsweg'),
+        ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Schließen'),
