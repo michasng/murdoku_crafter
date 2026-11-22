@@ -1,0 +1,92 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../map/index.dart';
+import 'editor_tool_panel.dart';
+import 'puzzle_editor_controller.dart';
+import 'rename_puzzle_dialog.dart';
+
+const _wideLayoutMinimumWidthPixels = 600.0;
+const _sidePanelWidthPixels = 280.0;
+const _bottomPanelHeightFraction = 0.4;
+const _mapPaddingPixels = 16.0;
+
+/// Edits a puzzle: renames it, paints areas with the selected tool and saves
+/// it.
+class PuzzleEditorScreen extends StatelessWidget {
+  /// Creates the editor backed by [controller].
+  const PuzzleEditorScreen({super.key, required this.controller});
+
+  /// Holds the puzzle being edited and the selected tool.
+  final PuzzleEditorController controller;
+
+  Future<void> _renamePuzzle(BuildContext context) async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) =>
+          RenamePuzzleDialog(currentName: controller.puzzle.name),
+    );
+    if (name == null) return;
+    controller.renamePuzzle(name);
+  }
+
+  Future<void> _savePuzzle(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await controller.savePuzzle();
+    messenger.showSnackBar(const SnackBar(content: Text('Gespeichert')));
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => Text(controller.puzzle.name),
+      ),
+      actions: [
+        IconButton(
+          onPressed: () => _renamePuzzle(context),
+          tooltip: 'Umbenennen',
+          icon: const Icon(Icons.edit),
+        ),
+        IconButton(
+          onPressed: () => _savePuzzle(context),
+          tooltip: 'Speichern',
+          icon: const Icon(Icons.save),
+        ),
+      ],
+    ),
+    body: LayoutBuilder(
+      builder: (context, constraints) {
+        final map = Padding(
+          padding: const EdgeInsets.all(_mapPaddingPixels),
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) => MapView(
+              puzzle: controller.puzzle,
+              onCellPointed: controller.applySelectedToolAt,
+            ),
+          ),
+        );
+        final toolPanel = EditorToolPanel(controller: controller);
+        if (constraints.maxWidth >= _wideLayoutMinimumWidthPixels) {
+          return Row(
+            crossAxisAlignment: .stretch,
+            children: [
+              SizedBox(width: _sidePanelWidthPixels, child: toolPanel),
+              Expanded(child: map),
+            ],
+          );
+        }
+        return Column(
+          children: [
+            Expanded(child: map),
+            SizedBox(
+              height: constraints.maxHeight * _bottomPanelHeightFraction,
+              child: toolPanel,
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}

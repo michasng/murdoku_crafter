@@ -1,0 +1,152 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:murdoku_maker/src/domain/index.dart';
+import 'package:murdoku_maker/src/editor/index.dart';
+import 'package:murdoku_maker/src/map/index.dart';
+
+import '../create_test_puzzle.dart';
+import '../persistence/puzzle_repository_fake.dart';
+
+const _topLeft = CellPosition(column: 0, row: 0);
+
+void main() {
+  group('PuzzleEditorScreen', () {
+    late PuzzleRepositoryFake repository;
+    late PuzzleEditorController controller;
+
+    setUp(() {
+      repository = PuzzleRepositoryFake();
+      controller = PuzzleEditorController(
+        repository: repository,
+        puzzle: createTestPuzzle(id: '1', name: 'Villa'),
+      );
+    });
+
+    Future<void> showEditor(WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(home: PuzzleEditorScreen(controller: controller)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Offset centerOf(WidgetTester tester, CellPosition position) {
+      final mapRect = tester.getRect(
+        find.descendant(
+          of: find.byType(MapView),
+          matching: find.byType(CustomPaint),
+        ),
+      );
+      final cellSizePixels = mapRect.width / controller.puzzle.columnCount;
+      return mapRect.topLeft +
+          Offset(
+            (position.column + 0.5) * cellSizePixels,
+            (position.row + 0.5) * cellSizePixels,
+          );
+    }
+
+    Future<void> createArea(WidgetTester tester, String name) async {
+      await tester.tap(find.text('Neuer Bereich'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), name);
+      await tester.tap(find.byKey(const ValueKey(AreaTexture.water)));
+      await tester.tap(find.text('Erstellen'));
+      await tester.pumpAndSettle();
+    }
+
+    Finder deleteButtonOf(String areaName) => find.descendant(
+      of: find.widgetWithText(ListTile, areaName),
+      matching: find.byTooltip('Bereich löschen'),
+    );
+
+    testWidgets('when an area is created and a cell tapped, then it is shown', (
+      tester,
+    ) async {
+      await showEditor(tester);
+
+      await createArea(tester, 'Küche');
+      await tester.tapAt(centerOf(tester, _topLeft));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(of: find.byType(MapView), matching: find.text('Küche')),
+        findsOneWidget,
+      );
+      expect(controller.puzzle.areaDefinitions.last.texture, AreaTexture.water);
+    });
+
+    testWidgets('when the area name is left empty, then nothing is created', (
+      tester,
+    ) async {
+      await showEditor(tester);
+
+      await createArea(tester, ' ');
+
+      expect(find.text('Bitte einen Namen eingeben'), findsOneWidget);
+      expect(controller.puzzle.areaDefinitions, hasLength(1));
+    });
+
+    testWidgets('when the eraser is dragged over cells, then they are empty', (
+      tester,
+    ) async {
+      await showEditor(tester);
+
+      await tester.tap(find.text('Radierer'));
+      await tester.dragFrom(
+        centerOf(tester, _topLeft),
+        centerOf(tester, const CellPosition(column: 3, row: 0)) -
+            centerOf(tester, _topLeft),
+      );
+      await tester.pumpAndSettle();
+
+      expect(controller.puzzle.cells.take(4), everyElement(Cell.empty));
+    });
+
+    testWidgets('given an area in use, then it cannot be deleted', (
+      tester,
+    ) async {
+      await showEditor(tester);
+
+      final deleteButton = tester.widget<IconButton>(
+        find.ancestor(
+          of: deleteButtonOf('Raum'),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(deleteButton.onPressed, isNull);
+    });
+
+    testWidgets('given an unused area, when deleted, then it disappears', (
+      tester,
+    ) async {
+      await showEditor(tester);
+      await createArea(tester, 'Küche');
+
+      await tester.tap(deleteButtonOf('Küche'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Küche'), findsNothing);
+    });
+
+    testWidgets('when renamed, then the new name is shown', (tester) async {
+      await showEditor(tester);
+
+      await tester.tap(find.byTooltip('Umbenennen'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), 'Schloss');
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Schloss'), findsOneWidget);
+    });
+
+    testWidgets('when saved, then the puzzle is stored', (tester) async {
+      await showEditor(tester);
+
+      await tester.tap(find.byTooltip('Speichern'));
+      await tester.pumpAndSettle();
+
+      expect(repository.puzzlesById['1'], controller.puzzle);
+      expect(find.text('Gespeichert'), findsOneWidget);
+    });
+  });
+}
