@@ -2,8 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 
+const _samplesPerCell = 4;
+
 /// Reports each cell of a grid that a pressed pointer (mouse, touch or pen)
-/// enters, once per cell in a row, while tapping or dragging over its space.
+/// enters, once per cell in a row, while tapping or dragging over its space;
+/// cells passed between two pointer events are reported too.
 class CellPointerListener extends StatefulWidget {
   /// Creates a listener over a grid of [columnCount] by [rowCount] square
   /// cells of [cellSizePixels] that reports to [onCellPointed].
@@ -33,6 +36,23 @@ class CellPointerListener extends StatefulWidget {
 
 class _CellPointerListenerState extends State<CellPointerListener> {
   CellPosition? _lastPointedCell;
+  Offset? _lastPointerPosition;
+
+  void _press(Offset localPosition) {
+    _lastPointerPosition = localPosition;
+    _pointAt(localPosition);
+  }
+
+  void _drag(Offset localPosition) {
+    final start = _lastPointerPosition ?? localPosition;
+    _lastPointerPosition = localPosition;
+    final movement = localPosition - start;
+    final sampleCount =
+        (movement.distance / widget.cellSizePixels * _samplesPerCell).ceil();
+    for (var sample = 1; sample <= sampleCount; sample++) {
+      _pointAt(start + movement * (sample / sampleCount));
+    }
+  }
 
   void _pointAt(Offset localPosition) {
     final column = (localPosition.dx / widget.cellSizePixels).floor();
@@ -48,13 +68,16 @@ class _CellPointerListenerState extends State<CellPointerListener> {
     if (cell != null) widget.onCellPointed(cell);
   }
 
-  void _release() => _lastPointedCell = null;
+  void _release() {
+    _lastPointedCell = null;
+    _lastPointerPosition = null;
+  }
 
   @override
   Widget build(BuildContext context) => Listener(
     behavior: HitTestBehavior.opaque,
-    onPointerDown: (event) => _pointAt(event.localPosition),
-    onPointerMove: (event) => _pointAt(event.localPosition),
+    onPointerDown: (event) => _press(event.localPosition),
+    onPointerMove: (event) => _drag(event.localPosition),
     onPointerUp: (_) => _release(),
     onPointerCancel: (_) => _release(),
     child: const SizedBox.expand(),

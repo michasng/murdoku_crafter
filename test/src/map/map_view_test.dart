@@ -144,6 +144,22 @@ void main() {
         );
       }
 
+      testWidgets('when dragged fast, then the cells passed are reported', (
+        tester,
+      ) async {
+        await showPointableMap(tester);
+        final gesture = await tester.startGesture(centerOf(tester, _firstCell));
+
+        await gesture.moveBy(const Offset(200, 0));
+        await gesture.up();
+
+        expect(pointedCells, [
+          _firstCell,
+          const CellPosition(column: 1, row: 0),
+          const CellPosition(column: 2, row: 0),
+        ]);
+      });
+
       testWidgets('when dragged outside the map, then nothing is reported', (
         tester,
       ) async {
