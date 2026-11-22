@@ -1,0 +1,22 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Flutter
+description: Flutter SDK and the tooling agents need to work with Flutter apps, including visual verification (Chromium, Node.js, playwright-core)
+sourceUrl: https://github.com/flutter/flutter
+
+provides: ["flutter@3.50.1"]
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow: [pub.dev, storage.googleapis.com]
+
+  - type: com.docker.sandbox/agent-context@2
+    config:
+      content: |
+        Flutter, Chromium, Node.js and playwright-core are installed.
+        Verify UI changes visually: `flutter build web`, then
+        `flutter-visual-check --click Increment --screenshot /tmp/screenshot.png`
+        and open the screenshot with the image viewer.

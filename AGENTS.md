@@ -60,6 +60,9 @@ Write out their names when discussing their trade-offs.
 - Atomic commit: make changes in the smallest increments that leave the package usable
 - Run `dart fix --apply` and `dart format .` before staging
 - Verify every change with `flutter analyze --fatal-infos` and `flutter test`
+- Verify UI changes visually with `flutter-visual-check` (from the `.sbx/kits/flutter` kit)
+  - Save every screenshot in `.scratch/screenshots`
+  - Open each screenshot with the image viewer
 - Keep responses and diffs minimal; skip restating unchanged code
 - Never change the Git history or commit by yourself
 

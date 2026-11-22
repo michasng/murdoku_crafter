@@ -1,0 +1,26 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Copilot CLI settings
+description: Personal Copilot CLI defaults
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      files:
+        - path: /home/agent/.copilot/settings.json
+          overwrite: false
+          description: Copilot CLI user settings
+          content: |
+            {
+              "beep": true,
+              "includeCoAuthoredBy": false,
+              "footer": {
+                "showModelEffort": true,
+                "showContextWindow": true,
+                "showQuota": true,
+                "showCodeChanges": true,
+                "showAiUsed": false,
+                "showSandbox": false
+              }
+            }
