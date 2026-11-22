@@ -15,6 +15,7 @@ capabilities:
             {
               "beep": true,
               "includeCoAuthoredBy": false,
+              "respectGitignore": false,
               "footer": {
                 "showModelEffort": true,
                 "showContextWindow": true,
