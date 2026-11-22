@@ -13,7 +13,7 @@ import 'tool/index.dart';
 
 /// Lists the editor's tools: one per area definition, object type and
 /// character plus the eraser; creates and deletes area definitions, re-rolls
-/// names, edits clues and toggles exclusion marks.
+/// names and edits clues.
 class EditorToolPanel extends StatelessWidget {
   /// Creates the panel for [controller].
   const EditorToolPanel({super.key, required this.controller});
@@ -100,12 +100,6 @@ class EditorToolPanel extends StatelessWidget {
             onNameRerolled: () => controller.rerollCharacterName(character.id),
             onClueTapped: () => _editClue(context, character),
           ),
-        SwitchListTile(
-          secondary: const TileLeading(child: Icon(Icons.close)),
-          title: const Text('X-Markierungen'),
-          value: controller.showsExclusionMarks,
-          onChanged: (_) => controller.toggleExclusionMarks(),
-        ),
         const Divider(),
         ListTile(
           leading: const TileLeading(child: Icon(Icons.auto_fix_normal)),

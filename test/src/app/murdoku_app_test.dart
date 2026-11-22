@@ -148,7 +148,7 @@ void main() {
       await createPuzzle(tester, 'Villa');
 
       await choosePuzzleAction(tester, find.text('Bearbeiten'));
-      await tester.tap(find.text('Prüfen'));
+      await tester.tap(find.byTooltip('Prüfen'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Schließen'));
       await tester.pumpAndSettle();

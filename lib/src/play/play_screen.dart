@@ -80,7 +80,7 @@ class PlayScreen extends StatelessWidget {
             listenable: controller,
             builder: (context, _) => FilledButton(
               onPressed: controller.canSubmit ? controller.submit : null,
-              child: const Text('Abgeben'),
+              child: const Text('Einreichen'),
             ),
           ),
         ),

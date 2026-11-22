@@ -143,12 +143,12 @@ void main() {
       await showMenu(tester);
 
       await choosePuzzleAction(tester, find.text('Bearbeiten'));
-      await tester.tap(find.text('Umbenennen'));
+      await tester.tap(find.byTooltip('Umbenennen'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), 'Schloss');
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Speichern'));
+      await tester.tap(find.byTooltip('Speichern'));
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();

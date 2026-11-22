@@ -121,7 +121,7 @@ void main() {
 
     group('given a valid puzzle', () {
       const wideSize = Size(1200, 800);
-      final submitButton = find.widgetWithText(FilledButton, 'Abgeben');
+      final submitButton = find.widgetWithText(FilledButton, 'Einreichen');
 
       setUp(() => controller = PlaySessionController(puzzle: solvedTestPuzzle));
 

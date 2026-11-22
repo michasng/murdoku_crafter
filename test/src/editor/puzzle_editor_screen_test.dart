@@ -31,9 +31,12 @@ void main() {
       );
     });
 
-    Future<void> showEditor(WidgetTester tester) async {
+    Future<void> showEditor(
+      WidgetTester tester, {
+      Size size = const Size(1200, 1600),
+    }) async {
       tester.view
-        ..physicalSize = const Size(1200, 1600)
+        ..physicalSize = size
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
@@ -234,7 +237,7 @@ void main() {
 
         await tester.tap(find.text(firstCharacter.name));
         await tester.tapAt(centerOf(tester, _topLeft));
-        await tester.tap(find.text('X-Markierungen'));
+        await tester.tap(find.text('Blockierungen'));
         await tester.pumpAndSettle();
 
         final map = find.byType(MapView);
@@ -248,6 +251,27 @@ void main() {
         );
       },
     );
+
+    testWidgets('when exclusion marks are toggled on, then the eye opens', (
+      tester,
+    ) async {
+      await showEditor(tester);
+
+      await tester.tap(find.text('Blockierungen'));
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.visibility_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.visibility_off_rounded), findsNothing);
+    });
+
+    testWidgets('given a small screen, then the actions show only icons', (
+      tester,
+    ) async {
+      await showEditor(tester, size: const Size(400, 800));
+
+      expect(find.text('Speichern'), findsNothing);
+      expect(find.byTooltip('Speichern'), findsOneWidget);
+    });
 
     testWidgets('when renamed, then the new name is shown', (tester) async {
       await showEditor(tester);

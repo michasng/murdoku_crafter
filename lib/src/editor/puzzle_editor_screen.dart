@@ -2,22 +2,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../map/index.dart';
 import '../visualization/index.dart';
+import 'editor_action_button.dart';
 import 'editor_tool_panel.dart';
 import 'puzzle_editor_controller.dart';
 import 'rename_puzzle_dialog.dart';
 import 'verification_result_dialog.dart';
 
 const _wideLayoutMinimumWidthPixels = 600.0;
+const _labeledActionsMinimumWidthPixels = 960.0;
 const _sidePanelWidthPixels = 280.0;
 const _bottomPanelHeightFraction = 0.4;
 const _mapPaddingPixels = 16.0;
 const _toolPanelPadding = EdgeInsets.all(8);
 const _actionSpacingPixels = 8.0;
 const _appBarActionBarPadding = EdgeInsets.only(right: 8);
-const _bodyActionBarPadding = EdgeInsets.fromLTRB(12, 8, 12, 0);
 
 /// Edits a puzzle: renames it, paints areas, objects and draft placements
-/// with the selected tool, verifies and saves it.
+/// with the selected tool, toggles exclusion marks, verifies and saves it.
 class PuzzleEditorScreen extends StatelessWidget {
   /// Creates the editor backed by [controller] that replays the solver's
   /// steps with controllers from [createReplayController].
@@ -63,38 +64,51 @@ class PuzzleEditorScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildActionBar(BuildContext context) => Wrap(
-    spacing: _actionSpacingPixels,
-    runSpacing: _actionSpacingPixels,
-    alignment: .end,
-    children: [
-      FilledButton.tonalIcon(
-        onPressed: () => _renamePuzzle(context),
-        icon: const Icon(Icons.edit_rounded),
-        label: const Text('Umbenennen'),
-      ),
+  Widget _buildActionBar(BuildContext context, {required bool isCompact}) =>
       ListenableBuilder(
         listenable: controller,
-        builder: (context, _) => FilledButton.tonalIcon(
-          onPressed: controller.isVerifying
-              ? null
-              : () => _verifyPuzzle(context),
-          icon: const Icon(Icons.fact_check_rounded),
-          label: const Text('Prüfen'),
+        builder: (context, _) => Row(
+          mainAxisSize: .min,
+          spacing: _actionSpacingPixels,
+          children: [
+            EditorActionButton(
+              label: 'Blockierungen',
+              icon: controller.showsExclusionMarks
+                  ? Icons.visibility_rounded
+                  : Icons.visibility_off_rounded,
+              onPressed: controller.toggleExclusionMarks,
+              isCompact: isCompact,
+            ),
+            EditorActionButton(
+              label: 'Umbenennen',
+              icon: Icons.edit_rounded,
+              onPressed: () => _renamePuzzle(context),
+              isCompact: isCompact,
+            ),
+            EditorActionButton(
+              label: 'Prüfen',
+              icon: Icons.fact_check_rounded,
+              onPressed: controller.isVerifying
+                  ? null
+                  : () => _verifyPuzzle(context),
+              isCompact: isCompact,
+            ),
+            EditorActionButton(
+              label: 'Speichern',
+              icon: Icons.save_rounded,
+              onPressed: () => _savePuzzle(context),
+              isCompact: isCompact,
+              isPrimary: true,
+            ),
+          ],
         ),
-      ),
-      FilledButton.icon(
-        onPressed: () => _savePuzzle(context),
-        icon: const Icon(Icons.save_rounded),
-        label: const Text('Speichern'),
-      ),
-    ],
-  );
+      );
 
   @override
   Widget build(BuildContext context) {
-    final isWide =
-        MediaQuery.sizeOf(context).width >= _wideLayoutMinimumWidthPixels;
+    final widthPixels = MediaQuery.sizeOf(context).width;
+    final isWide = widthPixels >= _wideLayoutMinimumWidthPixels;
+    final hasCompactActions = widthPixels < _labeledActionsMinimumWidthPixels;
     return Scaffold(
       appBar: AppBar(
         title: ListenableBuilder(
@@ -102,11 +116,10 @@ class PuzzleEditorScreen extends StatelessWidget {
           builder: (context, _) => Text(controller.puzzle.name),
         ),
         actions: [
-          if (isWide)
-            Padding(
-              padding: _appBarActionBarPadding,
-              child: _buildActionBar(context),
-            ),
+          Padding(
+            padding: _appBarActionBarPadding,
+            child: _buildActionBar(context, isCompact: hasCompactActions),
+          ),
         ],
       ),
       body: LayoutBuilder(
@@ -140,13 +153,6 @@ class PuzzleEditorScreen extends StatelessWidget {
           }
           return Column(
             children: [
-              Padding(
-                padding: _bodyActionBarPadding,
-                child: SizedBox(
-                  width: .infinity,
-                  child: _buildActionBar(context),
-                ),
-              ),
               Expanded(child: map),
               SizedBox(
                 height: constraints.maxHeight * _bottomPanelHeightFraction,
