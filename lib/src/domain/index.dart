@@ -1,3 +1,4 @@
+export 'area.dart';
 export 'area_definition.dart';
 export 'area_texture.dart';
 export 'avatar.dart';
@@ -7,6 +8,7 @@ export 'cell_position.dart';
 export 'character.dart';
 export 'character_name_generator.dart';
 export 'clue/index.dart';
+export 'compute_areas.dart';
 export 'generate_random_puzzle_id.dart';
 export 'grammatical_gender.dart';
 export 'object_type.dart';
