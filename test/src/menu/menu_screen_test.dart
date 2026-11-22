@@ -35,8 +35,11 @@ void main() {
               fileExchange: fileExchange,
               generatePuzzleId: () => 'uploaded-id',
             ),
-            createEditorController: (puzzle) =>
-                PuzzleEditorController(repository: repository, puzzle: puzzle),
+            createEditorController: (puzzle) => PuzzleEditorController(
+              repository: repository,
+              nameGenerator: CharacterNameGenerator(RandomStub(0)),
+              puzzle: puzzle,
+            ),
           ),
         ),
       );

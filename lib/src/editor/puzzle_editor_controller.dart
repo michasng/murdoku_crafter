@@ -8,13 +8,20 @@ import 'tool/index.dart';
 /// Holds the puzzle being edited and the selected tool; applies edits and
 /// saves the puzzle.
 final class PuzzleEditorController extends ChangeNotifier {
-  /// Creates a controller editing [puzzle] and saving it to [repository].
-  PuzzleEditorController({required this.repository, required Puzzle puzzle})
-    : _puzzle = puzzle,
-      _selectedTool = _initialToolFor(puzzle);
+  /// Creates a controller editing [puzzle], re-rolling names with
+  /// [nameGenerator] and saving to [repository].
+  PuzzleEditorController({
+    required this.repository,
+    required this.nameGenerator,
+    required Puzzle puzzle,
+  }) : _puzzle = puzzle,
+       _selectedTool = _initialToolFor(puzzle);
 
   /// Where the puzzle is saved.
   final PuzzleRepository repository;
+
+  /// Picks new names for re-rolled characters.
+  final CharacterNameGenerator nameGenerator;
 
   Puzzle _puzzle;
   EditorTool _selectedTool;
@@ -35,6 +42,23 @@ final class PuzzleEditorController extends ChangeNotifier {
   void renamePuzzle(String name) {
     if (name == _puzzle.name) return;
     _applyEdit(_puzzle.copyWith(name: name));
+  }
+
+  /// Renames the character with [characterId] to another random name with
+  /// the same initial.
+  void rerollCharacterName(int characterId) {
+    _applyEdit(
+      _puzzle.copyWith(
+        characters: [
+          for (final character in _puzzle.characters)
+            character.id == characterId
+                ? character.copyWith(
+                    name: nameGenerator.pickOtherName(character.name),
+                  )
+                : character,
+        ],
+      ),
+    );
   }
 
   /// Stores the puzzle with all edits in the repository.

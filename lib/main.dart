@@ -33,8 +33,11 @@ Future<void> main() async {
           fileExchange: const FileSelectorFileExchange(),
           generatePuzzleId: () => generateRandomPuzzleId(random),
         ),
-        createEditorController: (puzzle) =>
-            PuzzleEditorController(repository: repository, puzzle: puzzle),
+        createEditorController: (puzzle) => PuzzleEditorController(
+          repository: repository,
+          nameGenerator: CharacterNameGenerator(random),
+          puzzle: puzzle,
+        ),
       ),
     ),
   );

@@ -41,6 +41,22 @@ void main() {
       }
     });
 
+    group('when a name is re-rolled', () {
+      for (final seed in [1, 2, 3, 4, 5]) {
+        test(
+          'with seed $seed, then another name with its initial is picked',
+          () {
+            final generator = CharacterNameGenerator(Random(seed));
+
+            final name = generator.pickOtherName('Anton');
+
+            expect(name, startsWith('A'));
+            expect(name, isNot('Anton'));
+          },
+        );
+      }
+    });
+
     test('given an initial without names, then it fails', () {
       final generator = CharacterNameGenerator(Random(1));
 

@@ -27,6 +27,15 @@ final class Character {
   /// The clue about this character, if any.
   final Clue? clue;
 
+  /// A copy with [name] replaced.
+  Character copyWith({String? name}) => Character(
+    id: id,
+    name: name ?? this.name,
+    avatar: avatar,
+    isVictim: isVictim,
+    clue: clue,
+  );
+
   /// The first letter of [name].
   String get initial => name.substring(0, 1);
 

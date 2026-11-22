@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/editor/index.dart';
@@ -17,6 +19,7 @@ void main() {
       repository = PuzzleRepositoryFake();
       controller = PuzzleEditorController(
         repository: repository,
+        nameGenerator: CharacterNameGenerator(Random(1)),
         puzzle: createTestPuzzle(id: '1', name: 'Villa'),
       );
     });
@@ -90,6 +93,7 @@ void main() {
           );
           controller = PuzzleEditorController(
             repository: repository,
+            nameGenerator: controller.nameGenerator,
             puzzle: controller.puzzle.copyWith(cells: cells),
           )..selectTool(const EraserTool());
 
@@ -175,6 +179,7 @@ void main() {
       setUp(() {
         controller = PuzzleEditorController(
           repository: repository,
+          nameGenerator: controller.nameGenerator,
           puzzle: controller.puzzle.copyWith(
             status: PuzzleStatus.valid,
             solution: () => const Solution({}),
@@ -216,6 +221,20 @@ void main() {
         expect(controller.puzzle.status, PuzzleStatus.valid);
       });
     });
+
+    test(
+      'when a name is re-rolled, then only it changes and keeps its initial',
+      () {
+        final [first, ...others] = controller.puzzle.characters;
+
+        controller.rerollCharacterName(first.id);
+
+        final [rerolled, ...unchanged] = controller.puzzle.characters;
+        expect(rerolled.name, isNot(first.name));
+        expect(rerolled.initial, first.initial);
+        expect(unchanged, others);
+      },
+    );
 
     test('when saved, then the edited puzzle is stored', () async {
       controller.renamePuzzle('Schloss');

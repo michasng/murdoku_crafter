@@ -6,6 +6,7 @@ import 'package:murdoku_maker/src/map/index.dart';
 
 import '../create_test_puzzle.dart';
 import '../persistence/puzzle_repository_fake.dart';
+import '../random_stub.dart';
 
 const _topLeft = CellPosition(column: 0, row: 0);
 
@@ -18,6 +19,7 @@ void main() {
       repository = PuzzleRepositoryFake();
       controller = PuzzleEditorController(
         repository: repository,
+        nameGenerator: CharacterNameGenerator(RandomStub(0)),
         puzzle: createTestPuzzle(id: '1', name: 'Villa'),
       );
     });
