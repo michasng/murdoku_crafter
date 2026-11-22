@@ -1,0 +1,7 @@
+part 'area_tool.dart';
+part 'eraser_tool.dart';
+
+/// What tapping or dragging over a cell does in the puzzle editor.
+sealed class EditorTool {
+  const EditorTool();
+}
