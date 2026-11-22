@@ -80,19 +80,7 @@ final class PuzzleMenuController extends ChangeNotifier {
     final json = await fileExchange.pickFile();
     if (json == null) return;
     final puzzle = codec.decode(json);
-    await repository.savePuzzle(
-      Puzzle(
-        id: generatePuzzleId(),
-        name: puzzle.name,
-        columnCount: puzzle.columnCount,
-        rowCount: puzzle.rowCount,
-        cells: puzzle.cells,
-        areaDefinitions: puzzle.areaDefinitions,
-        characters: puzzle.characters,
-        status: puzzle.status,
-        solution: puzzle.solution,
-      ),
-    );
+    await repository.savePuzzle(puzzle.copyWith(id: generatePuzzleId()));
     await loadPuzzles();
   }
 }

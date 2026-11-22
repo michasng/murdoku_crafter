@@ -53,6 +53,28 @@ final class Puzzle {
   Cell cellAt(CellPosition position) =>
       cells[position.row * columnCount + position.column];
 
+  /// A copy with the given fields replaced; [solution] returns the new
+  /// solution, so that it can be cleared.
+  Puzzle copyWith({
+    String? id,
+    String? name,
+    List<Cell>? cells,
+    List<AreaDefinition>? areaDefinitions,
+    List<Character>? characters,
+    PuzzleStatus? status,
+    Solution? Function()? solution,
+  }) => Puzzle(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    columnCount: columnCount,
+    rowCount: rowCount,
+    cells: cells ?? this.cells,
+    areaDefinitions: areaDefinitions ?? this.areaDefinitions,
+    characters: characters ?? this.characters,
+    status: status ?? this.status,
+    solution: solution == null ? this.solution : solution(),
+  );
+
   @override
   bool operator ==(Object other) =>
       other is Puzzle &&
