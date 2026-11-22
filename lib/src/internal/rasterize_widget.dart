@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+// Bounds the frames spent waiting for asynchronously loading pictures.
 const _maximumExtraFrameCount = 5;
 
 /// Renders [widget] off-screen in [view] at [size] logical pixels and returns

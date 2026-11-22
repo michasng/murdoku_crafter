@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
+import 'package:murdoku_maker/src/internal/character_grid.dart';
 import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/print/index.dart';
 import 'package:murdoku_maker/src/theme/index.dart';
@@ -150,6 +151,29 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('given extremely long names, then the characters stay in the '
+        'top half and centered', (tester) async {
+      await showCharacters(
+        tester,
+        puzzle.copyWith(
+          characters: [
+            for (var id = 0; id < 12; id++)
+              Character(
+                id: id,
+                name: 'VeryLongName' * 12,
+                avatar: Avatar.standard,
+                isVictim: false,
+              ),
+          ],
+        ),
+      );
+
+      final grid = tester.getRect(find.byType(CharacterGrid));
+      expect(tester.takeException(), isNull);
+      expect(grid.bottom, lessThanOrEqualTo(PuzzleSheet.heightPoints / 2));
+      expect(grid.center.dx, closeTo(PuzzleSheet.widthPoints / 2, 0.5));
     });
   });
 }

@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
-import '../internal/printed_character_cell.dart';
+import '../internal/character_grid.dart';
 import '../map/index.dart';
 
 const _marginPoints = 42.5;
-const _characterColumnCount = 4;
 
 /// Shows one puzzle as an A4 portrait page: its name and characters in the
 /// top half and its empty map in the bottom half.
@@ -42,9 +41,17 @@ class PuzzleSheet extends StatelessWidget {
                       color: theme.colorScheme.onSurface,
                     ),
                   ),
-                  Align(
-                    alignment: Alignment.topCenter,
-                    child: _CharacterGrid(puzzle: puzzle),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.topCenter,
+                        child: SizedBox(
+                          width: constraints.maxWidth,
+                          child: CharacterGrid(puzzle: puzzle),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -55,44 +62,6 @@ class PuzzleSheet extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _CharacterGrid extends StatelessWidget {
-  const _CharacterGrid({required this.puzzle});
-
-  final Puzzle puzzle;
-
-  @override
-  Widget build(BuildContext context) {
-    final characters = puzzle.characters;
-    return Column(
-      children: [
-        for (
-          var start = 0;
-          start < characters.length;
-          start += _characterColumnCount
-        )
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (
-                var index = start;
-                index < start + _characterColumnCount;
-                index++
-              )
-                Expanded(
-                  child: index < characters.length
-                      ? PrintedCharacterCell(
-                          character: characters[index],
-                          characters: characters,
-                        )
-                      : const SizedBox.shrink(),
-                ),
-            ],
-          ),
-      ],
     );
   }
 }

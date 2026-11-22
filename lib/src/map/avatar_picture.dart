@@ -2,6 +2,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import '../internal/avatar_asset_path.dart';
 
 /// The picture of a character's [avatar], [sizePixels] wide and high.
 class AvatarPicture extends StatelessWidget {
@@ -20,7 +21,7 @@ class AvatarPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SvgPicture.asset(
-    'assets/avatars/${avatar.name}.svg',
+    avatarAssetPath(avatar),
     width: sizePixels,
     height: sizePixels,
   );

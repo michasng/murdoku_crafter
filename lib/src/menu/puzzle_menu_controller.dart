@@ -10,7 +10,8 @@ import '../print/index.dart';
 final class PuzzleMenuController extends ChangeNotifier {
   /// Creates a controller that stores puzzles in [repository], creates them
   /// with [puzzleFactory], exchanges them as files encoded with [codec]
-  /// through [fileExchange], print them with [printer], and identifies uploads with [generatePuzzleId].
+  /// through [fileExchange], prints them with [printer], and identifies
+  /// uploads with [generatePuzzleId].
   PuzzleMenuController({
     required this.repository,
     required this.puzzleFactory,

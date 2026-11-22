@@ -2,6 +2,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import '../internal/object_asset_path.dart';
 
 /// The picture of an object of [objectType], [sizePixels] wide and high.
 class ObjectPicture extends StatelessWidget {
@@ -20,7 +21,7 @@ class ObjectPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SvgPicture.asset(
-    'assets/objects/${objectType.name}.svg',
+    objectAssetPath(objectType),
     width: sizePixels,
     height: sizePixels,
     semanticsLabel: objectType.germanNoun,

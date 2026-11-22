@@ -1,18 +1,23 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pdf;
 import 'package:printing/printing.dart';
 
 import '../domain/index.dart';
+import '../internal/preload_pictures.dart';
 import '../internal/rasterize_widget.dart';
 import '../map/index.dart';
 import 'puzzle_printer.dart';
 import 'puzzle_sheet.dart';
 
-const _pixelsPerPoint = 300 / 72;
+const _printDotsPerInch = 300;
+const _pointsPerInch = 72;
+const _pixelsPerPoint = _printDotsPerInch / _pointsPerInch;
+const _noViewMessage = 'No view to render the page in.';
+const _encodingFailedMessage = 'The page could not be encoded.';
+const _pageSize = Size(PuzzleSheet.widthPoints, PuzzleSheet.heightPoints);
 
 /// Prints puzzles through the system or browser print dialog, as one
 /// rasterized A4 page colored with the theme active at print time.
@@ -32,13 +37,13 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
 
   @override
   Future<void> printPuzzle(Puzzle puzzle) async {
-    await _preloadPictures();
+    await preloadPictures();
     final view = ui.PlatformDispatcher.instance.implicitView;
-    if (view == null) throw StateError('No view to render the page in.');
+    if (view == null) throw StateError(_noViewMessage);
     final image = await rasterizeWidget(
       widget: MediaQuery(
         data: const MediaQueryData(
-          size: Size(PuzzleSheet.widthPoints, PuzzleSheet.heightPoints),
+          size: _pageSize,
           devicePixelRatio: _pixelsPerPoint,
         ),
         child: Theme(
@@ -52,13 +57,13 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
           ),
         ),
       ),
-      size: const Size(PuzzleSheet.widthPoints, PuzzleSheet.heightPoints),
+      size: _pageSize,
       pixelRatio: _pixelsPerPoint,
       view: view,
     );
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
-    if (byteData == null) throw StateError('The page could not be encoded.');
+    if (byteData == null) throw StateError(_encodingFailedMessage);
     final document = pdf.Document()
       ..addPage(
         pdf.Page(
@@ -72,17 +77,5 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
       );
     final documentBytes = await document.save();
     await Printing.layoutPdf(onLayout: (_) => documentBytes, name: puzzle.name);
-  }
-
-  Future<void> _preloadPictures() async {
-    final assetNames = [
-      for (final avatar in Avatar.values) 'assets/avatars/${avatar.name}.svg',
-      for (final objectType in ObjectType.values)
-        'assets/objects/${objectType.name}.svg',
-    ];
-    for (final assetName in assetNames) {
-      final pictureInfo = await vg.loadPicture(SvgAssetLoader(assetName), null);
-      pictureInfo.picture.dispose();
-    }
   }
 }

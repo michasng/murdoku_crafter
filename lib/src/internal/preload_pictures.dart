@@ -1,0 +1,17 @@
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../domain/index.dart';
+import 'avatar_asset_path.dart';
+import 'object_asset_path.dart';
+
+/// Loads every avatar and object picture so that rendering finds them cached.
+Future<void> preloadPictures() async {
+  final assetPaths = [
+    for (final avatar in Avatar.values) avatarAssetPath(avatar),
+    for (final objectType in ObjectType.values) objectAssetPath(objectType),
+  ];
+  for (final assetPath in assetPaths) {
+    final pictureInfo = await vg.loadPicture(SvgAssetLoader(assetPath), null);
+    pictureInfo.picture.dispose();
+  }
+}
