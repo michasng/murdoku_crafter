@@ -7,18 +7,22 @@ import 'package:murdoku_maker/src/map/index.dart';
 import '../create_test_puzzle.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../random_stub.dart';
+import '../solver/puzzle_solver_stub.dart';
 
 const _topLeft = CellPosition(column: 0, row: 0);
 
 void main() {
   group('PuzzleEditorScreen', () {
     late PuzzleRepositoryFake repository;
+    late PuzzleSolverStub solver;
     late PuzzleEditorController controller;
 
     setUp(() {
       repository = PuzzleRepositoryFake();
+      solver = PuzzleSolverStub();
       controller = PuzzleEditorController(
         repository: repository,
+        solver: solver.solve,
         nameGenerator: CharacterNameGenerator(RandomStub(0)),
         puzzle: createTestPuzzle(id: '1', name: 'Villa'),
       );

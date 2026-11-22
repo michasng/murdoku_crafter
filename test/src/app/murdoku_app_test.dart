@@ -12,6 +12,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 
 import '../file_exchange/file_exchange_fake.dart';
 import '../random_stub.dart';
+import '../solver/puzzle_solver_stub.dart';
 
 void main() {
   group('MurdokuApp', () {
@@ -39,6 +40,7 @@ void main() {
         createEditorController: (puzzle) => PuzzleEditorController(
           repository: repository,
           nameGenerator: CharacterNameGenerator(RandomStub(0)),
+          solver: PuzzleSolverStub().solve,
           puzzle: puzzle,
         ),
       );

@@ -9,6 +9,7 @@ import '../create_test_puzzle.dart';
 import '../file_exchange/file_exchange_fake.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../random_stub.dart';
+import '../solver/puzzle_solver_stub.dart';
 
 void main() {
   group('MenuScreen', () {
@@ -38,6 +39,7 @@ void main() {
             createEditorController: (puzzle) => PuzzleEditorController(
               repository: repository,
               nameGenerator: CharacterNameGenerator(RandomStub(0)),
+              solver: PuzzleSolverStub().solve,
               puzzle: puzzle,
             ),
           ),

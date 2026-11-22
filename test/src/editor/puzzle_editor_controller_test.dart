@@ -1,11 +1,14 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/editor/index.dart';
+import 'package:murdoku_maker/src/solver/index.dart';
 
 import '../create_test_puzzle.dart';
 import '../persistence/puzzle_repository_fake.dart';
+import '../solver/puzzle_solver_stub.dart';
 
 const _topLeft = CellPosition(column: 0, row: 0);
 const _topRight = CellPosition(column: 3, row: 0);
@@ -15,12 +18,15 @@ const _bottomLeft = CellPosition(column: 0, row: 3);
 void main() {
   group('PuzzleEditorController', () {
     late PuzzleRepositoryFake repository;
+    late PuzzleSolverStub solver;
     late PuzzleEditorController controller;
 
     setUp(() {
       repository = PuzzleRepositoryFake();
+      solver = PuzzleSolverStub();
       controller = PuzzleEditorController(
         repository: repository,
+        solver: solver.solve,
         nameGenerator: CharacterNameGenerator(Random(1)),
         puzzle: createTestPuzzle(id: '1', name: 'Villa'),
       );
@@ -95,6 +101,7 @@ void main() {
           );
           controller = PuzzleEditorController(
             repository: repository,
+            solver: solver.solve,
             nameGenerator: controller.nameGenerator,
             puzzle: controller.puzzle.copyWith(cells: cells),
           )..selectTool(const EraserTool());
@@ -346,6 +353,7 @@ void main() {
       setUp(() {
         controller = PuzzleEditorController(
           repository: repository,
+          solver: solver.solve,
           nameGenerator: controller.nameGenerator,
           puzzle: controller.puzzle.copyWith(
             status: PuzzleStatus.valid,
@@ -435,6 +443,123 @@ void main() {
       await controller.savePuzzle();
 
       expect(await repository.getPuzzle('1'), controller.puzzle);
+    });
+
+    group('when verified', () {
+      final draftPosition = const CellPosition(column: 0, row: 0);
+      final otherPosition = const CellPosition(column: 1, row: 1);
+
+      SolverResult resultWith(List<Solution> solutions) => SolverResult(
+        status: switch (solutions.length) {
+          0 => SolverStatus.none,
+          1 => SolverStatus.unique,
+          _ => SolverStatus.multiple,
+        },
+        solutions: solutions,
+        steps: const [],
+      );
+
+      test('then the edited puzzle is solved', () async {
+        controller.renamePuzzle('Schloss');
+        final editedPuzzle = controller.puzzle;
+
+        await controller.verifyPuzzle();
+
+        expect(solver.solvedPuzzles, [editedPuzzle]);
+      });
+
+      test('when edited meanwhile, then the outcome is discarded', () async {
+        final pendingResult = solver.pendingResult = Completer();
+        final verification = controller.verifyPuzzle();
+
+        controller.renamePuzzle('Schloss');
+        pendingResult.complete(resultWith([const Solution({})]));
+        await verification;
+
+        expect(controller.puzzle.status, PuzzleStatus.unchecked);
+        expect(controller.verificationReport, isNull);
+        expect(controller.isVerifying, isFalse);
+      });
+
+      group('given a unique solution', () {
+        final solution = Solution({0: draftPosition});
+
+        setUp(() => solver.result = resultWith([solution]));
+
+        test(
+          'then the puzzle is valid, stores the solution and is saved',
+          () async {
+            await controller.verifyPuzzle();
+
+            expect(controller.puzzle.status, PuzzleStatus.valid);
+            expect(controller.puzzle.solution, solution);
+            expect(await repository.getPuzzle('1'), controller.puzzle);
+            expect(
+              controller.verificationReport?.result.status,
+              SolverStatus.unique,
+            );
+          },
+        );
+
+        test('and no draft, then it does not differ from the draft', () async {
+          await controller.verifyPuzzle();
+
+          expect(controller.verificationReport?.differsFromDraft, isFalse);
+        });
+
+        test(
+          'and the same draft, then it does not differ from the draft',
+          () async {
+            controller
+              ..selectTool(const CharacterTool(0))
+              ..applySelectedToolAt(draftPosition);
+
+            await controller.verifyPuzzle();
+
+            expect(controller.verificationReport?.differsFromDraft, isFalse);
+          },
+        );
+
+        test('and another draft, then it differs from the draft', () async {
+          controller
+            ..selectTool(const CharacterTool(0))
+            ..applySelectedToolAt(otherPosition);
+
+          await controller.verifyPuzzle();
+
+          expect(controller.verificationReport?.differsFromDraft, isTrue);
+        });
+
+        test('when edited afterwards, then the report is cleared', () async {
+          await controller.verifyPuzzle();
+
+          controller.renamePuzzle('Schloss');
+
+          expect(controller.verificationReport, isNull);
+          expect(controller.puzzle.status, PuzzleStatus.unchecked);
+        });
+      });
+
+      for (final solutions in [
+        <Solution>[],
+        [
+          Solution({0: draftPosition}),
+          Solution({0: otherPosition}),
+        ],
+      ]) {
+        test(
+          'given ${solutions.length} solutions, then the puzzle is invalid',
+          () async {
+            solver.result = resultWith(solutions);
+
+            await controller.verifyPuzzle();
+
+            expect(controller.puzzle.status, PuzzleStatus.invalid);
+            expect(controller.puzzle.solution, isNull);
+            expect(controller.verificationReport?.result.solutions, solutions);
+          },
+        );
+      }
     });
   });
 }

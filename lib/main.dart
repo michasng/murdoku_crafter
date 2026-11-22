@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -10,6 +11,7 @@ import 'src/file_exchange/index.dart';
 import 'src/map/index.dart';
 import 'src/menu/index.dart';
 import 'src/persistence/index.dart';
+import 'src/solver/index.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,6 +38,7 @@ Future<void> main() async {
         createEditorController: (puzzle) => PuzzleEditorController(
           repository: repository,
           nameGenerator: CharacterNameGenerator(random),
+          solver: (puzzle) => compute(solvePuzzle, puzzle),
           puzzle: puzzle,
         ),
       ),

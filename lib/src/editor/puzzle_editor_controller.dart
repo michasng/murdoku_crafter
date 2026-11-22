@@ -3,16 +3,19 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/index.dart';
 import '../persistence/index.dart';
+import '../solver/index.dart';
 import 'tool/index.dart';
+import 'verification_report.dart';
 
 /// Holds the puzzle being edited and the selected tool; applies edits and
 /// saves the puzzle.
 final class PuzzleEditorController extends ChangeNotifier {
   /// Creates a controller editing [puzzle], re-rolling names with
-  /// [nameGenerator] and saving to [repository].
+  /// [nameGenerator], saving to [repository] and verifying with [solver].
   PuzzleEditorController({
     required this.repository,
     required this.nameGenerator,
+    required this.solver,
     required Puzzle puzzle,
   }) : _puzzle = puzzle,
        _selectedTool = _initialToolFor(puzzle);
@@ -23,12 +26,23 @@ final class PuzzleEditorController extends ChangeNotifier {
   /// Picks new names for re-rolled characters.
   final CharacterNameGenerator nameGenerator;
 
+  /// Finds out how many solutions the puzzle has.
+  final PuzzleSolver solver;
+
   Puzzle _puzzle;
+  VerificationReport? _verificationReport;
+  bool _isVerifying = false;
   EditorTool _selectedTool;
   bool _showsExclusionMarks = false;
 
   /// The puzzle with all edits applied.
   Puzzle get puzzle => _puzzle;
+
+  /// The outcome of the last verification, cleared by every edit.
+  VerificationReport? get verificationReport => _verificationReport;
+
+  /// Whether a verification is running.
+  bool get isVerifying => _isVerifying;
 
   /// What tapping or dragging over a cell does.
   EditorTool get selectedTool => _selectedTool;
@@ -75,6 +89,47 @@ final class PuzzleEditorController extends ChangeNotifier {
         ],
       ),
     );
+  }
+
+  /// Solves the puzzle, marks it valid with its unique solution or invalid,
+  /// reports the outcome in [verificationReport] and saves it; an edit made
+  /// meanwhile discards the outcome.
+  Future<void> verifyPuzzle() async {
+    final verifiedPuzzle = _puzzle;
+    _isVerifying = true;
+    notifyListeners();
+    final result = await solver(verifiedPuzzle);
+    _isVerifying = false;
+    if (!identical(_puzzle, verifiedPuzzle)) {
+      notifyListeners();
+      return;
+    }
+    final uniqueSolution = result.status == SolverStatus.unique
+        ? result.solutions.single
+        : null;
+    _puzzle = verifiedPuzzle.copyWith(
+      status: uniqueSolution == null
+          ? PuzzleStatus.invalid
+          : PuzzleStatus.valid,
+      solution: () => uniqueSolution,
+    );
+    _verificationReport = VerificationReport(
+      result: result,
+      differsFromDraft:
+          uniqueSolution != null && _differsFromDraft(uniqueSolution),
+    );
+    notifyListeners();
+    await savePuzzle();
+  }
+
+  bool _differsFromDraft(Solution solution) {
+    final draftPositionsByCharacterId = {
+      for (final MapEntry(key: position, value: character)
+          in draftPlacements.entries)
+        character.id: position,
+    };
+    if (draftPositionsByCharacterId.isEmpty) return false;
+    return Solution(draftPositionsByCharacterId) != solution;
   }
 
   /// Stores the puzzle with all edits in the repository.
@@ -263,6 +318,7 @@ final class PuzzleEditorController extends ChangeNotifier {
       status: PuzzleStatus.unchecked,
       solution: () => null,
     );
+    _verificationReport = null;
     notifyListeners();
   }
 }
