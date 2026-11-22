@@ -42,6 +42,11 @@ final class PuzzleMenuController extends ChangeNotifier {
 
   List<Puzzle> _puzzles = const [];
 
+  String? _printingPuzzleId;
+
+  /// The ID of the puzzle being printed, if any.
+  String? get printingPuzzleId => _printingPuzzleId;
+
   /// The stored puzzles, sorted by name.
   List<Puzzle> get puzzles => _puzzles;
 
@@ -78,13 +83,22 @@ final class PuzzleMenuController extends ChangeNotifier {
     contents: codec.encode(puzzle),
   );
 
-  /// Prints [puzzle]; throws an [ArgumentError] and prints nothing if it is
-  /// not valid.
+  /// Prints [puzzle], rethrowing any failure; throws an [ArgumentError] and
+  /// prints nothing if it is not valid, and does nothing while another
+  /// puzzle is printing.
   Future<void> printPuzzle(Puzzle puzzle) async {
     if (puzzle.status != PuzzleStatus.valid) {
       throw ArgumentError.value(puzzle, 'puzzle', 'Only valid puzzles print.');
     }
-    await printer.printPuzzle(puzzle);
+    if (_printingPuzzleId != null) return;
+    _printingPuzzleId = puzzle.id;
+    notifyListeners();
+    try {
+      await printer.printPuzzle(puzzle);
+    } finally {
+      _printingPuzzleId = null;
+      notifyListeners();
+    }
   }
 
   /// Stores the puzzle from a file the user picks under a fresh ID, then
