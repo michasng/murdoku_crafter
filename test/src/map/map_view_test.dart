@@ -97,6 +97,55 @@ void main() {
       expect(mapSize, const Size(400, 200));
     });
 
+    group('given a tall space', () {
+      Future<Rect> showTallMap(
+        WidgetTester tester, {
+        AlignmentGeometry? alignment,
+      }) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 500,
+                height: 500,
+                child: alignment == null
+                    ? MapView(puzzle: _puzzle)
+                    : MapView(puzzle: _puzzle, alignment: alignment),
+              ),
+            ),
+          ),
+        );
+        final mapFinder = find.descendant(
+          of: find.byType(MapView),
+          matching: find.byType(CustomPaint),
+        );
+        return tester.getRect(mapFinder);
+      }
+
+      testWidgets('when aligned top-center, then the map touches the top and '
+          'is horizontally centered', (tester) async {
+        final map = await showTallMap(tester, alignment: Alignment.topCenter);
+        final space = tester.getRect(find.byType(MapView));
+
+        expect(map.top - space.top, 100);
+        const numberBandWidth = 100;
+        expect(
+          map.left - numberBandWidth - space.left,
+          space.right - map.right,
+        );
+      });
+
+      testWidgets('when no alignment is given, then the map is centered', (
+        tester,
+      ) async {
+        final map = await showTallMap(tester);
+        final space = tester.getRect(find.byType(MapView));
+
+        expect(map.top - space.top, 200);
+      });
+    });
+
     group('given objects, placements and exclusion marks', () {
       const anton = Character(
         id: 0,

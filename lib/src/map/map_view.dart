@@ -29,7 +29,8 @@ class MapView extends StatelessWidget {
   /// [candidateMarks], [blockedCells] and [exclusionMarks] that reports
   /// cells tapped or dragged over to [onCellPointed], and cells tapped or
   /// held to [onCellTapped] and [onCellHeld], if given; placed characters
-  /// are wrapped by [decoratePlacedCharacter], if given.
+  /// are wrapped by [decoratePlacedCharacter], if given; the map sits at
+  /// [alignment] in surplus space.
   const MapView({
     super.key,
     required this.puzzle,
@@ -41,6 +42,7 @@ class MapView extends StatelessWidget {
     this.onCellTapped,
     this.onCellHeld,
     this.decoratePlacedCharacter,
+    this.alignment = Alignment.center,
   });
 
   /// The puzzle whose map is drawn.
@@ -73,6 +75,10 @@ class MapView extends StatelessWidget {
   /// are.
   final DecoratePlacedCharacter? decoratePlacedCharacter;
 
+  /// Where the map sits in a space larger than the map; centered by
+  /// default.
+  final AlignmentGeometry alignment;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
@@ -82,7 +88,8 @@ class MapView extends StatelessWidget {
       );
       final colorScheme = Theme.of(context).colorScheme;
       final areas = computeAreas(puzzle);
-      return Center(
+      return Align(
+        alignment: alignment,
         child: SizedBox(
           width: cellSize * (puzzle.columnCount + _numberBandCount),
           height: cellSize * (puzzle.rowCount + _numberBandCount),
