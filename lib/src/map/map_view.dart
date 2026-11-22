@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../internal/area_label.dart';
+import '../internal/cell_pointer_listener.dart';
 import '../internal/map_painter.dart';
 import 'area_texture_scope.dart';
 
@@ -14,11 +15,16 @@ const _numberBandCount = 1;
 /// Draws a puzzle's map with square cells, area textures and borders, row and
 /// column numbers and area labels, as large as the bounded space allows.
 class MapView extends StatelessWidget {
-  /// Creates a view of [puzzle]'s map.
-  const MapView({super.key, required this.puzzle});
+  /// Creates a view of [puzzle]'s map that reports cells tapped or dragged
+  /// over to [onCellPointed], if given.
+  const MapView({super.key, required this.puzzle, this.onCellPointed});
 
   /// The puzzle whose map is drawn.
   final Puzzle puzzle;
+
+  /// Called with each cell a pressed pointer enters; `null` for a map that
+  /// does not react to pointers.
+  final ValueChanged<CellPosition>? onCellPointed;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -78,6 +84,19 @@ class MapView extends StatelessWidget {
                   child: AreaLabel(
                     text: area.label,
                     fontSize: cellSize * _labelFontSizeCellFraction,
+                  ),
+                ),
+              if (onCellPointed case final onCellPointed?)
+                Positioned(
+                  left: cellSize,
+                  top: cellSize,
+                  width: cellSize * puzzle.columnCount,
+                  height: cellSize * puzzle.rowCount,
+                  child: CellPointerListener(
+                    columnCount: puzzle.columnCount,
+                    rowCount: puzzle.rowCount,
+                    cellSizePixels: cellSize,
+                    onCellPointed: onCellPointed,
                   ),
                 ),
             ],

@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
@@ -31,6 +32,9 @@ final _puzzle = Puzzle(
   characters: [],
   status: PuzzleStatus.unchecked,
 );
+
+const _firstCell = CellPosition(column: 0, row: 0);
+const _secondRowThirdColumn = CellPosition(column: 2, row: 1);
 
 void main() {
   group('MapView', () {
@@ -73,6 +77,84 @@ void main() {
         ),
       );
       expect(mapSize, const Size(400, 200));
+    });
+
+    group('given cells can be pointed at', () {
+      late List<CellPosition> pointedCells;
+
+      setUp(() => pointedCells = []);
+
+      Future<void> showPointableMap(WidgetTester tester) => tester.pumpWidget(
+        MaterialApp(
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 500,
+              height: 300,
+              child: MapView(puzzle: _puzzle, onCellPointed: pointedCells.add),
+            ),
+          ),
+        ),
+      );
+
+      Offset centerOf(WidgetTester tester, CellPosition position) {
+        final mapTopLeft = tester.getTopLeft(
+          find.descendant(
+            of: find.byType(MapView),
+            matching: find.byType(CustomPaint),
+          ),
+        );
+        const cellSizePixels = 100.0;
+        return mapTopLeft +
+            Offset(
+              (position.column + 0.5) * cellSizePixels,
+              (position.row + 0.5) * cellSizePixels,
+            );
+      }
+
+      testWidgets('when a cell is tapped, then it is reported', (tester) async {
+        await showPointableMap(tester);
+
+        await tester.tapAt(centerOf(tester, _secondRowThirdColumn));
+
+        expect(pointedCells, [_secondRowThirdColumn]);
+      });
+
+      for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
+        testWidgets(
+          'when dragged with $kind, then each cell is reported once',
+          (tester) async {
+            await showPointableMap(tester);
+            final gesture = await tester.startGesture(
+              centerOf(tester, _firstCell),
+              kind: kind,
+            );
+
+            for (var step = 1; step <= 8; step++) {
+              await gesture.moveBy(const Offset(25, 0));
+            }
+            await gesture.up();
+
+            expect(pointedCells, [
+              _firstCell,
+              const CellPosition(column: 1, row: 0),
+              const CellPosition(column: 2, row: 0),
+            ]);
+          },
+        );
+      }
+
+      testWidgets('when dragged outside the map, then nothing is reported', (
+        tester,
+      ) async {
+        await showPointableMap(tester);
+        final gesture = await tester.startGesture(centerOf(tester, _firstCell));
+
+        await gesture.moveBy(const Offset(0, -100));
+        await gesture.up();
+
+        expect(pointedCells, [_firstCell]);
+      });
     });
   });
 }
