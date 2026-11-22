@@ -143,6 +143,100 @@ void main() {
       });
     });
 
+    testWidgets('given candidate marks, then their initials are shown', (
+      tester,
+    ) async {
+      const characters = [
+        Character(id: 0, name: 'Anton', avatar: .standard, isVictim: false),
+        Character(id: 1, name: 'Bianka', avatar: .standard, isVictim: false),
+      ];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SizedBox(
+            width: 500,
+            height: 300,
+            child: MapView(
+              puzzle: _puzzle,
+              candidateMarks: {_firstCell: characters},
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('A'), findsOneWidget);
+      expect(find.text('B'), findsOneWidget);
+      expect(find.byType(AvatarPicture), findsNothing);
+    });
+
+    group('given cells can be tapped and held', () {
+      late List<CellPosition> tappedCells;
+      late List<CellPosition> heldCells;
+
+      setUp(() {
+        tappedCells = [];
+        heldCells = [];
+      });
+
+      Future<Offset> showTappableMap(WidgetTester tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 500,
+                height: 300,
+                child: MapView(
+                  puzzle: _puzzle,
+                  onCellTapped: tappedCells.add,
+                  onCellHeld: heldCells.add,
+                ),
+              ),
+            ),
+          ),
+        );
+        return tester.getTopLeft(
+              find.descendant(
+                of: find.byType(MapView),
+                matching: find.byType(CustomPaint),
+              ),
+            ) +
+            const Offset(250, 150);
+      }
+
+      testWidgets('when a cell is tapped, then it is reported as tapped', (
+        tester,
+      ) async {
+        final center = await showTappableMap(tester);
+
+        await tester.tapAt(center);
+
+        expect(tappedCells, [_secondRowThirdColumn]);
+        expect(heldCells, isEmpty);
+      });
+
+      testWidgets('when a cell is long pressed, then it is reported as held', (
+        tester,
+      ) async {
+        final center = await showTappableMap(tester);
+
+        await tester.longPressAt(center);
+
+        expect(heldCells, [_secondRowThirdColumn]);
+        expect(tappedCells, isEmpty);
+      });
+
+      testWidgets('when a cell is clicked secondarily, then it is reported '
+          'as held', (tester) async {
+        final center = await showTappableMap(tester);
+
+        await tester.tapAt(center, buttons: kSecondaryButton);
+
+        expect(heldCells, [_secondRowThirdColumn]);
+        expect(tappedCells, isEmpty);
+      });
+    });
+
     group('given cells can be pointed at', () {
       late List<CellPosition> pointedCells;
 

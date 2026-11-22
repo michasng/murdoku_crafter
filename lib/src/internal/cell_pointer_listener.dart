@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import 'locate_cell.dart';
 
 const _samplesPerCell = 4;
 
@@ -55,14 +56,12 @@ class _CellPointerListenerState extends State<CellPointerListener> {
   }
 
   void _pointAt(Offset localPosition) {
-    final column = (localPosition.dx / widget.cellSizePixels).floor();
-    final row = (localPosition.dy / widget.cellSizePixels).floor();
-    final isInside =
-        column >= 0 &&
-        column < widget.columnCount &&
-        row >= 0 &&
-        row < widget.rowCount;
-    final cell = isInside ? CellPosition(column: column, row: row) : null;
+    final cell = locateCell(
+      localPosition,
+      columnCount: widget.columnCount,
+      rowCount: widget.rowCount,
+      cellSizePixels: widget.cellSizePixels,
+    );
     if (cell == _lastPointedCell) return;
     _lastPointedCell = cell;
     if (cell != null) widget.onCellPointed(cell);
