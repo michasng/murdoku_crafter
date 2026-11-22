@@ -9,6 +9,7 @@ export 'character.dart';
 export 'character_name_generator.dart';
 export 'clue/index.dart';
 export 'compute_areas.dart';
+export 'describe_character_clue.dart';
 export 'find_blocked_cells.dart';
 export 'find_murderer.dart';
 export 'format_clue.dart';

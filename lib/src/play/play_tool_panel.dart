@@ -27,13 +27,6 @@ class PlayToolPanel extends StatelessWidget {
   /// Shown above the tools, if given.
   final Widget? header;
 
-  String _describeClue(Character character) {
-    if (character.isVictim) return 'Allein mit dem Mörder';
-    final clue = character.clue;
-    if (clue == null) return 'Kein Hinweis';
-    return formatClue(clue, characters: controller.puzzle.characters);
-  }
-
   Widget _buildToolTile({
     required Widget leading,
     required String title,
@@ -61,7 +54,10 @@ class PlayToolPanel extends StatelessWidget {
               sizePixels: tileLeadingSizePixels,
             ),
             title: character.name,
-            subtitle: _describeClue(character),
+            subtitle: describeCharacterClue(
+              character,
+              characters: controller.puzzle.characters,
+            ),
             tool: PlayCharacterTool(character.id),
           ),
         const Divider(),
