@@ -68,7 +68,7 @@ class PlayToolPanel extends StatelessWidget {
         const Divider(),
         _buildToolTile(
           leading: const Icon(Icons.close),
-          title: 'X',
+          title: 'Blockieren',
           tool: const ExclusionTool(),
         ),
         _buildToolTile(

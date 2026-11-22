@@ -94,11 +94,11 @@ void main() {
         expect(find.byType(AvatarPicture), findsNWidgets(4));
       });
 
-      testWidgets('when the X tool is selected and a cell tapped, then it is '
+      testWidgets('when the exclusion tool is selected and a cell tapped, then it is '
           'marked', (tester) async {
         await showPlayScreen(tester, size: wideSize);
 
-        await tester.tap(find.text('X'));
+        await tester.tap(find.text('Blockieren'));
         await tester.tapAt(centerOf(tester, _topLeft));
         await tester.pump();
 
