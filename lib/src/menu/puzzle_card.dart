@@ -54,7 +54,7 @@ class PuzzleCard extends StatelessWidget {
       },
     );
     final actionBar = PuzzleActionBar(
-      isPlayable: puzzle.status == PuzzleStatus.valid,
+      isValid: puzzle.status == PuzzleStatus.valid,
       onSelected: onActionSelected,
     );
     return Card(

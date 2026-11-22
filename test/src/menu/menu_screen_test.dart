@@ -12,6 +12,7 @@ import 'package:murdoku_maker/src/visualization/index.dart';
 import '../create_test_puzzle.dart';
 import '../file_exchange/file_exchange_fake.dart';
 import '../persistence/puzzle_repository_fake.dart';
+import '../print/puzzle_printer_spy.dart';
 import '../random_stub.dart';
 import '../solver/puzzle_solver_stub.dart';
 import '../theme/palette_repository_fake.dart';
@@ -21,10 +22,12 @@ void main() {
   group('MenuScreen', () {
     late PuzzleRepositoryFake repository;
     late FileExchangeFake fileExchange;
+    late PuzzlePrinterSpy printer;
 
     setUp(() async {
       repository = PuzzleRepositoryFake();
       fileExchange = FileExchangeFake();
+      printer = PuzzlePrinterSpy();
       await repository.savePuzzle(createTestPuzzle(id: '1', name: 'Villa'));
     });
 
@@ -40,6 +43,7 @@ void main() {
               ),
               codec: const PuzzleJsonCodec(),
               fileExchange: fileExchange,
+              printer: printer,
               generatePuzzleId: () => 'uploaded-id',
             ),
             createEditorController: (puzzle) => PuzzleEditorController(
@@ -106,6 +110,34 @@ void main() {
         'Villa.json',
       ]);
     });
+
+    testWidgets('given a puzzle that is not valid, then it cannot be printed', (
+      tester,
+    ) async {
+      await showMenu(tester);
+
+      final button = tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.print_rounded),
+      );
+
+      expect(button.onPressed, isNull);
+    });
+
+    testWidgets(
+      'given a valid puzzle, when printed, then it is sent to print',
+      (tester) async {
+        final puzzle = createTestPuzzle(
+          id: '2',
+          name: 'Schloss',
+        ).copyWith(status: PuzzleStatus.valid);
+        await repository.savePuzzle(puzzle);
+        await showMenu(tester);
+
+        await choosePuzzleAction(tester, find.byTooltip('Drucken').first);
+
+        expect(printer.printedPuzzles, [puzzle]);
+      },
+    );
 
     testWidgets('when a puzzle file is uploaded, then it is listed', (
       tester,

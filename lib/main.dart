@@ -12,6 +12,7 @@ import 'src/map/index.dart';
 import 'src/menu/index.dart';
 import 'src/persistence/index.dart';
 import 'src/play/index.dart';
+import 'src/print/index.dart';
 import 'src/solver/index.dart';
 import 'src/theme/index.dart';
 import 'src/visualization/index.dart';
@@ -42,6 +43,10 @@ Future<void> main() async {
           ),
           codec: const PuzzleJsonCodec(),
           fileExchange: const FileSelectorFileExchange(),
+          printer: PrintingPuzzlePrinter(
+            textureImages: textureImages,
+            activeTheme: () => buildTheme(themeController.palette),
+          ),
           generatePuzzleId: () => generateRandomPuzzleId(random),
         ),
         createEditorController: (puzzle) => PuzzleEditorController(

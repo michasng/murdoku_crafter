@@ -3,18 +3,20 @@ import 'package:flutter/foundation.dart';
 import '../domain/index.dart';
 import '../file_exchange/index.dart';
 import '../persistence/index.dart';
+import '../print/index.dart';
 
-/// Holds the puzzles listed in the menu; creates, deletes, downloads and
-/// uploads them.
+/// Holds the puzzles listed in the menu; creates, deletes, downloads,
+/// uploads and prints them.
 final class PuzzleMenuController extends ChangeNotifier {
   /// Creates a controller that stores puzzles in [repository], creates them
   /// with [puzzleFactory], exchanges them as files encoded with [codec]
-  /// through [fileExchange], and identifies uploads with [generatePuzzleId].
+  /// through [fileExchange], print them with [printer], and identifies uploads with [generatePuzzleId].
   PuzzleMenuController({
     required this.repository,
     required this.puzzleFactory,
     required this.codec,
     required this.fileExchange,
+    required this.printer,
     required this.generatePuzzleId,
   });
 
@@ -29,6 +31,9 @@ final class PuzzleMenuController extends ChangeNotifier {
 
   /// Downloads and uploads puzzle files.
   final FileExchange fileExchange;
+
+  /// Prints puzzles.
+  final PuzzlePrinter printer;
 
   /// Returns a fresh puzzle ID on every call.
   final String Function() generatePuzzleId;
@@ -72,6 +77,15 @@ final class PuzzleMenuController extends ChangeNotifier {
     fileName: '${puzzle.name}$_fileExtension',
     contents: codec.encode(puzzle),
   );
+
+  /// Prints [puzzle]; throws an [ArgumentError] and prints nothing if it is
+  /// not valid.
+  Future<void> printPuzzle(Puzzle puzzle) async {
+    if (puzzle.status != PuzzleStatus.valid) {
+      throw ArgumentError.value(puzzle, 'puzzle', 'Only valid puzzles print.');
+    }
+    await printer.printPuzzle(puzzle);
+  }
 
   /// Stores the puzzle from a file the user picks under a fresh ID, then
   /// reloads [puzzles]; throws a [FormatException] and changes nothing if

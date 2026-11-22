@@ -5,19 +5,19 @@ import 'puzzle_action.dart';
 const _spacingPixels = 8.0;
 
 /// Shows one button per [PuzzleAction] for one puzzle: playing as the
-/// primary action, editing as the secondary one, downloading and deleting
-/// as icon buttons.
+/// primary action, editing as the secondary one, downloading, printing and
+/// deleting as icon buttons.
 class PuzzleActionBar extends StatelessWidget {
   /// Creates the bar that reports the chosen action to [onSelected],
-  /// enabling [PuzzleAction.play] only when [isPlayable].
+  /// enabling [PuzzleAction.play] and [PuzzleAction.print] only when [isValid].
   const PuzzleActionBar({
     super.key,
-    required this.isPlayable,
+    required this.isValid,
     required this.onSelected,
   });
 
-  /// Whether the puzzle can be played.
-  final bool isPlayable;
+  /// Whether the puzzle is valid and so can be played and printed.
+  final bool isValid;
 
   /// Called with the action the user chooses.
   final ValueChanged<PuzzleAction> onSelected;
@@ -30,7 +30,7 @@ class PuzzleActionBar extends StatelessWidget {
       crossAxisAlignment: .center,
       children: [
         FilledButton.icon(
-          onPressed: isPlayable ? () => onSelected(.play) : null,
+          onPressed: isValid ? () => onSelected(.play) : null,
           icon: const Icon(Icons.play_arrow_rounded),
           label: const Text('Spielen'),
         ),
@@ -43,6 +43,11 @@ class PuzzleActionBar extends StatelessWidget {
           onPressed: () => onSelected(.download),
           tooltip: 'Herunterladen',
           icon: const Icon(Icons.download_rounded),
+        ),
+        IconButton(
+          onPressed: isValid ? () => onSelected(.print) : null,
+          tooltip: 'Drucken',
+          icon: const Icon(Icons.print_rounded),
         ),
         IconButton(
           onPressed: () => onSelected(.delete),

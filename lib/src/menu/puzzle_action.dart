@@ -9,6 +9,9 @@ enum PuzzleAction {
   /// Saves the puzzle as a JSON file.
   download,
 
+  /// Prints the puzzle; offered only for valid puzzles.
+  print,
+
   /// Removes the puzzle from storage.
   delete,
 }

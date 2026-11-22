@@ -6,17 +6,20 @@ import 'package:murdoku_maker/src/persistence/index.dart';
 import '../create_test_puzzle.dart';
 import '../file_exchange/file_exchange_fake.dart';
 import '../persistence/puzzle_repository_fake.dart';
+import '../print/puzzle_printer_spy.dart';
 import '../random_stub.dart';
 
 void main() {
   group('PuzzleMenuController', () {
     late PuzzleRepositoryFake repository;
     late FileExchangeFake fileExchange;
+    late PuzzlePrinterSpy printer;
     late PuzzleMenuController controller;
 
     setUp(() {
       repository = PuzzleRepositoryFake();
       fileExchange = FileExchangeFake();
+      printer = PuzzlePrinterSpy();
       var uploadCount = 0;
       controller = PuzzleMenuController(
         repository: repository,
@@ -26,8 +29,27 @@ void main() {
         ),
         codec: const PuzzleJsonCodec(),
         fileExchange: fileExchange,
+        printer: printer,
         generatePuzzleId: () => 'uploaded-${++uploadCount}',
       );
+    });
+
+    test('when a valid puzzle is printed, then the printer gets it', () async {
+      final puzzle = createTestPuzzle(
+        id: '1',
+        name: 'Villa',
+      ).copyWith(status: PuzzleStatus.valid);
+
+      await controller.printPuzzle(puzzle);
+
+      expect(printer.printedPuzzles, [puzzle]);
+    });
+
+    test('when a puzzle that is not valid is printed, then it is refused', () {
+      final puzzle = createTestPuzzle(id: '1', name: 'Villa');
+
+      expect(() => controller.printPuzzle(puzzle), throwsArgumentError);
+      expect(printer.printedPuzzles, isEmpty);
     });
 
     test('given stored puzzles, when loaded, then they are listed', () async {

@@ -15,6 +15,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import '../file_exchange/file_exchange_fake.dart';
+import '../print/puzzle_printer_spy.dart';
 import '../random_stub.dart';
 import '../solver/puzzle_solver_stub.dart';
 import '../theme/palette_repository_fake.dart';
@@ -41,6 +42,7 @@ void main() {
           ),
           codec: const PuzzleJsonCodec(),
           fileExchange: FileExchangeFake(),
+          printer: PuzzlePrinterSpy(),
           generatePuzzleId: () => 'uploaded-id',
         ),
         createEditorController: (puzzle) => PuzzleEditorController(

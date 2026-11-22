@@ -121,6 +121,7 @@ class _MenuScreenState extends State<MenuScreen> {
         .play => _playPuzzle(puzzle),
         .edit => _editPuzzle(puzzle),
         .download => widget.controller.downloadPuzzle(puzzle),
+        .print => widget.controller.printPuzzle(puzzle),
         .delete => _deletePuzzle(puzzle),
       };
 
