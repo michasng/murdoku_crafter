@@ -30,5 +30,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/avatars/
+    - assets/objects/
     - assets/textures/
 

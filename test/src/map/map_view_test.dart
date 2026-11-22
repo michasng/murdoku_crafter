@@ -79,6 +79,70 @@ void main() {
       expect(mapSize, const Size(400, 200));
     });
 
+    group('given objects, placements and exclusion marks', () {
+      const anton = Character(
+        id: 0,
+        name: 'Anton',
+        avatar: Avatar.standard,
+        isVictim: false,
+      );
+
+      Future<void> showFurnishedMap(WidgetTester tester) {
+        final cells = [..._puzzle.cells];
+        cells[0] = const Cell(
+          areaDefinitionId: 1,
+          objectType: ObjectType.chair,
+        );
+        cells[1] = const Cell(
+          areaDefinitionId: 2,
+          objectType: ObjectType.plant,
+        );
+        return tester.pumpWidget(
+          MaterialApp(
+            home: SizedBox(
+              width: 500,
+              height: 300,
+              child: MapView(
+                puzzle: _puzzle.copyWith(cells: cells),
+                placements: {_firstCell: anton},
+                exclusionMarks: {
+                  CellPosition(column: 2, row: 0),
+                  CellPosition(column: 0, row: 1),
+                },
+              ),
+            ),
+          ),
+        );
+      }
+
+      testWidgets('then each object is drawn', (tester) async {
+        await showFurnishedMap(tester);
+
+        final objectTypes = tester
+            .widgetList<ObjectPicture>(find.byType(ObjectPicture))
+            .map((picture) => picture.objectType);
+        expect(
+          objectTypes,
+          unorderedEquals([ObjectType.chair, ObjectType.plant]),
+        );
+      });
+
+      testWidgets('then each placed character shows its avatar and initial', (
+        tester,
+      ) async {
+        await showFurnishedMap(tester);
+
+        expect(find.byType(AvatarPicture), findsOneWidget);
+        expect(find.text('A'), findsOneWidget);
+      });
+
+      testWidgets('then each exclusion mark is shown', (tester) async {
+        await showFurnishedMap(tester);
+
+        expect(find.byIcon(Icons.close), findsNWidgets(2));
+      });
+    });
+
     group('given cells can be pointed at', () {
       late List<CellPosition> pointedCells;
 
