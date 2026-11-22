@@ -1,5 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/print/index.dart';
 import 'package:murdoku_maker/src/theme/index.dart';
@@ -8,7 +10,61 @@ import '../create_test_puzzle.dart';
 
 void main() {
   group('PuzzleSheet', () {
+    setUpAll(() async {
+      final fontLoader = FontLoader('Nunito');
+      for (final weight in ['Regular', 'Bold']) {
+        fontLoader.addFont(rootBundle.load('assets/fonts/Nunito-$weight.ttf'));
+      }
+      await fontLoader.load();
+    });
+
     final puzzle = createTestPuzzle(id: '1', name: 'Villa');
+
+    final puzzleWithCharacters = puzzle.copyWith(
+      characters: const [
+        Character(
+          id: 0,
+          name: 'Anna',
+          avatar: Avatar.standard,
+          isVictim: false,
+          clue: InRowClue(row: 1),
+        ),
+        Character(
+          id: 1,
+          name: 'Bert',
+          avatar: Avatar.standard,
+          isVictim: false,
+        ),
+        Character(id: 2, name: 'Cora', avatar: Avatar.standard, isVictim: true),
+      ],
+    );
+
+    Future<void> showCharacters(WidgetTester tester, Puzzle shown) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(
+        PuzzleSheet.widthPoints,
+        PuzzleSheet.heightPoints,
+      );
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(AppPalette.terracottaSand),
+          home: Scaffold(body: PuzzleSheet(puzzle: shown)),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    List<Character> createCharacters(int count, {Clue? clue}) => [
+      for (var id = 0; id < count; id++)
+        Character(
+          id: id,
+          name: 'Name$id',
+          avatar: Avatar.standard,
+          isVictim: false,
+          clue: clue,
+        ),
+    ];
 
     Future<void> showSheet(WidgetTester tester, {AppPalette? palette}) async {
       await tester.pumpWidget(
@@ -41,6 +97,59 @@ void main() {
         final title = tester.widget<Text>(find.text('Villa'));
         expect(title.style?.color, palette.text);
       }
+    });
+
+    testWidgets('shows every character with name and clue', (tester) async {
+      await showCharacters(tester, puzzleWithCharacters);
+
+      expect(find.text('Anna'), findsOneWidget);
+      expect(find.text('Bert'), findsOneWidget);
+      expect(find.text('Cora'), findsOneWidget);
+      expect(find.text('In Zeile 2'), findsOneWidget);
+      expect(find.text('Kein Hinweis'), findsOneWidget);
+      expect(find.text('Allein mit dem Mörder'), findsOneWidget);
+      expect(find.byType(AvatarPicture), findsNWidgets(3));
+    });
+
+    testWidgets('given five characters, then four share the first row', (
+      tester,
+    ) async {
+      await showCharacters(
+        tester,
+        puzzle.copyWith(characters: createCharacters(5)),
+      );
+
+      double top(int id) => tester.getTopLeft(find.text('Name$id')).dy;
+      expect(top(1), top(0));
+      expect(top(3), top(0));
+      expect(top(4), greaterThan(top(0)));
+    });
+
+    testWidgets('shows no solution', (tester) async {
+      await showCharacters(tester, puzzleWithCharacters);
+
+      expect(find.textContaining('Lösung'), findsNothing);
+      expect(find.textContaining('Täter'), findsNothing);
+    });
+
+    testWidgets('given 12 characters with long clues, then nothing overflows', (
+      tester,
+    ) async {
+      await showCharacters(
+        tester,
+        puzzle.copyWith(
+          characters: createCharacters(
+            12,
+            clue: const DirectionClue(
+              direction: CardinalDirection.south,
+              characterId: 0,
+              isOnlyPerson: true,
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
     });
   });
 }
