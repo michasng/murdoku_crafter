@@ -103,20 +103,13 @@ class MapView extends StatelessWidget {
                   ),
                 ),
               ),
-              for (var row = 0; row < puzzle.rowCount; row++)
-                for (var column = 0; column < puzzle.columnCount; column++)
-                  if (puzzle
-                          .cellAt(CellPosition(column: column, row: row))
-                          .objectType
-                      case final objectType?)
-                    _buildCellPositioned(
-                      CellPosition(column: column, row: row),
-                      cellSize,
-                      ObjectPicture(
-                        objectType: objectType,
-                        sizePixels: cellSize,
-                      ),
-                    ),
+              for (final position in puzzle.positions)
+                if (puzzle.cellAt(position).objectType case final objectType?)
+                  _buildCellPositioned(
+                    position,
+                    cellSize,
+                    ObjectPicture(objectType: objectType, sizePixels: cellSize),
+                  ),
               for (var column = 0; column < puzzle.columnCount; column++)
                 Positioned(
                   left: cellSize * (column + _numberBandCount),

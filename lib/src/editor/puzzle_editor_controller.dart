@@ -232,15 +232,7 @@ final class PuzzleEditorController extends ChangeNotifier {
   }
 
   Iterable<(CellPosition, Cell)> get _positionedCells =>
-      _puzzle.cells.indexed.map(
-        (indexedCell) => (
-          CellPosition(
-            column: indexedCell.$1 % _puzzle.columnCount,
-            row: indexedCell.$1 ~/ _puzzle.columnCount,
-          ),
-          indexedCell.$2,
-        ),
-      );
+      _puzzle.positions.map((position) => (position, _puzzle.cellAt(position)));
 
   Character? _characterWithId(int? id) =>
       _puzzle.characters.firstWhereOrNull((character) => character.id == id);

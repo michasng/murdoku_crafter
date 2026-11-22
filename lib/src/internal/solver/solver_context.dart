@@ -34,11 +34,8 @@ final class SolverContext {
 
   /// The cells of the map a character can stand on, in reading order.
   List<CellPosition> get occupiableCells => [
-    for (var row = 0; row < puzzle.rowCount; row++)
-      for (var column = 0; column < puzzle.columnCount; column++)
-        if (CellPosition(column: column, row: row) case final position
-            when _isOccupiable(puzzle.cellAt(position)))
-          position,
+    for (final position in puzzle.positions)
+      if (_isOccupiable(puzzle.cellAt(position))) position,
   ];
 
   /// Whether [first] and [second] belong to the same area.

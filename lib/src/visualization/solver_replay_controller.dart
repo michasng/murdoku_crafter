@@ -57,12 +57,10 @@ final class SolverReplayController extends ChangeNotifier {
     if (step == null) return const {};
     final possibleCells = step.optionsByCharacterId.values.flattened.toSet();
     return {
-      for (var row = 0; row < puzzle.rowCount; row++)
-        for (var column = 0; column < puzzle.columnCount; column++)
-          if (CellPosition(column: column, row: row) case final position
-              when _isOccupiable(puzzle.cellAt(position)) &&
-                  !possibleCells.contains(position))
-            position,
+      for (final position in puzzle.positions)
+        if (_isOccupiable(puzzle.cellAt(position)) &&
+            !possibleCells.contains(position))
+          position,
     };
   }
 

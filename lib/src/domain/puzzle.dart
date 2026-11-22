@@ -49,6 +49,13 @@ final class Puzzle {
   /// The verified solution; set only when [status] is [PuzzleStatus.valid].
   final Solution? solution;
 
+  /// The positions of all cells in reading order (row by row).
+  Iterable<CellPosition> get positions => Iterable.generate(
+    cells.length,
+    (index) =>
+        CellPosition(column: index % columnCount, row: index ~/ columnCount),
+  );
+
   /// The cell at [position].
   Cell cellAt(CellPosition position) =>
       cells[position.row * columnCount + position.column];

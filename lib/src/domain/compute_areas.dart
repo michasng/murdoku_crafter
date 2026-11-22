@@ -54,18 +54,15 @@ List<CellPosition> _widestRunOfLowestRow(Set<CellPosition> cells) {
 List<_Patch> _collectPatches(Puzzle puzzle) {
   final visited = <CellPosition>{};
   final patches = <_Patch>[];
-  for (var row = 0; row < puzzle.rowCount; row++) {
-    for (var column = 0; column < puzzle.columnCount; column++) {
-      final start = CellPosition(column: column, row: row);
-      final definitionId = puzzle.cellAt(start).areaDefinitionId;
-      if (definitionId == null || visited.contains(start)) continue;
-      final cells = _collectPatch(puzzle, start, definitionId);
-      visited.addAll(cells);
-      final definition = puzzle.areaDefinitions.firstWhere(
-        (definition) => definition.id == definitionId,
-      );
-      patches.add((definition: definition, cells: cells));
-    }
+  for (final start in puzzle.positions) {
+    final definitionId = puzzle.cellAt(start).areaDefinitionId;
+    if (definitionId == null || visited.contains(start)) continue;
+    final cells = _collectPatch(puzzle, start, definitionId);
+    visited.addAll(cells);
+    final definition = puzzle.areaDefinitions.firstWhere(
+      (definition) => definition.id == definitionId,
+    );
+    patches.add((definition: definition, cells: cells));
   }
   return patches;
 }
