@@ -2,11 +2,13 @@ import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/index.dart';
+import 'character_verdict.dart';
+import 'submission_result.dart';
 import 'tool/index.dart';
 
 /// Holds the progress of one game: the selected tool, candidate marks,
-/// manual exclusion marks and placements; blocked cells follow from the
-/// placements.
+/// manual exclusion marks, placements and the submission result; blocked
+/// cells follow from the placements.
 final class PlaySessionController extends ChangeNotifier {
   /// Creates a fresh game of [puzzle].
   PlaySessionController({required this.puzzle})
@@ -19,6 +21,7 @@ final class PlaySessionController extends ChangeNotifier {
   final _positionsByCharacterId = <int, CellPosition>{};
   final _candidateCharacterIdsByPosition = <CellPosition, Set<int>>{};
   final _manualExclusionMarks = <CellPosition>{};
+  SubmissionResult? _submissionResult;
 
   static PlayTool _initialToolFor(Puzzle puzzle) {
     final firstCharacter = puzzle.characters.firstOrNull;
@@ -60,6 +63,18 @@ final class PlaySessionController extends ChangeNotifier {
     };
   }
 
+  /// The result of the last submission; `null` while the player is still
+  /// placing characters.
+  SubmissionResult? get submissionResult => _submissionResult;
+
+  /// Whether every character is placed and the map can be submitted.
+  bool get canSubmit =>
+      _submissionResult == null &&
+      puzzle.solution != null &&
+      puzzle.characters.every(
+        (character) => _positionsByCharacterId.containsKey(character.id),
+      );
+
   /// Selects [tool] for tapping and holding cells.
   void selectTool(PlayTool tool) {
     if (tool == _selectedTool) return;
@@ -70,6 +85,7 @@ final class PlaySessionController extends ChangeNotifier {
   /// Applies the selected tool to the cell at [position]: toggles a
   /// candidate mark or an exclusion mark, or erases.
   void tapCell(CellPosition position) {
+    if (_submissionResult != null) return;
     if (puzzle.cellAt(position).isEmpty) return;
     if (_findBlockedCells().contains(position)) return;
     switch (_selectedTool) {
@@ -85,9 +101,49 @@ final class PlaySessionController extends ChangeNotifier {
   /// Places the selected character on the cell at [position], moving it
   /// from any other cell; refused where it cannot stand.
   void holdCell(CellPosition position) {
+    if (_submissionResult != null) return;
     if (_selectedTool case PlayCharacterTool(:final characterId)) {
       _place(characterId, position);
     }
+  }
+
+  /// Compares every placement with the stored solution; ignored unless
+  /// [canSubmit].
+  void submit() {
+    final solution = puzzle.solution;
+    if (solution == null || !canSubmit) return;
+    final verdicts = [
+      for (final character in puzzle.characters)
+        CharacterVerdict(
+          character: character,
+          isCorrect:
+              _positionsByCharacterId[character.id] ==
+              solution.positionsByCharacterId[character.id],
+        ),
+    ];
+    final isCorrect = verdicts.every((verdict) => verdict.isCorrect);
+    _submissionResult = SubmissionResult(
+      verdicts: verdicts,
+      murderer: isCorrect ? findMurderer(puzzle, solution) : null,
+    );
+    notifyListeners();
+  }
+
+  /// Clears the submission result, keeping the placements.
+  void keepTrying() {
+    if (_submissionResult == null) return;
+    _submissionResult = null;
+    notifyListeners();
+  }
+
+  /// Discards all progress, as in a fresh game.
+  void startOver() {
+    _selectedTool = _initialToolFor(puzzle);
+    _positionsByCharacterId.clear();
+    _candidateCharacterIdsByPosition.clear();
+    _manualExclusionMarks.clear();
+    _submissionResult = null;
+    notifyListeners();
   }
 
   void _toggleCandidateMark(int characterId, CellPosition position) {

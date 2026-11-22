@@ -18,6 +18,25 @@ final _puzzle = buildTestPuzzle(
   characters: [anton(), bianka(), otto],
 );
 
+const _antonSolvedCell = CellPosition(column: 1, row: 1);
+const _biankaSolvedCell = CellPosition(column: 2, row: 2);
+const _ottoSolvedCell = CellPosition(column: 0, row: 0);
+
+/// A valid 3 by 3 puzzle whose solution puts Otto and Anton alone in the
+/// top left area.
+final _solvedPuzzle =
+    buildTestPuzzle(
+      areaRows: ['aab', 'aab', 'ccc'],
+      characters: [anton(), bianka(), otto],
+    ).copyWith(
+      status: PuzzleStatus.valid,
+      solution: () => const Solution({
+        antonId: _antonSolvedCell,
+        biankaId: _biankaSolvedCell,
+        ottoId: _ottoSolvedCell,
+      }),
+    );
+
 void main() {
   group('PlaySessionController', () {
     late PlaySessionController controller;
@@ -245,6 +264,126 @@ void main() {
           ..tapCell(_topRight);
 
         expect(controller.exclusionMarks, isEmpty);
+      });
+    });
+
+    group('given a valid puzzle', () {
+      setUp(() {
+        controller = PlaySessionController(puzzle: _solvedPuzzle);
+        notificationCount = 0;
+        controller.addListener(() => notificationCount++);
+      });
+
+      void placeAll({
+        required CellPosition antonCell,
+        required CellPosition biankaCell,
+      }) {
+        placeAt(antonId, antonCell);
+        placeAt(biankaId, biankaCell);
+        placeAt(ottoId, _ottoSolvedCell);
+      }
+
+      test('then it cannot be submitted', () {
+        expect(controller.canSubmit, isFalse);
+      });
+
+      test('given not every character is placed, then it cannot be '
+          'submitted', () {
+        placeAt(antonId, _antonSolvedCell);
+        placeAt(ottoId, _ottoSolvedCell);
+
+        expect(controller.canSubmit, isFalse);
+      });
+
+      group('given every character is placed correctly', () {
+        setUp(
+          () => placeAll(
+            antonCell: _antonSolvedCell,
+            biankaCell: _biankaSolvedCell,
+          ),
+        );
+
+        test('then it can be submitted', () {
+          expect(controller.canSubmit, isTrue);
+        });
+
+        test('when it is submitted, then every character is correct and '
+            'the murderer is revealed', () {
+          notificationCount = 0;
+
+          controller.submit();
+
+          expect(
+            controller.submissionResult,
+            SubmissionResult(
+              verdicts: [
+                CharacterVerdict(character: anton(), isCorrect: true),
+                CharacterVerdict(character: bianka(), isCorrect: true),
+                const CharacterVerdict(character: otto, isCorrect: true),
+              ],
+              murderer: anton(),
+            ),
+          );
+          expect(controller.submissionResult?.isCorrect, isTrue);
+          expect(controller.canSubmit, isFalse);
+          expect(notificationCount, 1);
+        });
+      });
+
+      group('given a wrong submission', () {
+        setUp(() {
+          placeAll(antonCell: _biankaSolvedCell, biankaCell: _antonSolvedCell);
+          controller.submit();
+        });
+
+        test('then each misplaced character is incorrect and no murderer '
+            'is revealed', () {
+          expect(
+            controller.submissionResult,
+            SubmissionResult(
+              verdicts: [
+                CharacterVerdict(character: anton(), isCorrect: false),
+                CharacterVerdict(character: bianka(), isCorrect: false),
+                const CharacterVerdict(character: otto, isCorrect: true),
+              ],
+              murderer: null,
+            ),
+          );
+          expect(controller.submissionResult?.isCorrect, isFalse);
+        });
+
+        test('then the map cannot be changed', () {
+          controller
+            ..selectTool(const PlayEraserTool())
+            ..tapCell(_ottoSolvedCell);
+          placeAt(antonId, const CellPosition(column: 2, row: 0));
+
+          expect(controller.placements, hasLength(3));
+        });
+
+        test('when the player keeps trying, then the result is gone and '
+            'the placements stay', () {
+          notificationCount = 0;
+
+          controller.keepTrying();
+
+          expect(controller.submissionResult, isNull);
+          expect(controller.placements, {
+            _biankaSolvedCell: anton(),
+            _antonSolvedCell: bianka(),
+            _ottoSolvedCell: otto,
+          });
+          expect(notificationCount, 1);
+        });
+
+        test('when the player starts over, then the result and placements are '
+            'gone', () {
+          controller.startOver();
+
+          expect(controller.submissionResult, isNull);
+          expect(controller.placements, isEmpty);
+          expect(controller.selectedTool, const PlayCharacterTool(antonId));
+        });
       });
     });
   });
