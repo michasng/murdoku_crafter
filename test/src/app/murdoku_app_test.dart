@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import '../file_exchange/file_exchange_fake.dart';
 import '../random_stub.dart';
 
 void main() {
@@ -27,6 +28,9 @@ void main() {
           nameGenerator: CharacterNameGenerator(RandomStub(0)),
           generatePuzzleId: () => 'new-id',
         ),
+        codec: const PuzzleJsonCodec(),
+        fileExchange: FileExchangeFake(),
+        generatePuzzleId: () => 'uploaded-id',
       ),
     );
 
