@@ -1,0 +1,97 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:murdoku_maker/src/domain/index.dart';
+
+import '../random_stub.dart';
+
+void main() {
+  group('PuzzleFactory', () {
+    final factory = PuzzleFactory(
+      nameGenerator: CharacterNameGenerator(RandomStub(0)),
+      generatePuzzleId: () => 'new-id',
+    );
+
+    group('when a 5 by 7 puzzle is created', () {
+      final puzzle = factory.createPuzzle(
+        name: 'Villa',
+        columnCount: 5,
+        rowCount: 7,
+      );
+
+      test('then it has the name, size and a fresh ID', () {
+        expect(puzzle.id, 'new-id');
+        expect(puzzle.name, 'Villa');
+        expect(puzzle.columnCount, 5);
+        expect(puzzle.rowCount, 7);
+        expect(puzzle.cells, hasLength(35));
+      });
+
+      test('then every cell is in the default area "Raum"', () {
+        expect(puzzle.areaDefinitions, const [
+          AreaDefinition(id: 0, name: 'Raum', texture: AreaTexture.woodPlanks),
+        ]);
+        expect(puzzle.cells, everyElement(const Cell(areaDefinitionId: 0)));
+      });
+
+      test('then it has four suspects A to D and a victim with O', () {
+        expect(puzzle.characters.map((character) => character.initial), [
+          'A',
+          'B',
+          'C',
+          'D',
+          'O',
+        ]);
+        expect(puzzle.characters.map((character) => character.isVictim), [
+          false,
+          false,
+          false,
+          false,
+          true,
+        ]);
+        expect(
+          puzzle.characters.map((character) => character.id).toSet(),
+          hasLength(5),
+        );
+      });
+
+      test('then all characters share one avatar and have no clue', () {
+        expect(
+          puzzle.characters.map((character) => character.avatar),
+          everyElement(Avatar.standard),
+        );
+        expect(
+          puzzle.characters.map((character) => character.clue),
+          everyElement(isNull),
+        );
+      });
+
+      test('then it is unchecked and has no solution', () {
+        expect(puzzle.status, PuzzleStatus.unchecked);
+        expect(puzzle.solution, isNull);
+      });
+    });
+
+    test('when a 12 by 12 puzzle is created, then it has 12 characters', () {
+      final puzzle = factory.createPuzzle(
+        name: 'Schloss',
+        columnCount: 12,
+        rowCount: 12,
+      );
+
+      expect(
+        puzzle.characters.map((character) => character.initial).join(),
+        'ABCDEFGHIJKO',
+      );
+    });
+
+    test('when the canvas size is out of range, then it fails', () {
+      expect(
+        () => factory.createPuzzle(name: 'Klein', columnCount: 3, rowCount: 4),
+        throwsArgumentError,
+      );
+      expect(
+        () => factory.createPuzzle(name: 'Groß', columnCount: 4, rowCount: 13),
+        throwsArgumentError,
+      );
+    });
+  });
+}
