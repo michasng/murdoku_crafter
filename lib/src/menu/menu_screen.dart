@@ -1,15 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/index.dart';
+import 'confirm_delete_dialog.dart';
 import 'create_puzzle_dialog.dart';
 import 'new_puzzle_settings.dart';
+import 'puzzle_action.dart';
+import 'puzzle_actions_button.dart';
 import 'puzzle_menu_controller.dart';
 
-/// Lists all stored puzzles and creates new ones.
+/// Lists all stored puzzles; creates, deletes, downloads and uploads them.
 class MenuScreen extends StatefulWidget {
   /// Creates the menu backed by [controller].
   const MenuScreen({super.key, required this.controller});
 
-  /// Lists and creates puzzles.
+  /// Lists and manages puzzles.
   final PuzzleMenuController controller;
 
   @override
@@ -36,9 +40,46 @@ class _MenuScreenState extends State<MenuScreen> {
     );
   }
 
+  Future<void> _uploadPuzzle() async {
+    try {
+      await widget.controller.uploadPuzzle();
+    } on FormatException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Die Datei enthält kein gültiges Rätsel.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _deletePuzzle(Puzzle puzzle) async {
+    final isConfirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => ConfirmDeleteDialog(puzzleName: puzzle.name),
+    );
+    if (isConfirmed != true) return;
+    await widget.controller.deletePuzzle(puzzle.id);
+  }
+
+  Future<void> _runPuzzleAction(Puzzle puzzle, PuzzleAction action) =>
+      switch (action) {
+        .download => widget.controller.downloadPuzzle(puzzle),
+        .delete => _deletePuzzle(puzzle),
+      };
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Murdoku')),
+    appBar: AppBar(
+      title: const Text('Murdoku'),
+      actions: [
+        IconButton(
+          onPressed: _uploadPuzzle,
+          tooltip: 'Rätsel hochladen',
+          icon: const Icon(Icons.upload),
+        ),
+      ],
+    ),
     body: ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) {
@@ -49,7 +90,13 @@ class _MenuScreenState extends State<MenuScreen> {
         return ListView(
           children: [
             for (final puzzle in puzzles)
-              ListTile(key: ValueKey(puzzle.id), title: Text(puzzle.name)),
+              ListTile(
+                key: ValueKey(puzzle.id),
+                title: Text(puzzle.name),
+                trailing: PuzzleActionsButton(
+                  onSelected: (action) => _runPuzzleAction(puzzle, action),
+                ),
+              ),
           ],
         );
       },

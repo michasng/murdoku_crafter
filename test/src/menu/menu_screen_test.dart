@@ -1,0 +1,118 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:murdoku_maker/src/domain/index.dart';
+import 'package:murdoku_maker/src/menu/index.dart';
+import 'package:murdoku_maker/src/persistence/index.dart';
+
+import '../create_test_puzzle.dart';
+import '../file_exchange/file_exchange_fake.dart';
+import '../persistence/puzzle_repository_fake.dart';
+import '../random_stub.dart';
+
+void main() {
+  group('MenuScreen', () {
+    late PuzzleRepositoryFake repository;
+    late FileExchangeFake fileExchange;
+
+    setUp(() async {
+      repository = PuzzleRepositoryFake();
+      fileExchange = FileExchangeFake();
+      await repository.savePuzzle(createTestPuzzle(id: '1', name: 'Villa'));
+    });
+
+    Future<void> showMenu(WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MenuScreen(
+            controller: PuzzleMenuController(
+              repository: repository,
+              puzzleFactory: PuzzleFactory(
+                nameGenerator: CharacterNameGenerator(RandomStub(0)),
+                generatePuzzleId: () => 'new-id',
+              ),
+              codec: const PuzzleJsonCodec(),
+              fileExchange: fileExchange,
+              generatePuzzleId: () => 'uploaded-id',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> choosePuzzleAction(WidgetTester tester, String action) async {
+      await tester.tap(find.byTooltip('Aktionen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(action));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('when a puzzle is deleted and confirmed, then it disappears', (
+      tester,
+    ) async {
+      await showMenu(tester);
+
+      await choosePuzzleAction(tester, 'Löschen');
+      await tester.tap(find.widgetWithText(FilledButton, 'Löschen'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Villa'), findsNothing);
+      expect(repository.puzzlesById, isEmpty);
+    });
+
+    testWidgets('when deleting is cancelled, then the puzzle remains', (
+      tester,
+    ) async {
+      await showMenu(tester);
+
+      await choosePuzzleAction(tester, 'Löschen');
+      await tester.tap(find.text('Abbrechen'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Villa'), findsOneWidget);
+      expect(repository.puzzlesById.keys, ['1']);
+    });
+
+    testWidgets('when a puzzle is downloaded, then its file is offered', (
+      tester,
+    ) async {
+      await showMenu(tester);
+
+      await choosePuzzleAction(tester, 'Herunterladen');
+
+      expect(fileExchange.downloadedFiles.map((file) => file.fileName), [
+        'Villa.json',
+      ]);
+    });
+
+    testWidgets('when a puzzle file is uploaded, then it is listed', (
+      tester,
+    ) async {
+      fileExchange.pickedContents = const PuzzleJsonCodec().encode(
+        createTestPuzzle(id: '1', name: 'Schloss'),
+      );
+      await showMenu(tester);
+
+      await tester.tap(find.byTooltip('Rätsel hochladen'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Schloss'), findsOneWidget);
+    });
+
+    testWidgets('when an invalid file is uploaded, then an error is shown', (
+      tester,
+    ) async {
+      fileExchange.pickedContents = '{not json';
+      await showMenu(tester);
+
+      await tester.tap(find.byTooltip('Rätsel hochladen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Die Datei enthält kein gültiges Rätsel.'),
+        findsOneWidget,
+      );
+      expect(repository.puzzlesById.keys, ['1']);
+    });
+  });
+}
