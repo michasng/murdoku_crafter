@@ -1,5 +1,8 @@
 /// An action the menu offers for one puzzle.
 enum PuzzleAction {
+  /// Starts a fresh game of the puzzle; offered only for valid puzzles.
+  play,
+
   /// Opens the puzzle in the editor.
   edit,
 

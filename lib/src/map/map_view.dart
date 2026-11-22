@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../internal/area_label.dart';
+import '../internal/cell_gesture_detector.dart';
 import '../internal/cell_pointer_listener.dart';
 import '../internal/character_token.dart';
 import '../internal/map_painter.dart';
@@ -14,20 +15,29 @@ const _numberFontSizeCellFraction = 0.4;
 const _labelFontSizeCellFraction = 0.25;
 const _numberBandCount = 1;
 const _exclusionMarkSizeCellFraction = 0.6;
+const _candidateMarkFontSizeCellFraction = 0.2;
+const _candidateMarkPaddingCellFraction = 0.05;
+const _blockedCellShadeOpacity = 0.25;
 
 /// Draws a puzzle's map with square cells, area textures and borders,
-/// objects, row and column numbers, area labels, placed characters and
-/// exclusion marks, as large as the bounded space allows.
+/// objects, row and column numbers, area labels, placed characters,
+/// candidate marks, blocked cells and exclusion marks, as large as the
+/// bounded space allows.
 class MapView extends StatelessWidget {
-  /// Creates a view of [puzzle]'s map showing [placements] and
-  /// [exclusionMarks] that reports cells tapped or dragged over to
-  /// [onCellPointed], if given.
+  /// Creates a view of [puzzle]'s map showing [placements],
+  /// [candidateMarks], [blockedCells] and [exclusionMarks] that reports
+  /// cells tapped or dragged over to [onCellPointed], and cells tapped or
+  /// held to [onCellTapped] and [onCellHeld], if given.
   const MapView({
     super.key,
     required this.puzzle,
     this.placements = const {},
+    this.candidateMarks = const {},
+    this.blockedCells = const {},
     this.exclusionMarks = const {},
     this.onCellPointed,
+    this.onCellTapped,
+    this.onCellHeld,
   });
 
   /// The puzzle whose map is drawn.
@@ -36,12 +46,25 @@ class MapView extends StatelessWidget {
   /// The characters shown on the map, by their cell.
   final Map<CellPosition, Character> placements;
 
+  /// The characters whose initials are noted in a cell's corner, by cell.
+  final Map<CellPosition, List<Character>> candidateMarks;
+
+  /// The cells shaded as blocked.
+  final Set<CellPosition> blockedCells;
+
   /// The cells showing an exclusion mark.
   final Set<CellPosition> exclusionMarks;
 
   /// Called with each cell a pressed pointer enters; `null` for a map that
   /// does not react to pointers.
   final ValueChanged<CellPosition>? onCellPointed;
+
+  /// Called with each tapped cell; `null` to ignore taps.
+  final ValueChanged<CellPosition>? onCellTapped;
+
+  /// Called with each cell long pressed or clicked secondarily; `null` to
+  /// ignore holds.
+  final ValueChanged<CellPosition>? onCellHeld;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -117,6 +140,44 @@ class MapView extends StatelessWidget {
                     fontSize: cellSize * _labelFontSizeCellFraction,
                   ),
                 ),
+              for (final position in blockedCells)
+                _buildCellPositioned(
+                  position,
+                  cellSize,
+                  ColoredBox(
+                    color: colorScheme.onSurface.withValues(
+                      alpha: _blockedCellShadeOpacity,
+                    ),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              for (final MapEntry(key: position, value: characters)
+                  in candidateMarks.entries)
+                Positioned(
+                  left: cellSize * (position.column + _numberBandCount),
+                  top: cellSize * (position.row + _numberBandCount),
+                  width: cellSize,
+                  height: cellSize,
+                  child: Padding(
+                    padding: EdgeInsets.all(
+                      cellSize * _candidateMarkPaddingCellFraction,
+                    ),
+                    child: Wrap(
+                      children: [
+                        for (final character in characters)
+                          Text(
+                            character.initial,
+                            style: TextStyle(
+                              fontSize:
+                                  cellSize * _candidateMarkFontSizeCellFraction,
+                              fontWeight: FontWeight.bold,
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
               for (final position in exclusionMarks)
                 _buildCellPositioned(
                   position,
@@ -148,6 +209,20 @@ class MapView extends StatelessWidget {
                     rowCount: puzzle.rowCount,
                     cellSizePixels: cellSize,
                     onCellPointed: onCellPointed,
+                  ),
+                ),
+              if (onCellTapped != null || onCellHeld != null)
+                Positioned(
+                  left: cellSize,
+                  top: cellSize,
+                  width: cellSize * puzzle.columnCount,
+                  height: cellSize * puzzle.rowCount,
+                  child: CellGestureDetector(
+                    columnCount: puzzle.columnCount,
+                    rowCount: puzzle.rowCount,
+                    cellSizePixels: cellSize,
+                    onCellTapped: onCellTapped,
+                    onCellHeld: onCellHeld,
                   ),
                 ),
             ],

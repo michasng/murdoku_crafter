@@ -2,8 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/editor/index.dart';
+import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/menu/index.dart';
 import 'package:murdoku_maker/src/persistence/index.dart';
+import 'package:murdoku_maker/src/play/index.dart';
 
 import '../create_test_puzzle.dart';
 import '../file_exchange/file_exchange_fake.dart';
@@ -140,6 +142,60 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.widgetWithText(ListTile, 'Schloss'), findsOneWidget);
+    });
+
+    testWidgets('given a puzzle that is not valid, then it cannot be '
+        'played', (tester) async {
+      await showMenu(tester);
+
+      await tester.tap(find.byTooltip('Aktionen'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bearbeiten'), findsOneWidget);
+      expect(find.text('Spielen'), findsNothing);
+    });
+
+    group('given a valid puzzle', () {
+      setUp(() async {
+        await repository.savePuzzle(
+          createTestPuzzle(id: '1', name: 'Villa').copyWith(
+            status: PuzzleStatus.valid,
+            solution: () => const Solution({}),
+          ),
+        );
+      });
+
+      Finder findPlacedAvatars() => find.descendant(
+        of: find.byType(MapView),
+        matching: find.byType(AvatarPicture),
+      );
+
+      testWidgets('when it is played, left and played again, then the game '
+          'starts fresh', (tester) async {
+        tester.view
+          ..physicalSize = const Size(1200, 800)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await showMenu(tester);
+
+        await choosePuzzleAction(tester, 'Spielen');
+        await tester.longPressAt(
+          tester.getCenter(
+            find.descendant(
+              of: find.byType(MapView),
+              matching: find.byType(CustomPaint),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(findPlacedAvatars(), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        await choosePuzzleAction(tester, 'Spielen');
+
+        expect(find.byType(PlayScreen), findsOneWidget);
+        expect(findPlacedAvatars(), findsNothing);
+      });
     });
 
     testWidgets('then each puzzle that is not valid is labelled', (

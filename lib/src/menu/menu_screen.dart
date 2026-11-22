@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import '../editor/index.dart';
 import '../map/index.dart';
+import '../play/index.dart';
 import 'confirm_delete_dialog.dart';
 import 'create_puzzle_dialog.dart';
 import 'new_puzzle_settings.dart';
@@ -12,7 +13,8 @@ import 'puzzle_menu_controller.dart';
 
 const _previewSizePixels = 72.0;
 
-/// Lists all stored puzzles; creates, deletes, downloads and uploads them.
+/// Lists all stored puzzles; creates, plays, deletes, downloads and uploads
+/// them.
 class MenuScreen extends StatefulWidget {
   /// Creates the menu backed by [controller] that edits puzzles with
   /// controllers from [createEditorController].
@@ -85,8 +87,19 @@ class _MenuScreenState extends State<MenuScreen> {
     editorController.dispose();
   }
 
+  Future<void> _playPuzzle(Puzzle puzzle) async {
+    final playController = PlaySessionController(puzzle: puzzle);
+    final playRoute = MaterialPageRoute<void>(
+      builder: (context) => PlayScreen(controller: playController),
+    );
+    await Navigator.of(context).push(playRoute);
+    await playRoute.completed;
+    playController.dispose();
+  }
+
   Future<void> _runPuzzleAction(Puzzle puzzle, PuzzleAction action) =>
       switch (action) {
+        .play => _playPuzzle(puzzle),
         .edit => _editPuzzle(puzzle),
         .download => widget.controller.downloadPuzzle(puzzle),
         .delete => _deletePuzzle(puzzle),
@@ -129,6 +142,7 @@ class _MenuScreenState extends State<MenuScreen> {
                   PuzzleStatus.unchecked => const Text('ungeprüft'),
                 },
                 trailing: PuzzleActionsButton(
+                  isPlayable: puzzle.status == PuzzleStatus.valid,
                   onSelected: (action) => _runPuzzleAction(puzzle, action),
                 ),
               ),
