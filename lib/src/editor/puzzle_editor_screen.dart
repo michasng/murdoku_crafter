@@ -4,6 +4,7 @@ import '../map/index.dart';
 import 'editor_tool_panel.dart';
 import 'puzzle_editor_controller.dart';
 import 'rename_puzzle_dialog.dart';
+import 'verification_result_dialog.dart';
 
 const _wideLayoutMinimumWidthPixels = 600.0;
 const _sidePanelWidthPixels = 280.0;
@@ -11,7 +12,7 @@ const _bottomPanelHeightFraction = 0.4;
 const _mapPaddingPixels = 16.0;
 
 /// Edits a puzzle: renames it, paints areas, objects and draft placements
-/// with the selected tool and saves it.
+/// with the selected tool, verifies and saves it.
 class PuzzleEditorScreen extends StatelessWidget {
   /// Creates the editor backed by [controller].
   const PuzzleEditorScreen({super.key, required this.controller});
@@ -35,6 +36,17 @@ class PuzzleEditorScreen extends StatelessWidget {
     messenger.showSnackBar(const SnackBar(content: Text('Gespeichert')));
   }
 
+  Future<void> _verifyPuzzle(BuildContext context) async {
+    await controller.verifyPuzzle();
+    final report = controller.verificationReport;
+    if (report == null || !context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) =>
+          VerificationResultDialog(puzzle: controller.puzzle, report: report),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
@@ -47,6 +59,16 @@ class PuzzleEditorScreen extends StatelessWidget {
           onPressed: () => _renamePuzzle(context),
           tooltip: 'Umbenennen',
           icon: const Icon(Icons.edit),
+        ),
+        ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => IconButton(
+            onPressed: controller.isVerifying
+                ? null
+                : () => _verifyPuzzle(context),
+            tooltip: 'Prüfen',
+            icon: const Icon(Icons.fact_check),
+          ),
         ),
         IconButton(
           onPressed: () => _savePuzzle(context),

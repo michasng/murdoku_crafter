@@ -1,0 +1,95 @@
+import 'package:collection/collection.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../domain/index.dart';
+import '../map/index.dart';
+import '../solver/index.dart';
+import 'verification_report.dart';
+
+const _solutionMapSizePixels = 200.0;
+const _spacingPixels = 12.0;
+
+/// Shows whether a puzzle has exactly one, several or no solution, with the
+/// solutions found.
+class VerificationResultDialog extends StatelessWidget {
+  /// Creates the dialog showing [report] about [puzzle].
+  const VerificationResultDialog({
+    super.key,
+    required this.puzzle,
+    required this.report,
+  });
+
+  /// The verified puzzle.
+  final Puzzle puzzle;
+
+  /// The outcome of the verification.
+  final VerificationReport report;
+
+  String get _title => switch (report.result.status) {
+    SolverStatus.unique => 'Eindeutig lösbar',
+    SolverStatus.multiple => 'Mehrere Lösungen',
+    SolverStatus.none => 'Keine Lösung',
+  };
+
+  List<Widget> _buildUniqueSolutionNotes(Solution solution) {
+    final murderer = findMurderer(puzzle, solution);
+    return [
+      if (murderer != null) Text('Der Mörder ist ${murderer.name}.'),
+      if (report.differsFromDraft)
+        const Text('Die Lösung weicht von deinen Platzierungen ab.'),
+    ];
+  }
+
+  Widget _buildSolutionMap(Solution solution, String caption) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(caption),
+      SizedBox.square(
+        dimension: _solutionMapSizePixels,
+        child: MapView(
+          puzzle: puzzle,
+          placements: {
+            for (final MapEntry(key: characterId, value: position)
+                in solution.positionsByCharacterId.entries)
+              position: ?puzzle.characters.firstWhereOrNull(
+                (character) => character.id == characterId,
+              ),
+          },
+        ),
+      ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final solutions = report.result.solutions;
+    final uniqueSolution = report.result.status == SolverStatus.unique
+        ? solutions.singleOrNull
+        : null;
+    return AlertDialog(
+      title: Text(_title),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: _spacingPixels,
+          children: [
+            if (uniqueSolution != null)
+              ..._buildUniqueSolutionNotes(uniqueSolution),
+            for (final (index, solution) in solutions.indexed)
+              _buildSolutionMap(
+                solution,
+                solutions.length == 1 ? 'Lösung' : 'Lösung ${index + 1}',
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Schließen'),
+        ),
+      ],
+    );
+  }
+}

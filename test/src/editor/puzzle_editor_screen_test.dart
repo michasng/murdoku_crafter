@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/editor/index.dart';
 import 'package:murdoku_maker/src/map/index.dart';
+import 'package:murdoku_maker/src/solver/index.dart';
 
 import '../create_test_puzzle.dart';
 import '../persistence/puzzle_repository_fake.dart';
@@ -257,6 +258,116 @@ void main() {
 
       expect(repository.puzzlesById['1'], controller.puzzle);
       expect(find.text('Gespeichert'), findsOneWidget);
+    });
+
+    group('when verified', () {
+      Solution solutionPlacingFirstCharacterAt(int column) => Solution({
+        for (final (index, character) in controller.puzzle.characters.indexed)
+          character.id: CellPosition(
+            column: (column + index) % controller.puzzle.columnCount,
+            row: index,
+          ),
+      });
+
+      Future<void> verify(WidgetTester tester) async {
+        await tester.tap(find.byTooltip('Prüfen'));
+        await tester.pumpAndSettle();
+      }
+
+      Finder dialogMaps() => find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(MapView),
+      );
+
+      testWidgets('given a unique solution, then it is reported with the '
+          'murderer', (tester) async {
+        final puzzle = controller.puzzle;
+        final [room] = puzzle.areaDefinitions;
+        const hallId = 1;
+        controller = PuzzleEditorController(
+          repository: repository,
+          solver: solver.solve,
+          nameGenerator: controller.nameGenerator,
+          puzzle: puzzle.copyWith(
+            areaDefinitions: [
+              room,
+              AreaDefinition(id: hallId, name: 'Flur', texture: room.texture),
+            ],
+            cells: [
+              for (final (index, cell) in puzzle.cells.indexed)
+                index < puzzle.cells.length ~/ 2
+                    ? cell
+                    : const Cell(areaDefinitionId: hallId),
+            ],
+          ),
+        );
+        solver.result = SolverResult(
+          status: SolverStatus.unique,
+          solutions: [solutionPlacingFirstCharacterAt(0)],
+          steps: const [],
+        );
+        await showEditor(tester);
+
+        await verify(tester);
+
+        final murderer = controller.puzzle.characters[2];
+        expect(find.text('Eindeutig lösbar'), findsOneWidget);
+        expect(find.text('Der Mörder ist ${murderer.name}.'), findsOneWidget);
+        expect(dialogMaps(), findsOneWidget);
+        expect(find.textContaining('weicht'), findsNothing);
+        expect(controller.puzzle.status, PuzzleStatus.valid);
+      });
+
+      testWidgets('given a unique solution unlike the draft, then the '
+          'difference is reported', (tester) async {
+        solver.result = SolverResult(
+          status: SolverStatus.unique,
+          solutions: [solutionPlacingFirstCharacterAt(1)],
+          steps: const [],
+        );
+        await showEditor(tester);
+        await tester.tap(find.text(controller.puzzle.characters.first.name));
+        await tester.tapAt(centerOf(tester, _topLeft));
+
+        await verify(tester);
+
+        expect(
+          find.text('Die Lösung weicht von deinen Platzierungen ab.'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('given several solutions, then two are shown', (
+        tester,
+      ) async {
+        solver.result = SolverResult(
+          status: SolverStatus.multiple,
+          solutions: [
+            solutionPlacingFirstCharacterAt(0),
+            solutionPlacingFirstCharacterAt(1),
+          ],
+          steps: const [],
+        );
+        await showEditor(tester);
+
+        await verify(tester);
+
+        expect(find.text('Mehrere Lösungen'), findsOneWidget);
+        expect(dialogMaps(), findsNWidgets(2));
+        expect(controller.puzzle.status, PuzzleStatus.invalid);
+      });
+
+      testWidgets('given no solution, then it is reported', (tester) async {
+        await showEditor(tester);
+
+        await verify(tester);
+
+        expect(find.text('Keine Lösung'), findsOneWidget);
+        expect(dialogMaps(), findsNothing);
+        await tester.tap(find.text('Schließen'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+      });
     });
   });
 }

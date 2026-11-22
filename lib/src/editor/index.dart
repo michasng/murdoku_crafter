@@ -9,3 +9,4 @@ export 'puzzle_editor_screen.dart';
 export 'rename_puzzle_dialog.dart';
 export 'tool/index.dart';
 export 'verification_report.dart';
+export 'verification_result_dialog.dart';
