@@ -1,0 +1,87 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:murdoku_maker/src/app/index.dart';
+import 'package:murdoku_maker/src/domain/index.dart';
+import 'package:murdoku_maker/src/menu/index.dart';
+import 'package:murdoku_maker/src/persistence/index.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+import '../random_stub.dart';
+
+void main() {
+  group('MurdokuApp', () {
+    setUp(() {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+    });
+
+    MurdokuApp startApp() => MurdokuApp(
+      menuController: PuzzleMenuController(
+        repository: SharedPreferencesPuzzleRepository(
+          preferences: SharedPreferencesAsync(),
+          codec: const PuzzleJsonCodec(),
+        ),
+        puzzleFactory: PuzzleFactory(
+          nameGenerator: CharacterNameGenerator(RandomStub(0)),
+          generatePuzzleId: () => 'new-id',
+        ),
+      ),
+    );
+
+    Future<void> createPuzzle(WidgetTester tester, String name) async {
+      await tester.tap(find.text('Neues Rätsel'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), name);
+      await tester.tap(find.text('Erstellen'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('given the first launch, then the menu is empty', (
+      tester,
+    ) async {
+      await tester.pumpWidget(startApp());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Noch keine Rätsel'), findsOneWidget);
+    });
+
+    testWidgets('when a puzzle is created, then the menu lists it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(startApp());
+      await tester.pumpAndSettle();
+
+      await createPuzzle(tester, 'Villa');
+
+      expect(find.text('Villa'), findsOneWidget);
+      expect(find.text('Noch keine Rätsel'), findsNothing);
+    });
+
+    testWidgets('when the name is left empty, then nothing is created', (
+      tester,
+    ) async {
+      await tester.pumpWidget(startApp());
+      await tester.pumpAndSettle();
+
+      await createPuzzle(tester, '  ');
+
+      expect(find.text('Bitte einen Namen eingeben'), findsOneWidget);
+    });
+
+    testWidgets('when the app restarts, then created puzzles remain', (
+      tester,
+    ) async {
+      await tester.pumpWidget(startApp());
+      await tester.pumpAndSettle();
+      await createPuzzle(tester, 'Villa');
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(startApp());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Villa'), findsOneWidget);
+    });
+  });
+}
