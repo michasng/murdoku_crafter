@@ -265,6 +265,13 @@ void main() {
           expect(find.text('Zum Menü'), findsOneWidget);
         });
 
+        testWidgets('then the victim stays upright', (tester) async {
+          await submitAndRevealVerdicts(tester);
+          await tester.pump(victimFallDuration);
+
+          expect(victimTurns(tester), 0);
+        });
+
         testWidgets('when the player keeps trying, then the markers are gone '
             'and the placements stay', (tester) async {
           await submitAndRevealVerdicts(tester);

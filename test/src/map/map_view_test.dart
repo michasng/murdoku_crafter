@@ -67,6 +67,24 @@ void main() {
       expect(find.text('Schlafzimmer 2'), findsOneWidget);
     });
 
+    testWidgets('given no texture images, then each area patch is filled '
+        'with a plain color', (tester) async {
+      await showMap(tester, size: const Size(500, 300));
+
+      final context = tester.element(find.byType(MapView));
+      final fillColor = Theme.of(context).colorScheme.surfaceContainerHighest;
+      expect(
+        find.descendant(
+          of: find.byType(MapView),
+          matching: find.byType(CustomPaint),
+        ),
+        paints
+          ..path(color: fillColor)
+          ..path(color: fillColor)
+          ..path(color: fillColor),
+      );
+    });
+
     testWidgets('given a wide space, then cells stay square', (tester) async {
       await showMap(tester, size: const Size(500, 300));
 
@@ -309,6 +327,17 @@ void main() {
         await tester.tapAt(centerOf(tester, _secondRowThirdColumn));
 
         expect(pointedCells, [_secondRowThirdColumn]);
+      });
+
+      testWidgets('when a cell is tapped twice, then it is reported twice', (
+        tester,
+      ) async {
+        await showPointableMap(tester);
+
+        await tester.tapAt(centerOf(tester, _firstCell));
+        await tester.tapAt(centerOf(tester, _firstCell));
+
+        expect(pointedCells, [_firstCell, _firstCell]);
       });
 
       for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
