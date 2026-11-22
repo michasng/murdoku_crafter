@@ -9,6 +9,7 @@ import '../internal/cell_pointer_listener.dart';
 import '../internal/character_token.dart';
 import '../internal/map_painter.dart';
 import 'area_texture_scope.dart';
+import 'decorate_placed_character.dart';
 import 'object_picture.dart';
 
 const _numberFontSizeCellFraction = 0.4;
@@ -27,7 +28,8 @@ class MapView extends StatelessWidget {
   /// Creates a view of [puzzle]'s map showing [placements],
   /// [candidateMarks], [blockedCells] and [exclusionMarks] that reports
   /// cells tapped or dragged over to [onCellPointed], and cells tapped or
-  /// held to [onCellTapped] and [onCellHeld], if given.
+  /// held to [onCellTapped] and [onCellHeld], if given; placed characters
+  /// are wrapped by [decoratePlacedCharacter], if given.
   const MapView({
     super.key,
     required this.puzzle,
@@ -38,6 +40,7 @@ class MapView extends StatelessWidget {
     this.onCellPointed,
     this.onCellTapped,
     this.onCellHeld,
+    this.decoratePlacedCharacter,
   });
 
   /// The puzzle whose map is drawn.
@@ -65,6 +68,10 @@ class MapView extends StatelessWidget {
   /// Called with each cell long pressed or clicked secondarily; `null` to
   /// ignore holds.
   final ValueChanged<CellPosition>? onCellHeld;
+
+  /// Wraps each placed character's token; `null` to show tokens as they
+  /// are.
+  final DecoratePlacedCharacter? decoratePlacedCharacter;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -193,9 +200,13 @@ class MapView extends StatelessWidget {
                 _buildCellPositioned(
                   position,
                   cellSize,
-                  CharacterToken(
-                    character: character,
-                    cellSizePixels: cellSize,
+                  _decorate(
+                    character,
+                    cellSize,
+                    CharacterToken(
+                      character: character,
+                      cellSizePixels: cellSize,
+                    ),
                   ),
                 ),
               if (onCellPointed case final onCellPointed?)
@@ -231,6 +242,9 @@ class MapView extends StatelessWidget {
       );
     },
   );
+
+  Widget _decorate(Character character, double cellSize, Widget token) =>
+      decoratePlacedCharacter?.call(character, cellSize, token) ?? token;
 
   Widget _buildCellPositioned(
     CellPosition position,

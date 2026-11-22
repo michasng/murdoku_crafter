@@ -143,6 +143,39 @@ void main() {
       });
     });
 
+    testWidgets('given placed characters are decorated, then each is shown '
+        'with its decoration', (tester) async {
+      const anton = Character(
+        id: 0,
+        name: 'Anton',
+        avatar: .standard,
+        isVictim: false,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: SizedBox(
+            width: 500,
+            height: 300,
+            child: MapView(
+              puzzle: _puzzle,
+              placements: {_firstCell: anton},
+              decoratePlacedCharacter: (character, cellSizePixels, token) =>
+                  KeyedSubtree(key: ValueKey(character.name), child: token),
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('Anton')),
+          matching: find.byType(AvatarPicture),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('given candidate marks, then their initials are shown', (
       tester,
     ) async {
