@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import '../map/index.dart';
 import 'character_list_tile.dart';
+import 'clue_dialog.dart';
 import 'create_area_definition_dialog.dart';
+import 'edited_clue.dart';
 import 'new_area_definition_settings.dart';
 import 'puzzle_editor_controller.dart';
 import 'tool/index.dart';
@@ -12,7 +14,7 @@ const _swatchSizePixels = 32.0;
 
 /// Lists the editor's tools: one per area definition, object type and
 /// character plus the eraser; creates and deletes area definitions, re-rolls
-/// names and toggles exclusion marks.
+/// names, edits clues and toggles exclusion marks.
 class EditorToolPanel extends StatelessWidget {
   /// Creates the panel for [controller].
   const EditorToolPanel({super.key, required this.controller});
@@ -30,6 +32,21 @@ class EditorToolPanel extends StatelessWidget {
       name: settings.name,
       texture: settings.texture,
     );
+  }
+
+  Future<void> _editClue(BuildContext context, Character character) async {
+    final puzzle = controller.puzzle;
+    final editedClue = await showDialog<EditedClue>(
+      context: context,
+      builder: (context) => ClueDialog(
+        character: character,
+        characters: puzzle.characters,
+        columnCount: puzzle.columnCount,
+        rowCount: puzzle.rowCount,
+      ),
+    );
+    if (editedClue == null) return;
+    controller.changeClue(character.id, editedClue.clue);
   }
 
   @override
@@ -76,10 +93,12 @@ class EditorToolPanel extends StatelessWidget {
           CharacterListTile(
             key: ValueKey(CharacterTool(character.id)),
             character: character,
+            characters: controller.puzzle.characters,
             isSelected: controller.selectedTool == CharacterTool(character.id),
             onSelected: () =>
                 controller.selectTool(CharacterTool(character.id)),
             onNameRerolled: () => controller.rerollCharacterName(character.id),
+            onClueTapped: () => _editClue(context, character),
           ),
         SwitchListTile(
           secondary: const Icon(Icons.close),

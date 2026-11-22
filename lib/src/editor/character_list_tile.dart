@@ -6,19 +6,24 @@ import '../map/index.dart';
 const _avatarSizePixels = 40.0;
 
 /// A character of the cast with avatar, name and clue; offers re-rolling the
-/// name.
+/// name and, for suspects, editing the clue.
 class CharacterListTile extends StatelessWidget {
   /// Creates the tile of [character], highlighted when [isSelected].
   const CharacterListTile({
     super.key,
     required this.character,
+    required this.characters,
     required this.isSelected,
     required this.onSelected,
     required this.onNameRerolled,
+    required this.onClueTapped,
   });
 
   /// The character shown.
   final Character character;
+
+  /// The whole cast, naming characters referenced by the clue.
+  final List<Character> characters;
 
   /// Whether the character is the selected tool.
   final bool isSelected;
@@ -29,6 +34,29 @@ class CharacterListTile extends StatelessWidget {
   /// Called when another name is requested.
   final VoidCallback onNameRerolled;
 
+  /// Called when a suspect's clue is tapped.
+  final VoidCallback onClueTapped;
+
+  Widget _buildClue() {
+    if (character.isVictim) return const Text('Allein mit dem Mörder');
+    final clue = character.clue;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton(
+        style: TextButton.styleFrom(
+          padding: EdgeInsets.zero,
+          alignment: AlignmentDirectional.centerStart,
+        ),
+        onPressed: onClueTapped,
+        child: Text(
+          clue == null
+              ? 'Hinweis hinzufügen'
+              : formatClue(clue, characters: characters),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListTile(
     leading: AvatarPicture(
@@ -36,7 +64,7 @@ class CharacterListTile extends StatelessWidget {
       sizePixels: _avatarSizePixels,
     ),
     title: Text(character.name),
-    subtitle: Text(character.isVictim ? 'Allein mit dem Mörder' : ''),
+    subtitle: _buildClue(),
     selected: isSelected,
     onTap: onSelected,
     trailing: IconButton(

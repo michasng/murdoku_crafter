@@ -144,6 +144,37 @@ void main() {
       expect(find.text('Allein mit dem Mörder'), findsOneWidget);
     });
 
+    testWidgets('when a suspect\'s clue is written, then it is shown', (
+      tester,
+    ) async {
+      await showEditor(tester);
+
+      await tester.tap(find.text('Hinweis hinzufügen').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(InputDecorator, 'Hinweis'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Spalte').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(InputDecorator, 'Nummer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('2').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('In Spalte 2'), findsOneWidget);
+      expect(controller.puzzle.characters.first.clue, isNotNull);
+    });
+
+    testWidgets('then the victim\'s clue cannot be edited', (tester) async {
+      await showEditor(tester);
+
+      await tester.tap(find.text('Allein mit dem Mörder'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ClueDialog), findsNothing);
+    });
+
     testWidgets('when a name is re-rolled, then the new name is shown', (
       tester,
     ) async {
