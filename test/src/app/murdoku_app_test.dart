@@ -6,6 +6,7 @@ import 'package:murdoku_maker/src/editor/index.dart';
 import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/menu/index.dart';
 import 'package:murdoku_maker/src/persistence/index.dart';
+import 'package:murdoku_maker/src/play/index.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -43,6 +44,7 @@ void main() {
           solver: PuzzleSolverStub().solve,
           puzzle: puzzle,
         ),
+        createPlayController: (puzzle) => PlaySessionController(puzzle: puzzle),
       );
     }
 

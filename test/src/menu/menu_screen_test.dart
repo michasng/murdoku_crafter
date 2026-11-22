@@ -44,6 +44,8 @@ void main() {
               solver: PuzzleSolverStub().solve,
               puzzle: puzzle,
             ),
+            createPlayController: (puzzle) =>
+                PlaySessionController(puzzle: puzzle),
           ),
         ),
       );

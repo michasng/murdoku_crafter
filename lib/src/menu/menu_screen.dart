@@ -17,11 +17,13 @@ const _previewSizePixels = 72.0;
 /// them.
 class MenuScreen extends StatefulWidget {
   /// Creates the menu backed by [controller] that edits puzzles with
-  /// controllers from [createEditorController].
+  /// controllers from [createEditorController] and plays them with
+  /// controllers from [createPlayController].
   const MenuScreen({
     super.key,
     required this.controller,
     required this.createEditorController,
+    required this.createPlayController,
   });
 
   /// Lists and manages puzzles.
@@ -29,6 +31,9 @@ class MenuScreen extends StatefulWidget {
 
   /// Creates the controller for editing a puzzle.
   final PuzzleEditorController Function(Puzzle puzzle) createEditorController;
+
+  /// Creates the controller for playing a puzzle.
+  final PlaySessionController Function(Puzzle puzzle) createPlayController;
 
   @override
   State<MenuScreen> createState() => _MenuScreenState();
@@ -88,7 +93,7 @@ class _MenuScreenState extends State<MenuScreen> {
   }
 
   Future<void> _playPuzzle(Puzzle puzzle) async {
-    final playController = PlaySessionController(puzzle: puzzle);
+    final playController = widget.createPlayController(puzzle);
     final playRoute = MaterialPageRoute<void>(
       builder: (context) => PlayScreen(controller: playController),
     );
