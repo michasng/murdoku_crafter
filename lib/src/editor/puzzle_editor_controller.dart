@@ -137,15 +137,10 @@ final class PuzzleEditorController extends ChangeNotifier {
     AloneClue() => null,
   };
 
-  bool _differsFromDraft(Solution solution) {
-    final draftPositionsByCharacterId = {
-      for (final MapEntry(key: position, value: character)
-          in draftPlacements.entries)
-        character.id: position,
-    };
-    if (draftPositionsByCharacterId.isEmpty) return false;
-    return Solution(draftPositionsByCharacterId) != solution;
-  }
+  bool _differsFromDraft(Solution solution) => draftPlacements.entries.any(
+    (placement) =>
+        solution.positionsByCharacterId[placement.value.id] != placement.key,
+  );
 
   /// Stores the puzzle with all edits in the repository.
   Future<void> savePuzzle() => repository.savePuzzle(_puzzle);

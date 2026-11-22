@@ -573,6 +573,20 @@ void main() {
           },
         );
 
+        test('and a partial draft on its cells, then it does not differ from '
+            'the draft', () async {
+          solver.result = resultWith([
+            Solution({0: draftPosition, 1: otherPosition}),
+          ]);
+          controller
+            ..selectTool(const CharacterTool(0))
+            ..applySelectedToolAt(draftPosition);
+
+          await controller.verifyPuzzle();
+
+          expect(controller.verificationReport?.differsFromDraft, isFalse);
+        });
+
         test('and another draft, then it differs from the draft', () async {
           controller
             ..selectTool(const CharacterTool(0))
