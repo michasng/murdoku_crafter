@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../map/index.dart';
 import 'play_session_controller.dart';
 import 'play_tool_panel.dart';
+import 'submission_board.dart';
 
 const _wideLayoutMinimumWidthPixels = 600.0;
 const _sidePanelWidthPixels = 320.0;
-const _mapPaddingPixels = 16.0;
+const _submitButtonPaddingPixels = 8.0;
 const _sheetInitialSizeFraction = 0.35;
 const _sheetMinimumSizeFraction = 0.12;
 const _sheetMaximumSizeFraction = 0.85;
@@ -17,7 +17,8 @@ const _sheetElevation = 4.0;
 const _sheetCornerRadiusPixels = 16.0;
 
 /// Plays a puzzle: characters with their clues beside the map in wide
-/// windows, or in a draggable bottom sheet below the breakpoint.
+/// windows, or in a draggable bottom sheet below the breakpoint; the map
+/// can be submitted once every character is placed.
 class PlayScreen extends StatelessWidget {
   /// Creates the screen backed by [controller].
   const PlayScreen({super.key, required this.controller});
@@ -25,20 +26,9 @@ class PlayScreen extends StatelessWidget {
   /// Holds the game's progress and the selected tool.
   final PlaySessionController controller;
 
-  Widget _buildMap() => Padding(
-    padding: const EdgeInsets.all(_mapPaddingPixels),
-    child: ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) => MapView(
-        puzzle: controller.puzzle,
-        placements: controller.placements,
-        candidateMarks: controller.candidateMarks,
-        blockedCells: controller.blockedCells,
-        exclusionMarks: controller.exclusionMarks,
-        onCellTapped: controller.tapCell,
-        onCellHeld: controller.holdCell,
-      ),
-    ),
+  Widget _buildMap(BuildContext context) => SubmissionBoard(
+    controller: controller,
+    onLeave: () => Navigator.of(context).pop(),
   );
 
   Widget _buildBottomSheet() => DraggableScrollableSheet(
@@ -76,7 +66,21 @@ class PlayScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(controller.puzzle.name)),
+    appBar: AppBar(
+      title: Text(controller.puzzle.name),
+      actions: [
+        Padding(
+          padding: const EdgeInsets.only(right: _submitButtonPaddingPixels),
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) => FilledButton(
+              onPressed: controller.canSubmit ? controller.submit : null,
+              child: const Text('Abgeben'),
+            ),
+          ),
+        ),
+      ],
+    ),
     body: LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth >= _wideLayoutMinimumWidthPixels) {
@@ -87,7 +91,7 @@ class PlayScreen extends StatelessWidget {
                 width: _sidePanelWidthPixels,
                 child: PlayToolPanel(controller: controller),
               ),
-              Expanded(child: _buildMap()),
+              Expanded(child: _buildMap(context)),
             ],
           );
         }
@@ -98,7 +102,7 @@ class PlayScreen extends StatelessWidget {
               top: 0,
               right: 0,
               height: constraints.maxHeight * (1 - _sheetInitialSizeFraction),
-              child: _buildMap(),
+              child: _buildMap(context),
             ),
             _buildBottomSheet(),
           ],

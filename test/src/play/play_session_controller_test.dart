@@ -3,6 +3,7 @@ import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/play/index.dart';
 
 import '../solver/build_test_puzzle.dart';
+import 'solved_test_puzzle.dart';
 
 const _topLeft = CellPosition(column: 0, row: 0);
 const _topRight = CellPosition(column: 3, row: 0);
@@ -17,25 +18,6 @@ final _puzzle = buildTestPuzzle(
   objects: {_table: ObjectType.table},
   characters: [anton(), bianka(), otto],
 );
-
-const _antonSolvedCell = CellPosition(column: 1, row: 1);
-const _biankaSolvedCell = CellPosition(column: 2, row: 2);
-const _ottoSolvedCell = CellPosition(column: 0, row: 0);
-
-/// A valid 3 by 3 puzzle whose solution puts Otto and Anton alone in the
-/// top left area.
-final _solvedPuzzle =
-    buildTestPuzzle(
-      areaRows: ['aab', 'aab', 'ccc'],
-      characters: [anton(), bianka(), otto],
-    ).copyWith(
-      status: PuzzleStatus.valid,
-      solution: () => const Solution({
-        antonId: _antonSolvedCell,
-        biankaId: _biankaSolvedCell,
-        ottoId: _ottoSolvedCell,
-      }),
-    );
 
 void main() {
   group('PlaySessionController', () {
@@ -269,7 +251,7 @@ void main() {
 
     group('given a valid puzzle', () {
       setUp(() {
-        controller = PlaySessionController(puzzle: _solvedPuzzle);
+        controller = PlaySessionController(puzzle: solvedTestPuzzle);
         notificationCount = 0;
         controller.addListener(() => notificationCount++);
       });
@@ -280,7 +262,7 @@ void main() {
       }) {
         placeAt(antonId, antonCell);
         placeAt(biankaId, biankaCell);
-        placeAt(ottoId, _ottoSolvedCell);
+        placeAt(ottoId, ottoSolvedCell);
       }
 
       test('then it cannot be submitted', () {
@@ -289,8 +271,8 @@ void main() {
 
       test('given not every character is placed, then it cannot be '
           'submitted', () {
-        placeAt(antonId, _antonSolvedCell);
-        placeAt(ottoId, _ottoSolvedCell);
+        placeAt(antonId, antonSolvedCell);
+        placeAt(ottoId, ottoSolvedCell);
 
         expect(controller.canSubmit, isFalse);
       });
@@ -298,8 +280,8 @@ void main() {
       group('given every character is placed correctly', () {
         setUp(
           () => placeAll(
-            antonCell: _antonSolvedCell,
-            biankaCell: _biankaSolvedCell,
+            antonCell: antonSolvedCell,
+            biankaCell: biankaSolvedCell,
           ),
         );
 
@@ -332,7 +314,7 @@ void main() {
 
       group('given a wrong submission', () {
         setUp(() {
-          placeAll(antonCell: _biankaSolvedCell, biankaCell: _antonSolvedCell);
+          placeAll(antonCell: biankaSolvedCell, biankaCell: antonSolvedCell);
           controller.submit();
         });
 
@@ -355,7 +337,7 @@ void main() {
         test('then the map cannot be changed', () {
           controller
             ..selectTool(const PlayEraserTool())
-            ..tapCell(_ottoSolvedCell);
+            ..tapCell(ottoSolvedCell);
           placeAt(antonId, const CellPosition(column: 2, row: 0));
 
           expect(controller.placements, hasLength(3));
@@ -369,9 +351,9 @@ void main() {
 
           expect(controller.submissionResult, isNull);
           expect(controller.placements, {
-            _biankaSolvedCell: anton(),
-            _antonSolvedCell: bianka(),
-            _ottoSolvedCell: otto,
+            biankaSolvedCell: anton(),
+            antonSolvedCell: bianka(),
+            ottoSolvedCell: otto,
           });
           expect(notificationCount, 1);
         });
