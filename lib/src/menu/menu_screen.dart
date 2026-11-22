@@ -4,6 +4,7 @@ import '../domain/index.dart';
 import '../editor/index.dart';
 import '../map/index.dart';
 import '../play/index.dart';
+import '../visualization/index.dart';
 import 'confirm_delete_dialog.dart';
 import 'create_puzzle_dialog.dart';
 import 'new_puzzle_settings.dart';
@@ -17,12 +18,14 @@ const _previewSizePixels = 72.0;
 /// them.
 class MenuScreen extends StatefulWidget {
   /// Creates the menu backed by [controller] that edits puzzles with
-  /// controllers from [createEditorController] and plays them with
+  /// controllers from [createEditorController], replays the solver's steps
+  /// with controllers from [createReplayController] and plays puzzles with
   /// controllers from [createPlayController].
   const MenuScreen({
     super.key,
     required this.controller,
     required this.createEditorController,
+    required this.createReplayController,
     required this.createPlayController,
   });
 
@@ -31,6 +34,9 @@ class MenuScreen extends StatefulWidget {
 
   /// Creates the controller for editing a puzzle.
   final PuzzleEditorController Function(Puzzle puzzle) createEditorController;
+
+  /// Creates the controller for replaying the solver's steps.
+  final CreateSolverReplayController createReplayController;
 
   /// Creates the controller for playing a puzzle.
   final PlaySessionController Function(Puzzle puzzle) createPlayController;
@@ -84,7 +90,10 @@ class _MenuScreenState extends State<MenuScreen> {
   Future<void> _editPuzzle(Puzzle puzzle) async {
     final editorController = widget.createEditorController(puzzle);
     final editorRoute = MaterialPageRoute<void>(
-      builder: (context) => PuzzleEditorScreen(controller: editorController),
+      builder: (context) => PuzzleEditorScreen(
+        controller: editorController,
+        createReplayController: widget.createReplayController,
+      ),
     );
     await Navigator.of(context).push(editorRoute);
     await widget.controller.loadPuzzles();

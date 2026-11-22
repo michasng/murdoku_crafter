@@ -1,57 +1,32 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/index.dart';
 import '../map/index.dart';
 import '../solver/index.dart';
 import 'replay_speed.dart';
 import 'solver_replay_controller.dart';
-import 'wait.dart';
 
 const _paddingPixels = 16.0;
 
 /// Replays a solver result's steps on a puzzle's map automatically, with the
 /// replay speed as the only control.
 class SolverReplayScreen extends StatefulWidget {
-  /// Creates the replay of [result]'s steps on [puzzle] that shows each step
-  /// for as long as [wait] takes.
-  const SolverReplayScreen({
-    super.key,
-    required this.puzzle,
-    required this.result,
-    this.wait = Future<void>.delayed,
-  });
+  /// Creates the replay driven by [controller], which it starts.
+  const SolverReplayScreen({super.key, required this.controller});
 
-  /// The solved puzzle.
-  final Puzzle puzzle;
-
-  /// What the solver found, including the steps replayed.
-  final SolverResult result;
-
-  /// Waits between two steps.
-  final Wait wait;
+  /// Replays the solver's steps.
+  final SolverReplayController controller;
 
   @override
   State<SolverReplayScreen> createState() => _SolverReplayScreenState();
 }
 
 class _SolverReplayScreenState extends State<SolverReplayScreen> {
-  late final SolverReplayController _controller;
+  SolverReplayController get _controller => widget.controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = SolverReplayController(
-      puzzle: widget.puzzle,
-      result: widget.result,
-      wait: widget.wait,
-    );
     _controller.play();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
   }
 
   Widget _buildSpeedSelector() => SegmentedButton<ReplaySpeed>(
@@ -80,7 +55,7 @@ class _SolverReplayScreenState extends State<SolverReplayScreen> {
         ],
         if (_controller.isFinished)
           Text(
-            'Ergebnis: ${formatSolverStatus(widget.result.status)}',
+            'Ergebnis: ${formatSolverStatus(_controller.result.status)}',
             style: textTheme.titleMedium,
           ),
       ],
@@ -102,7 +77,7 @@ class _SolverReplayScreenState extends State<SolverReplayScreen> {
             _buildStepText(context),
             Expanded(
               child: MapView(
-                puzzle: widget.puzzle,
+                puzzle: _controller.puzzle,
                 placements: _controller.placements,
                 exclusionMarks: _controller.exclusionMarks,
               ),

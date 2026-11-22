@@ -6,12 +6,14 @@ import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/menu/index.dart';
 import 'package:murdoku_maker/src/persistence/index.dart';
 import 'package:murdoku_maker/src/play/index.dart';
+import 'package:murdoku_maker/src/visualization/index.dart';
 
 import '../create_test_puzzle.dart';
 import '../file_exchange/file_exchange_fake.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../random_stub.dart';
 import '../solver/puzzle_solver_stub.dart';
+import '../visualization/wait_fake.dart';
 
 void main() {
   group('MenuScreen', () {
@@ -43,6 +45,11 @@ void main() {
               nameGenerator: CharacterNameGenerator(RandomStub(0)),
               solver: PuzzleSolverStub().solve,
               puzzle: puzzle,
+            ),
+            createReplayController: (puzzle, result) => SolverReplayController(
+              puzzle: puzzle,
+              result: result,
+              wait: WaitFake().wait,
             ),
             createPlayController: (puzzle) =>
                 PlaySessionController(puzzle: puzzle),

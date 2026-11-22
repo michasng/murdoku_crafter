@@ -13,11 +13,13 @@ const _spacingPixels = 12.0;
 /// Shows whether a puzzle has exactly one, several or no solution, with the
 /// solutions found; opens the replay of the solver's steps.
 class VerificationResultDialog extends StatelessWidget {
-  /// Creates the dialog showing [report] about [puzzle].
+  /// Creates the dialog showing [report] about [puzzle] that replays the
+  /// solver's steps with controllers from [createReplayController].
   const VerificationResultDialog({
     super.key,
     required this.puzzle,
     required this.report,
+    required this.createReplayController,
   });
 
   /// The verified puzzle.
@@ -25,6 +27,19 @@ class VerificationResultDialog extends StatelessWidget {
 
   /// The outcome of the verification.
   final VerificationReport report;
+
+  /// Creates the controller for replaying the solver's steps.
+  final CreateSolverReplayController createReplayController;
+
+  Future<void> _replaySolverSteps(BuildContext context) async {
+    final replayController = createReplayController(puzzle, report.result);
+    final replayRoute = MaterialPageRoute<void>(
+      builder: (context) => SolverReplayScreen(controller: replayController),
+    );
+    await Navigator.of(context).push(replayRoute);
+    await replayRoute.completed;
+    replayController.dispose();
+  }
 
   List<Widget> _buildUniqueSolutionNotes(Solution solution) {
     final murderer = findMurderer(puzzle, solution);
@@ -81,12 +96,7 @@ class VerificationResultDialog extends StatelessWidget {
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (context) =>
-                  SolverReplayScreen(puzzle: puzzle, result: report.result),
-            ),
-          ),
+          onPressed: () => _replaySolverSteps(context),
           child: const Text('Lösungsweg'),
         ),
         TextButton(

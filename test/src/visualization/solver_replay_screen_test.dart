@@ -40,14 +40,14 @@ void main() {
     setUp(() => waitFake = WaitFake());
 
     Future<void> showReplay(WidgetTester tester) async {
+      final controller = SolverReplayController(
+        puzzle: puzzle,
+        result: result,
+        wait: waitFake.wait,
+      );
+      addTearDown(controller.dispose);
       await tester.pumpWidget(
-        MaterialApp(
-          home: SolverReplayScreen(
-            puzzle: puzzle,
-            result: result,
-            wait: waitFake.wait,
-          ),
-        ),
+        MaterialApp(home: SolverReplayScreen(controller: controller)),
       );
     }
 

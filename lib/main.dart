@@ -13,6 +13,7 @@ import 'src/menu/index.dart';
 import 'src/persistence/index.dart';
 import 'src/play/index.dart';
 import 'src/solver/index.dart';
+import 'src/visualization/index.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,6 +42,11 @@ Future<void> main() async {
           nameGenerator: CharacterNameGenerator(random),
           solver: (puzzle) => compute(solvePuzzle, puzzle),
           puzzle: puzzle,
+        ),
+        createReplayController: (puzzle, result) => SolverReplayController(
+          puzzle: puzzle,
+          result: result,
+          wait: Future<void>.delayed,
         ),
         createPlayController: (puzzle) => PlaySessionController(puzzle: puzzle),
       ),

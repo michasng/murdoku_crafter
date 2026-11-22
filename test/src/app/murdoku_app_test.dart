@@ -7,6 +7,7 @@ import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/menu/index.dart';
 import 'package:murdoku_maker/src/persistence/index.dart';
 import 'package:murdoku_maker/src/play/index.dart';
+import 'package:murdoku_maker/src/visualization/index.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -14,6 +15,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import '../file_exchange/file_exchange_fake.dart';
 import '../random_stub.dart';
 import '../solver/puzzle_solver_stub.dart';
+import '../visualization/wait_fake.dart';
 
 void main() {
   group('MurdokuApp', () {
@@ -43,6 +45,11 @@ void main() {
           nameGenerator: CharacterNameGenerator(RandomStub(0)),
           solver: PuzzleSolverStub().solve,
           puzzle: puzzle,
+        ),
+        createReplayController: (puzzle, result) => SolverReplayController(
+          puzzle: puzzle,
+          result: result,
+          wait: WaitFake().wait,
         ),
         createPlayController: (puzzle) => PlaySessionController(puzzle: puzzle),
       );

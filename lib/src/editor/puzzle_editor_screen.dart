@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../map/index.dart';
+import '../visualization/index.dart';
 import 'editor_tool_panel.dart';
 import 'puzzle_editor_controller.dart';
 import 'rename_puzzle_dialog.dart';
@@ -14,11 +15,19 @@ const _mapPaddingPixels = 16.0;
 /// Edits a puzzle: renames it, paints areas, objects and draft placements
 /// with the selected tool, verifies and saves it.
 class PuzzleEditorScreen extends StatelessWidget {
-  /// Creates the editor backed by [controller].
-  const PuzzleEditorScreen({super.key, required this.controller});
+  /// Creates the editor backed by [controller] that replays the solver's
+  /// steps with controllers from [createReplayController].
+  const PuzzleEditorScreen({
+    super.key,
+    required this.controller,
+    required this.createReplayController,
+  });
 
   /// Holds the puzzle being edited and the selected tool.
   final PuzzleEditorController controller;
+
+  /// Creates the controller for replaying the solver's steps.
+  final CreateSolverReplayController createReplayController;
 
   Future<void> _renamePuzzle(BuildContext context) async {
     final name = await showDialog<String>(
@@ -42,8 +51,11 @@ class PuzzleEditorScreen extends StatelessWidget {
     if (report == null || !context.mounted) return;
     await showDialog<void>(
       context: context,
-      builder: (context) =>
-          VerificationResultDialog(puzzle: controller.puzzle, report: report),
+      builder: (context) => VerificationResultDialog(
+        puzzle: controller.puzzle,
+        report: report,
+        createReplayController: createReplayController,
+      ),
     );
   }
 

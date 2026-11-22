@@ -10,6 +10,7 @@ import '../create_test_puzzle.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../random_stub.dart';
 import '../solver/puzzle_solver_stub.dart';
+import '../visualization/wait_fake.dart';
 
 const _topLeft = CellPosition(column: 0, row: 0);
 
@@ -36,7 +37,16 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(home: PuzzleEditorScreen(controller: controller)),
+        MaterialApp(
+          home: PuzzleEditorScreen(
+            controller: controller,
+            createReplayController: (puzzle, result) => SolverReplayController(
+              puzzle: puzzle,
+              result: result,
+              wait: WaitFake().wait,
+            ),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
     }
