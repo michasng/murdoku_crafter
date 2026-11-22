@@ -2,17 +2,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../editor/index.dart';
-import '../map/index.dart';
 import '../play/index.dart';
+import '../theme/index.dart';
 import '../visualization/index.dart';
 import 'confirm_delete_dialog.dart';
 import 'create_puzzle_dialog.dart';
 import 'new_puzzle_settings.dart';
 import 'puzzle_action.dart';
-import 'puzzle_actions_button.dart';
+import 'puzzle_card.dart';
 import 'puzzle_menu_controller.dart';
 
-const _previewSizePixels = 72.0;
+const _listPadding = EdgeInsets.only(top: 8, bottom: 96);
 
 /// Lists all stored puzzles; creates, plays, deletes, downloads and uploads
 /// them.
@@ -20,13 +20,15 @@ class MenuScreen extends StatefulWidget {
   /// Creates the menu backed by [controller] that edits puzzles with
   /// controllers from [createEditorController], replays the solver's steps
   /// with controllers from [createReplayController] and plays puzzles with
-  /// controllers from [createPlayController].
+  /// controllers from [createPlayController], and lets the user choose the
+  /// palette of [themeController].
   const MenuScreen({
     super.key,
     required this.controller,
     required this.createEditorController,
     required this.createReplayController,
     required this.createPlayController,
+    required this.themeController,
   });
 
   /// Lists and manages puzzles.
@@ -40,6 +42,9 @@ class MenuScreen extends StatefulWidget {
 
   /// Creates the controller for playing a puzzle.
   final PlaySessionController Function(Puzzle puzzle) createPlayController;
+
+  /// Holds the palette the app is colored with.
+  final ThemeController themeController;
 
   @override
   State<MenuScreen> createState() => _MenuScreenState();
@@ -129,6 +134,7 @@ class _MenuScreenState extends State<MenuScreen> {
           tooltip: 'Rätsel hochladen',
           icon: const Icon(Icons.upload),
         ),
+        PalettePickerButton(controller: widget.themeController),
       ],
     ),
     body: ListenableBuilder(
@@ -139,26 +145,13 @@ class _MenuScreenState extends State<MenuScreen> {
           return const Center(child: Text('Noch keine Rätsel'));
         }
         return ListView(
+          padding: _listPadding,
           children: [
             for (final puzzle in puzzles)
-              ListTile(
+              PuzzleCard(
                 key: ValueKey(puzzle.id),
-                leading: SizedBox.square(
-                  dimension: _previewSizePixels,
-                  child: IgnorePointer(
-                    child: ExcludeSemantics(child: MapView(puzzle: puzzle)),
-                  ),
-                ),
-                title: Text(puzzle.name),
-                subtitle: switch (puzzle.status) {
-                  PuzzleStatus.valid => null,
-                  PuzzleStatus.invalid => const Text('ungültig'),
-                  PuzzleStatus.unchecked => const Text('ungeprüft'),
-                },
-                trailing: PuzzleActionsButton(
-                  isPlayable: puzzle.status == PuzzleStatus.valid,
-                  onSelected: (action) => _runPuzzleAction(puzzle, action),
-                ),
+                puzzle: puzzle,
+                onActionSelected: (action) => _runPuzzleAction(puzzle, action),
               ),
           ],
         );

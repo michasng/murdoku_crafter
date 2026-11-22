@@ -252,7 +252,7 @@ void main() {
     testWidgets('when renamed, then the new name is shown', (tester) async {
       await showEditor(tester);
 
-      await tester.tap(find.byTooltip('Umbenennen'));
+      await tester.tap(find.text('Umbenennen'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), 'Schloss');
       await tester.tap(find.text('Übernehmen'));
@@ -264,7 +264,7 @@ void main() {
     testWidgets('when saved, then the puzzle is stored', (tester) async {
       await showEditor(tester);
 
-      await tester.tap(find.byTooltip('Speichern'));
+      await tester.tap(find.text('Speichern'));
       await tester.pumpAndSettle();
 
       expect(repository.puzzlesById['1'], controller.puzzle);
@@ -281,7 +281,7 @@ void main() {
       });
 
       Future<void> verify(WidgetTester tester) async {
-        await tester.tap(find.byTooltip('Prüfen'));
+        await tester.tap(find.text('Prüfen'));
         await tester.pumpAndSettle();
       }
 

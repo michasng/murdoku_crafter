@@ -15,6 +15,8 @@ const _dragHandleHeightPixels = 4.0;
 const _dragHandleMarginPixels = 12.0;
 const _sheetElevation = 4.0;
 const _sheetCornerRadiusPixels = 16.0;
+const _toolPanelPadding = EdgeInsets.all(8);
+const _sheetToolPanelPadding = EdgeInsets.symmetric(horizontal: 8);
 
 /// Plays a puzzle: characters with their clues beside the map in wide
 /// windows, or in a draggable bottom sheet below the breakpoint; the map
@@ -43,19 +45,22 @@ class PlayScreen extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(_sheetCornerRadiusPixels),
         ),
-        child: PlayToolPanel(
-          controller: controller,
-          scrollController: scrollController,
-          header: Center(
-            child: Container(
-              width: _dragHandleWidthPixels,
-              height: _dragHandleHeightPixels,
-              margin: const EdgeInsets.symmetric(
-                vertical: _dragHandleMarginPixels,
-              ),
-              decoration: BoxDecoration(
-                color: colorScheme.onSurfaceVariant,
-                borderRadius: BorderRadius.circular(_dragHandleHeightPixels),
+        child: Padding(
+          padding: _sheetToolPanelPadding,
+          child: PlayToolPanel(
+            controller: controller,
+            scrollController: scrollController,
+            header: Center(
+              child: Container(
+                width: _dragHandleWidthPixels,
+                height: _dragHandleHeightPixels,
+                margin: const EdgeInsets.symmetric(
+                  vertical: _dragHandleMarginPixels,
+                ),
+                decoration: BoxDecoration(
+                  color: colorScheme.onSurfaceVariant,
+                  borderRadius: BorderRadius.circular(_dragHandleHeightPixels),
+                ),
               ),
             ),
           ),
@@ -89,7 +94,12 @@ class PlayScreen extends StatelessWidget {
             children: [
               SizedBox(
                 width: _sidePanelWidthPixels,
-                child: PlayToolPanel(controller: controller),
+                child: Card(
+                  child: Padding(
+                    padding: _toolPanelPadding,
+                    child: PlayToolPanel(controller: controller),
+                  ),
+                ),
               ),
               Expanded(child: _buildMap(context)),
             ],

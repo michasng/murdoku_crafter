@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import '../internal/tile_leading.dart';
 import '../map/index.dart';
 import 'character_list_tile.dart';
 import 'clue_dialog.dart';
@@ -9,8 +10,6 @@ import 'edited_clue.dart';
 import 'new_area_definition_settings.dart';
 import 'puzzle_editor_controller.dart';
 import 'tool/index.dart';
-
-const _swatchSizePixels = 32.0;
 
 /// Lists the editor's tools: one per area definition, object type and
 /// character plus the eraser; creates and deletes area definitions, re-rolls
@@ -59,21 +58,22 @@ class EditorToolPanel extends StatelessWidget {
             key: ValueKey(AreaTool(definition.id)),
             leading: AreaTextureSwatch(
               texture: definition.texture,
-              sizePixels: _swatchSizePixels,
+              sizePixels: tileLeadingSizePixels,
             ),
             title: Text(definition.name),
             selected: controller.selectedTool == AreaTool(definition.id),
             onTap: () => controller.selectTool(AreaTool(definition.id)),
             trailing: IconButton(
               tooltip: 'Bereich löschen',
-              icon: const Icon(Icons.delete_outline),
+              color: Theme.of(context).colorScheme.error,
+              icon: const Icon(Icons.delete_outline_rounded),
               onPressed: controller.isAreaDefinitionDeletable(definition.id)
                   ? () => controller.deleteAreaDefinition(definition.id)
                   : null,
             ),
           ),
         ListTile(
-          leading: const Icon(Icons.add),
+          leading: const TileLeading(child: Icon(Icons.add)),
           title: const Text('Neuer Bereich'),
           onTap: () => _createAreaDefinition(context),
         ),
@@ -82,7 +82,7 @@ class EditorToolPanel extends StatelessWidget {
           ListTile(
             leading: ObjectPicture(
               objectType: objectType,
-              sizePixels: _swatchSizePixels,
+              sizePixels: tileLeadingSizePixels,
             ),
             title: Text(objectType.germanNoun),
             selected: controller.selectedTool == ObjectTool(objectType),
@@ -101,14 +101,14 @@ class EditorToolPanel extends StatelessWidget {
             onClueTapped: () => _editClue(context, character),
           ),
         SwitchListTile(
-          secondary: const Icon(Icons.close),
+          secondary: const TileLeading(child: Icon(Icons.close)),
           title: const Text('X-Markierungen'),
           value: controller.showsExclusionMarks,
           onChanged: (_) => controller.toggleExclusionMarks(),
         ),
         const Divider(),
         ListTile(
-          leading: const Icon(Icons.auto_fix_normal),
+          leading: const TileLeading(child: Icon(Icons.auto_fix_normal)),
           title: const Text('Radierer'),
           selected: controller.selectedTool == const EraserTool(),
           onTap: () => controller.selectTool(const EraserTool()),

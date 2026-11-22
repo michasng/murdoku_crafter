@@ -11,6 +11,10 @@ const _wideLayoutMinimumWidthPixels = 600.0;
 const _sidePanelWidthPixels = 280.0;
 const _bottomPanelHeightFraction = 0.4;
 const _mapPaddingPixels = 16.0;
+const _toolPanelPadding = EdgeInsets.all(8);
+const _actionSpacingPixels = 8.0;
+const _appBarActionBarPadding = EdgeInsets.only(right: 8);
+const _bodyActionBarPadding = EdgeInsets.fromLTRB(12, 8, 12, 0);
 
 /// Edits a puzzle: renames it, paints areas, objects and draft placements
 /// with the selected tool, verifies and saves it.
@@ -59,70 +63,99 @@ class PuzzleEditorScreen extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) => Text(controller.puzzle.name),
+  Widget _buildActionBar(BuildContext context) => Wrap(
+    spacing: _actionSpacingPixels,
+    runSpacing: _actionSpacingPixels,
+    alignment: .end,
+    children: [
+      FilledButton.tonalIcon(
+        onPressed: () => _renamePuzzle(context),
+        icon: const Icon(Icons.edit_rounded),
+        label: const Text('Umbenennen'),
       ),
-      actions: [
-        IconButton(
-          onPressed: () => _renamePuzzle(context),
-          tooltip: 'Umbenennen',
-          icon: const Icon(Icons.edit),
+      ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => FilledButton.tonalIcon(
+          onPressed: controller.isVerifying
+              ? null
+              : () => _verifyPuzzle(context),
+          icon: const Icon(Icons.fact_check_rounded),
+          label: const Text('Prüfen'),
         ),
-        ListenableBuilder(
+      ),
+      FilledButton.icon(
+        onPressed: () => _savePuzzle(context),
+        icon: const Icon(Icons.save_rounded),
+        label: const Text('Speichern'),
+      ),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final isWide =
+        MediaQuery.sizeOf(context).width >= _wideLayoutMinimumWidthPixels;
+    return Scaffold(
+      appBar: AppBar(
+        title: ListenableBuilder(
           listenable: controller,
-          builder: (context, _) => IconButton(
-            onPressed: controller.isVerifying
-                ? null
-                : () => _verifyPuzzle(context),
-            tooltip: 'Prüfen',
-            icon: const Icon(Icons.fact_check),
-          ),
+          builder: (context, _) => Text(controller.puzzle.name),
         ),
-        IconButton(
-          onPressed: () => _savePuzzle(context),
-          tooltip: 'Speichern',
-          icon: const Icon(Icons.save),
-        ),
-      ],
-    ),
-    body: LayoutBuilder(
-      builder: (context, constraints) {
-        final map = Padding(
-          padding: const EdgeInsets.all(_mapPaddingPixels),
-          child: ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) => MapView(
-              puzzle: controller.puzzle,
-              placements: controller.draftPlacements,
-              exclusionMarks: controller.exclusionMarks,
-              onCellPointed: controller.applySelectedToolAt,
+        actions: [
+          if (isWide)
+            Padding(
+              padding: _appBarActionBarPadding,
+              child: _buildActionBar(context),
             ),
-          ),
-        );
-        final toolPanel = EditorToolPanel(controller: controller);
-        if (constraints.maxWidth >= _wideLayoutMinimumWidthPixels) {
-          return Row(
-            crossAxisAlignment: .stretch,
+        ],
+      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final map = Padding(
+            padding: const EdgeInsets.all(_mapPaddingPixels),
+            child: ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) => MapView(
+                puzzle: controller.puzzle,
+                placements: controller.draftPlacements,
+                exclusionMarks: controller.exclusionMarks,
+                onCellPointed: controller.applySelectedToolAt,
+              ),
+            ),
+          );
+          final toolPanel = Card(
+            child: Padding(
+              padding: _toolPanelPadding,
+              child: EditorToolPanel(controller: controller),
+            ),
+          );
+          if (isWide) {
+            return Row(
+              crossAxisAlignment: .stretch,
+              children: [
+                SizedBox(width: _sidePanelWidthPixels, child: toolPanel),
+                Expanded(child: map),
+              ],
+            );
+          }
+          return Column(
             children: [
-              SizedBox(width: _sidePanelWidthPixels, child: toolPanel),
+              Padding(
+                padding: _bodyActionBarPadding,
+                child: SizedBox(
+                  width: .infinity,
+                  child: _buildActionBar(context),
+                ),
+              ),
               Expanded(child: map),
+              SizedBox(
+                height: constraints.maxHeight * _bottomPanelHeightFraction,
+                child: toolPanel,
+              ),
             ],
           );
-        }
-        return Column(
-          children: [
-            Expanded(child: map),
-            SizedBox(
-              height: constraints.maxHeight * _bottomPanelHeightFraction,
-              child: toolPanel,
-            ),
-          ],
-        );
-      },
-    ),
-  );
+        },
+      ),
+    );
+  }
 }

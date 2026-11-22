@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import '../internal/tile_leading.dart';
 import '../map/index.dart';
-
-const _avatarSizePixels = 40.0;
 
 /// A character of the cast with avatar, name and clue; offers re-rolling the
 /// name and, for suspects, editing the clue.
@@ -45,6 +44,9 @@ class CharacterListTile extends StatelessWidget {
       child: TextButton(
         style: TextButton.styleFrom(
           padding: EdgeInsets.zero,
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          visualDensity: VisualDensity.compact,
           alignment: AlignmentDirectional.centerStart,
         ),
         onPressed: onClueTapped,
@@ -61,7 +63,7 @@ class CharacterListTile extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     leading: AvatarPicture(
       avatar: character.avatar,
-      sizePixels: _avatarSizePixels,
+      sizePixels: tileLeadingSizePixels,
     ),
     title: Text(character.name),
     subtitle: _buildClue(),

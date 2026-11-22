@@ -6,6 +6,7 @@ import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/menu/index.dart';
 import 'package:murdoku_maker/src/persistence/index.dart';
 import 'package:murdoku_maker/src/play/index.dart';
+import 'package:murdoku_maker/src/theme/index.dart';
 import 'package:murdoku_maker/src/visualization/index.dart';
 
 import '../create_test_puzzle.dart';
@@ -13,6 +14,7 @@ import '../file_exchange/file_exchange_fake.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../random_stub.dart';
 import '../solver/puzzle_solver_stub.dart';
+import '../theme/palette_repository_fake.dart';
 import '../visualization/wait_fake.dart';
 
 void main() {
@@ -53,16 +55,17 @@ void main() {
             ),
             createPlayController: (puzzle) =>
                 PlaySessionController(puzzle: puzzle),
+            themeController: ThemeController(
+              repository: PaletteRepositoryFake(),
+            ),
           ),
         ),
       );
       await tester.pumpAndSettle();
     }
 
-    Future<void> choosePuzzleAction(WidgetTester tester, String action) async {
-      await tester.tap(find.byTooltip('Aktionen'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(action));
+    Future<void> choosePuzzleAction(WidgetTester tester, Finder action) async {
+      await tester.tap(action);
       await tester.pumpAndSettle();
     }
 
@@ -71,7 +74,7 @@ void main() {
     ) async {
       await showMenu(tester);
 
-      await choosePuzzleAction(tester, 'Löschen');
+      await choosePuzzleAction(tester, find.byTooltip('Löschen'));
       await tester.tap(find.widgetWithText(FilledButton, 'Löschen'));
       await tester.pumpAndSettle();
 
@@ -84,7 +87,7 @@ void main() {
     ) async {
       await showMenu(tester);
 
-      await choosePuzzleAction(tester, 'Löschen');
+      await choosePuzzleAction(tester, find.byTooltip('Löschen'));
       await tester.tap(find.text('Abbrechen'));
       await tester.pumpAndSettle();
 
@@ -97,7 +100,7 @@ void main() {
     ) async {
       await showMenu(tester);
 
-      await choosePuzzleAction(tester, 'Herunterladen');
+      await choosePuzzleAction(tester, find.byTooltip('Herunterladen'));
 
       expect(fileExchange.downloadedFiles.map((file) => file.fileName), [
         'Villa.json',
@@ -139,13 +142,13 @@ void main() {
     ) async {
       await showMenu(tester);
 
-      await choosePuzzleAction(tester, 'Bearbeiten');
-      await tester.tap(find.byTooltip('Umbenennen'));
+      await choosePuzzleAction(tester, find.text('Bearbeiten'));
+      await tester.tap(find.text('Umbenennen'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), 'Schloss');
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Speichern'));
+      await tester.tap(find.text('Speichern'));
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
@@ -157,11 +160,13 @@ void main() {
         'played', (tester) async {
       await showMenu(tester);
 
-      await tester.tap(find.byTooltip('Aktionen'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Bearbeiten'), findsOneWidget);
-      expect(find.text('Spielen'), findsNothing);
+      final playButton = tester.widget<ButtonStyleButton>(
+        find.ancestor(
+          of: find.text('Spielen'),
+          matching: find.bySubtype<ButtonStyleButton>(),
+        ),
+      );
+      expect(playButton.enabled, isFalse);
     });
 
     group('given a valid puzzle', () {
@@ -187,7 +192,7 @@ void main() {
         addTearDown(tester.view.reset);
         await showMenu(tester);
 
-        await choosePuzzleAction(tester, 'Spielen');
+        await choosePuzzleAction(tester, find.text('Spielen'));
         await tester.longPressAt(
           tester.getCenter(
             find.descendant(
@@ -200,7 +205,7 @@ void main() {
         expect(findPlacedAvatars(), findsOneWidget);
         await tester.pageBack();
         await tester.pumpAndSettle();
-        await choosePuzzleAction(tester, 'Spielen');
+        await choosePuzzleAction(tester, find.text('Spielen'));
 
         expect(find.byType(PlayScreen), findsOneWidget);
         expect(findPlacedAvatars(), findsNothing);

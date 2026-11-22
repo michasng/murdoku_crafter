@@ -8,6 +8,7 @@ import 'package:murdoku_maker/src/menu/index.dart';
 import 'package:murdoku_maker/src/persistence/index.dart';
 import 'package:murdoku_maker/src/play/index.dart';
 import 'package:murdoku_maker/src/solver/index.dart';
+import 'package:murdoku_maker/src/theme/index.dart';
 import 'package:murdoku_maker/src/visualization/index.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -16,6 +17,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import '../file_exchange/file_exchange_fake.dart';
 import '../random_stub.dart';
 import '../solver/puzzle_solver_stub.dart';
+import '../theme/palette_repository_fake.dart';
 import '../visualization/wait_fake.dart';
 
 void main() {
@@ -53,6 +55,7 @@ void main() {
           wait: WaitFake().wait,
         ),
         createPlayController: (puzzle) => PlaySessionController(puzzle: puzzle),
+        themeController: ThemeController(repository: PaletteRepositoryFake()),
       );
     }
 
@@ -64,10 +67,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> choosePuzzleAction(WidgetTester tester, String action) async {
-      await tester.tap(find.byTooltip('Aktionen'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(action));
+    Future<void> choosePuzzleAction(WidgetTester tester, Finder action) async {
+      await tester.tap(action);
       await tester.pumpAndSettle();
     }
 
@@ -146,14 +147,14 @@ void main() {
       await tester.pumpAndSettle();
       await createPuzzle(tester, 'Villa');
 
-      await choosePuzzleAction(tester, 'Bearbeiten');
-      await tester.tap(find.byTooltip('Prüfen'));
+      await choosePuzzleAction(tester, find.text('Bearbeiten'));
+      await tester.tap(find.text('Prüfen'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Schließen'));
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
-      await choosePuzzleAction(tester, 'Spielen');
+      await choosePuzzleAction(tester, find.text('Spielen'));
 
       expect(find.byType(PlayScreen), findsOneWidget);
       expect(find.widgetWithText(AppBar, 'Villa'), findsOneWidget);

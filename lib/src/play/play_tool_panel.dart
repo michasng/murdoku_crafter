@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import '../internal/tile_leading.dart';
 import '../map/index.dart';
 import 'play_session_controller.dart';
 import 'tool/index.dart';
-
-const _avatarSizePixels = 40.0;
 
 /// Lists the play tools: each character with avatar, name and clue, the
 /// "X" tool and the eraser.
@@ -59,7 +58,7 @@ class PlayToolPanel extends StatelessWidget {
           _buildToolTile(
             leading: AvatarPicture(
               avatar: character.avatar,
-              sizePixels: _avatarSizePixels,
+              sizePixels: tileLeadingSizePixels,
             ),
             title: character.name,
             subtitle: _describeClue(character),
@@ -67,12 +66,12 @@ class PlayToolPanel extends StatelessWidget {
           ),
         const Divider(),
         _buildToolTile(
-          leading: const Icon(Icons.close),
+          leading: const TileLeading(child: Icon(Icons.close)),
           title: 'Blockieren',
           tool: const ExclusionTool(),
         ),
         _buildToolTile(
-          leading: const Icon(Icons.auto_fix_normal),
+          leading: const TileLeading(child: Icon(Icons.auto_fix_normal)),
           title: 'Radierer',
           tool: const PlayEraserTool(),
         ),

@@ -13,6 +13,7 @@ import 'src/menu/index.dart';
 import 'src/persistence/index.dart';
 import 'src/play/index.dart';
 import 'src/solver/index.dart';
+import 'src/theme/index.dart';
 import 'src/visualization/index.dart';
 
 Future<void> main() async {
@@ -23,6 +24,12 @@ Future<void> main() async {
     preferences: SharedPreferencesAsync(),
     codec: const PuzzleJsonCodec(),
   );
+  final themeController = ThemeController(
+    repository: SharedPreferencesPaletteRepository(
+      preferences: SharedPreferencesAsync(),
+    ),
+  );
+  await themeController.loadPalette();
   runApp(
     AreaTextureScope(
       images: textureImages,
@@ -49,6 +56,7 @@ Future<void> main() async {
           wait: Future<void>.delayed,
         ),
         createPlayController: (puzzle) => PlaySessionController(puzzle: puzzle),
+        themeController: themeController,
       ),
     ),
   );
