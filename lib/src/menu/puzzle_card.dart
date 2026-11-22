@@ -15,11 +15,14 @@ const _actionBarPadding = EdgeInsets.only(right: 8, bottom: 8);
 /// valid, and its actions: beside the name in wide cards, below otherwise.
 class PuzzleCard extends StatelessWidget {
   /// Creates the card for [puzzle] that reports chosen actions to
-  /// [onActionSelected].
+  /// [onActionSelected], showing the print progress given by [isPrinting] and
+  /// [isAnyPuzzlePrinting].
   const PuzzleCard({
     super.key,
     required this.puzzle,
     required this.onActionSelected,
+    this.isPrinting = false,
+    this.isAnyPuzzlePrinting = false,
   });
 
   /// The puzzle to show.
@@ -27,6 +30,12 @@ class PuzzleCard extends StatelessWidget {
 
   /// Called with the action the user chooses.
   final ValueChanged<PuzzleAction> onActionSelected;
+
+  /// Whether this puzzle is being printed.
+  final bool isPrinting;
+
+  /// Whether any puzzle is being printed.
+  final bool isAnyPuzzlePrinting;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +64,8 @@ class PuzzleCard extends StatelessWidget {
     );
     final actionBar = PuzzleActionBar(
       isValid: puzzle.status == PuzzleStatus.valid,
+      isPrinting: isPrinting,
+      isAnyPuzzlePrinting: isAnyPuzzlePrinting,
       onSelected: onActionSelected,
     );
     return Card(

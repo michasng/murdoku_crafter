@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
@@ -138,6 +140,65 @@ void main() {
         expect(printer.printedPuzzles, [puzzle]);
       },
     );
+
+    testWidgets(
+      'given a print in progress, then its puzzle shows a spinner and all '
+      'printer buttons are disabled',
+      (tester) async {
+        await repository.savePuzzle(
+          createTestPuzzle(
+            id: '2',
+            name: 'Schloss',
+          ).copyWith(status: PuzzleStatus.valid),
+        );
+        printer.dialog = Completer<void>();
+        await showMenu(tester);
+
+        await tester.tap(find.byTooltip('Drucken').first);
+        await tester.pump();
+
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        final printButtons = tester.widgetList<IconButton>(
+          find.widgetWithIcon(IconButton, Icons.print_rounded),
+        );
+        expect(printButtons, isNotEmpty);
+        expect(
+          printButtons.map((button) => button.onPressed),
+          everyElement(isNull),
+        );
+        expect(
+          tester
+              .widget<IconButton>(
+                find.ancestor(
+                  of: find.byType(CircularProgressIndicator),
+                  matching: find.byType(IconButton),
+                ),
+              )
+              .onPressed,
+          isNull,
+        );
+
+        printer.dialog?.complete();
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets('given a failing printer, then a failure message shows', (
+      tester,
+    ) async {
+      await repository.savePuzzle(
+        createTestPuzzle(
+          id: '2',
+          name: 'Schloss',
+        ).copyWith(status: PuzzleStatus.valid),
+      );
+      printer.failure = StateError('no printer');
+      await showMenu(tester);
+
+      await choosePuzzleAction(tester, find.byTooltip('Drucken').first);
+
+      expect(find.text('Drucken fehlgeschlagen'), findsOneWidget);
+    });
 
     testWidgets('when a puzzle file is uploaded, then it is listed', (
       tester,

@@ -116,12 +116,23 @@ class _MenuScreenState extends State<MenuScreen> {
     playController.dispose();
   }
 
+  Future<void> _printPuzzle(Puzzle puzzle) async {
+    try {
+      await widget.controller.printPuzzle(puzzle);
+    } on Object {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Drucken fehlgeschlagen')));
+    }
+  }
+
   Future<void> _runPuzzleAction(Puzzle puzzle, PuzzleAction action) =>
       switch (action) {
         .play => _playPuzzle(puzzle),
         .edit => _editPuzzle(puzzle),
         .download => widget.controller.downloadPuzzle(puzzle),
-        .print => widget.controller.printPuzzle(puzzle),
+        .print => _printPuzzle(puzzle),
         .delete => _deletePuzzle(puzzle),
       };
 
@@ -152,6 +163,8 @@ class _MenuScreenState extends State<MenuScreen> {
               PuzzleCard(
                 key: ValueKey(puzzle.id),
                 puzzle: puzzle,
+                isPrinting: widget.controller.printingPuzzleId == puzzle.id,
+                isAnyPuzzlePrinting: widget.controller.printingPuzzleId != null,
                 onActionSelected: (action) => _runPuzzleAction(puzzle, action),
               ),
           ],

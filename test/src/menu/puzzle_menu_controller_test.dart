@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/menu/index.dart';
@@ -50,6 +52,53 @@ void main() {
 
       expect(() => controller.printPuzzle(puzzle), throwsArgumentError);
       expect(printer.printedPuzzles, isEmpty);
+    });
+
+    group('given a valid puzzle', () {
+      final puzzle = createTestPuzzle(
+        id: '1',
+        name: 'Villa',
+      ).copyWith(status: PuzzleStatus.valid);
+
+      test('when printing, then its ID is set until printing ends', () async {
+        printer.dialog = Completer<void>();
+        var notificationCount = 0;
+        controller.addListener(() => notificationCount++);
+
+        final printing = controller.printPuzzle(puzzle);
+
+        expect(controller.printingPuzzleId, '1');
+        expect(notificationCount, 1);
+
+        printer.dialog?.complete();
+        await printing;
+
+        expect(controller.printingPuzzleId, isNull);
+        expect(notificationCount, 2);
+      });
+
+      test('when printing fails, then the ID is cleared', () async {
+        printer.failure = StateError('no printer');
+
+        await expectLater(controller.printPuzzle(puzzle), throwsStateError);
+
+        expect(controller.printingPuzzleId, isNull);
+      });
+
+      test(
+        'when printing while another print runs, then it is refused',
+        () async {
+          printer.dialog = Completer<void>();
+          final other = puzzle.copyWith(id: '2');
+
+          final printing = controller.printPuzzle(puzzle);
+          await controller.printPuzzle(other);
+          printer.dialog?.complete();
+          await printing;
+
+          expect(printer.printedPuzzles, [puzzle]);
+        },
+      );
     });
 
     test('given stored puzzles, when loaded, then they are listed', () async {
