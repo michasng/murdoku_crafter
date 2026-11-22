@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/app/index.dart';
 import 'src/domain/index.dart';
+import 'src/file_exchange/index.dart';
 import 'src/map/index.dart';
 import 'src/menu/index.dart';
 import 'src/persistence/index.dart';
@@ -26,6 +27,9 @@ Future<void> main() async {
             nameGenerator: CharacterNameGenerator(random),
             generatePuzzleId: () => generateRandomPuzzleId(random),
           ),
+          codec: const PuzzleJsonCodec(),
+          fileExchange: const FileSelectorFileExchange(),
+          generatePuzzleId: () => generateRandomPuzzleId(random),
         ),
       ),
     ),

@@ -1,24 +1,32 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/menu/index.dart';
+import 'package:murdoku_maker/src/persistence/index.dart';
 
 import '../create_test_puzzle.dart';
+import '../file_exchange/file_exchange_fake.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../random_stub.dart';
 
 void main() {
   group('PuzzleMenuController', () {
     late PuzzleRepositoryFake repository;
+    late FileExchangeFake fileExchange;
     late PuzzleMenuController controller;
 
     setUp(() {
       repository = PuzzleRepositoryFake();
+      fileExchange = FileExchangeFake();
+      var uploadCount = 0;
       controller = PuzzleMenuController(
         repository: repository,
         puzzleFactory: PuzzleFactory(
           nameGenerator: CharacterNameGenerator(RandomStub(0)),
           generatePuzzleId: () => 'new-id',
         ),
+        codec: const PuzzleJsonCodec(),
+        fileExchange: fileExchange,
+        generatePuzzleId: () => 'uploaded-${++uploadCount}',
       );
     });
 
@@ -51,6 +59,78 @@ void main() {
       await controller.createPuzzle(name: 'Villa', columnCount: 4, rowCount: 4);
 
       expect(notificationCount, greaterThan(0));
+    });
+
+    test('when a puzzle is deleted, then it is removed from storage and the '
+        'list', () async {
+      await repository.savePuzzle(createTestPuzzle(id: '1', name: 'Villa'));
+      await repository.savePuzzle(createTestPuzzle(id: '2', name: 'Schloss'));
+      await controller.loadPuzzles();
+
+      await controller.deletePuzzle('1');
+
+      expect(await repository.getPuzzle('1'), isNull);
+      expect(controller.puzzles.map((puzzle) => puzzle.id), ['2']);
+    });
+
+    test('when a puzzle is downloaded, then its JSON is offered as a file '
+        'named after it', () async {
+      final puzzle = createTestPuzzle(id: '1', name: 'Villa');
+
+      await controller.downloadPuzzle(puzzle);
+
+      final [downloadedFile] = fileExchange.downloadedFiles;
+      expect(downloadedFile.fileName, 'Villa.json');
+      expect(const PuzzleJsonCodec().decode(downloadedFile.contents), puzzle);
+    });
+
+    group('when a puzzle file is uploaded', () {
+      test('then it is stored and listed with a fresh ID', () async {
+        fileExchange.pickedContents = const PuzzleJsonCodec().encode(
+          createTestPuzzle(id: '1', name: 'Villa'),
+        );
+
+        await controller.uploadPuzzle();
+
+        expect((await repository.getPuzzle('uploaded-1'))?.name, 'Villa');
+        expect(await repository.getPuzzle('1'), isNull);
+        expect(controller.puzzles.map((puzzle) => puzzle.id), ['uploaded-1']);
+      });
+
+      test('twice, then two puzzles with different IDs are stored', () async {
+        fileExchange.pickedContents = const PuzzleJsonCodec().encode(
+          createTestPuzzle(id: '1', name: 'Villa'),
+        );
+
+        await controller.uploadPuzzle();
+        await controller.uploadPuzzle();
+
+        expect(repository.puzzlesById.keys, ['uploaded-1', 'uploaded-2']);
+      });
+
+      test('but picking is cancelled, then nothing changes', () async {
+        await controller.uploadPuzzle();
+
+        expect(repository.puzzlesById, isEmpty);
+        expect(controller.puzzles, isEmpty);
+      });
+
+      for (final (description, contents) in [
+        ('invalid JSON', '{not json'),
+        ('JSON that is no puzzle', '{"name": "Villa"}'),
+        ('an unsupported schema version', '{"schemaVersion": 99}'),
+      ]) {
+        test('with $description, then it fails and nothing changes', () async {
+          await repository.savePuzzle(createTestPuzzle(id: '1', name: 'Villa'));
+          await controller.loadPuzzles();
+          fileExchange.pickedContents = contents;
+
+          await expectLater(controller.uploadPuzzle(), throwsFormatException);
+
+          expect(repository.puzzlesById.keys, ['1']);
+          expect(controller.puzzles.map((puzzle) => puzzle.id), ['1']);
+        });
+      }
     });
   });
 }
