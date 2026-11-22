@@ -9,6 +9,7 @@ export 'character.dart';
 export 'character_name_generator.dart';
 export 'clue/index.dart';
 export 'compute_areas.dart';
+export 'find_blocked_cells.dart';
 export 'generate_random_puzzle_id.dart';
 export 'grammatical_gender.dart';
 export 'object_type.dart';

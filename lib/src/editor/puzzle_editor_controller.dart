@@ -25,6 +25,7 @@ final class PuzzleEditorController extends ChangeNotifier {
 
   Puzzle _puzzle;
   EditorTool _selectedTool;
+  bool _showsExclusionMarks = false;
 
   /// The puzzle with all edits applied.
   Puzzle get puzzle => _puzzle;
@@ -111,21 +112,122 @@ final class PuzzleEditorController extends ChangeNotifier {
     );
   }
 
-  /// Applies the selected tool to the cell at [position].
+  /// Applies the selected tool to the cell at [position]; objects and
+  /// characters are only placed on cells of the map, and characters only
+  /// where no other character is in the same row or column.
   void applySelectedToolAt(CellPosition position) {
     final cell = _puzzle.cellAt(position);
-    final editedCell = switch (_selectedTool) {
-      AreaTool(:final areaDefinitionId) => Cell(
-        areaDefinitionId: areaDefinitionId,
-        objectType: cell.objectType,
+    final editedCells = switch (_selectedTool) {
+      AreaTool(:final areaDefinitionId) => _replaceCell(
+        position,
+        Cell(
+          areaDefinitionId: areaDefinitionId,
+          objectType: cell.objectType,
+          draftCharacterId: cell.draftCharacterId,
+        ),
+      ),
+      ObjectTool(:final objectType) => _placeObject(objectType, position),
+      CharacterTool(:final characterId) => _placeCharacter(
+        characterId,
+        position,
+      ),
+      EraserTool() => _replaceCell(position, _eraseTopLayerOf(cell)),
+    };
+    if (const ListEquality<Cell>().equals(editedCells, _puzzle.cells)) return;
+    _applyEdit(_puzzle.copyWith(cells: editedCells));
+  }
+
+  /// The characters placed as a draft solution, by their cell.
+  Map<CellPosition, Character> get draftPlacements => {
+    for (final (position, cell) in _positionedCells)
+      position: ?_characterWithId(cell.draftCharacterId),
+  };
+
+  /// Whether exclusion marks are shown on cells blocked by draft placements.
+  bool get showsExclusionMarks => _showsExclusionMarks;
+
+  /// The cells showing an exclusion mark: those blocked by draft placements
+  /// while [showsExclusionMarks] is on, otherwise none.
+  Set<CellPosition> get exclusionMarks => _showsExclusionMarks
+      ? findBlockedCells(_puzzle, draftPlacements.keys.toSet())
+      : const {};
+
+  /// Shows or hides the exclusion marks.
+  void toggleExclusionMarks() {
+    _showsExclusionMarks = !_showsExclusionMarks;
+    notifyListeners();
+  }
+
+  Iterable<(CellPosition, Cell)> get _positionedCells =>
+      _puzzle.cells.indexed.map(
+        (indexedCell) => (
+          CellPosition(
+            column: indexedCell.$1 % _puzzle.columnCount,
+            row: indexedCell.$1 ~/ _puzzle.columnCount,
+          ),
+          indexedCell.$2,
+        ),
+      );
+
+  Character? _characterWithId(int? id) =>
+      _puzzle.characters.firstWhereOrNull((character) => character.id == id);
+
+  List<Cell> _replaceCell(CellPosition position, Cell cell) => [
+    for (final (cellPosition, existingCell) in _positionedCells)
+      cellPosition == position ? cell : existingCell,
+  ];
+
+  List<Cell> _placeObject(ObjectType objectType, CellPosition position) {
+    final cell = _puzzle.cellAt(position);
+    final isRefused =
+        cell.isEmpty ||
+        (cell.draftCharacterId != null && !objectType.isOccupiable);
+    if (isRefused) return _puzzle.cells;
+    return _replaceCell(
+      position,
+      Cell(
+        areaDefinitionId: cell.areaDefinitionId,
+        objectType: objectType,
         draftCharacterId: cell.draftCharacterId,
       ),
-      EraserTool() => _eraseTopLayerOf(cell),
-    };
-    if (editedCell == cell) return;
-    final cells = [..._puzzle.cells];
-    cells[position.row * _puzzle.columnCount + position.column] = editedCell;
-    _applyEdit(_puzzle.copyWith(cells: cells));
+    );
+  }
+
+  List<Cell> _placeCharacter(int characterId, CellPosition position) {
+    final cell = _puzzle.cellAt(position);
+    final isOnUnusableCell =
+        cell.isEmpty || cell.objectType?.isOccupiable == false;
+    final sharesLineWithOtherCharacter = draftPlacements.entries.any(
+      (placement) =>
+          placement.value.id != characterId &&
+          (placement.key.row == position.row ||
+              placement.key.column == position.column),
+    );
+    if (isOnUnusableCell || sharesLineWithOtherCharacter) return _puzzle.cells;
+    return [
+      for (final (cellPosition, existingCell) in _positionedCells)
+        Cell(
+          areaDefinitionId: existingCell.areaDefinitionId,
+          objectType: existingCell.objectType,
+          draftCharacterId: _draftCharacterIdAfterPlacing(
+            characterId,
+            position,
+            cellPosition,
+            existingCell,
+          ),
+        ),
+    ];
+  }
+
+  int? _draftCharacterIdAfterPlacing(
+    int characterId,
+    CellPosition placedPosition,
+    CellPosition cellPosition,
+    Cell cell,
+  ) {
+    if (cellPosition == placedPosition) return characterId;
+    if (cell.draftCharacterId == characterId) return null;
+    return cell.draftCharacterId;
   }
 
   Cell _eraseTopLayerOf(Cell cell) {

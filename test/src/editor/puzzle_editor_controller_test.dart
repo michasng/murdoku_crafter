@@ -9,6 +9,8 @@ import '../persistence/puzzle_repository_fake.dart';
 
 const _topLeft = CellPosition(column: 0, row: 0);
 const _topRight = CellPosition(column: 3, row: 0);
+const _secondRowSecondColumn = CellPosition(column: 1, row: 1);
+const _bottomLeft = CellPosition(column: 0, row: 3);
 
 void main() {
   group('PuzzleEditorController', () {
@@ -120,6 +122,171 @@ void main() {
         controller.applySelectedToolAt(_topLeft);
 
         expect(notificationCount, 0);
+      });
+    });
+
+    group('when an object tool is selected', () {
+      setUp(() => controller.selectTool(const ObjectTool(ObjectType.plant)));
+
+      test('when a cell is tapped, then the object is placed there', () {
+        controller.applySelectedToolAt(_topLeft);
+
+        expect(
+          controller.puzzle.cellAt(_topLeft),
+          const Cell(areaDefinitionId: 0, objectType: ObjectType.plant),
+        );
+      });
+
+      test('given a furnished cell, then its object is replaced', () {
+        controller
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const ObjectTool(ObjectType.chair))
+          ..applySelectedToolAt(_topLeft);
+
+        expect(controller.puzzle.cellAt(_topLeft).objectType, ObjectType.chair);
+      });
+
+      test('given an empty cell, then nothing is placed', () {
+        controller
+          ..selectTool(const EraserTool())
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const ObjectTool(ObjectType.plant))
+          ..applySelectedToolAt(_topLeft);
+
+        expect(controller.puzzle.cellAt(_topLeft), Cell.empty);
+      });
+
+      test('given a placed character, then no plant is placed under it', () {
+        controller
+          ..selectTool(const CharacterTool(0))
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const ObjectTool(ObjectType.plant))
+          ..applySelectedToolAt(_topLeft);
+
+        expect(controller.puzzle.cellAt(_topLeft).objectType, isNull);
+      });
+
+      test('given a placed character, then a chair is placed under it', () {
+        controller
+          ..selectTool(const CharacterTool(0))
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const ObjectTool(ObjectType.chair))
+          ..applySelectedToolAt(_topLeft);
+
+        expect(
+          controller.puzzle.cellAt(_topLeft),
+          const Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.chair,
+            draftCharacterId: 0,
+          ),
+        );
+      });
+    });
+
+    group('when a character tool is selected', () {
+      setUp(() => controller.selectTool(const CharacterTool(0)));
+
+      test('when a cell is tapped, then the character is placed there', () {
+        controller.applySelectedToolAt(_topLeft);
+
+        expect(controller.puzzle.cellAt(_topLeft).draftCharacterId, 0);
+        expect(controller.draftPlacements.keys, [_topLeft]);
+        expect(controller.draftPlacements[_topLeft]?.id, 0);
+      });
+
+      test('when another cell is tapped, then the character moves there', () {
+        controller
+          ..applySelectedToolAt(_topLeft)
+          ..applySelectedToolAt(_topRight);
+
+        expect(controller.draftPlacements.keys, [_topRight]);
+      });
+
+      test('given an empty cell, then nothing is placed', () {
+        controller
+          ..selectTool(const EraserTool())
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const CharacterTool(0))
+          ..applySelectedToolAt(_topLeft);
+
+        expect(controller.draftPlacements, isEmpty);
+      });
+
+      test('given a plant, then nothing is placed', () {
+        controller
+          ..selectTool(const ObjectTool(ObjectType.plant))
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const CharacterTool(0))
+          ..applySelectedToolAt(_topLeft);
+
+        expect(controller.draftPlacements, isEmpty);
+      });
+
+      group('given another character is placed', () {
+        setUp(() {
+          controller
+            ..applySelectedToolAt(_topLeft)
+            ..selectTool(const CharacterTool(1));
+        });
+
+        for (final (scenario, position) in [
+          ('on its cell', _topLeft),
+          ('in its row', _topRight),
+          ('in its column', _bottomLeft),
+        ]) {
+          test('when tapped $scenario, then nothing is placed', () {
+            controller.applySelectedToolAt(position);
+
+            expect(controller.draftPlacements.keys, [_topLeft]);
+          });
+        }
+
+        test('when tapped elsewhere, then both are placed', () {
+          controller.applySelectedToolAt(_secondRowSecondColumn);
+
+          expect(controller.draftPlacements.keys, {
+            _topLeft,
+            _secondRowSecondColumn,
+          });
+        });
+      });
+    });
+
+    group('given placed characters', () {
+      setUp(() {
+        controller
+          ..selectTool(const CharacterTool(0))
+          ..applySelectedToolAt(_topLeft);
+      });
+
+      test('then no exclusion marks are shown', () {
+        expect(controller.exclusionMarks, isEmpty);
+      });
+
+      test(
+        'when exclusion marks are toggled on, then blocked cells are marked',
+        () {
+          controller.toggleExclusionMarks();
+
+          expect(controller.showsExclusionMarks, isTrue);
+          expect(controller.exclusionMarks, {
+            const CellPosition(column: 1, row: 0),
+            const CellPosition(column: 2, row: 0),
+            _topRight,
+            const CellPosition(column: 0, row: 1),
+            const CellPosition(column: 0, row: 2),
+            _bottomLeft,
+          });
+        },
+      );
+
+      test('when exclusion marks are toggled twice, then none are shown', () {
+        controller
+          ..toggleExclusionMarks()
+          ..toggleExclusionMarks();
+
+        expect(controller.exclusionMarks, isEmpty);
       });
     });
 
