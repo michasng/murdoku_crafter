@@ -16,6 +16,10 @@ class PuzzleActionsButton extends StatelessWidget {
     onSelected: onSelected,
     itemBuilder: (context) => const [
       PopupMenuItem(
+        value: PuzzleAction.edit,
+        child: ListTile(leading: Icon(Icons.edit), title: Text('Bearbeiten')),
+      ),
+      PopupMenuItem(
         value: PuzzleAction.download,
         child: ListTile(
           leading: Icon(Icons.download),

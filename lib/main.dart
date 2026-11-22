@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/app/index.dart';
 import 'src/domain/index.dart';
+import 'src/editor/index.dart';
 import 'src/file_exchange/index.dart';
 import 'src/map/index.dart';
 import 'src/menu/index.dart';
@@ -14,15 +15,16 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final random = Random();
   final textureImages = await loadAreaTextureImages();
+  final repository = SharedPreferencesPuzzleRepository(
+    preferences: SharedPreferencesAsync(),
+    codec: const PuzzleJsonCodec(),
+  );
   runApp(
     AreaTextureScope(
       images: textureImages,
       child: MurdokuApp(
         menuController: PuzzleMenuController(
-          repository: SharedPreferencesPuzzleRepository(
-            preferences: SharedPreferencesAsync(),
-            codec: const PuzzleJsonCodec(),
-          ),
+          repository: repository,
           puzzleFactory: PuzzleFactory(
             nameGenerator: CharacterNameGenerator(random),
             generatePuzzleId: () => generateRandomPuzzleId(random),
@@ -31,6 +33,8 @@ Future<void> main() async {
           fileExchange: const FileSelectorFileExchange(),
           generatePuzzleId: () => generateRandomPuzzleId(random),
         ),
+        createEditorController: (puzzle) =>
+            PuzzleEditorController(repository: repository, puzzle: puzzle),
       ),
     ),
   );

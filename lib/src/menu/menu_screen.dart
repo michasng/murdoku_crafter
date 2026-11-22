@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import '../editor/index.dart';
 import '../map/index.dart';
 import 'confirm_delete_dialog.dart';
 import 'create_puzzle_dialog.dart';
@@ -13,11 +14,19 @@ const _previewSizePixels = 72.0;
 
 /// Lists all stored puzzles; creates, deletes, downloads and uploads them.
 class MenuScreen extends StatefulWidget {
-  /// Creates the menu backed by [controller].
-  const MenuScreen({super.key, required this.controller});
+  /// Creates the menu backed by [controller] that edits puzzles with
+  /// controllers from [createEditorController].
+  const MenuScreen({
+    super.key,
+    required this.controller,
+    required this.createEditorController,
+  });
 
   /// Lists and manages puzzles.
   final PuzzleMenuController controller;
+
+  /// Creates the controller for editing a puzzle.
+  final PuzzleEditorController Function(Puzzle puzzle) createEditorController;
 
   @override
   State<MenuScreen> createState() => _MenuScreenState();
@@ -65,8 +74,20 @@ class _MenuScreenState extends State<MenuScreen> {
     await widget.controller.deletePuzzle(puzzle.id);
   }
 
+  Future<void> _editPuzzle(Puzzle puzzle) async {
+    final editorController = widget.createEditorController(puzzle);
+    final editorRoute = MaterialPageRoute<void>(
+      builder: (context) => PuzzleEditorScreen(controller: editorController),
+    );
+    await Navigator.of(context).push(editorRoute);
+    await widget.controller.loadPuzzles();
+    await editorRoute.completed;
+    editorController.dispose();
+  }
+
   Future<void> _runPuzzleAction(Puzzle puzzle, PuzzleAction action) =>
       switch (action) {
+        .edit => _editPuzzle(puzzle),
         .download => widget.controller.downloadPuzzle(puzzle),
         .delete => _deletePuzzle(puzzle),
       };

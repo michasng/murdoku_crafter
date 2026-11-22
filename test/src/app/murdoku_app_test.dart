@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/app/index.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
+import 'package:murdoku_maker/src/editor/index.dart';
 import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/menu/index.dart';
 import 'package:murdoku_maker/src/persistence/index.dart';
@@ -19,21 +20,26 @@ void main() {
           InMemorySharedPreferencesAsync.empty();
     });
 
-    MurdokuApp startApp() => MurdokuApp(
-      menuController: PuzzleMenuController(
-        repository: SharedPreferencesPuzzleRepository(
-          preferences: SharedPreferencesAsync(),
-          codec: const PuzzleJsonCodec(),
-        ),
-        puzzleFactory: PuzzleFactory(
-          nameGenerator: CharacterNameGenerator(RandomStub(0)),
-          generatePuzzleId: () => 'new-id',
-        ),
+    MurdokuApp startApp() {
+      final repository = SharedPreferencesPuzzleRepository(
+        preferences: SharedPreferencesAsync(),
         codec: const PuzzleJsonCodec(),
-        fileExchange: FileExchangeFake(),
-        generatePuzzleId: () => 'uploaded-id',
-      ),
-    );
+      );
+      return MurdokuApp(
+        menuController: PuzzleMenuController(
+          repository: repository,
+          puzzleFactory: PuzzleFactory(
+            nameGenerator: CharacterNameGenerator(RandomStub(0)),
+            generatePuzzleId: () => 'new-id',
+          ),
+          codec: const PuzzleJsonCodec(),
+          fileExchange: FileExchangeFake(),
+          generatePuzzleId: () => 'uploaded-id',
+        ),
+        createEditorController: (puzzle) =>
+            PuzzleEditorController(repository: repository, puzzle: puzzle),
+      );
+    }
 
     Future<void> createPuzzle(WidgetTester tester, String name) async {
       await tester.tap(find.text('Neues Rätsel'));

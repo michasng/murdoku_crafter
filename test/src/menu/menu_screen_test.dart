@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
+import 'package:murdoku_maker/src/editor/index.dart';
 import 'package:murdoku_maker/src/menu/index.dart';
 import 'package:murdoku_maker/src/persistence/index.dart';
 
@@ -34,6 +35,8 @@ void main() {
               fileExchange: fileExchange,
               generatePuzzleId: () => 'uploaded-id',
             ),
+            createEditorController: (puzzle) =>
+                PuzzleEditorController(repository: repository, puzzle: puzzle),
           ),
         ),
       );
@@ -113,6 +116,25 @@ void main() {
         findsOneWidget,
       );
       expect(repository.puzzlesById.keys, ['1']);
+    });
+
+    testWidgets('when a puzzle is edited and saved, then the menu shows it', (
+      tester,
+    ) async {
+      await showMenu(tester);
+
+      await choosePuzzleAction(tester, 'Bearbeiten');
+      await tester.tap(find.byTooltip('Umbenennen'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), 'Schloss');
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Speichern'));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(ListTile, 'Schloss'), findsOneWidget);
     });
   });
 }
