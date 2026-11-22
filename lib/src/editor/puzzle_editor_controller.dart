@@ -80,8 +80,10 @@ final class PuzzleEditorController extends ChangeNotifier {
   }
 
   /// Replaces the clue of the suspect with [characterId] by [clue], or clears
-  /// it when [clue] is `null`; the victim's clue stays implicit.
+  /// it when [clue] is `null`; the victim's clue stays implicit, and a clue
+  /// referring to the suspect itself is refused.
   void changeClue(int characterId, Clue? clue) {
+    if (clue != null && _referencedCharacterIdOf(clue) == characterId) return;
     _applyEdit(
       _puzzle.copyWith(
         characters: [
@@ -124,6 +126,16 @@ final class PuzzleEditorController extends ChangeNotifier {
     notifyListeners();
     await savePuzzle();
   }
+
+  static int? _referencedCharacterIdOf(Clue clue) => switch (clue) {
+    DirectionClue(:final characterId) ||
+    AloneWithClue(:final characterId) => characterId,
+    BesideClue() ||
+    OnClue() ||
+    InRowClue() ||
+    InColumnClue() ||
+    AloneClue() => null,
+  };
 
   bool _differsFromDraft(Solution solution) {
     final draftPositionsByCharacterId = {

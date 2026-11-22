@@ -452,6 +452,36 @@ void main() {
       });
     });
 
+    for (final (description, clue) in [
+      (
+        'a direction',
+        const DirectionClue(
+          direction: CardinalDirection.north,
+          characterId: 0,
+          isOnlyPerson: false,
+        ),
+      ),
+      ('alone with', const AloneWithClue(characterId: 0)),
+    ]) {
+      test('when a suspect is given $description clue about itself, then it '
+          'is refused', () {
+        controller.changeClue(0, clue);
+
+        expect(controller.puzzle.characters.first.clue, isNull);
+      });
+    }
+
+    test('when an on clue names a non-occupiable object, then it is '
+        'impossible', () {
+      expect(
+        () => controller.changeClue(
+          0,
+          OnClue(objectType: ObjectType.table, isOnlyPerson: false),
+        ),
+        throwsArgumentError,
+      );
+    });
+
     test('when the victim\'s clue is changed, then it stays implicit', () {
       final victim = controller.puzzle.characters.last;
 
