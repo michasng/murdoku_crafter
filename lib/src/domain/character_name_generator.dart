@@ -17,12 +17,17 @@ final class CharacterNameGenerator {
     return names[random.nextInt(names.length)];
   }
 
-  /// A random first name other than [name] with the same initial.
+  /// A random first name other than [name] with the same initial, or [name]
+  /// itself if there is no other name with its initial.
   String pickOtherName(String name) {
+    final namesWithSameInitial = name.isEmpty
+        ? null
+        : germanFirstNamesByInitial[name.substring(0, 1)];
     final otherNames = [
-      for (final candidate in _namesStartingWith(name.substring(0, 1)))
+      for (final candidate in namesWithSameInitial ?? const <String>[])
         if (candidate != name) candidate,
     ];
+    if (otherNames.isEmpty) return name;
     return otherNames[random.nextInt(otherNames.length)];
   }
 

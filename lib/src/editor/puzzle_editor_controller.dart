@@ -60,20 +60,23 @@ final class PuzzleEditorController extends ChangeNotifier {
   }
 
   /// Renames the character with [characterId] to another random name with
-  /// the same initial.
+  /// the same initial; keeps the name if there is no other.
   void rerollCharacterName(int characterId) {
-    _applyEdit(
-      _puzzle.copyWith(
-        characters: [
-          for (final character in _puzzle.characters)
-            character.id == characterId
-                ? character.copyWith(
-                    name: nameGenerator.pickOtherName(character.name),
-                  )
-                : character,
-        ],
-      ),
-    );
+    final editedCharacters = [
+      for (final character in _puzzle.characters)
+        character.id == characterId
+            ? character.copyWith(
+                name: nameGenerator.pickOtherName(character.name),
+              )
+            : character,
+    ];
+    if (const ListEquality<Character>().equals(
+      editedCharacters,
+      _puzzle.characters,
+    )) {
+      return;
+    }
+    _applyEdit(_puzzle.copyWith(characters: editedCharacters));
   }
 
   /// Replaces the clue of the suspect with [characterId] by [clue], or clears

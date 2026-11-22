@@ -114,6 +114,14 @@ void main() {
       },
     );
 
+    test('given a character without a name, when decoded, then it fails', () {
+      final json = codec
+          .encode(puzzle)
+          .replaceFirst('"name":"Anton"', '"name":""');
+
+      expect(() => codec.decode(json), throwsFormatException);
+    });
+
     test('given malformed puzzle JSON, when decoded, then it fails', () {
       expect(() => codec.decode('{"schemaVersion":1}'), throwsFormatException);
       expect(() => codec.decode('not json'), throwsFormatException);

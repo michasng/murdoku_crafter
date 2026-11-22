@@ -390,6 +390,29 @@ void main() {
         },
       );
 
+      test(
+        'when a name without alternatives is re-rolled, then it is kept',
+        () {
+          final [first, ...others] = controller.puzzle.characters;
+          controller = PuzzleEditorController(
+            repository: repository,
+            solver: solver.solve,
+            nameGenerator: controller.nameGenerator,
+            puzzle: controller.puzzle.copyWith(
+              characters: [
+                first.copyWith(name: 'Zacharias'),
+                ...others,
+              ],
+            ),
+          );
+
+          controller.rerollCharacterName(first.id);
+
+          expect(controller.puzzle.characters.first.name, 'Zacharias');
+          expect(controller.puzzle.status, PuzzleStatus.valid);
+        },
+      );
+
       test('when a cell is repainted unchanged, then the status is kept', () {
         controller.applySelectedToolAt(_topLeft);
 

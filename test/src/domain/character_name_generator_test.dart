@@ -57,6 +57,16 @@ void main() {
       }
     });
 
+    group('when a name without alternatives is re-rolled', () {
+      for (final name in ['', 'Zacharias']) {
+        test('given "$name", then it is kept', () {
+          final generator = CharacterNameGenerator(Random(1));
+
+          expect(generator.pickOtherName(name), name);
+        });
+      }
+    });
+
     test('given an initial without names, then it fails', () {
       final generator = CharacterNameGenerator(Random(1));
 

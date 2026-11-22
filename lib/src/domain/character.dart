@@ -36,8 +36,8 @@ final class Character {
     clue: clue == null ? this.clue : clue(),
   );
 
-  /// The first letter of [name].
-  String get initial => name.substring(0, 1);
+  /// The first letter of [name], or an empty string if [name] is empty.
+  String get initial => name.isEmpty ? '' : name.substring(0, 1);
 
   @override
   bool operator ==(Object other) =>
