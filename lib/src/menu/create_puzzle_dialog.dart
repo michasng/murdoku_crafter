@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import 'new_puzzle_settings.dart';
 
+const _fieldSpacingPixels = 16.0;
+
 /// Asks for the name and canvas size of a new puzzle; pops with
 /// [NewPuzzleSettings] or `null` when cancelled.
 class CreatePuzzleDialog extends StatefulWidget {
@@ -53,7 +55,7 @@ class _CreatePuzzleDialogState extends State<CreatePuzzleDialog> {
       key: _formKey,
       child: Column(
         mainAxisSize: .min,
-        spacing: 16,
+        spacing: _fieldSpacingPixels,
         children: [
           TextFormField(
             controller: _nameController,

@@ -6,6 +6,8 @@ import 'new_area_definition_settings.dart';
 
 const _swatchSizePixels = 48.0;
 const _selectedBorderWidthPixels = 3.0;
+const _fieldSpacingPixels = 16.0;
+const _swatchSpacingPixels = 8.0;
 
 /// Asks for the name and texture of a new area definition; pops with
 /// [NewAreaDefinitionSettings] or `null` when cancelled.
@@ -48,7 +50,7 @@ class _CreateAreaDefinitionDialogState
       child: Column(
         mainAxisSize: .min,
         crossAxisAlignment: .start,
-        spacing: 16,
+        spacing: _fieldSpacingPixels,
         children: [
           TextFormField(
             controller: _nameController,
@@ -61,8 +63,8 @@ class _CreateAreaDefinitionDialogState
           ),
           const Text('Textur'),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: _swatchSpacingPixels,
+            runSpacing: _swatchSpacingPixels,
             children: [
               for (final texture in AreaTexture.values)
                 _buildTextureOption(context, texture),
