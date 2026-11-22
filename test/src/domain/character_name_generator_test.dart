@@ -9,15 +9,18 @@ void main() {
   group('CharacterNameGenerator', () {
     const initials = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
 
-    test('picks a name with the requested initial for suspects A to K', () {
-      final generator = CharacterNameGenerator(Random(1));
+    test(
+      'when names are picked for suspects A to K, then each has its initial',
+      () {
+        final generator = CharacterNameGenerator(Random(1));
 
-      final names = initials.map((initial) => generator.pickName(initial));
+        final names = initials.map((initial) => generator.pickName(initial));
 
-      expect(names.map((name) => name[0]), initials);
-    });
+        expect(names.map((name) => name[0]), initials);
+      },
+    );
 
-    test('picks a name starting with O for the victim', () {
+    test('when a name is picked for the victim, then it starts with O', () {
       final generator = CharacterNameGenerator(Random(1));
 
       expect(generator.pickName('O'), startsWith('O'));
@@ -30,16 +33,19 @@ void main() {
       expect(first, isNot(second));
     });
 
-    test('offers about ten names for each initial', () {
-      for (final initial in [...initials, 'O']) {
-        final names = {
-          for (var value = 0; value < 20; value++)
-            CharacterNameGenerator(RandomStub(value)).pickName(initial),
-        };
+    test(
+      'given many random values, then about ten names are picked per initial',
+      () {
+        for (final initial in [...initials, 'O']) {
+          final names = {
+            for (var value = 0; value < 20; value++)
+              CharacterNameGenerator(RandomStub(value)).pickName(initial),
+          };
 
-        expect(names.length, greaterThanOrEqualTo(8), reason: initial);
-      }
-    });
+          expect(names.length, greaterThanOrEqualTo(8), reason: initial);
+        }
+      },
+    );
 
     group('when a name is re-rolled', () {
       for (final seed in [1, 2, 3, 4, 5]) {
