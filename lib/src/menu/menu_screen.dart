@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../map/index.dart';
 import 'create_puzzle_dialog.dart';
 import 'new_puzzle_settings.dart';
 import 'puzzle_menu_controller.dart';
+
+const _previewSizePixels = 72.0;
 
 /// Lists all stored puzzles and creates new ones.
 class MenuScreen extends StatefulWidget {
@@ -49,7 +52,16 @@ class _MenuScreenState extends State<MenuScreen> {
         return ListView(
           children: [
             for (final puzzle in puzzles)
-              ListTile(key: ValueKey(puzzle.id), title: Text(puzzle.name)),
+              ListTile(
+                key: ValueKey(puzzle.id),
+                leading: SizedBox.square(
+                  dimension: _previewSizePixels,
+                  child: IgnorePointer(
+                    child: ExcludeSemantics(child: MapView(puzzle: puzzle)),
+                  ),
+                ),
+                title: Text(puzzle.name),
+              ),
           ],
         );
       },

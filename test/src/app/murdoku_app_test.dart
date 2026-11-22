@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/app/index.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
+import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/menu/index.dart';
 import 'package:murdoku_maker/src/persistence/index.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -57,6 +58,23 @@ void main() {
 
       expect(find.text('Villa'), findsOneWidget);
       expect(find.text('Noch keine Rätsel'), findsNothing);
+    });
+
+    testWidgets('when a puzzle is created, then its entry previews the map', (
+      tester,
+    ) async {
+      await tester.pumpWidget(startApp());
+      await tester.pumpAndSettle();
+
+      await createPuzzle(tester, 'Villa');
+
+      expect(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Villa'),
+          matching: find.byType(MapView),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('when the name is left empty, then nothing is created', (
