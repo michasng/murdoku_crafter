@@ -403,6 +403,32 @@ void main() {
       },
     );
 
+    group('when a suspect\'s clue is changed', () {
+      const clue = AloneWithClue(characterId: 1);
+
+      setUp(() => controller.changeClue(0, clue));
+
+      test('then only that suspect has the clue', () {
+        final [first, ...others] = controller.puzzle.characters;
+        expect(first.clue, clue);
+        expect(others.map((character) => character.clue), everyElement(null));
+      });
+
+      test('when cleared, then the suspect has no clue', () {
+        controller.changeClue(0, null);
+
+        expect(controller.puzzle.characters.first.clue, isNull);
+      });
+    });
+
+    test('when the victim\'s clue is changed, then it stays implicit', () {
+      final victim = controller.puzzle.characters.last;
+
+      controller.changeClue(victim.id, const AloneClue());
+
+      expect(controller.puzzle.characters.last, victim);
+    });
+
     test('when saved, then the edited puzzle is stored', () async {
       controller.renamePuzzle('Schloss');
 

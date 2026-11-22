@@ -27,13 +27,13 @@ final class Character {
   /// The clue about this character, if any.
   final Clue? clue;
 
-  /// A copy with [name] replaced.
-  Character copyWith({String? name}) => Character(
+  /// A copy with [name] or [clue] replaced.
+  Character copyWith({String? name, Clue? Function()? clue}) => Character(
     id: id,
     name: name ?? this.name,
     avatar: avatar,
     isVictim: isVictim,
-    clue: clue,
+    clue: clue == null ? this.clue : clue(),
   );
 
   /// The first letter of [name].

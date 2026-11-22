@@ -62,6 +62,21 @@ final class PuzzleEditorController extends ChangeNotifier {
     );
   }
 
+  /// Replaces the clue of the suspect with [characterId] by [clue], or clears
+  /// it when [clue] is `null`; the victim's clue stays implicit.
+  void changeClue(int characterId, Clue? clue) {
+    _applyEdit(
+      _puzzle.copyWith(
+        characters: [
+          for (final character in _puzzle.characters)
+            character.id == characterId && !character.isVictim
+                ? character.copyWith(clue: () => clue)
+                : character,
+        ],
+      ),
+    );
+  }
+
   /// Stores the puzzle with all edits in the repository.
   Future<void> savePuzzle() => repository.savePuzzle(_puzzle);
 
