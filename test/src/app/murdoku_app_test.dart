@@ -7,6 +7,7 @@ import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/menu/index.dart';
 import 'package:murdoku_maker/src/persistence/index.dart';
 import 'package:murdoku_maker/src/play/index.dart';
+import 'package:murdoku_maker/src/solver/index.dart';
 import 'package:murdoku_maker/src/visualization/index.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -24,7 +25,7 @@ void main() {
           InMemorySharedPreferencesAsync.empty();
     });
 
-    MurdokuApp startApp() {
+    MurdokuApp startApp({PuzzleSolverStub? solver}) {
       final repository = SharedPreferencesPuzzleRepository(
         preferences: SharedPreferencesAsync(),
         codec: const PuzzleJsonCodec(),
@@ -43,7 +44,7 @@ void main() {
         createEditorController: (puzzle) => PuzzleEditorController(
           repository: repository,
           nameGenerator: CharacterNameGenerator(RandomStub(0)),
-          solver: PuzzleSolverStub().solve,
+          solver: (solver ?? PuzzleSolverStub()).solve,
           puzzle: puzzle,
         ),
         createReplayController: (puzzle, result) => SolverReplayController(
@@ -60,6 +61,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), name);
       await tester.tap(find.text('Erstellen'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> choosePuzzleAction(WidgetTester tester, String action) async {
+      await tester.tap(find.byTooltip('Aktionen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(action));
       await tester.pumpAndSettle();
     }
 
@@ -124,6 +132,31 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Villa'), findsOneWidget);
+    });
+
+    testWidgets('when a created puzzle is edited, verified and played, then '
+        'its game opens', (tester) async {
+      final solver = PuzzleSolverStub()
+        ..result = const SolverResult(
+          status: SolverStatus.unique,
+          solutions: [Solution({})],
+          steps: [],
+        );
+      await tester.pumpWidget(startApp(solver: solver));
+      await tester.pumpAndSettle();
+      await createPuzzle(tester, 'Villa');
+
+      await choosePuzzleAction(tester, 'Bearbeiten');
+      await tester.tap(find.byTooltip('Prüfen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Schließen'));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await choosePuzzleAction(tester, 'Spielen');
+
+      expect(find.byType(PlayScreen), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Villa'), findsOneWidget);
     });
   });
 }
