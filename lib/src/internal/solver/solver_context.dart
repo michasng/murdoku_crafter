@@ -6,15 +6,20 @@ import '../../domain/index.dart';
 final class SolverContext {
   /// Collects the facts about [puzzle].
   SolverContext(this.puzzle)
-    : _areaIndexByCell = {
-        for (final (index, area) in computeAreas(puzzle).indexed)
-          for (final cell in area.cells) cell: index,
-      };
+    : areaCells = [for (final area in computeAreas(puzzle)) area.cells] {
+    _areaIndexByCell = {
+      for (final (index, cells) in areaCells.indexed)
+        for (final cell in cells) cell: index,
+    };
+  }
 
   /// The puzzle being solved.
   final Puzzle puzzle;
 
-  final Map<CellPosition, int> _areaIndexByCell;
+  /// The cells of each area of the map.
+  final List<Set<CellPosition>> areaCells;
+
+  late final Map<CellPosition, int> _areaIndexByCell;
 
   /// The characters to place.
   List<Character> get characters => puzzle.characters;
