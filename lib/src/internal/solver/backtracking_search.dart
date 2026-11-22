@@ -12,7 +12,8 @@ const _maximumSolutionCount = 2;
 
 /// Searches depth-first for up to two solutions: applies [rules] until
 /// nothing changes, then guesses a cell for the character with the fewest
-/// options and recurses; records every step.
+/// options (preferring characters with a clue) and recurses; records every
+/// step.
 final class BacktrackingSearch {
   /// Creates a search through [context]'s puzzle using [rules].
   BacktrackingSearch({required this.context, required this.rules});
@@ -53,10 +54,10 @@ final class BacktrackingSearch {
       return;
     }
     final guessedCharacterId = undecidedCharacterIds.reduce(
-      (fewest, characterId) =>
-          (options[characterId] ?? {}).length < (options[fewest] ?? {}).length
+      (best, characterId) =>
+          _compareGuessPriority(options, characterId, best) < 0
           ? characterId
-          : fewest,
+          : best,
     );
     for (final cell in [...?options[guessedCharacterId]]) {
       final guessedOptions = {
@@ -87,6 +88,25 @@ final class BacktrackingSearch {
       );
     }
   }
+
+  /// Orders characters by fewest options first and, on a tie, characters
+  /// with a clue first, since guessing them lets the clue deduce more.
+  int _compareGuessPriority(
+    CharacterOptions options,
+    int firstCharacterId,
+    int secondCharacterId,
+  ) {
+    final optionCountComparison = (options[firstCharacterId] ?? {}).length
+        .compareTo((options[secondCharacterId] ?? {}).length);
+    if (optionCountComparison != 0) return optionCountComparison;
+    final firstHasClue = _hasClue(firstCharacterId);
+    if (firstHasClue == _hasClue(secondCharacterId)) return 0;
+    return firstHasClue ? -1 : 1;
+  }
+
+  bool _hasClue(int characterId) => context.characters.any(
+    (character) => character.id == characterId && character.clue != null,
+  );
 
   /// Applies the rules to [options] until none changes anything; returns
   /// whether every character still has a cell left.

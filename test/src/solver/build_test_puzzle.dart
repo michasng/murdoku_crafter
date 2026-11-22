@@ -12,6 +12,9 @@ const biankaId = 1;
 /// Otto, the victim.
 const ottoId = 2;
 
+/// Carla, a suspect.
+const carlaId = 3;
+
 /// Anton with [clue].
 Character anton([Clue? clue]) => Character(
   id: antonId,
@@ -25,6 +28,15 @@ Character anton([Clue? clue]) => Character(
 Character bianka([Clue? clue]) => Character(
   id: biankaId,
   name: 'Bianka',
+  avatar: Avatar.standard,
+  isVictim: false,
+  clue: clue,
+);
+
+/// Carla with [clue].
+Character carla([Clue? clue]) => Character(
+  id: carlaId,
+  name: 'Carla',
   avatar: Avatar.standard,
   isVictim: false,
   clue: clue,
