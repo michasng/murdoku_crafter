@@ -141,5 +141,33 @@ void main() {
 
       expect(find.widgetWithText(ListTile, 'Schloss'), findsOneWidget);
     });
+
+    testWidgets('then each puzzle that is not valid is labelled', (
+      tester,
+    ) async {
+      final villa = createTestPuzzle(id: '1', name: 'Villa');
+      await repository.savePuzzle(
+        villa.copyWith(
+          id: '2',
+          name: 'Schloss',
+          status: PuzzleStatus.valid,
+          solution: () => const Solution({}),
+        ),
+      );
+      await repository.savePuzzle(
+        villa.copyWith(id: '3', name: 'Burg', status: PuzzleStatus.invalid),
+      );
+      await showMenu(tester);
+
+      expect(find.widgetWithText(ListTile, 'ungeprüft'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'ungültig'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Schloss'),
+          matching: find.textContaining('ung'),
+        ),
+        findsNothing,
+      );
+    });
   });
 }

@@ -123,6 +123,11 @@ class _MenuScreenState extends State<MenuScreen> {
                   ),
                 ),
                 title: Text(puzzle.name),
+                subtitle: switch (puzzle.status) {
+                  PuzzleStatus.valid => null,
+                  PuzzleStatus.invalid => const Text('ungültig'),
+                  PuzzleStatus.unchecked => const Text('ungeprüft'),
+                },
                 trailing: PuzzleActionsButton(
                   onSelected: (action) => _runPuzzleAction(puzzle, action),
                 ),
