@@ -1,3 +1,4 @@
+export 'character_list_tile.dart';
 export 'create_area_definition_dialog.dart';
 export 'editor_tool_panel.dart';
 export 'new_area_definition_settings.dart';

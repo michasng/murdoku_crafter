@@ -25,6 +25,10 @@ void main() {
     });
 
     Future<void> showEditor(WidgetTester tester) async {
+      tester.view
+        ..physicalSize = const Size(1200, 1600)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(home: PuzzleEditorScreen(controller: controller)),
       );
@@ -128,6 +132,75 @@ void main() {
 
       expect(find.text('Küche'), findsNothing);
     });
+
+    testWidgets('then the cast is shown with the victim\'s clue', (
+      tester,
+    ) async {
+      await showEditor(tester);
+
+      for (final character in controller.puzzle.characters) {
+        expect(find.text(character.name), findsOneWidget);
+      }
+      expect(find.text('Allein mit dem Mörder'), findsOneWidget);
+    });
+
+    testWidgets('when a name is re-rolled, then the new name is shown', (
+      tester,
+    ) async {
+      await showEditor(tester);
+      final firstName = controller.puzzle.characters.first.name;
+
+      await tester.tap(find.byTooltip('Neuer Name').first);
+      await tester.pumpAndSettle();
+
+      expect(find.text(firstName), findsNothing);
+      expect(
+        find.text(controller.puzzle.characters.first.name),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('when an object is placed, then it is drawn on the map', (
+      tester,
+    ) async {
+      await showEditor(tester);
+
+      await tester.tap(find.text('Pflanze'));
+      await tester.tapAt(centerOf(tester, _topLeft));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byType(MapView),
+          matching: find.byType(ObjectPicture),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'when a character is placed and exclusion marks are toggled on, '
+      'then its row and column are marked',
+      (tester) async {
+        await showEditor(tester);
+        final firstCharacter = controller.puzzle.characters.first;
+
+        await tester.tap(find.text(firstCharacter.name));
+        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tap(find.text('X-Markierungen'));
+        await tester.pumpAndSettle();
+
+        final map = find.byType(MapView);
+        expect(
+          find.descendant(of: map, matching: find.text(firstCharacter.initial)),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: map, matching: find.byIcon(Icons.close)),
+          findsNWidgets(6),
+        );
+      },
+    );
 
     testWidgets('when renamed, then the new name is shown', (tester) async {
       await showEditor(tester);

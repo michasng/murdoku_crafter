@@ -10,8 +10,8 @@ const _sidePanelWidthPixels = 280.0;
 const _bottomPanelHeightFraction = 0.4;
 const _mapPaddingPixels = 16.0;
 
-/// Edits a puzzle: renames it, paints areas with the selected tool and saves
-/// it.
+/// Edits a puzzle: renames it, paints areas, objects and draft placements
+/// with the selected tool and saves it.
 class PuzzleEditorScreen extends StatelessWidget {
   /// Creates the editor backed by [controller].
   const PuzzleEditorScreen({super.key, required this.controller});
@@ -63,6 +63,8 @@ class PuzzleEditorScreen extends StatelessWidget {
             listenable: controller,
             builder: (context, _) => MapView(
               puzzle: controller.puzzle,
+              placements: controller.draftPlacements,
+              exclusionMarks: controller.exclusionMarks,
               onCellPointed: controller.applySelectedToolAt,
             ),
           ),

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/index.dart';
 import '../map/index.dart';
+import 'character_list_tile.dart';
 import 'create_area_definition_dialog.dart';
 import 'new_area_definition_settings.dart';
 import 'puzzle_editor_controller.dart';
@@ -8,8 +10,9 @@ import 'tool/index.dart';
 
 const _swatchSizePixels = 32.0;
 
-/// Lists the editor's tools: one per area definition plus the eraser; creates
-/// and deletes area definitions.
+/// Lists the editor's tools: one per area definition, object type and
+/// character plus the eraser; creates and deletes area definitions, re-rolls
+/// names and toggles exclusion marks.
 class EditorToolPanel extends StatelessWidget {
   /// Creates the panel for [controller].
   const EditorToolPanel({super.key, required this.controller});
@@ -36,7 +39,7 @@ class EditorToolPanel extends StatelessWidget {
       children: [
         for (final definition in controller.puzzle.areaDefinitions)
           ListTile(
-            key: ValueKey(definition.id),
+            key: ValueKey(AreaTool(definition.id)),
             leading: AreaTextureSwatch(
               texture: definition.texture,
               sizePixels: _swatchSizePixels,
@@ -53,15 +56,43 @@ class EditorToolPanel extends StatelessWidget {
             ),
           ),
         ListTile(
+          leading: const Icon(Icons.add),
+          title: const Text('Neuer Bereich'),
+          onTap: () => _createAreaDefinition(context),
+        ),
+        const Divider(),
+        for (final objectType in ObjectType.values)
+          ListTile(
+            leading: ObjectPicture(
+              objectType: objectType,
+              sizePixels: _swatchSizePixels,
+            ),
+            title: Text(objectType.germanNoun),
+            selected: controller.selectedTool == ObjectTool(objectType),
+            onTap: () => controller.selectTool(ObjectTool(objectType)),
+          ),
+        const Divider(),
+        for (final character in controller.puzzle.characters)
+          CharacterListTile(
+            key: ValueKey(CharacterTool(character.id)),
+            character: character,
+            isSelected: controller.selectedTool == CharacterTool(character.id),
+            onSelected: () =>
+                controller.selectTool(CharacterTool(character.id)),
+            onNameRerolled: () => controller.rerollCharacterName(character.id),
+          ),
+        SwitchListTile(
+          secondary: const Icon(Icons.close),
+          title: const Text('X-Markierungen'),
+          value: controller.showsExclusionMarks,
+          onChanged: (_) => controller.toggleExclusionMarks(),
+        ),
+        const Divider(),
+        ListTile(
           leading: const Icon(Icons.auto_fix_normal),
           title: const Text('Radierer'),
           selected: controller.selectedTool == const EraserTool(),
           onTap: () => controller.selectTool(const EraserTool()),
-        ),
-        ListTile(
-          leading: const Icon(Icons.add),
-          title: const Text('Neuer Bereich'),
-          onTap: () => _createAreaDefinition(context),
         ),
       ],
     ),
