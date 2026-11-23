@@ -20,7 +20,8 @@ const _encodingFailedMessage = 'The page could not be encoded.';
 const _pageSize = Size(PuzzleSheet.widthPoints, PuzzleSheet.heightPoints);
 
 /// Prints puzzles through the system or browser print dialog, as one
-/// rasterized A4 page colored with the theme active at print time.
+/// rasterized A4 page, including its background, colored with the theme
+/// active at print time.
 class PrintingPuzzlePrinter implements PuzzlePrinter {
   /// Creates a printer that draws area textures with [textureImages] and
   /// colors the page with the theme [activeTheme] returns on every print.
@@ -38,6 +39,7 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
   @override
   Future<void> printPuzzle(Puzzle puzzle) async {
     await preloadPictures();
+    final theme = activeTheme();
     final view = ui.PlatformDispatcher.instance.implicitView;
     if (view == null) throw StateError(_noViewMessage);
     final image = await rasterizeWidget(
@@ -47,11 +49,11 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
           devicePixelRatio: _pixelsPerPoint,
         ),
         child: Theme(
-          data: activeTheme(),
+          data: theme,
           child: AreaTextureScope(
             images: textureImages,
             child: Material(
-              color: Colors.white,
+              color: theme.scaffoldBackgroundColor,
               child: PuzzleSheet(puzzle: puzzle),
             ),
           ),
