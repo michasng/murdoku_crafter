@@ -20,6 +20,7 @@ const _exclusionMarkSizeCellFraction = 0.6;
 const _candidateMarkFontSizeCellFraction = 0.2;
 const _candidateMarkPaddingCellFraction = 0.05;
 const _blockedCellShadeOpacity = 0.25;
+const _highlightedCellOpacity = 0.4;
 
 /// Draws a puzzle's map with square cells, area textures and borders,
 /// objects, row and column numbers, area labels, placed characters,
@@ -27,7 +28,8 @@ const _blockedCellShadeOpacity = 0.25;
 /// bounded space allows.
 class MapView extends StatelessWidget {
   /// Creates a view of [puzzle]'s map showing [placements],
-  /// [candidateMarks], [blockedCells] and [exclusionMarks] that reports
+  /// [candidateMarks], [blockedCells], [highlightedCells] and
+  /// [exclusionMarks] that reports
   /// cells tapped or dragged over to [onCellPointed], and cells tapped or
   /// held to [onCellTapped] and [onCellHeld], if given; placed characters
   /// are wrapped by [decoratePlacedCharacter], if given; the map sits at
@@ -39,6 +41,7 @@ class MapView extends StatelessWidget {
     this.candidateMarks = const {},
     this.blockedCells = const {},
     this.exclusionMarks = const {},
+    this.highlightedCells = const {},
     this.onCellPointed,
     this.onCellTapped,
     this.onCellHeld,
@@ -60,6 +63,9 @@ class MapView extends StatelessWidget {
 
   /// The cells showing an exclusion mark.
   final Set<CellPosition> exclusionMarks;
+
+  /// The cells tinted to draw attention to them.
+  final Set<CellPosition> highlightedCells;
 
   /// Called with each cell a pressed pointer enters; `null` for a map that
   /// does not react to pointers.
@@ -155,6 +161,17 @@ class MapView extends StatelessWidget {
                   ColoredBox(
                     color: colorScheme.onSurface.withValues(
                       alpha: _blockedCellShadeOpacity,
+                    ),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              for (final position in highlightedCells)
+                _buildCellPositioned(
+                  position,
+                  cellSize,
+                  ColoredBox(
+                    color: colorScheme.error.withValues(
+                      alpha: _highlightedCellOpacity,
                     ),
                     child: const SizedBox.expand(),
                   ),

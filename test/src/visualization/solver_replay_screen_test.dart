@@ -80,6 +80,13 @@ void main() {
       expect(mapView(tester).placements, isEmpty);
     });
 
+    testWidgets('when a step is selected, then the map highlights the cells '
+        'it ruled out', (tester) async {
+      await showReplay(tester);
+
+      expect(mapView(tester).highlightedCells, {topLeft});
+    });
+
     testWidgets(
       'when opened, then each step shows its difficulty contribution',
       (tester) async {
