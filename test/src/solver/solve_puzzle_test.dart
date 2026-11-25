@@ -431,6 +431,106 @@ void main() {
       }
     });
 
+    group('given Anton is in a combined direction of Otto', () {
+      test('then both axes must hold', () {
+        final result = _solveWithAntonOnDiagonal(
+          Clue([
+            DirectionCondition(
+              directions: {CardinalDirection.north, CardinalDirection.west},
+              person: const NamedPerson(ottoId),
+              isUnique: false,
+            ),
+          ]),
+        );
+
+        expect(result.solutions, [
+          _solution(anton: _topLeft, otto: _bottomRight),
+        ]);
+      });
+    });
+
+    group('given Anton is in a direction of a plant', () {
+      final plantAtCenter = {
+        const CellPosition(column: 1, row: 1): ObjectType.plant,
+      };
+      const topRight3By3 = CellPosition(column: 2, row: 0);
+
+      List<CellPosition?> antonPositions(Clue clue) => [
+        for (final solution in solvePuzzle(
+          buildTestPuzzle(
+            areaRows: ['aaa', 'aaa', 'aaa'],
+            objects: plantAtCenter,
+            characters: [anton(clue), otto],
+          ),
+        ).solutions)
+          solution.positionsByCharacterId[antonId],
+      ];
+
+      test('combined, then he is in that corner only', () {
+        final positions = antonPositions(
+          objectDirectionClue({
+            CardinalDirection.north,
+            CardinalDirection.east,
+          }, ObjectType.plant),
+        );
+
+        expect(positions.toSet(), {topRight3By3});
+      });
+
+      test('single, then he is only below it', () {
+        final positions = antonPositions(
+          objectDirectionClue({CardinalDirection.south}, ObjectType.plant),
+        );
+
+        expect(positions.map((position) => position?.row), everyElement(2));
+      });
+
+      test('as the only person, then nobody else is there', () {
+        final result = solvePuzzle(
+          buildTestPuzzle(
+            areaRows: ['aaa', 'aaa', 'aaa'],
+            objects: plantAtCenter,
+            characters: [
+              anton(
+                objectDirectionClue(
+                  {CardinalDirection.north, CardinalDirection.east},
+                  ObjectType.plant,
+                  isUnique: true,
+                ),
+              ),
+              bianka(
+                objectDirectionClue({
+                  CardinalDirection.north,
+                  CardinalDirection.east,
+                }, ObjectType.plant),
+              ),
+              otto,
+            ],
+          ),
+        );
+
+        expect(result.status, SolverStatus.none);
+      });
+
+      test('without any plant on the map, then it has no solution', () {
+        final result = solvePuzzle(
+          buildTestPuzzle(
+            areaRows: ['aa', 'aa'],
+            characters: [
+              anton(
+                objectDirectionClue({
+                  CardinalDirection.north,
+                }, ObjectType.plant),
+              ),
+              otto,
+            ],
+          ),
+        );
+
+        expect(result.status, SolverStatus.none);
+      });
+    });
+
     group('given Anton is beside a plant', () {
       const plantRows = ['.aa', 'aaa'];
       final plant = {CellPosition(column: 2, row: 1): ObjectType.plant};

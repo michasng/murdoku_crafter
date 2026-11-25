@@ -1,4 +1,7 @@
+import 'package:collection/collection.dart';
+
 import '../../internal/condition/candidate_cells.dart';
+import '../../internal/condition/describe_directions.dart';
 import '../../internal/condition/describe_sentence.dart';
 import '../../internal/condition/find_character_name.dart';
 import '../../internal/condition/truth_of_cells.dart';
@@ -8,18 +11,22 @@ import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
 import '../map_facts.dart';
+import '../object_type.dart';
 import 'condition.dart';
 import 'person_reference.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// Strictly in a direction of another character or a suspect ("nördlich
-/// von").
+/// Strictly in a direction, or one north/south direction combined with one
+/// east/west direction, of another character, a suspect or an object type
+/// ("nordöstlich von"); the objects hold if any of them is in that direction.
 final class DirectionCondition extends Condition {
-  /// Creates the condition.
+  /// Creates the condition for either [person] or [objectType]; the
+  /// [directions] are one, or one vertical and one horizontal.
   const DirectionCondition({
-    required this.direction,
-    required this.person,
+    required this.directions,
+    this.person,
+    this.objectType,
     required super.isUnique,
   }) : super(isNegated: false);
 
@@ -30,24 +37,46 @@ final class DirectionCondition extends Condition {
   /// [FormatException] if it does not describe one.
   factory DirectionCondition.fromJson(Map<String, Object?> json) {
     if (json case {
-      'direction': final String direction,
-      'person': final Object? person,
+      'directions': final List<Object?> directionNames,
       'isUnique': final bool isUnique,
     }) {
-      return DirectionCondition(
-        direction: decodeEnum(CardinalDirection.values, direction),
-        person: PersonReference.fromJson(person),
-        isUnique: isUnique,
-      );
+      final directions = {
+        for (final name in directionNames)
+          decodeEnum(CardinalDirection.values, '$name'),
+      };
+      final personJson = json['person'];
+      final objectTypeName = json['objectType'];
+      final isValidReference = (personJson != null) != (objectTypeName != null);
+      if (isValidReference && _areValid(directions)) {
+        return DirectionCondition(
+          directions: directions,
+          person: personJson == null
+              ? null
+              : PersonReference.fromJson(personJson),
+          objectType: objectTypeName == null
+              ? null
+              : decodeEnum(ObjectType.values, '$objectTypeName'),
+          isUnique: isUnique,
+        );
+      }
     }
     throw const FormatException('Not a direction condition');
   }
 
-  /// The direction from the referenced character.
-  final CardinalDirection direction;
+  static bool _areValid(Set<CardinalDirection> directions) =>
+      directions.length == 1 ||
+      (directions.length == 2 &&
+          directions.where((direction) => direction.isVertical).length == 1);
 
-  /// The person the direction is taken from.
-  final PersonReference person;
+  /// The directions from the reference, all of which must hold.
+  final Set<CardinalDirection> directions;
+
+  /// The person the direction is taken from; `null` if [objectType] is
+  /// referenced.
+  final PersonReference? person;
+
+  /// The referenced object type; `null` if [person] is referenced.
+  final ObjectType? objectType;
 
   @override
   String get type => typeKey;
@@ -55,7 +84,7 @@ final class DirectionCondition extends Condition {
   @override
   Set<int> get referencedCharacterIds => switch (person) {
     NamedPerson(:final characterId) => {characterId},
-    AnySuspect() => const {},
+    AnySuspect() || null => const {},
   };
 
   @override
@@ -65,33 +94,37 @@ final class DirectionCondition extends Condition {
     required MapFacts mapFacts,
     required CharacterOptions options,
   }) {
+    bool holdsFrom(CellPosition referencedCell) => directions.every(
+      (direction) => switch (direction) {
+        CardinalDirection.north => cell.row < referencedCell.row,
+        CardinalDirection.south => cell.row > referencedCell.row,
+        CardinalDirection.west => cell.column < referencedCell.column,
+        CardinalDirection.east => cell.column > referencedCell.column,
+      },
+    );
+    final referencedObjectType = objectType;
+    if (referencedObjectType != null) {
+      return Truth.of(
+        mapFacts.positionsOfObject(referencedObjectType).any(holdsFrom),
+      );
+    }
     final referencedIds = switch (person) {
       NamedPerson(:final characterId) => [characterId],
       AnySuspect() => [
         for (final character in mapFacts.puzzle.characters)
           if (!character.isVictim) character.id,
       ],
+      null => const <int>[],
     };
     return Truth.all([
       for (final referencedId in referencedIds)
         if (referencedId != owner.id)
-          _evaluateAgainst(referencedId, cell, options).negated,
+          truthOfCells(
+            candidateCells(options, referencedId, cell),
+            holdsFrom,
+          ).negated,
     ]).negated;
   }
-
-  Truth _evaluateAgainst(
-    int referencedId,
-    CellPosition cell,
-    CharacterOptions options,
-  ) => truthOfCells(
-    candidateCells(options, referencedId, cell),
-    (referencedCell) => switch (direction) {
-      CardinalDirection.north => cell.row < referencedCell.row,
-      CardinalDirection.south => cell.row > referencedCell.row,
-      CardinalDirection.west => cell.column < referencedCell.column,
-      CardinalDirection.east => cell.column > referencedCell.column,
-    },
-  );
 
   @override
   List<TextSegment> describe({required List<Character> characters}) =>
@@ -99,36 +132,60 @@ final class DirectionCondition extends Condition {
         isUnique: isUnique,
         isNegated: isNegated,
         predicate: [
-          TextSegment.bold(direction.germanAdverb),
+          TextSegment.bold(describeDirections(directions)),
           const TextSegment.plain(' von '),
-          ...switch (person) {
-            NamedPerson(:final characterId) => [
-              TextSegment.bold(findCharacterName(characters, characterId)),
-            ],
-            AnySuspect() => const [
-              TextSegment.plain('einem '),
-              TextSegment.bold('Verdächtigen'),
-            ],
-          },
+          ..._describeReference(characters),
         ],
       );
+
+  List<TextSegment> _describeReference(List<Character> characters) {
+    final referencedObjectType = objectType;
+    if (referencedObjectType != null) {
+      return [
+        TextSegment.plain(
+          '${referencedObjectType.gender.indefiniteDativeArticle} ',
+        ),
+        TextSegment.bold(referencedObjectType.germanNoun),
+      ];
+    }
+    return switch (person) {
+      NamedPerson(:final characterId) => [
+        TextSegment.bold(findCharacterName(characters, characterId)),
+      ],
+      AnySuspect() => const [
+        TextSegment.plain('einem '),
+        TextSegment.bold('Verdächtigen'),
+      ],
+      null => const [],
+    };
+  }
 
   @override
   Map<String, Object?> toJson() => {
     'type': typeKey,
-    'direction': direction.name,
-    'person': person.json,
+    'directions': [for (final direction in directions) direction.name],
+    'person': ?person?.json,
+    'objectType': ?objectType?.name,
     'isUnique': isUnique,
   };
 
   @override
   bool operator ==(Object other) =>
       other is DirectionCondition &&
-      other.direction == direction &&
+      const SetEquality<CardinalDirection>().equals(
+        other.directions,
+        directions,
+      ) &&
       other.person == person &&
+      other.objectType == objectType &&
       other.isUnique == isUnique;
 
   @override
-  int get hashCode =>
-      Object.hash(DirectionCondition, direction, person, isUnique);
+  int get hashCode => Object.hash(
+    DirectionCondition,
+    const SetEquality<CardinalDirection>().hash(directions),
+    person,
+    objectType,
+    isUnique,
+  );
 }

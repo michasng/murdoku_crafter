@@ -141,7 +141,8 @@ void main() {
       await openDialog(tester);
       await addCondition(tester);
       await choose(tester, 'Hinweis', 'Richtung');
-      await choose(tester, 'Himmelsrichtung', 'Norden');
+      await tester.tap(find.widgetWithText(FilterChip, 'Norden'));
+      await tester.pumpAndSettle();
 
       await openOptions(tester, 'Figur');
 
@@ -158,7 +159,7 @@ void main() {
         (await editedClue)?.clue,
         const Clue([
           DirectionCondition(
-            direction: CardinalDirection.north,
+            directions: {CardinalDirection.north},
             person: NamedPerson(2),
             isUnique: false,
           ),
@@ -172,7 +173,8 @@ void main() {
       await addCondition(tester);
 
       await choose(tester, 'Hinweis', 'Richtung');
-      await choose(tester, 'Himmelsrichtung', 'Norden');
+      await tester.tap(find.widgetWithText(FilterChip, 'Norden'));
+      await tester.pumpAndSettle();
       await choose(tester, 'Figur', 'Verdächtiger');
       await confirmCondition(tester);
       await tester.tap(find.text('Übernehmen'));
@@ -182,8 +184,35 @@ void main() {
         (await editedClue)?.clue,
         const Clue([
           DirectionCondition(
-            direction: CardinalDirection.north,
+            directions: {CardinalDirection.north},
             person: AnySuspect(),
+            isUnique: false,
+          ),
+        ]),
+      );
+    });
+
+    testWidgets('when opposite directions are chosen, then the latest wins '
+        'and an object can be referenced', (tester) async {
+      await openDialog(tester);
+      await addCondition(tester);
+
+      await choose(tester, 'Hinweis', 'Richtung');
+      for (final direction in ['Norden', 'Osten', 'Süden']) {
+        await tester.tap(find.widgetWithText(FilterChip, direction));
+        await tester.pumpAndSettle();
+      }
+      await choose(tester, 'Gegenstand', 'Pflanze');
+      await confirmCondition(tester);
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        (await editedClue)?.clue,
+        const Clue([
+          DirectionCondition(
+            directions: {CardinalDirection.east, CardinalDirection.south},
+            objectType: ObjectType.plant,
             isUnique: false,
           ),
         ]),

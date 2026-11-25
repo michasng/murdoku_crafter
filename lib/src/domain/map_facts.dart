@@ -30,6 +30,12 @@ final class MapFacts {
       if (_isOccupiable(puzzle.cellAt(position))) position,
   ];
 
+  /// The positions of all objects of [objectType].
+  List<CellPosition> positionsOfObject(ObjectType objectType) => [
+    for (final position in puzzle.positions)
+      if (puzzle.cellAt(position).objectType == objectType) position,
+  ];
+
   /// Whether [first] and [second] belong to the same area.
   bool areInSameArea(CellPosition first, CellPosition second) =>
       _areaIndexByCell[first] == _areaIndexByCell[second];

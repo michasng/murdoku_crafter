@@ -78,7 +78,7 @@ Clue directionClue(
   bool isUnique = false,
 }) => Clue([
   DirectionCondition(
-    direction: direction,
+    directions: {direction},
     person: NamedPerson(characterId),
     isUnique: isUnique,
   ),
@@ -87,9 +87,22 @@ Clue directionClue(
 /// A clue that the character is in [direction] of a suspect.
 Clue directionToSuspectClue(CardinalDirection direction) => Clue([
   DirectionCondition(
-    direction: direction,
+    directions: {direction},
     person: const AnySuspect(),
     isUnique: false,
+  ),
+]);
+
+/// A clue that the character is in all of [directions] of an [objectType].
+Clue objectDirectionClue(
+  Set<CardinalDirection> directions,
+  ObjectType objectType, {
+  bool isUnique = false,
+}) => Clue([
+  DirectionCondition(
+    directions: directions,
+    objectType: objectType,
+    isUnique: isUnique,
   ),
 ]);
 

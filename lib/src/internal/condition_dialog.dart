@@ -52,8 +52,9 @@ class ConditionDialog extends StatefulWidget {
 class _ConditionDialogState extends State<ConditionDialog> {
   ClueKind? _kind;
   Set<ObjectType> _objectTypes = {};
-  CardinalDirection? _direction;
+  Set<CardinalDirection> _directions = {};
   PersonReference? _person;
+  ObjectType? _referencedObjectType;
   Set<PersonReference> _persons = {};
   Set<int> _areaIds = {};
   int? _lineIndex;
@@ -88,10 +89,16 @@ class _ConditionDialogState extends State<ConditionDialog> {
         _objectTypes = {...objectTypes};
         _isUnique = isUnique;
         _isNegated = isNegated;
-      case DirectionCondition(:final direction, :final person, :final isUnique):
+      case DirectionCondition(
+        :final directions,
+        :final person,
+        :final objectType,
+        :final isUnique,
+      ):
         _kind = .direction;
-        _direction = direction;
+        _directions = {...directions};
         _person = person;
+        _referencedObjectType = objectType;
         _isUnique = isUnique;
       case InRowCondition(:final row, :final isNegated):
         _kind = .inRow;
@@ -219,7 +226,7 @@ class _ConditionDialogState extends State<ConditionDialog> {
     final objectTypes = _selectedObjectTypes;
     final persons = _selectedPersons;
     final areas = _selectedAreas;
-    final direction = _direction;
+    final directions = _directions;
     final person = _selectedPerson;
     final lineIndex = _selectedLineIndex;
     return switch (_kind) {
@@ -239,16 +246,20 @@ class _ConditionDialogState extends State<ConditionDialog> {
         isUnique: _effectiveIsUnique,
         isNegated: _effectiveIsNegated,
       ),
-      .direction when direction != null && person != null => DirectionCondition(
-        direction: direction,
-        person: person,
-        isUnique: _effectiveIsUnique,
-      ),
       .inArea when areas.isNotEmpty => InAreaCondition(
         areas: {for (final area in areas) AreaReference.of(area)},
         isUnique: _effectiveIsUnique,
         isNegated: _effectiveIsNegated,
       ),
+      .direction
+          when directions.isNotEmpty &&
+              (person != null || _referencedObjectType != null) =>
+        DirectionCondition(
+          directions: directions,
+          person: person,
+          objectType: person == null ? _referencedObjectType : null,
+          isUnique: _effectiveIsUnique,
+        ),
       .inRow when lineIndex != null => InRowCondition(
         row: lineIndex,
         isNegated: _effectiveIsNegated,
@@ -313,6 +324,15 @@ class _ConditionDialogState extends State<ConditionDialog> {
     return {...selection.whereType<NamedPerson>(), person};
   }
 
+  Set<CardinalDirection> _toggledDirection(CardinalDirection direction) {
+    if (_directions.contains(direction)) {
+      return {..._directions}..remove(direction);
+    }
+    return {..._directions}
+      ..remove(direction.opposite)
+      ..add(direction);
+  }
+
   void _apply() {
     final condition = _condition;
     if (condition == null) return;
@@ -364,13 +384,13 @@ class _ConditionDialogState extends State<ConditionDialog> {
                     setState(() => _areaIds = _toggled(_areaIds, areaId)),
               ),
             if (kind == .direction)
-              ClueDropdown(
+              ClueChipSelection(
                 label: 'Himmelsrichtung',
-                value: _direction,
+                selected: _directions,
                 options: CardinalDirection.values,
                 labelOf: (direction) => direction.germanName,
-                onChanged: (direction) =>
-                    setState(() => _direction = direction),
+                onToggled: (direction) =>
+                    setState(() => _directions = _toggledDirection(direction)),
               ),
             if (kind == .alone)
               ClueDropdown(
@@ -395,7 +415,21 @@ class _ConditionDialogState extends State<ConditionDialog> {
                 value: _selectedPerson,
                 options: _personOptions,
                 labelOf: _labelOfPerson,
-                onChanged: (person) => setState(() => _person = person),
+                onChanged: (person) => setState(() {
+                  _person = person;
+                  _referencedObjectType = null;
+                }),
+              ),
+            if (kind == .direction)
+              ClueDropdown(
+                label: 'Gegenstand',
+                value: _referencedObjectType,
+                options: ObjectType.values,
+                labelOf: (objectType) => objectType.germanNoun,
+                onChanged: (objectType) => setState(() {
+                  _referencedObjectType = objectType;
+                  _person = null;
+                }),
               ),
             if (kind == .inRow || kind == .inColumn)
               ClueDropdown(

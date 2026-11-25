@@ -62,12 +62,12 @@ void main() {
           isVictim: false,
           clue: Clue([
             DirectionCondition(
-              direction: CardinalDirection.north,
+              directions: {CardinalDirection.north, CardinalDirection.east},
               person: NamedPerson(0),
               isUnique: false,
             ),
             DirectionCondition(
-              direction: CardinalDirection.east,
+              directions: {CardinalDirection.east},
               person: AnySuspect(),
               isUnique: true,
             ),
@@ -78,7 +78,14 @@ void main() {
           name: 'Dora',
           avatar: Avatar.standard,
           isVictim: false,
-          clue: Clue([InRowCondition(row: 1, isNegated: true)]),
+          clue: Clue([
+            InRowCondition(row: 1, isNegated: true),
+            DirectionCondition(
+              directions: {CardinalDirection.south},
+              objectType: ObjectType.plant,
+              isUnique: true,
+            ),
+          ]),
         ),
         Character(
           id: 4,

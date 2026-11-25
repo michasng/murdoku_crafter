@@ -178,7 +178,7 @@ void main() {
         format(
           _clue(
             const DirectionCondition(
-              direction: CardinalDirection.north,
+              directions: {CardinalDirection.north},
               person: NamedPerson(1),
               isUnique: false,
             ),
@@ -190,7 +190,7 @@ void main() {
         format(
           _clue(
             const DirectionCondition(
-              direction: CardinalDirection.east,
+              directions: {CardinalDirection.east},
               person: NamedPerson(2),
               isUnique: true,
             ),
@@ -217,7 +217,7 @@ void main() {
         format(
           _clue(
             const DirectionCondition(
-              direction: CardinalDirection.south,
+              directions: {CardinalDirection.south},
               person: AnySuspect(),
               isUnique: true,
             ),
@@ -245,6 +245,43 @@ void main() {
           _clue(const InCornerCondition(isUnique: false, isNegated: false)),
         ),
         'War in einer Ecke.',
+      );
+    });
+
+    test('given combined directions, then they read as one adverb', () {
+      for (final (directions, adverb) in [
+        ({CardinalDirection.north, CardinalDirection.east}, 'nordöstlich'),
+        ({CardinalDirection.west, CardinalDirection.north}, 'nordwestlich'),
+        ({CardinalDirection.south, CardinalDirection.east}, 'südöstlich'),
+        ({CardinalDirection.south, CardinalDirection.west}, 'südwestlich'),
+      ]) {
+        expect(
+          format(
+            _clue(
+              DirectionCondition(
+                directions: directions,
+                person: const NamedPerson(1),
+                isUnique: false,
+              ),
+            ),
+          ),
+          'War $adverb von Bianka.',
+        );
+      }
+    });
+
+    test('given a direction of an object, then it reads with an article', () {
+      expect(
+        format(
+          _clue(
+            const DirectionCondition(
+              directions: {CardinalDirection.north, CardinalDirection.east},
+              objectType: ObjectType.plant,
+              isUnique: false,
+            ),
+          ),
+        ),
+        'War nordöstlich von einer Pflanze.',
       );
     });
 
