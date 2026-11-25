@@ -94,7 +94,21 @@ void main() {
           matching: find.byType(CustomPaint),
         ),
       );
-      expect(mapSize, const Size(400, 200));
+      expect(mapSize, const Size(300, 150));
+    });
+
+    testWidgets('then the cells are centered in the view', (tester) async {
+      await showMap(tester, size: const Size(600, 400));
+
+      final map = tester.getRect(
+        find.descendant(
+          of: find.byType(MapView),
+          matching: find.byType(CustomPaint),
+        ),
+      );
+      final view = tester.getRect(find.byType(MapView));
+      expect(map.left - view.left, view.right - map.right);
+      expect(map.top - view.top, view.bottom - map.bottom);
     });
 
     group('given a tall space', () {
@@ -128,12 +142,8 @@ void main() {
         final map = await showTallMap(tester, alignment: Alignment.topCenter);
         final space = tester.getRect(find.byType(MapView));
 
-        expect(map.top - space.top, 100);
-        const numberBandWidth = 100;
-        expect(
-          map.left - numberBandWidth - space.left,
-          space.right - map.right,
-        );
+        expect(map.top - space.top, closeTo(500 / 6, 0.001));
+        expect(map.left - space.left, closeTo(space.right - map.right, 0.001));
       });
 
       testWidgets('when no alignment is given, then the map is centered', (
@@ -142,7 +152,7 @@ void main() {
         final map = await showTallMap(tester);
         final space = tester.getRect(find.byType(MapView));
 
-        expect(map.top - space.top, 200);
+        expect(map.top - space.top, closeTo(500 / 6 + 500 / 6, 0.001));
       });
     });
 
@@ -301,7 +311,7 @@ void main() {
                 matching: find.byType(CustomPaint),
               ),
             ) +
-            const Offset(250, 150);
+            const Offset(187.5, 112.5);
       }
 
       testWidgets('when a cell is tapped, then it is reported as tapped', (
@@ -347,8 +357,8 @@ void main() {
           home: Align(
             alignment: Alignment.topLeft,
             child: SizedBox(
-              width: 500,
-              height: 300,
+              width: 600,
+              height: 400,
               child: MapView(puzzle: _puzzle, onCellPointed: pointedCells.add),
             ),
           ),
