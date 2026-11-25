@@ -80,6 +80,34 @@ void main() {
       expect(mapView(tester).placements, isEmpty);
     });
 
+    testWidgets(
+      'when opened, then each step shows its difficulty contribution',
+      (tester) async {
+        await showReplay(
+          tester,
+          replayedResult: SolverResult(
+            status: SolverStatus.unique,
+            solutions: const [],
+            steps: [
+              SolverStep(
+                kind: SolverStepKind.placement,
+                ruleName: 'Platzierung',
+                characterId: firstCharacter.id,
+                cells: const {},
+                description: 'Anton ist platziert',
+                optionsByCharacterId: {
+                  firstCharacter.id: {topLeft},
+                },
+                difficultyWeight: 1,
+              ),
+            ],
+          ),
+        );
+
+        expect(find.text('+1'), findsOneWidget);
+      },
+    );
+
     testWidgets('when the puzzle has a difficulty, then it is shown', (
       tester,
     ) async {
