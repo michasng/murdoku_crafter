@@ -60,6 +60,7 @@ class PuzzleEditorScreen extends StatelessWidget {
         puzzle: controller.puzzle,
         report: report,
         createReplayController: createReplayController,
+        onSave: () => _savePuzzle(context),
       ),
     );
   }
