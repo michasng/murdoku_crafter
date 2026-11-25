@@ -138,10 +138,8 @@ class _ClueDialogState extends State<ClueDialog> {
               onTap: () => _edit(index),
               trailing: IconButton(
                 tooltip: 'Bedingung entfernen',
-                icon: Icon(
-                  Icons.delete_outline,
-                  color: Theme.of(context).colorScheme.error,
-                ),
+                color: Theme.of(context).colorScheme.error,
+                icon: const Icon(Icons.delete_outline),
                 onPressed: () => _remove(index),
               ),
             ),
