@@ -64,7 +64,7 @@ Write out their names when discussing their trade-offs.
   - Save every screenshot in `.scratch/screenshots`
   - Open each screenshot with the image viewer
 - Keep responses and diffs minimal; skip restating unchanged code
-- Never change the Git history or commit by yourself
+- Never change the existing Git history; only create new commits
 
 ## Agent skills
 
