@@ -287,6 +287,21 @@ void main() {
       expect((await editedClue)?.clue, _aloneWithBianka);
     });
 
+    testWidgets('given a condition, then its delete button is red', (
+      tester,
+    ) async {
+      await openDialog(tester, clue: _aloneWithBianka);
+
+      final button = tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.delete_outline),
+      );
+
+      expect(
+        button.color,
+        Theme.of(tester.element(find.byType(ClueDialog))).colorScheme.error,
+      );
+    });
+
     testWidgets('given a clue, when its condition is removed, then no clue is '
         'left', (tester) async {
       await openDialog(tester, clue: _aloneWithBianka);
