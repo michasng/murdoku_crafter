@@ -287,6 +287,21 @@ void main() {
       expect((await editedClue)?.clue, _aloneWithBianka);
     });
 
+    testWidgets('given a condition, then its delete button is red', (
+      tester,
+    ) async {
+      await openDialog(tester, clue: _aloneWithBianka);
+
+      final button = tester.widget<IconButton>(
+        find.widgetWithIcon(IconButton, Icons.delete_outline),
+      );
+
+      expect(
+        button.color,
+        Theme.of(tester.element(find.byType(ClueDialog))).colorScheme.error,
+      );
+    });
+
     testWidgets('given a clue, when its condition is removed, then no clue is '
         'left', (tester) async {
       await openDialog(tester, clue: _aloneWithBianka);
@@ -448,6 +463,44 @@ void main() {
       expect(find.text('Neben'), findsWidgets);
       expect(find.text('Allein mit'), findsNothing);
     });
+
+    testWidgets('when a condition is added, then its form replaces the clue '
+        'in the same dialog', (tester) async {
+      await openDialog(tester, clue: _aloneWithBianka);
+
+      await addCondition(tester);
+
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.text('Bedingung für Anton'), findsOneWidget);
+      expect(find.text('Bedingung hinzufügen'), findsNothing);
+    });
+
+    testWidgets('when switching between clue and form, then the dialog keeps '
+        'its size', (tester) async {
+      await openDialog(tester, clue: _aloneWithBianka);
+      final clueSize = tester.getSize(find.byType(Dialog));
+
+      await addCondition(tester);
+
+      expect(tester.getSize(find.byType(Dialog)), clueSize);
+    });
+
+    testWidgets(
+      'when the form is cancelled, then the clue is shown unchanged',
+      (tester) async {
+        await openDialog(tester, clue: _aloneWithBianka);
+        await addCondition(tester);
+
+        await tester.tap(find.text('Abbrechen'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Bedingung hinzufügen'), findsOneWidget);
+        expect(find.byType(ListTile), findsOneWidget);
+        await tester.tap(find.text('Übernehmen'));
+        await tester.pumpAndSettle();
+        expect((await editedClue)?.clue, _aloneWithBianka);
+      },
+    );
 
     testWidgets('when cancelled, then nothing is edited', (tester) async {
       await openDialog(tester, clue: _aloneWithBianka);

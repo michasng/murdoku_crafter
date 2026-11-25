@@ -3,6 +3,9 @@ enum SolverStepKind {
   /// A rule ruled out cells for a character.
   deduction,
 
+  /// A character with a single cell left was placed on it.
+  placement,
+
   /// A character was placed on a cell by assumption ("Annahme").
   guess,
 

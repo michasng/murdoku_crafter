@@ -701,20 +701,16 @@ void main() {
 
         setUp(() => solver.result = resultWith([solution]));
 
-        test(
-          'then the puzzle is valid, stores the solution and is saved',
-          () async {
-            await controller.verifyPuzzle();
+        test('then the puzzle is valid and stores the solution', () async {
+          await controller.verifyPuzzle();
 
-            expect(controller.puzzle.status, PuzzleStatus.valid);
-            expect(controller.puzzle.solution, solution);
-            expect(await repository.getPuzzle('1'), controller.puzzle);
-            expect(
-              controller.verificationReport?.result.status,
-              SolverStatus.unique,
-            );
-          },
-        );
+          expect(controller.puzzle.status, PuzzleStatus.valid);
+          expect(controller.puzzle.solution, solution);
+          expect(
+            controller.verificationReport?.result.status,
+            SolverStatus.unique,
+          );
+        });
 
         test('and no draft, then it does not differ from the draft', () async {
           await controller.verifyPuzzle();

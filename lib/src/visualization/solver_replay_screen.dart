@@ -59,6 +59,7 @@ class SolverReplayScreen extends StatelessWidget {
           selected: stepIndex == controller.selectedIndex,
           title: Text('$index · ${step.ruleName}'),
           subtitle: Text(step.description),
+          trailing: Text('+${step.difficultyWeight}'),
           onTap: () => controller.selectStep(stepIndex),
         );
       },
