@@ -502,6 +502,94 @@ void main() {
       );
     });
 
+    group('when persons are added and removed', () {
+      List<int> ids() => controller.puzzle.characters
+          .map((character) => character.id)
+          .toList();
+
+      test('given the full cast, then no person can be added', () {
+        expect(controller.canAddCharacter, isFalse);
+
+        controller.addCharacter();
+
+        expect(controller.puzzle.characters, hasLength(4));
+      });
+
+      group('given the last suspect was removed', () {
+        setUp(() {
+          controller
+            ..applySelectedToolAt(_topLeft)
+            ..selectTool(const CharacterTool(2))
+            ..applySelectedToolAt(_secondRowSecondColumn)
+            ..removeLastSuspect();
+        });
+
+        test('then the victim stays last and the draft placement is gone', () {
+          expect(ids(), [0, 1, 3]);
+          expect(controller.puzzle.characters.last.isVictim, isTrue);
+          expect(
+            controller.draftPlacements.values.map((c) => c.id),
+            isNot(contains(2)),
+          );
+        });
+
+        test('then the puzzle is unverified', () {
+          expect(controller.puzzle.status, PuzzleStatus.unchecked);
+        });
+
+        test('then a person can be added before the victim', () {
+          controller.addCharacter();
+
+          expect(ids(), [0, 1, 4, 3]);
+          final added = controller.puzzle.characters[2];
+          expect(added.clue, Clue.none);
+          expect(added.isVictim, isFalse);
+          expect(controller.canAddCharacter, isFalse);
+        });
+      });
+
+      test('when a person is added, then the puzzle is unverified', () async {
+        controller.removeLastSuspect();
+        await controller.verifyPuzzle();
+        expect(controller.puzzle.status, isNot(PuzzleStatus.unchecked));
+
+        controller.addCharacter();
+
+        expect(controller.puzzle.status, PuzzleStatus.unchecked);
+      });
+
+      test('given another clue names the last suspect, then it stays', () {
+        controller.changeClue(
+          0,
+          const Clue([
+            AloneWithCondition(persons: [NamedPerson(2)], isNegated: false),
+          ]),
+        );
+        final namingName = controller.puzzle.characters.first.name;
+
+        expect(
+          controller.lastSuspectRemovalBlockReason,
+          'Wird im Hinweis von $namingName erwähnt',
+        );
+        controller.removeLastSuspect();
+        expect(ids(), [0, 1, 2, 3]);
+      });
+
+      test('given only one suspect, then it stays', () {
+        controller
+          ..removeLastSuspect()
+          ..removeLastSuspect();
+
+        expect(ids(), [0, 3]);
+        expect(
+          controller.lastSuspectRemovalBlockReason,
+          'Mindestens ein Verdächtiger ist nötig',
+        );
+        controller.removeLastSuspect();
+        expect(ids(), [0, 3]);
+      });
+    });
+
     test('when the victim\'s clue is changed, then it stays implicit', () {
       final victim = controller.puzzle.characters.last;
 

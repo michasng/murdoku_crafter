@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 
@@ -91,6 +93,81 @@ final class PuzzleEditorController extends ChangeNotifier {
             character.id == characterId && !character.isVictim
                 ? character.copyWith(clue: clue)
                 : character,
+        ],
+      ),
+    );
+  }
+
+  /// Whether fewer than min(columns, rows) characters exist.
+  bool get canAddCharacter =>
+      _puzzle.characters.length < min(_puzzle.columnCount, _puzzle.rowCount);
+
+  /// The suspect just before the victim, the only one that can be removed;
+  /// null if there is no suspect.
+  Character? get lastSuspect =>
+      _puzzle.characters.where((character) => !character.isVictim).lastOrNull;
+
+  /// Why the [lastSuspect] cannot be removed, or null if it can.
+  String? get lastSuspectRemovalBlockReason {
+    final suspect = lastSuspect;
+    if (suspect == null) return null;
+    final suspectCount = _puzzle.characters.where((c) => !c.isVictim).length;
+    if (suspectCount == 1) return 'Mindestens ein Verdächtiger ist nötig';
+    final namingCharacter = _puzzle.characters.firstWhereOrNull(
+      (character) => character.clue.referencedCharacterIds.contains(suspect.id),
+    );
+    if (namingCharacter == null) return null;
+    return 'Wird im Hinweis von ${namingCharacter.name} erwähnt';
+  }
+
+  /// Adds a suspect with a fresh ID, a random name, the standard avatar and
+  /// no clue just before the victim; does nothing at the maximum.
+  void addCharacter() {
+    if (!canAddCharacter) return;
+    final characters = _puzzle.characters;
+    final usedInitials = characters.map((character) => character.initial);
+    final initial = suspectInitials
+        .split('')
+        .firstWhere(
+          (candidate) => !usedInitials.contains(candidate),
+          orElse: () => suspectInitials.substring(0, 1),
+        );
+    final newCharacter = Character(
+      id: characters.map((character) => character.id).max + 1,
+      name: nameGenerator.pickName(initial),
+      avatar: Avatar.standard,
+      isVictim: false,
+    );
+    _applyEdit(
+      _puzzle.copyWith(
+        characters: [
+          ...characters.where((character) => !character.isVictim),
+          newCharacter,
+          ...characters.where((character) => character.isVictim),
+        ],
+      ),
+    );
+  }
+
+  /// Removes the [lastSuspect] and its draft placement unless
+  /// [lastSuspectRemovalBlockReason] forbids it.
+  void removeLastSuspect() {
+    final suspect = lastSuspect;
+    if (suspect == null || lastSuspectRemovalBlockReason != null) return;
+    _applyEdit(
+      _puzzle.copyWith(
+        characters: [
+          for (final character in _puzzle.characters)
+            if (character.id != suspect.id) character,
+        ],
+        cells: [
+          for (final (_, cell) in _positionedCells)
+            cell.draftCharacterId == suspect.id
+                ? Cell(
+                    areaDefinitionId: cell.areaDefinitionId,
+                    objectType: cell.objectType,
+                  )
+                : cell,
         ],
       ),
     );

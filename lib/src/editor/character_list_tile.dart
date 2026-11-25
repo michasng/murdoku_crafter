@@ -17,6 +17,8 @@ class CharacterListTile extends StatelessWidget {
     required this.onSelected,
     required this.onNameRerolled,
     required this.onClueTapped,
+    this.onRemoved,
+    this.removalBlockReason,
   });
 
   /// The character shown.
@@ -36,6 +38,30 @@ class CharacterListTile extends StatelessWidget {
 
   /// Called when a suspect's clue is tapped.
   final VoidCallback onClueTapped;
+
+  /// Called when the remove button is pressed; null if the character cannot
+  /// be removed at all.
+  final VoidCallback? onRemoved;
+
+  /// Why removal is blocked, shown as tooltip of the disabled remove button.
+  final String? removalBlockReason;
+
+  Widget _buildTrailing() => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      IconButton(
+        tooltip: 'Neuer Name',
+        icon: const Icon(Icons.casino_outlined),
+        onPressed: onNameRerolled,
+      ),
+      if (onRemoved != null)
+        IconButton(
+          tooltip: removalBlockReason ?? 'Person entfernen',
+          icon: const Icon(Icons.person_remove_outlined),
+          onPressed: removalBlockReason == null ? onRemoved : null,
+        ),
+    ],
+  );
 
   Widget _buildClue() {
     final clue = character.clue;
@@ -70,10 +96,6 @@ class CharacterListTile extends StatelessWidget {
     subtitle: _buildClue(),
     selected: isSelected,
     onTap: onSelected,
-    trailing: IconButton(
-      tooltip: 'Neuer Name',
-      icon: const Icon(Icons.casino_outlined),
-      onPressed: onNameRerolled,
-    ),
+    trailing: _buildTrailing(),
   );
 }

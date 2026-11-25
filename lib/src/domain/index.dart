@@ -23,3 +23,4 @@ export 'puzzle.dart';
 export 'puzzle_factory.dart';
 export 'puzzle_status.dart';
 export 'solution.dart';
+export 'suspect_initials.dart';

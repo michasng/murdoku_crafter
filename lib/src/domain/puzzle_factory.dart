@@ -8,6 +8,7 @@ import 'character.dart';
 import 'character_name_generator.dart';
 import 'puzzle.dart';
 import 'puzzle_status.dart';
+import 'suspect_initials.dart';
 
 /// Creates new puzzles with a default area and a cast of characters.
 final class PuzzleFactory {
@@ -24,7 +25,6 @@ final class PuzzleFactory {
   /// The largest number of columns or rows of a canvas.
   static const maximumCanvasSize = 12;
 
-  static const _suspectInitials = 'ABCDEFGHIJK';
   static const _victimInitial = 'O';
   static const _defaultAreaDefinitionId = 0;
 
@@ -73,7 +73,7 @@ final class PuzzleFactory {
       ],
       characters: [
         for (var index = 0; index < suspectCount; index++)
-          _createCharacter(id: index, initial: _suspectInitials[index]),
+          _createCharacter(id: index, initial: suspectInitials[index]),
         _createCharacter(id: suspectCount, initial: _victimInitial),
       ],
       status: PuzzleStatus.unchecked,

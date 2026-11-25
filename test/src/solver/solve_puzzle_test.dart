@@ -206,6 +206,17 @@ void main() {
       ]);
     });
 
+    test('given Anton has two conditions, then both must hold together', () {
+      final result = _solveWithAntonOnDiagonal(
+        const Clue([
+          InRowCondition(row: 1, isNegated: false),
+          InColumnCondition(column: 0, isNegated: false),
+        ]),
+      );
+
+      expect(result.status, SolverStatus.none);
+    });
+
     group('given Anton is in a direction of Otto', () {
       for (final (direction, antonPosition, ottoPosition) in [
         (CardinalDirection.north, _topLeft, _bottomRight),
