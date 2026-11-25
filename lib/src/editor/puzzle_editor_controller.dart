@@ -174,8 +174,7 @@ final class PuzzleEditorController extends ChangeNotifier {
   }
 
   /// Solves the puzzle, marks it valid with its unique solution or invalid,
-  /// reports the outcome in [verificationReport] and saves it; an edit made
-  /// meanwhile discards the outcome.
+  /// reports the outcome in [verificationReport]; an edit made meanwhile discards the outcome.
   Future<void> verifyPuzzle() async {
     final verifiedPuzzle = _puzzle;
     _isVerifying = true;
@@ -201,7 +200,6 @@ final class PuzzleEditorController extends ChangeNotifier {
           uniqueSolution != null && _differsFromDraft(uniqueSolution),
     );
     notifyListeners();
-    await savePuzzle();
   }
 
   bool _differsFromDraft(Solution solution) => draftPlacements.entries.any(
