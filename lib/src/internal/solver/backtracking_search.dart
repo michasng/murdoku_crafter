@@ -35,7 +35,7 @@ final class BacktrackingSearch {
 
   /// Searches until two solutions are found or every branch is explored.
   void run() {
-    final occupiableCells = context.occupiableCells;
+    final occupiableCells = context.mapFacts.occupiableCells;
     _search({
       for (final character in context.characters)
         character.id: {...occupiableCells},

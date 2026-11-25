@@ -44,7 +44,9 @@ bool _holdsVictimRule(
   final victimPosition = placements[victimId];
   if (victimPosition == null) return true;
   final victimAreaCharacterCount = placements.values
-      .where((position) => context.areInSameArea(position, victimPosition))
+      .where(
+        (position) => context.mapFacts.areInSameArea(position, victimPosition),
+      )
       .length;
   if (isComplete) {
     return victimAreaCharacterCount == _victimAreaCharacterCount;
@@ -66,7 +68,7 @@ bool _holdsClue(
   };
   return switch (clue) {
     BesideClue(:final objectType, :final isOnlyPerson) => _holdsCondition(
-      (position) => context.isBesideObject(position, objectType),
+      (position) => context.mapFacts.isBesideObject(position, objectType),
       position,
       others.values,
       isOnlyPerson: isOnlyPerson,
@@ -88,11 +90,11 @@ bool _holdsClue(
     InRowClue(:final row) => position.row == row,
     InColumnClue(:final column) => position.column == column,
     AloneClue() => others.values.every(
-      (other) => !context.areInSameArea(position, other),
+      (other) => !context.mapFacts.areInSameArea(position, other),
     ),
     AloneWithClue(:final characterId) => others.entries.every(
       (other) =>
-          context.areInSameArea(position, other.value) ==
+          context.mapFacts.areInSameArea(position, other.value) ==
           (other.key == characterId),
     ),
   };

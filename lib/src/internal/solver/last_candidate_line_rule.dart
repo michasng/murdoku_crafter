@@ -20,7 +20,9 @@ final class LastCandidateLineRule implements DeductionRule {
 
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) {
-    final lineIndices = context.occupiableCells.map(axis.indexOf).toSet();
+    final lineIndices = context.mapFacts.occupiableCells
+        .map(axis.indexOf)
+        .toSet();
     if (options.length != lineIndices.length) return const [];
     final collector = ExclusionCollector(context, options);
     for (final lineIndex in lineIndices) {

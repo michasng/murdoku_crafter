@@ -26,7 +26,7 @@ final class VictimAreaRule implements DeductionRule {
       for (final MapEntry(key: characterId, value: cells) in options.entries)
         if (characterId != victim.id) characterId: cells,
     };
-    for (final areaCells in context.areaCells) {
+    for (final areaCells in context.mapFacts.areaCells) {
       final victimCellsInArea = victimCells.intersection(areaCells);
       if (victimCellsInArea.isEmpty) continue;
       final reachingSuspectIds = [

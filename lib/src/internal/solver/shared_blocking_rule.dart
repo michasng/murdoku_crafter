@@ -17,7 +17,7 @@ final class SharedBlockingRule implements DeductionRule {
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) {
     final collector = ExclusionCollector(context, options);
-    final occupiableCells = context.occupiableCells;
+    final occupiableCells = context.mapFacts.occupiableCells;
     for (final MapEntry(key: characterId, value: cells) in options.entries) {
       if (cells.length < 2) continue;
       final blockedCells = findCellsBlockedByEveryOption(

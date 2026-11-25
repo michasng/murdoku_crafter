@@ -15,6 +15,7 @@ export 'find_murderer.dart';
 export 'format_clue.dart';
 export 'generate_random_puzzle_id.dart';
 export 'grammatical_gender.dart';
+export 'map_facts.dart';
 export 'object_type.dart';
 export 'puzzle.dart';
 export 'puzzle_factory.dart';

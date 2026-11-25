@@ -1,0 +1,83 @@
+import 'cardinal_direction.dart';
+import 'cell.dart';
+import 'cell_position.dart';
+import 'compute_areas.dart';
+import 'object_type.dart';
+import 'puzzle.dart';
+
+/// Read-only facts about a puzzle's map that conditions look up repeatedly.
+final class MapFacts {
+  /// Collects the facts about [puzzle]'s map.
+  MapFacts(this.puzzle)
+    : areaCells = [for (final area in computeAreas(puzzle)) area.cells] {
+    _areaIndexByCell = {
+      for (final (index, cells) in areaCells.indexed)
+        for (final cell in cells) cell: index,
+    };
+  }
+
+  /// The puzzle whose map is described.
+  final Puzzle puzzle;
+
+  /// The cells of each area of the map.
+  final List<Set<CellPosition>> areaCells;
+
+  late final Map<CellPosition, int> _areaIndexByCell;
+
+  /// The cells of the map a character can stand on, in reading order.
+  List<CellPosition> get occupiableCells => [
+    for (final position in puzzle.positions)
+      if (_isOccupiable(puzzle.cellAt(position))) position,
+  ];
+
+  /// Whether [first] and [second] belong to the same area.
+  bool areInSameArea(CellPosition first, CellPosition second) =>
+      _areaIndexByCell[first] == _areaIndexByCell[second];
+
+  /// Whether [position] is directly beside an object of [objectType] in the
+  /// same area.
+  bool isBesideObject(CellPosition position, ObjectType objectType) =>
+      [
+        for (final direction in CardinalDirection.values)
+          _neighborOf(position, direction),
+      ].any(
+        (neighbor) =>
+            _areaIndexByCell.containsKey(neighbor) &&
+            areInSameArea(position, neighbor) &&
+            puzzle.cellAt(neighbor).objectType == objectType,
+      );
+
+  /// The sides of the cell at [position] that are a wall: the neighbor there
+  /// is in another area, empty, or off the map.
+  Set<CardinalDirection> wallSidesAt(CellPosition position) => {
+    for (final direction in CardinalDirection.values)
+      if (!areInSameArea(position, _neighborOf(position, direction)) ||
+          !_areaIndexByCell.containsKey(_neighborOf(position, direction)))
+        direction,
+  };
+
+  CellPosition _neighborOf(
+    CellPosition position,
+    CardinalDirection direction,
+  ) => switch (direction) {
+    CardinalDirection.north => CellPosition(
+      column: position.column,
+      row: position.row - 1,
+    ),
+    CardinalDirection.south => CellPosition(
+      column: position.column,
+      row: position.row + 1,
+    ),
+    CardinalDirection.west => CellPosition(
+      column: position.column - 1,
+      row: position.row,
+    ),
+    CardinalDirection.east => CellPosition(
+      column: position.column + 1,
+      row: position.row,
+    ),
+  };
+
+  bool _isOccupiable(Cell cell) =>
+      !cell.isEmpty && cell.objectType?.isOccupiable != false;
+}

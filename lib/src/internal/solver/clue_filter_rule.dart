@@ -45,7 +45,10 @@ final class ClueFilterRule implements DeductionRule {
     CellPosition cell,
     Clue? clue,
   ) => switch (clue) {
-    BesideClue(:final objectType) => context.isBesideObject(cell, objectType),
+    BesideClue(:final objectType) => context.mapFacts.isBesideObject(
+      cell,
+      objectType,
+    ),
     OnClue(:final objectType) =>
       context.puzzle.cellAt(cell).objectType == objectType,
     InRowClue(:final row) => cell.row == row,

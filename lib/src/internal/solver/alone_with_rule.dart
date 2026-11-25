@@ -24,7 +24,7 @@ final class AloneWithRule implements DeductionRule {
       collector.excludeUnsupportedPairs(
         character.id,
         companionId,
-        context.areInSameArea,
+        context.mapFacts.areInSameArea,
       );
       for (final other in context.characters) {
         if (other.id == character.id || other.id == companionId) continue;
@@ -33,7 +33,7 @@ final class AloneWithRule implements DeductionRule {
             pairedId,
             other.id,
             (pairedCell, otherCell) =>
-                !context.areInSameArea(pairedCell, otherCell),
+                !context.mapFacts.areInSameArea(pairedCell, otherCell),
           );
         }
       }

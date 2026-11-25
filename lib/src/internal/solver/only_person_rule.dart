@@ -34,7 +34,7 @@ final class OnlyPersonRule implements DeductionRule {
   ) => switch (clue) {
     BesideClue(:final objectType, isOnlyPerson: true) => (
       cell,
-    ) => context.isBesideObject(cell, objectType),
+    ) => context.mapFacts.isBesideObject(cell, objectType),
     OnClue(:final objectType, isOnlyPerson: true) => (
       cell,
     ) => context.puzzle.cellAt(cell).objectType == objectType,
