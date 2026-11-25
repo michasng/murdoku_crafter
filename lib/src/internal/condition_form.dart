@@ -2,19 +2,22 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import 'clue_chip_selection.dart';
+import 'clue_dialog_frame.dart';
 import 'clue_dropdown.dart';
 import 'clue_kind.dart';
 
 const _fieldSpacingPixels = 16.0;
 
-/// Creates or changes one condition of the clue of [character]; pops with the
-/// [Condition] or `null` when cancelled.
-class ConditionDialog extends StatefulWidget {
-  /// Creates the dialog for [character], offering the other [characters] as
+/// Creates or changes one condition of the clue of [character]; calls
+/// [onApply] with the [Condition] or [onCancel] when cancelled.
+class ConditionForm extends StatefulWidget {
+  /// Creates the form for [character], offering the other [characters] as
   /// references, line numbers up to [columnCount] and [rowCount] and the
   /// [kinds] to choose from, starting from [initial].
-  const ConditionDialog({
+  const ConditionForm({
     super.key,
+    required this.onApply,
+    required this.onCancel,
     required this.kinds,
     this.initial,
     required this.character,
@@ -39,6 +42,12 @@ class ConditionDialog extends StatefulWidget {
   /// The area definitions of the map.
   final List<AreaDefinition> areaDefinitions;
 
+  /// Called with the finished condition.
+  final ValueChanged<Condition> onApply;
+
+  /// Called when the form is abandoned.
+  final VoidCallback onCancel;
+
   /// The kinds offered.
   final List<ClueKind> kinds;
 
@@ -46,10 +55,10 @@ class ConditionDialog extends StatefulWidget {
   final Condition? initial;
 
   @override
-  State<ConditionDialog> createState() => _ConditionDialogState();
+  State<ConditionForm> createState() => _ConditionFormState();
 }
 
-class _ConditionDialogState extends State<ConditionDialog> {
+class _ConditionFormState extends State<ConditionForm> {
   ClueKind? _kind;
   Set<ObjectType> _objectTypes = {};
   Set<CardinalDirection> _directions = {};
@@ -336,16 +345,16 @@ class _ConditionDialogState extends State<ConditionDialog> {
   void _apply() {
     final condition = _condition;
     if (condition == null) return;
-    Navigator.of(context).pop(condition);
+    widget.onApply(condition);
   }
 
   @override
   Widget build(BuildContext context) {
     final kind = _kind;
     final isComplete = _condition != null;
-    return AlertDialog(
-      title: Text('Bedingung für ${widget.character.name}'),
-      content: SingleChildScrollView(
+    return ClueDialogFrame(
+      title: 'Bedingung für ${widget.character.name}',
+      body: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -460,10 +469,7 @@ class _ConditionDialogState extends State<ConditionDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Abbrechen'),
-        ),
+        TextButton(onPressed: widget.onCancel, child: const Text('Abbrechen')),
         FilledButton(
           onPressed: isComplete ? _apply : null,
           child: const Text('Übernehmen'),
