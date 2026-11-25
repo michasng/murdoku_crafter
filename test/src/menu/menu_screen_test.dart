@@ -18,7 +18,6 @@ import '../print/puzzle_printer_spy.dart';
 import '../random_stub.dart';
 import '../solver/puzzle_solver_stub.dart';
 import '../theme/palette_repository_fake.dart';
-import '../visualization/wait_fake.dart';
 
 void main() {
   group('MenuScreen', () {
@@ -54,11 +53,8 @@ void main() {
               solver: PuzzleSolverStub().solve,
               puzzle: puzzle,
             ),
-            createReplayController: (puzzle, result) => SolverReplayController(
-              puzzle: puzzle,
-              result: result,
-              wait: WaitFake().wait,
-            ),
+            createReplayController: (puzzle, result) =>
+                SolverReplayController(puzzle: puzzle, result: result),
             createPlayController: (puzzle) =>
                 PlaySessionController(puzzle: puzzle),
             themeController: ThemeController(

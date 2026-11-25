@@ -4,7 +4,6 @@ import 'package:murdoku_maker/src/solver/index.dart';
 import 'package:murdoku_maker/src/visualization/index.dart';
 
 import '../create_test_puzzle.dart';
-import 'wait_fake.dart';
 
 Set<CellPosition> _cellsOfColumn(int column) => {
   for (var row = 0; row < 4; row++) CellPosition(column: column, row: row),
@@ -43,10 +42,6 @@ void main() {
       step('Dritter Schritt', const {}),
     ];
 
-    late WaitFake waitFake;
-
-    setUp(() => waitFake = WaitFake());
-
     SolverReplayController createController(List<SolverStep> steps) =>
         SolverReplayController(
           puzzle: puzzle,
@@ -55,88 +50,47 @@ void main() {
             solutions: const [],
             steps: steps,
           ),
-          wait: waitFake.wait,
         );
 
-    test('given steps, then the first step is shown before playing', () {
+    test('given steps, then the first step is selected', () {
       final controller = createController(steps);
 
       expect(controller.currentStep, steps.first);
-      expect(controller.stepNumber, 1);
-      expect(controller.isFinished, isFalse);
+      expect(controller.selectedIndex, 0);
     });
 
-    test('given no steps, then the replay is finished at once', () async {
+    test('given no steps, then no step is selected', () {
       final controller = createController(const []);
 
-      await controller.play();
-
       expect(controller.currentStep, isNull);
-      expect(controller.isFinished, isTrue);
-      expect(waitFake.requestedDurations, isEmpty);
+      expect(controller.placements, isEmpty);
+      expect(controller.exclusionMarks, isEmpty);
     });
 
-    test('when playing, then each step follows after a wait and the replay '
-        'stops at the last step', () async {
+    test('when a step is selected, then it is the current step and '
+        'listeners are notified', () {
       final controller = createController(steps);
+      var notifications = 0;
+      controller.addListener(() => notifications++);
 
-      final playing = controller.play();
-      await waitFake.elapseUntilNextWait();
-
-      expect(controller.currentStep, steps[1]);
-      expect(controller.isFinished, isFalse);
-
-      waitFake.elapse();
-      await playing;
+      controller.selectStep(2);
 
       expect(controller.currentStep, steps.last);
-      expect(controller.stepNumber, 3);
-      expect(controller.isFinished, isTrue);
-      expect(waitFake.requestedDurations, hasLength(2));
-    });
-
-    test('when the speed is changed, then the next wait uses it', () async {
-      final controller = createController(steps);
-      final playing = controller.play();
-
-      controller.changeSpeed(ReplaySpeed.fast);
-      await waitFake.elapseUntilNextWait();
-      waitFake.elapse();
-      await playing;
-
-      expect(controller.speed, ReplaySpeed.fast);
-      expect(waitFake.requestedDurations, [
-        ReplaySpeed.normal.stepDuration,
-        ReplaySpeed.fast.stepDuration,
-      ]);
+      expect(controller.selectedIndex, 2);
+      expect(notifications, 1);
     });
 
     test('given a character with one cell left, then it is placed and the '
-        'cells nobody can be on are marked', () async {
+        'cells nobody can be on are marked', () {
       final controller = createController(steps);
-      final playing = controller.play();
 
-      await waitFake.elapseUntilNextWait();
+      controller.selectStep(1);
 
       expect(controller.placements, {topLeft: firstCharacter});
       expect(
         controller.exclusionMarks,
         _cellsOfColumn(0).difference({topLeft}),
       );
-      controller.dispose();
-      waitFake.elapse();
-      await playing;
-    });
-
-    test('when disposed while waiting, then playing stops', () async {
-      final controller = createController(steps);
-      final playing = controller.play();
-
-      controller.dispose();
-      waitFake.elapse();
-      await playing;
-
-      expect(controller.currentStep, steps.first);
     });
   });
 }

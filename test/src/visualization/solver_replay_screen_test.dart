@@ -6,7 +6,6 @@ import 'package:murdoku_maker/src/solver/index.dart';
 import 'package:murdoku_maker/src/visualization/index.dart';
 
 import '../create_test_puzzle.dart';
-import 'wait_fake.dart';
 
 void main() {
   group('SolverReplayScreen', () {
@@ -14,14 +13,18 @@ void main() {
     final firstCharacter = puzzle.characters.first;
     const topLeft = CellPosition(column: 0, row: 0);
 
-    SolverStep step(SolverStepKind kind, String description) => SolverStep(
+    SolverStep step(
+      SolverStepKind kind,
+      String description, {
+      Set<CellPosition>? options,
+    }) => SolverStep(
       kind: kind,
       ruleName: 'Annahme',
       characterId: firstCharacter.id,
       cells: {topLeft},
       description: description,
       optionsByCharacterId: {
-        firstCharacter.id: {topLeft},
+        firstCharacter.id: options ?? {topLeft},
       },
     );
 
@@ -30,21 +33,17 @@ void main() {
       solutions: const [],
       steps: [
         step(SolverStepKind.guess, 'Annahme: Anton auf Feld (1,1)'),
-        step(SolverStepKind.contradiction, 'Kein Feld mehr möglich'),
+        step(
+          SolverStepKind.contradiction,
+          'Kein Feld mehr möglich',
+          options: const {},
+        ),
         step(SolverStepKind.undo, 'Annahme zurückgenommen'),
       ],
     );
 
-    late WaitFake waitFake;
-
-    setUp(() => waitFake = WaitFake());
-
     Future<void> showReplay(WidgetTester tester) async {
-      final controller = SolverReplayController(
-        puzzle: puzzle,
-        result: result,
-        wait: waitFake.wait,
-      );
+      final controller = SolverReplayController(puzzle: puzzle, result: result);
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         MaterialApp(home: SolverReplayScreen(controller: controller)),
@@ -54,43 +53,25 @@ void main() {
     MapView mapView(WidgetTester tester) =>
         tester.widget<MapView>(find.byType(MapView));
 
-    testWidgets('when opened, then the first step is shown on the map', (
-      tester,
-    ) async {
+    testWidgets('when opened, then every step is listed and the first one '
+        'is shown on the map', (tester) async {
       await showReplay(tester);
 
-      expect(find.text('Schritt 1 von 3 · Annahme'), findsOneWidget);
       expect(find.text('Annahme: Anton auf Feld (1,1)'), findsOneWidget);
-      expect(mapView(tester).placements, {topLeft: firstCharacter});
-      expect(find.textContaining('Ergebnis'), findsNothing);
-    });
-
-    testWidgets('when the replay reaches the last step, then the overall '
-        'result is shown', (tester) async {
-      await showReplay(tester);
-
-      waitFake.elapse();
-      await tester.pumpAndSettle();
-      waitFake.elapse();
-      await tester.pumpAndSettle();
-
+      expect(find.text('Kein Feld mehr möglich'), findsOneWidget);
       expect(find.text('Annahme zurückgenommen'), findsOneWidget);
+      expect(mapView(tester).placements, {topLeft: firstCharacter});
       expect(find.text('Ergebnis: Keine Lösung'), findsOneWidget);
     });
 
-    testWidgets('when a speed is chosen, then the next step follows at it', (
-      tester,
-    ) async {
+    testWidgets('when a step is selected, then the map shows the board after '
+        'that step', (tester) async {
       await showReplay(tester);
 
-      await tester.tap(find.text('Schnell'));
-      waitFake.elapse();
-      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kein Feld mehr möglich'));
+      await tester.pump();
 
-      expect(waitFake.requestedDurations, [
-        ReplaySpeed.normal.stepDuration,
-        ReplaySpeed.fast.stepDuration,
-      ]);
+      expect(mapView(tester).placements, isEmpty);
     });
   });
 }
