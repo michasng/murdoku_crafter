@@ -111,7 +111,7 @@ void main() {
           _clue(
             const DirectionCondition(
               direction: CardinalDirection.north,
-              characterId: 1,
+              person: NamedPerson(1),
               isUnique: false,
             ),
           ),
@@ -123,12 +123,47 @@ void main() {
           _clue(
             const DirectionCondition(
               direction: CardinalDirection.east,
-              characterId: 2,
+              person: NamedPerson(2),
               isUnique: true,
             ),
           ),
         ),
         'War die einzige Person östlich von Chris.',
+      );
+    });
+
+    test('given a suspect reference, then "Verdächtigen" is bold', () {
+      expect(
+        formatClue(
+          _clue(
+            const AloneWithCondition(persons: [AnySuspect()], isNegated: false),
+          ),
+          characters: _characters,
+        ),
+        contains(const TextSegment.bold('Verdächtigen')),
+      );
+    });
+
+    test('given a suspect reference, then it reads "einem Verdächtigen"', () {
+      expect(
+        format(
+          _clue(
+            const DirectionCondition(
+              direction: CardinalDirection.south,
+              person: AnySuspect(),
+              isUnique: true,
+            ),
+          ),
+        ),
+        'War die einzige Person südlich von einem Verdächtigen.',
+      );
+      expect(
+        format(
+          _clue(
+            const AloneWithCondition(persons: [AnySuspect()], isNegated: true),
+          ),
+        ),
+        'War nicht allein mit einem Verdächtigen.',
       );
     });
 

@@ -259,6 +259,72 @@ void main() {
       });
     });
 
+    group('given Anton is in a direction of a suspect', () {
+      test('when the other suspect is the only one, then he is north of '
+          'them', () {
+        final result = _solve3By3Diagonal(
+          antonClue: directionToSuspectClue(CardinalDirection.north),
+        );
+
+        expect(result.solutions, isNotEmpty);
+        for (final solution in result.solutions) {
+          final anton = solution.positionsByCharacterId[antonId];
+          final bianka = solution.positionsByCharacterId[biankaId];
+          expect(anton?.row, lessThan(bianka?.row ?? 0));
+        }
+      });
+
+      test('when nobody but the victim is left, then it is impossible', () {
+        final result = _solveWithAntonOnDiagonal(
+          directionToSuspectClue(CardinalDirection.north),
+        );
+
+        expect(result.status, SolverStatus.none);
+      });
+    });
+
+    group('given Anton is alone with a suspect', () {
+      for (final (description, isNegated) in [('not', true), ('', false)]) {
+        test('when $description alone with them, then the other suspect '
+            '${isNegated ? 'is elsewhere' : 'shares the area'}', () {
+          final result = solvePuzzle(
+            buildTestPuzzle(
+              areaRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
+              characters: [
+                anton(
+                  Clue([
+                    AloneWithCondition(
+                      persons: const [AnySuspect()],
+                      isNegated: isNegated,
+                    ),
+                  ]),
+                ),
+                bianka(),
+                carla(),
+                otto,
+              ],
+            ),
+          );
+
+          String quadrantOf(Solution solution, int characterId) {
+            final cell = solution.positionsByCharacterId[characterId];
+            return '${(cell?.row ?? 0) ~/ 2}${(cell?.column ?? 0) ~/ 2}';
+          }
+
+          expect(result.solutions, isNotEmpty);
+          for (final solution in result.solutions) {
+            final sharing = [biankaId, carlaId]
+                .where(
+                  (id) =>
+                      quadrantOf(solution, id) == quadrantOf(solution, antonId),
+                )
+                .length;
+            expect(sharing, isNegated ? 0 : 1);
+          }
+        });
+      }
+    });
+
     group('given Anton is beside a plant', () {
       const plantRows = ['.aa', 'aaa'];
       final plant = {CellPosition(column: 2, row: 1): ObjectType.plant};

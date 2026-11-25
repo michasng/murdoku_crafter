@@ -49,8 +49,8 @@ class _ConditionDialogState extends State<ConditionDialog> {
   ClueKind? _kind;
   Set<ObjectType> _objectTypes = {};
   CardinalDirection? _direction;
-  int? _characterId;
-  Set<int> _characterIds = {};
+  PersonReference? _person;
+  Set<PersonReference> _persons = {};
   int? _lineIndex;
   bool _isUnique = false;
   bool _isNegated = false;
@@ -73,14 +73,10 @@ class _ConditionDialogState extends State<ConditionDialog> {
         _objectTypes = {...objectTypes};
         _isUnique = isUnique;
         _isNegated = isNegated;
-      case DirectionCondition(
-        :final direction,
-        :final characterId,
-        :final isUnique,
-      ):
+      case DirectionCondition(:final direction, :final person, :final isUnique):
         _kind = .direction;
         _direction = direction;
-        _characterId = characterId;
+        _person = person;
         _isUnique = isUnique;
       case InRowCondition(:final row, :final isNegated):
         _kind = .inRow;
@@ -94,9 +90,9 @@ class _ConditionDialogState extends State<ConditionDialog> {
         _kind = .alone;
         _isUnique = isUnique;
         _isNegated = isNegated;
-      case AloneWithCondition(:final referencedCharacterIds, :final isNegated):
+      case AloneWithCondition(:final persons, :final isNegated):
         _kind = .aloneWith;
-        _characterIds = {...referencedCharacterIds};
+        _persons = {...persons};
         _isNegated = isNegated;
       case _:
         break;
@@ -123,15 +119,26 @@ class _ConditionDialogState extends State<ConditionDialog> {
       if (_objectTypeOptions.contains(objectType)) objectType,
   };
 
-  Set<int> get _selectedCharacterIds => {
-    for (final character in _characterOptions)
-      if (_characterIds.contains(character.id)) character.id,
+  List<PersonReference> get _personOptions => [
+    const AnySuspect(),
+    for (final character in _characterOptions) NamedPerson(character.id),
+  ];
+
+  Set<PersonReference> get _selectedPersons => {
+    for (final person in _personOptions)
+      if (_persons.contains(person)) person,
   };
 
-  int? get _selectedCharacterId =>
-      _characterOptions.any((character) => character.id == _characterId)
-      ? _characterId
-      : null;
+  PersonReference? get _selectedPerson =>
+      _personOptions.contains(_person) ? _person : null;
+
+  String _labelOfPerson(PersonReference person) => switch (person) {
+    AnySuspect() => 'Verdächtiger',
+    NamedPerson(:final characterId) =>
+      _characterOptions
+          .firstWhere((character) => character.id == characterId)
+          .name,
+  };
 
   int? get _selectedLineIndex =>
       _lineIndexOptions.contains(_lineIndex) ? _lineIndex : null;
@@ -146,9 +153,9 @@ class _ConditionDialogState extends State<ConditionDialog> {
 
   Condition? get _condition {
     final objectTypes = _selectedObjectTypes;
-    final characterIds = _selectedCharacterIds;
+    final persons = _selectedPersons;
     final direction = _direction;
-    final characterId = _selectedCharacterId;
+    final person = _selectedPerson;
     final lineIndex = _selectedLineIndex;
     return switch (_kind) {
       null => null,
@@ -162,12 +169,11 @@ class _ConditionDialogState extends State<ConditionDialog> {
         isUnique: _effectiveIsUnique,
         isNegated: _effectiveIsNegated,
       ),
-      .direction when direction != null && characterId != null =>
-        DirectionCondition(
-          direction: direction,
-          characterId: characterId,
-          isUnique: _effectiveIsUnique,
-        ),
+      .direction when direction != null && person != null => DirectionCondition(
+        direction: direction,
+        person: person,
+        isUnique: _effectiveIsUnique,
+      ),
       .inRow when lineIndex != null => InRowCondition(
         row: lineIndex,
         isNegated: _effectiveIsNegated,
@@ -181,10 +187,8 @@ class _ConditionDialogState extends State<ConditionDialog> {
         isUnique: _effectiveIsUnique,
         isNegated: _effectiveIsNegated,
       ),
-      .aloneWith when characterIds.isNotEmpty => AloneWithCondition(
-        persons: [
-          for (final characterId in characterIds) NamedPerson(characterId),
-        ],
+      .aloneWith when persons.isNotEmpty => AloneWithCondition(
+        persons: persons.toList(),
         isNegated: _effectiveIsNegated,
       ),
       _ => null,
@@ -206,6 +210,15 @@ class _ConditionDialogState extends State<ConditionDialog> {
   Set<T> _toggled<T>(Set<T> selection, T option) => selection.contains(option)
       ? ({...selection}..remove(option))
       : {...selection, option};
+
+  Set<PersonReference> _toggledPerson(
+    Set<PersonReference> selection,
+    PersonReference person,
+  ) {
+    if (selection.contains(person)) return {...selection}..remove(person);
+    if (person is AnySuspect) return {person};
+    return {...selection.whereType<NamedPerson>(), person};
+  }
 
   void _apply() {
     final condition = _condition;
@@ -254,29 +267,19 @@ class _ConditionDialogState extends State<ConditionDialog> {
             if (kind == .aloneWith)
               ClueChipSelection(
                 label: 'Figur',
-                selected: _selectedCharacterIds,
-                options: [
-                  for (final character in _characterOptions) character.id,
-                ],
-                labelOf: (characterId) => _characterOptions
-                    .firstWhere((character) => character.id == characterId)
-                    .name,
-                onToggled: (characterId) => setState(
-                  () => _characterIds = _toggled(_characterIds, characterId),
-                ),
+                selected: _selectedPersons,
+                options: _personOptions,
+                labelOf: _labelOfPerson,
+                onToggled: (person) =>
+                    setState(() => _persons = _toggledPerson(_persons, person)),
               ),
             if (kind == .direction)
               ClueDropdown(
                 label: 'Figur',
-                value: _selectedCharacterId,
-                options: [
-                  for (final character in _characterOptions) character.id,
-                ],
-                labelOf: (characterId) => _characterOptions
-                    .firstWhere((character) => character.id == characterId)
-                    .name,
-                onChanged: (characterId) =>
-                    setState(() => _characterId = characterId),
+                value: _selectedPerson,
+                options: _personOptions,
+                labelOf: _labelOfPerson,
+                onChanged: (person) => setState(() => _person = person),
               ),
             if (kind == .inRow || kind == .inColumn)
               ClueDropdown(

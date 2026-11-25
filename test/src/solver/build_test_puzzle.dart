@@ -79,8 +79,17 @@ Clue directionClue(
 }) => Clue([
   DirectionCondition(
     direction: direction,
-    characterId: characterId,
+    person: NamedPerson(characterId),
     isUnique: isUnique,
+  ),
+]);
+
+/// A clue that the character is in [direction] of a suspect.
+Clue directionToSuspectClue(CardinalDirection direction) => Clue([
+  DirectionCondition(
+    direction: direction,
+    person: const AnySuspect(),
+    isUnique: false,
   ),
 ]);
 

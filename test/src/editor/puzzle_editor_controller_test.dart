@@ -465,7 +465,7 @@ void main() {
         const Clue([
           DirectionCondition(
             direction: CardinalDirection.north,
-            characterId: 0,
+            person: NamedPerson(0),
             isUnique: false,
           ),
         ]),

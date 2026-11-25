@@ -156,9 +156,60 @@ void main() {
         const Clue([
           DirectionCondition(
             direction: CardinalDirection.north,
-            characterId: 2,
+            person: NamedPerson(2),
             isUnique: false,
           ),
+        ]),
+      );
+    });
+
+    testWidgets('when "Richtung" refers to "Verdächtiger", then a suspect is '
+        'stored', (tester) async {
+      await openDialog(tester);
+      await addCondition(tester);
+
+      await choose(tester, 'Hinweis', 'Richtung');
+      await choose(tester, 'Himmelsrichtung', 'Norden');
+      await choose(tester, 'Figur', 'Verdächtiger');
+      await confirmCondition(tester);
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        (await editedClue)?.clue,
+        const Clue([
+          DirectionCondition(
+            direction: CardinalDirection.north,
+            person: AnySuspect(),
+            isUnique: false,
+          ),
+        ]),
+      );
+    });
+
+    testWidgets('when "Verdächtiger" is chosen for "Allein mit", then it '
+        'replaces names and names replace it', (tester) async {
+      await openDialog(tester);
+      await addCondition(tester);
+
+      await choose(tester, 'Hinweis', 'Allein mit');
+      await tester.tap(find.widgetWithText(FilterChip, 'Bianka'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Verdächtiger'));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<FilterChip>(find.widgetWithText(FilterChip, 'Bianka'))
+            .selected,
+        isFalse,
+      );
+      await confirmCondition(tester);
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+      expect(
+        (await editedClue)?.clue,
+        const Clue([
+          AloneWithCondition(persons: [AnySuspect()], isNegated: false),
         ]),
       );
     });

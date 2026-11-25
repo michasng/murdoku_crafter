@@ -58,8 +58,13 @@ void main() {
           clue: Clue([
             DirectionCondition(
               direction: CardinalDirection.north,
-              characterId: 0,
+              person: NamedPerson(0),
               isUnique: false,
+            ),
+            DirectionCondition(
+              direction: CardinalDirection.east,
+              person: AnySuspect(),
+              isUnique: true,
             ),
           ]),
         ),
