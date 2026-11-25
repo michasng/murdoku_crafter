@@ -140,6 +140,7 @@ void main() {
           status: SolverStatus.unique,
           solutions: [Solution({})],
           steps: [],
+          difficulty: 5,
         );
       await tester.pumpWidget(startApp(solver: solver));
       await tester.pumpAndSettle();
@@ -148,7 +149,12 @@ void main() {
       await choosePuzzleAction(tester, find.text('Bearbeiten'));
       await tester.tap(find.byTooltip('Prüfen'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Schließen'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Speichern'),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();

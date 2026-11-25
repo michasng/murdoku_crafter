@@ -7,7 +7,8 @@ import '../solver/index.dart';
 import '../visualization/index.dart';
 import 'verification_report.dart';
 
-const _solutionMapSizePixels = 200.0;
+const _solutionMapSizePixels = 320.0;
+const _dialogWidthPixels = 720.0;
 const _spacingPixels = 12.0;
 
 /// Shows whether a puzzle has exactly one, several or no solution, with the
@@ -20,6 +21,7 @@ class VerificationResultDialog extends StatelessWidget {
     required this.puzzle,
     required this.report,
     required this.createReplayController,
+    required this.onSave,
   });
 
   /// The verified puzzle.
@@ -30,6 +32,15 @@ class VerificationResultDialog extends StatelessWidget {
 
   /// Creates the controller for replaying the solver's steps.
   final CreateSolverReplayController createReplayController;
+
+  /// Saves the puzzle with its verification status.
+  final Future<void> Function() onSave;
+
+  Future<void> _save(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    await onSave();
+    navigator.pop();
+  }
 
   Future<void> _replaySolverSteps(BuildContext context) async {
     final replayController = createReplayController(puzzle, report.result);
@@ -76,27 +87,47 @@ class VerificationResultDialog extends StatelessWidget {
         ? solutions.singleOrNull
         : null;
     return AlertDialog(
-      title: Text(formatSolverStatus(report.result.status)),
+      title: Row(
+        spacing: _spacingPixels,
+        children: [
+          Expanded(child: Text(formatSolverStatus(report.result.status))),
+          if (uniqueSolution != null)
+            TextButton.icon(
+              onPressed: () => _replaySolverSteps(context),
+              icon: const Icon(Icons.route_rounded),
+              label: const Text('Lösungsweg'),
+            ),
+        ],
+      ),
       content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: _spacingPixels,
-          children: [
-            if (uniqueSolution != null)
-              ..._buildUniqueSolutionNotes(uniqueSolution),
-            for (final solution in solutions) _buildSolutionMap(solution),
-          ],
+        child: SizedBox(
+          width: _dialogWidthPixels,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: _spacingPixels,
+            children: [
+              if (uniqueSolution != null)
+                ..._buildUniqueSolutionNotes(uniqueSolution),
+              Wrap(
+                spacing: _spacingPixels,
+                runSpacing: _spacingPixels,
+                children: [
+                  for (final solution in solutions) _buildSolutionMap(solution),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
       actions: [
         TextButton(
-          onPressed: () => _replaySolverSteps(context),
-          child: const Text('Lösungsweg'),
-        ),
-        TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Schließen'),
+        ),
+        FilledButton(
+          onPressed: () => _save(context),
+          child: const Text('Speichern'),
         ),
       ],
     );

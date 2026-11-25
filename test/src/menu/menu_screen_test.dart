@@ -301,7 +301,7 @@ void main() {
       });
     });
 
-    testWidgets('then each puzzle that is not valid is labelled', (
+    testWidgets('then each puzzle is labelled with its status or difficulty', (
       tester,
     ) async {
       final villa = createTestPuzzle(id: '1', name: 'Villa');
@@ -311,6 +311,7 @@ void main() {
           name: 'Schloss',
           status: PuzzleStatus.valid,
           solution: () => const Solution({}),
+          difficulty: () => 42,
         ),
       );
       await repository.savePuzzle(
@@ -318,6 +319,13 @@ void main() {
       );
       await showMenu(tester);
 
+      expect(
+        find.descendant(
+          of: find.widgetWithText(ListTile, 'Schloss'),
+          matching: find.text('Schwierigkeit: 42'),
+        ),
+        findsOneWidget,
+      );
       expect(find.widgetWithText(ListTile, 'ungeprüft'), findsOneWidget);
       expect(find.widgetWithText(ListTile, 'ungültig'), findsOneWidget);
       expect(
