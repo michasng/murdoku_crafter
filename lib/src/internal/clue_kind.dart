@@ -12,10 +12,14 @@ enum ClueKind {
   direction(germanLabel: 'Richtung', canBeUnique: true, canBeNegated: false),
 
   /// In a row.
-  inRow(germanLabel: 'Zeile', canBeUnique: false, canBeNegated: true),
+  inRow(germanLabel: 'Spalte / Zeile', canBeUnique: false, canBeNegated: true),
 
   /// In a column.
-  inColumn(germanLabel: 'Spalte', canBeUnique: false, canBeNegated: true),
+  inColumn(
+    germanLabel: 'Spalte / Zeile',
+    canBeUnique: false,
+    canBeNegated: true,
+  ),
 
   /// At a wall.
   atWall(germanLabel: 'An einer Wand', canBeUnique: true, canBeNegated: true),
@@ -24,10 +28,18 @@ enum ClueKind {
   inCorner(germanLabel: 'In einer Ecke', canBeUnique: true, canBeNegated: true),
 
   /// In a row with objects.
-  rowWith(germanLabel: 'Zeile mit', canBeUnique: true, canBeNegated: true),
+  rowWith(
+    germanLabel: 'Spalte / Zeile mit',
+    canBeUnique: true,
+    canBeNegated: true,
+  ),
 
   /// In a column with objects.
-  columnWith(germanLabel: 'Spalte mit', canBeUnique: true, canBeNegated: true),
+  columnWith(
+    germanLabel: 'Spalte / Zeile mit',
+    canBeUnique: true,
+    canBeNegated: true,
+  ),
 
   /// In one of several areas.
   inArea(germanLabel: 'In', canBeUnique: true, canBeNegated: true),
@@ -44,11 +56,7 @@ enum ClueKind {
   aloneWith(germanLabel: 'Allein mit', canBeUnique: false, canBeNegated: true),
 
   /// In an area containing objects.
-  withObjects(
-    germanLabel: 'Bereich mit',
-    canBeUnique: true,
-    canBeNegated: true,
-  );
+  withObjects(germanLabel: 'Mit Objekt', canBeUnique: true, canBeNegated: true);
 
   const ClueKind({
     required this.germanLabel,
@@ -68,6 +76,15 @@ enum ClueKind {
 
   /// Whether the condition can be unique and negated at once.
   final bool canBeUniqueAndNegated;
+
+  /// The kind that merges with this one in the form, if any.
+  ClueKind? get orientationCounterpart => switch (this) {
+    inRow => inColumn,
+    inColumn => inRow,
+    rowWith => columnWith,
+    columnWith => rowWith,
+    _ => null,
+  };
 
   /// The kind of [condition]; `null` for conditions the dialog cannot edit.
   static ClueKind? of(Condition condition) => switch (condition) {

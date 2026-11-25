@@ -92,6 +92,11 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> chooseOrientation(WidgetTester tester, String label) async {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
     SwitchListTile onlyPersonSwitch(WidgetTester tester) =>
         tester.widget(find.widgetWithText(SwitchListTile, _onlyPersonLabel));
 
@@ -202,7 +207,7 @@ void main() {
         await tester.tap(find.widgetWithText(FilterChip, direction));
         await tester.pumpAndSettle();
       }
-      await choose(tester, 'Gegenstand', 'Pflanze');
+      await choose(tester, 'Objekt', 'Pflanze');
       await confirmCondition(tester);
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
@@ -246,16 +251,15 @@ void main() {
       );
     });
 
-    testWidgets('when "Zeile" is chosen, then the toggle is off and disabled '
-        'and the row is stored from zero', (tester) async {
+    testWidgets('when "Spalte / Zeile" is chosen, then the unique option is '
+        'absent and the row is stored from zero', (tester) async {
       await openDialog(tester);
       await addCondition(tester);
 
-      await choose(tester, 'Hinweis', 'Zeile');
+      await choose(tester, 'Hinweis', 'Spalte / Zeile');
       await choose(tester, 'Nummer', '4');
 
-      expect(onlyPersonSwitch(tester).value, isFalse);
-      expect(onlyPersonSwitch(tester).onChanged, isNull);
+      expect(find.text(_onlyPersonLabel), findsNothing);
       await confirmCondition(tester);
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
@@ -369,17 +373,17 @@ void main() {
 
       await choose(tester, 'Hinweis', 'Richtung');
 
-      expect(negatedSwitch(tester).onChanged, isNull);
+      expect(find.text(_negatedLabel), findsNothing);
       expect(onlyPersonSwitch(tester).onChanged, isNotNull);
     });
 
-    testWidgets('when "Zeile" is chosen, then it can be negated', (
+    testWidgets('when "Spalte / Zeile" is chosen, then it can be negated', (
       tester,
     ) async {
       await openDialog(tester);
       await addCondition(tester);
 
-      await choose(tester, 'Hinweis', 'Zeile');
+      await choose(tester, 'Hinweis', 'Spalte / Zeile');
 
       expect(negatedSwitch(tester).onChanged, isNotNull);
     });
@@ -424,7 +428,7 @@ void main() {
 
       await choose(tester, 'Hinweis', 'Allein mit');
 
-      expect(onlyPersonSwitch(tester).onChanged, isNull);
+      expect(find.text(_onlyPersonLabel), findsNothing);
       expect(negatedSwitch(tester).onChanged, isNotNull);
     });
 
@@ -433,11 +437,11 @@ void main() {
       await openDialog(tester);
 
       await addCondition(tester);
-      await choose(tester, 'Hinweis', 'Zeile');
+      await choose(tester, 'Hinweis', 'Spalte / Zeile');
       await choose(tester, 'Nummer', '2');
       await confirmCondition(tester);
       await addCondition(tester);
-      await choose(tester, 'Hinweis', 'Spalte');
+      await choose(tester, 'Hinweis', 'Spalte / Zeile');
       await choose(tester, 'Nummer', '3');
       await confirmCondition(tester);
       await tester.tap(find.text('Übernehmen'));
@@ -450,6 +454,98 @@ void main() {
           InColumnCondition(column: 2, isNegated: false),
         ]),
       );
+    });
+
+    testWidgets('when "Spalte / Zeile mit" is chosen for a column, then the '
+        'clue holds a column-with condition', (tester) async {
+      await openDialog(tester);
+      await addCondition(tester);
+
+      await choose(tester, 'Hinweis', 'Spalte / Zeile mit');
+      await chooseOrientation(tester, 'Spalte');
+      await tester.tap(find.widgetWithText(FilterChip, 'Pflanze'));
+      await tester.pumpAndSettle();
+      await confirmCondition(tester);
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        (await editedClue)?.clue,
+        const Clue([
+          ColumnWithCondition(
+            objectTypes: {ObjectType.plant},
+            isUnique: false,
+            isNegated: false,
+          ),
+        ]),
+      );
+    });
+
+    testWidgets('when the orientation is switched, then the number is kept', (
+      tester,
+    ) async {
+      await openDialog(tester);
+      await addCondition(tester);
+      await choose(tester, 'Hinweis', 'Spalte / Zeile');
+      await choose(tester, 'Nummer', '2');
+
+      await chooseOrientation(tester, 'Spalte');
+      await confirmCondition(tester);
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        (await editedClue)?.clue,
+        const Clue([InColumnCondition(column: 1, isNegated: false)]),
+      );
+    });
+
+    testWidgets('given a column condition, when it is edited, then "Spalte" '
+        'is preselected', (tester) async {
+      await openDialog(
+        tester,
+        clue: const Clue([InColumnCondition(column: 2, isNegated: false)]),
+      );
+
+      await tester.tap(find.text('War in Spalte 3.', findRichText: true));
+      await tester.pumpAndSettle();
+      await choose(tester, 'Nummer', '4');
+      await confirmCondition(tester);
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        (await editedClue)?.clue,
+        const Clue([InColumnCondition(column: 3, isNegated: false)]),
+      );
+    });
+
+    testWidgets('given the negated option was on, when a kind that cannot be '
+        'negated is chosen, then the condition is not negated', (tester) async {
+      await openDialog(tester);
+      await addCondition(tester);
+      await choose(tester, 'Hinweis', 'Neben');
+      await tester.tap(find.text(_negatedLabel));
+      await tester.pumpAndSettle();
+
+      await choose(tester, 'Hinweis', 'Richtung');
+      await tester.tap(find.widgetWithText(FilterChip, 'Norden'));
+      await choose(tester, 'Objekt', 'Pflanze');
+      await choose(tester, 'Hinweis', 'Neben');
+
+      expect(negatedSwitch(tester).value, isFalse);
+    });
+
+    testWidgets('when "Mit Objekt" is chosen, then the old label is gone', (
+      tester,
+    ) async {
+      await openDialog(tester);
+      await addCondition(tester);
+
+      await openOptions(tester, 'Hinweis');
+
+      expect(find.text('Mit Objekt'), findsWidgets);
+      expect(find.text('Bereich mit'), findsNothing);
     });
 
     testWidgets('given a kind is already used, then it is not offered again', (

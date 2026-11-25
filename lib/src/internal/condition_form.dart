@@ -342,6 +342,39 @@ class _ConditionFormState extends State<ConditionForm> {
       ..add(direction);
   }
 
+  List<ClueKind> get _kindOptions => [
+    for (final kind in widget.kinds)
+      if (!_isMergedAway(kind)) kind,
+  ];
+
+  bool _isMergedAway(ClueKind kind) {
+    final counterpart = kind.orientationCounterpart;
+    final hasCounterpart =
+        counterpart != null && widget.kinds.contains(counterpart);
+    if (!hasCounterpart) return false;
+    return kind == .inColumn || kind == .columnWith;
+  }
+
+  List<ClueKind> get _orientationOptions {
+    final kind = _kind;
+    if (kind == null) return [];
+    final counterpart = kind.orientationCounterpart;
+    if (counterpart == null || !widget.kinds.contains(counterpart)) return [];
+    return [
+      for (final option in [kind, counterpart]..sort(_byOrientation)) option,
+    ];
+  }
+
+  int _byOrientation(ClueKind first, ClueKind second) =>
+      (first == .inColumn || first == .columnWith ? 1 : 0) -
+      (second == .inColumn || second == .columnWith ? 1 : 0);
+
+  void _changeKind(ClueKind kind) => setState(() {
+    _kind = kind;
+    if (!kind.canBeUnique) _isUnique = false;
+    if (!kind.canBeNegated) _isNegated = false;
+  });
+
   void _apply() {
     final condition = _condition;
     if (condition == null) return;
@@ -362,18 +395,37 @@ class _ConditionFormState extends State<ConditionForm> {
           children: [
             ClueDropdown(
               label: 'Hinweis',
-              value: kind,
-              options: widget.kinds,
+              value: _kindOptions.contains(kind)
+                  ? kind
+                  : kind?.orientationCounterpart,
+              options: _kindOptions,
               labelOf: (kind) => kind.germanLabel,
-              onChanged: (kind) => setState(() => _kind = kind),
+              onChanged: _changeKind,
             ),
+            if (kind != null && _orientationOptions.length > 1)
+              SegmentedButton<ClueKind>(
+                segments: [
+                  for (final option in _orientationOptions)
+                    ButtonSegment(
+                      value: option,
+                      label: Text(
+                        option == .inRow || option == .rowWith
+                            ? 'Zeile'
+                            : 'Spalte',
+                      ),
+                    ),
+                ],
+                selected: {kind},
+                onSelectionChanged: (selection) =>
+                    setState(() => _kind = selection.single),
+              ),
             if (kind == .beside ||
                 kind == .on ||
                 kind == .rowWith ||
                 kind == .columnWith ||
                 kind == .withObjects)
               ClueChipSelection(
-                label: 'Gegenstand',
+                label: 'Objekt',
                 selected: _selectedObjectTypes,
                 options: _objectTypeOptions,
                 labelOf: (objectType) => objectType.germanNoun,
@@ -431,7 +483,7 @@ class _ConditionFormState extends State<ConditionForm> {
               ),
             if (kind == .direction)
               ClueDropdown(
-                label: 'Gegenstand',
+                label: 'Objekt',
                 value: _referencedObjectType,
                 options: ObjectType.values,
                 labelOf: (objectType) => objectType.germanNoun,
@@ -449,22 +501,24 @@ class _ConditionFormState extends State<ConditionForm> {
                 onChanged: (lineIndex) =>
                     setState(() => _lineIndex = lineIndex),
               ),
-            SwitchListTile(
-              title: const Text('Alleinstellungsmerkmal'),
-              subtitle: const Text('Einzige Person'),
-              value: _effectiveIsUnique,
-              onChanged: _canChangeUnique
-                  ? (isUnique) => setState(() => _isUnique = isUnique)
-                  : null,
-            ),
-            SwitchListTile(
-              title: const Text('Verneinung'),
-              subtitle: const Text('Nicht'),
-              value: _effectiveIsNegated,
-              onChanged: _canChangeNegated
-                  ? (isNegated) => setState(() => _isNegated = isNegated)
-                  : null,
-            ),
+            if (kind?.canBeUnique ?? false)
+              SwitchListTile(
+                title: const Text('Alleinstellungsmerkmal'),
+                subtitle: const Text('Einzige Person'),
+                value: _effectiveIsUnique,
+                onChanged: _canChangeUnique
+                    ? (isUnique) => setState(() => _isUnique = isUnique)
+                    : null,
+              ),
+            if (kind?.canBeNegated ?? false)
+              SwitchListTile(
+                title: const Text('Verneinung'),
+                subtitle: const Text('Nicht'),
+                value: _effectiveIsNegated,
+                onChanged: _canChangeNegated
+                    ? (isNegated) => setState(() => _isNegated = isNegated)
+                    : null,
+              ),
           ],
         ),
       ),

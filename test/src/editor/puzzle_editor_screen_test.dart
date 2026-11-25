@@ -173,7 +173,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(InputDecorator, 'Hinweis'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Spalte').last);
+      await tester.tap(find.text('Spalte / Zeile').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Spalte'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(InputDecorator, 'Nummer'));
       await tester.pumpAndSettle();
