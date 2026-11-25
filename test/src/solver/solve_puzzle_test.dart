@@ -1154,13 +1154,33 @@ void main() {
           isNot(contains(SolverStepKind.guess)),
         );
       });
-      test('given Anton has a single cell left, then his placement is implied '
-          'and not logged', () {
+      test('given Anton has a single cell left, then his placement is its own '
+          'step and so is Otto\'s that follows from it', () {
         final result = _solveWithAntonOnDiagonal(inRowClue(1));
 
         expect(result.status, SolverStatus.unique);
-        expect(result.steps.map((step) => step.ruleName), ['Hinweis']);
+        expect(
+          result.steps
+              .where((step) => step.kind == SolverStepKind.placement)
+              .map((step) => step.characterId),
+          [antonId, ottoId],
+        );
       });
+      test(
+        'given a solved puzzle, then no step places more than one person',
+        () {
+          final result = _solve3By3Diagonal(antonClue: inRowClue(1));
+
+          var placedBefore = 0;
+          for (final step in result.steps) {
+            final placed = step.optionsByCharacterId.values
+                .where((cells) => cells.length == 1)
+                .length;
+            expect(placed - placedBefore, lessThanOrEqualTo(1));
+            placedBefore = placed;
+          }
+        },
+      );
       test('given every option of Anton blocks the same cell, then blocking '
           'it for everyone else solves it', () {
         final result = solvePuzzle(
@@ -1363,10 +1383,11 @@ void main() {
         }
       });
 
-      test('given a unique puzzle, then no step is a dead end', () {
+      test('given a unique puzzle, then no deduction is a dead end', () {
         final steps = solvePuzzle(puzzleNeedingHypothesis).steps;
 
-        for (final (index, step) in steps.indexed.take(steps.length - 1)) {
+        for (final (index, step) in steps.indexed) {
+          if (step.kind == SolverStepKind.placement) continue;
           expect(
             steps.skip(index + 1).any((later) => later.premises.contains(step)),
             isTrue,
