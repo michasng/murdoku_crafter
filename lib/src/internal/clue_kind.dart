@@ -1,3 +1,5 @@
+import '../domain/index.dart';
+
 /// The kinds of clue offered in the clue dialog.
 enum ClueKind {
   /// Beside an object.
@@ -31,4 +33,16 @@ enum ClueKind {
 
   /// Whether "Einzige Person" is optional; otherwise it always applies.
   final bool canToggleOnlyPerson;
+
+  /// The kind of [condition]; `null` for conditions the dialog cannot edit.
+  static ClueKind? of(Condition condition) => switch (condition) {
+    BesideCondition() => beside,
+    OnCondition() => on,
+    DirectionCondition() => direction,
+    InRowCondition() => inRow,
+    InColumnCondition() => inColumn,
+    AloneWithCountCondition() => alone,
+    AloneWithCondition() => aloneWith,
+    _ => null,
+  };
 }
