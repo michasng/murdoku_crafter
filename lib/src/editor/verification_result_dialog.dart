@@ -50,10 +50,9 @@ class VerificationResultDialog extends StatelessWidget {
     ];
   }
 
-  Widget _buildSolutionMap(Solution solution, String caption) => Column(
+  Widget _buildSolutionMap(Solution solution) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text(caption),
       SizedBox.square(
         dimension: _solutionMapSizePixels,
         child: MapView(
@@ -86,11 +85,7 @@ class VerificationResultDialog extends StatelessWidget {
           children: [
             if (uniqueSolution != null)
               ..._buildUniqueSolutionNotes(uniqueSolution),
-            for (final (index, solution) in solutions.indexed)
-              _buildSolutionMap(
-                solution,
-                solutions.length == 1 ? 'Lösung' : 'Lösung ${index + 1}',
-              ),
+            for (final solution in solutions) _buildSolutionMap(solution),
           ],
         ),
       ),
