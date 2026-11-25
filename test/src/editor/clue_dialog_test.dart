@@ -353,6 +353,25 @@ void main() {
       expect(negatedSwitch(tester).onChanged, isNull);
     });
 
+    testWidgets('when "Allein" is chosen with two other persons, then the '
+        'clue holds that count', (tester) async {
+      await openDialog(tester);
+      await addCondition(tester);
+
+      await choose(tester, 'Hinweis', 'Allein');
+      await choose(tester, 'Andere Personen', '2');
+      await confirmCondition(tester);
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        (await editedClue)?.clue,
+        Clue([
+          AloneWithCountCondition(count: 2, isUnique: false, isNegated: false),
+        ]),
+      );
+    });
+
     testWidgets('given "Allein mit" is chosen, then it cannot be unique', (
       tester,
     ) async {

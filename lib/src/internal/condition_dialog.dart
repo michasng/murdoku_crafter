@@ -52,6 +52,7 @@ class _ConditionDialogState extends State<ConditionDialog> {
   PersonReference? _person;
   Set<PersonReference> _persons = {};
   int? _lineIndex;
+  int _otherPersonCount = 0;
   bool _isUnique = false;
   bool _isNegated = false;
 
@@ -121,8 +122,13 @@ class _ConditionDialogState extends State<ConditionDialog> {
         _objectTypes = {...objectTypes};
         _isUnique = isUnique;
         _isNegated = isNegated;
-      case AloneWithCountCondition(:final isUnique, :final isNegated):
+      case AloneWithCountCondition(
+        :final count,
+        :final isUnique,
+        :final isNegated,
+      ):
         _kind = .alone;
+        _otherPersonCount = count;
         _isUnique = isUnique;
         _isNegated = isNegated;
       case AloneWithCondition(:final persons, :final isNegated):
@@ -148,6 +154,14 @@ class _ConditionDialogState extends State<ConditionDialog> {
     _kind == .inColumn ? widget.columnCount : widget.rowCount,
     (index) => index,
   );
+
+  List<int> get _otherPersonCountOptions =>
+      List.generate(_characterOptions.length + 1, (count) => count);
+
+  int get _selectedOtherPersonCount =>
+      _otherPersonCountOptions.contains(_otherPersonCount)
+      ? _otherPersonCount
+      : 0;
 
   Set<ObjectType> get _selectedObjectTypes => {
     for (final objectType in _objectTypes)
@@ -241,7 +255,7 @@ class _ConditionDialogState extends State<ConditionDialog> {
         isNegated: _effectiveIsNegated,
       ),
       .alone => AloneWithCountCondition(
-        count: 0,
+        count: _selectedOtherPersonCount,
         isUnique: _effectiveIsUnique,
         isNegated: _effectiveIsNegated,
       ),
@@ -325,6 +339,14 @@ class _ConditionDialogState extends State<ConditionDialog> {
                 labelOf: (direction) => direction.germanName,
                 onChanged: (direction) =>
                     setState(() => _direction = direction),
+              ),
+            if (kind == .alone)
+              ClueDropdown(
+                label: 'Andere Personen',
+                value: _selectedOtherPersonCount,
+                options: _otherPersonCountOptions,
+                labelOf: (count) => '$count',
+                onChanged: (count) => setState(() => _otherPersonCount = count),
               ),
             if (kind == .aloneWith)
               ClueChipSelection(

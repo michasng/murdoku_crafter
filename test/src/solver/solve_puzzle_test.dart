@@ -838,6 +838,73 @@ void main() {
       });
     });
 
+    group('alone with a number of persons', () {
+      Clue countClue(
+        int count, {
+        bool isUnique = false,
+        bool isNegated = false,
+      }) => Clue([
+        AloneWithCountCondition(
+          count: count,
+          isUnique: isUnique,
+          isNegated: isNegated,
+        ),
+      ]);
+
+      final antonWithOtto = {
+        _solution(anton: _middle, otto: _bottomRight3By3, bianka: _topLeft),
+        _solution(anton: _bottomRight3By3, otto: _middle, bianka: _topLeft),
+      };
+
+      test('given Anton is alone with one person, then one other shares '
+          'his area', () {
+        final result = _solve3By3Diagonal(antonClue: countClue(1));
+
+        expect(result.solutions.toSet(), antonWithOtto);
+      });
+
+      test(
+        'given Anton is alone with two persons, then it has no solution',
+        () {
+          final result = _solve3By3Diagonal(antonClue: countClue(2));
+
+          expect(result.status, SolverStatus.none);
+        },
+      );
+
+      test('given Anton is not alone with one person, then he is '
+          'alone or with two', () {
+        final result = _solve3By3Diagonal(
+          antonClue: countClue(1, isNegated: true),
+        );
+
+        expect(result.solutions.toSet(), {
+          _solution(anton: _topLeft, otto: _middle, bianka: _bottomRight3By3),
+          _solution(anton: _topLeft, otto: _bottomRight3By3, bianka: _middle),
+        });
+      });
+
+      test('given Anton is not alone, then somebody shares his area', () {
+        final result = _solve3By3Diagonal(
+          antonClue: countClue(0, isNegated: true),
+        );
+
+        expect(result.solutions.toSet(), antonWithOtto);
+      });
+
+      test('given Anton is the only person alone, then he is alone and '
+          'nobody else is', () {
+        final result = _solve3By3Diagonal(
+          antonClue: countClue(0, isUnique: true),
+        );
+
+        expect(result.solutions.toSet(), {
+          _solution(anton: _topLeft, otto: _middle, bianka: _bottomRight3By3),
+          _solution(anton: _topLeft, otto: _bottomRight3By3, bianka: _middle),
+        });
+      });
+    });
+
     test('given Anton and Bianka are both alone, then it has no solution', () {
       final result = _solve3By3Diagonal(
         antonClue: aloneClue(),

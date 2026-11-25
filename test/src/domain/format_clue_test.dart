@@ -318,6 +318,25 @@ void main() {
       );
     });
 
+    test('given alone with persons conditions, then they name the count', () {
+      String formatCount(int count, {bool isNegated = false}) => format(
+        _clue(
+          AloneWithCountCondition(
+            count: count,
+            isUnique: false,
+            isNegated: isNegated,
+          ),
+        ),
+      );
+
+      expect(formatCount(2), 'War allein mit 2 Personen.');
+      expect(formatCount(1), 'War allein mit 1 Person.');
+      expect(
+        formatCount(2, isNegated: true),
+        'War nicht allein mit 2 Personen.',
+      );
+    });
+
     test('given several conditions, then each is its own sentence', () {
       expect(
         format(

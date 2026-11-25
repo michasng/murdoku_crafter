@@ -93,7 +93,7 @@ void main() {
           avatar: Avatar.standard,
           isVictim: false,
           clue: Clue([
-            AloneWithCountCondition(count: 0, isUnique: true, isNegated: false),
+            AloneWithCountCondition(count: 2, isUnique: true, isNegated: false),
           ]),
         ),
         Character(
