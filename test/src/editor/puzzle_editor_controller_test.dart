@@ -333,6 +333,57 @@ void main() {
       );
     });
 
+    group('given an area definition named in a clue', () {
+      late AreaDefinition kitchen;
+
+      setUp(() {
+        controller.createAreaDefinition(
+          name: 'Küche',
+          texture: AreaTexture.water,
+          gender: GrammaticalGender.feminine,
+        );
+        kitchen = controller.puzzle.areaDefinitions.last;
+        controller.changeClue(
+          0,
+          Clue([
+            InAreaCondition(
+              areas: {
+                AreaReference(
+                  id: kitchen.id,
+                  name: kitchen.name,
+                  gender: kitchen.gender,
+                ),
+              },
+              isUnique: false,
+              isNegated: false,
+            ),
+          ]),
+        );
+      });
+
+      test('then the clue owner is named as the reason', () {
+        final owner = controller.puzzle.characters.first.name;
+
+        expect(
+          controller.areaDefinitionNamingReason(kitchen.id),
+          'Wird im Hinweis von $owner erwähnt',
+        );
+        expect(controller.isAreaDefinitionDeletable(kitchen.id), isFalse);
+      });
+
+      test('when it is deleted, then the deletion is refused', () {
+        controller.deleteAreaDefinition(kitchen.id);
+
+        expect(controller.puzzle.areaDefinitions, contains(kitchen));
+      });
+
+      test('when the clue is cleared, then it can be deleted', () {
+        controller.changeClue(0, Clue.none);
+
+        expect(controller.isAreaDefinitionDeletable(kitchen.id), isTrue);
+      });
+    });
+
     group('given an area definition in use', () {
       test('then it cannot be deleted', () {
         final roomId = controller.puzzle.areaDefinitions.single.id;

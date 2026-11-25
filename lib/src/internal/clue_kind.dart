@@ -29,6 +29,9 @@ enum ClueKind {
   /// In a column with objects.
   columnWith(germanLabel: 'Spalte mit', canBeUnique: true, canBeNegated: true),
 
+  /// In one of several areas.
+  inArea(germanLabel: 'In', canBeUnique: true, canBeNegated: true),
+
   /// Alone in the area.
   alone(
     germanLabel: 'Allein',
@@ -77,6 +80,7 @@ enum ClueKind {
     InCornerCondition() => inCorner,
     RowWithCondition() => rowWith,
     ColumnWithCondition() => columnWith,
+    InAreaCondition() => inArea,
     AloneWithCountCondition() => alone,
     AloneWithCondition() => aloneWith,
     WithObjectsCondition() => withObjects,

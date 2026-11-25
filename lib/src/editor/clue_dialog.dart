@@ -10,13 +10,15 @@ import 'edited_clue.dart';
 /// [character]; pops with an [EditedClue] or `null` when cancelled.
 class ClueDialog extends StatefulWidget {
   /// Creates the dialog for [character], offering the other [characters] as
-  /// references and line numbers up to [columnCount] and [rowCount].
+  /// references and line numbers up to [columnCount] and [rowCount] and the
+  /// [areaDefinitions] to choose areas from.
   const ClueDialog({
     super.key,
     required this.character,
     required this.characters,
     required this.columnCount,
     required this.rowCount,
+    this.areaDefinitions = const [],
   });
 
   /// The character whose clue is edited.
@@ -30,6 +32,9 @@ class ClueDialog extends StatefulWidget {
 
   /// The number of rows of the map.
   final int rowCount;
+
+  /// The area definitions of the map.
+  final List<AreaDefinition> areaDefinitions;
 
   @override
   State<ClueDialog> createState() => _ClueDialogState();
@@ -55,6 +60,7 @@ class _ClueDialogState extends State<ClueDialog> {
       characters: widget.characters,
       columnCount: widget.columnCount,
       rowCount: widget.rowCount,
+      areaDefinitions: widget.areaDefinitions,
     ),
   );
 

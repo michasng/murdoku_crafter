@@ -1,4 +1,5 @@
 import 'area_texture.dart';
+import 'grammatical_gender.dart';
 
 /// A named texture that cells can be painted with; connected cells sharing
 /// one area definition form an area.
@@ -8,6 +9,7 @@ final class AreaDefinition {
     required this.id,
     required this.name,
     required this.texture,
+    this.gender = GrammaticalGender.feminine,
   });
 
   /// The ID, unique within a puzzle.
@@ -19,13 +21,17 @@ final class AreaDefinition {
   /// The texture that fills the cells.
   final AreaTexture texture;
 
+  /// The grammatical gender of the name, used to pick articles in clues.
+  final GrammaticalGender gender;
+
   @override
   bool operator ==(Object other) =>
       other is AreaDefinition &&
       other.id == id &&
       other.name == name &&
-      other.texture == texture;
+      other.texture == texture &&
+      other.gender == gender;
 
   @override
-  int get hashCode => Object.hash(id, name, texture);
+  int get hashCode => Object.hash(id, name, texture, gender);
 }

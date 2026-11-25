@@ -98,6 +98,7 @@ final class PuzzleJsonCodec {
     'id': definition.id,
     'name': definition.name,
     'texture': definition.texture.name,
+    'gender': definition.gender.name,
   };
 
   AreaDefinition _decodeAreaDefinition(Object? json) {
@@ -105,11 +106,13 @@ final class PuzzleJsonCodec {
       'id': final int id,
       'name': final String name,
       'texture': final String texture,
+      'gender': final String gender,
     }) {
       return AreaDefinition(
         id: id,
         name: name,
         texture: decodeEnum(AreaTexture.values, texture),
+        gender: decodeEnum(GrammaticalGender.values, gender),
       );
     }
     throw const FormatException('Not an area definition');

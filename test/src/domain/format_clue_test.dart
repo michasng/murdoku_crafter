@@ -348,5 +348,90 @@ void main() {
         'War in Zeile 1. War in Spalte 2.',
       );
     });
+
+    test('given areas, then each is introduced by its own article', () {
+      const kitchen = AreaReference(
+        id: 0,
+        name: 'Küche',
+        gender: GrammaticalGender.feminine,
+      );
+      const bath = AreaReference(
+        id: 1,
+        name: 'Bad',
+        gender: GrammaticalGender.neuter,
+      );
+      const cellar = AreaReference(
+        id: 2,
+        name: 'Keller',
+        gender: GrammaticalGender.masculine,
+      );
+
+      expect(
+        format(
+          _clue(
+            InAreaCondition(
+              areas: {kitchen, bath},
+              isUnique: false,
+              isNegated: false,
+            ),
+          ),
+        ),
+        'War in der Küche oder im Bad.',
+      );
+      expect(
+        format(
+          _clue(
+            InAreaCondition(areas: {cellar}, isUnique: true, isNegated: false),
+          ),
+        ),
+        'War die einzige Person im Keller.',
+      );
+      expect(
+        format(
+          _clue(
+            InAreaCondition(
+              areas: {kitchen, bath},
+              isUnique: false,
+              isNegated: true,
+            ),
+          ),
+        ),
+        'War nicht in der Küche oder im Bad.',
+      );
+      expect(
+        format(
+          _clue(
+            InAreaCondition(
+              areas: {kitchen, bath},
+              isUnique: true,
+              isNegated: true,
+            ),
+          ),
+        ),
+        'War die einzige Person nicht in der Küche oder im Bad.',
+      );
+    });
+
+    test('given an area, then its name is bold', () {
+      final clue = _clue(
+        InAreaCondition(
+          areas: {
+            const AreaReference(
+              id: 0,
+              name: 'Küche',
+              gender: GrammaticalGender.feminine,
+            ),
+          },
+          isUnique: false,
+          isNegated: false,
+        ),
+      );
+
+      expect(formatClue(clue, characters: _characters), const [
+        TextSegment.plain('War in der '),
+        TextSegment.bold('Küche'),
+        TextSegment.plain('.'),
+      ]);
+    });
   });
 }

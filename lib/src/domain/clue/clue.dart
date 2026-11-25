@@ -27,6 +27,11 @@ final class Clue {
     for (final condition in conditions) ...condition.referencedCharacterIds,
   };
 
+  /// The IDs of the area definitions the conditions name.
+  Set<int> get referencedAreaIds => {
+    for (final condition in conditions) ...condition.referencedAreaIds,
+  };
+
   /// Whether [owner] standing on [cell] meets every condition, given what is
   /// known about the map and every character's remaining [options].
   Truth evaluate({

@@ -21,6 +21,7 @@ class ConditionDialog extends StatefulWidget {
     required this.characters,
     required this.columnCount,
     required this.rowCount,
+    this.areaDefinitions = const [],
   });
 
   /// The character whose clue is edited.
@@ -34,6 +35,9 @@ class ConditionDialog extends StatefulWidget {
 
   /// The number of rows of the map.
   final int rowCount;
+
+  /// The area definitions of the map.
+  final List<AreaDefinition> areaDefinitions;
 
   /// The kinds offered.
   final List<ClueKind> kinds;
@@ -51,6 +55,7 @@ class _ConditionDialogState extends State<ConditionDialog> {
   CardinalDirection? _direction;
   PersonReference? _person;
   Set<PersonReference> _persons = {};
+  Set<int> _areaIds = {};
   int? _lineIndex;
   int _otherPersonCount = 0;
   bool _isUnique = false;
@@ -95,6 +100,11 @@ class _ConditionDialogState extends State<ConditionDialog> {
       case InColumnCondition(:final column, :final isNegated):
         _kind = .inColumn;
         _lineIndex = column;
+        _isNegated = isNegated;
+      case InAreaCondition(:final areas, :final isUnique, :final isNegated):
+        _kind = .inArea;
+        _areaIds = {for (final area in areas) area.id};
+        _isUnique = isUnique;
         _isNegated = isNegated;
       case AtWallCondition(:final isUnique, :final isNegated):
         _kind = .atWall;
@@ -189,6 +199,11 @@ class _ConditionDialogState extends State<ConditionDialog> {
           .name,
   };
 
+  Set<AreaDefinition> get _selectedAreas => {
+    for (final area in widget.areaDefinitions)
+      if (_areaIds.contains(area.id)) area,
+  };
+
   int? get _selectedLineIndex =>
       _lineIndexOptions.contains(_lineIndex) ? _lineIndex : null;
 
@@ -203,6 +218,7 @@ class _ConditionDialogState extends State<ConditionDialog> {
   Condition? get _condition {
     final objectTypes = _selectedObjectTypes;
     final persons = _selectedPersons;
+    final areas = _selectedAreas;
     final direction = _direction;
     final person = _selectedPerson;
     final lineIndex = _selectedLineIndex;
@@ -227,6 +243,11 @@ class _ConditionDialogState extends State<ConditionDialog> {
         direction: direction,
         person: person,
         isUnique: _effectiveIsUnique,
+      ),
+      .inArea when areas.isNotEmpty => InAreaCondition(
+        areas: {for (final area in areas) AreaReference.of(area)},
+        isUnique: _effectiveIsUnique,
+        isNegated: _effectiveIsNegated,
       ),
       .inRow when lineIndex != null => InRowCondition(
         row: lineIndex,
@@ -330,6 +351,17 @@ class _ConditionDialogState extends State<ConditionDialog> {
                 onToggled: (objectType) => setState(
                   () => _objectTypes = _toggled(_objectTypes, objectType),
                 ),
+              ),
+            if (kind == .inArea)
+              ClueChipSelection(
+                label: 'Bereich',
+                selected: {for (final area in _selectedAreas) area.id},
+                options: [for (final area in widget.areaDefinitions) area.id],
+                labelOf: (areaId) => widget.areaDefinitions
+                    .firstWhere((area) => area.id == areaId)
+                    .name,
+                onToggled: (areaId) =>
+                    setState(() => _areaIds = _toggled(_areaIds, areaId)),
               ),
             if (kind == .direction)
               ClueDropdown(

@@ -9,7 +9,7 @@ const _selectedBorderWidthPixels = 3.0;
 const _fieldSpacingPixels = 16.0;
 const _swatchSpacingPixels = 8.0;
 
-/// Asks for the name and texture of a new area definition; pops with
+/// Asks for the name, texture and gender of a new area definition; pops with
 /// [NewAreaDefinitionSettings] or `null` when cancelled.
 class CreateAreaDefinitionDialog extends StatefulWidget {
   /// Creates the dialog.
@@ -25,6 +25,7 @@ class _CreateAreaDefinitionDialogState
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   AreaTexture _texture = AreaTexture.values.first;
+  GrammaticalGender _gender = GrammaticalGender.feminine;
 
   @override
   void dispose() {
@@ -38,6 +39,7 @@ class _CreateAreaDefinitionDialogState
       NewAreaDefinitionSettings(
         name: _nameController.text.trim(),
         texture: _texture,
+        gender: _gender,
       ),
     );
   }
@@ -60,6 +62,18 @@ class _CreateAreaDefinitionDialogState
                 ? 'Bitte einen Namen eingeben'
                 : null,
             onFieldSubmitted: (_) => _submit(),
+          ),
+          DropdownButtonFormField<GrammaticalGender>(
+            initialValue: _gender,
+            decoration: const InputDecoration(labelText: 'Artikel'),
+            items: [
+              for (final gender in GrammaticalGender.values)
+                DropdownMenuItem(
+                  value: gender,
+                  child: Text(gender.definiteArticle),
+                ),
+            ],
+            onChanged: (gender) => setState(() => _gender = gender ?? _gender),
           ),
           const Text('Textur'),
           Wrap(

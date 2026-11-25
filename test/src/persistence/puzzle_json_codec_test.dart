@@ -200,5 +200,58 @@ void main() {
       expect(() => codec.decode('{"schemaVersion":2}'), throwsFormatException);
       expect(() => codec.decode('not json'), throwsFormatException);
     });
+
+    test('given an in area condition, when encoded and decoded, then it is '
+        'unchanged', () {
+      final withAreas = puzzle.copyWith(
+        characters: [
+          Character(
+            id: 0,
+            name: 'Anton',
+            avatar: Avatar.standard,
+            isVictim: false,
+            clue: Clue([
+              InAreaCondition(
+                areas: {
+                  AreaReference(
+                    id: 0,
+                    name: 'Küche',
+                    gender: GrammaticalGender.feminine,
+                  ),
+                  AreaReference(
+                    id: 1,
+                    name: 'Bad',
+                    gender: GrammaticalGender.neuter,
+                  ),
+                },
+                isUnique: true,
+                isNegated: true,
+              ),
+            ]),
+          ),
+        ],
+      );
+
+      expect(codec.decode(codec.encode(withAreas)), withAreas);
+    });
+
+    test('given an area definition with a gender, when encoded and decoded, '
+        'then the gender is kept', () {
+      final withGender = puzzle.copyWith(
+        areaDefinitions: const [
+          AreaDefinition(
+            id: 0,
+            name: 'Keller',
+            texture: AreaTexture.woodPlanks,
+            gender: GrammaticalGender.masculine,
+          ),
+        ],
+      );
+
+      expect(
+        codec.decode(codec.encode(withGender)).areaDefinitions.single.gender,
+        GrammaticalGender.masculine,
+      );
+    });
   });
 }

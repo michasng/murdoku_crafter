@@ -30,6 +30,7 @@ class EditorToolPanel extends StatelessWidget {
     controller.createAreaDefinition(
       name: settings.name,
       texture: settings.texture,
+      gender: settings.gender,
     );
   }
 
@@ -42,6 +43,7 @@ class EditorToolPanel extends StatelessWidget {
         characters: puzzle.characters,
         columnCount: puzzle.columnCount,
         rowCount: puzzle.rowCount,
+        areaDefinitions: puzzle.areaDefinitions,
       ),
     );
     if (editedClue == null) return;
@@ -64,7 +66,9 @@ class EditorToolPanel extends StatelessWidget {
             selected: controller.selectedTool == AreaTool(definition.id),
             onTap: () => controller.selectTool(AreaTool(definition.id)),
             trailing: IconButton(
-              tooltip: 'Bereich löschen',
+              tooltip:
+                  controller.areaDefinitionNamingReason(definition.id) ??
+                  'Bereich löschen',
               color: Theme.of(context).colorScheme.error,
               icon: const Icon(Icons.delete_outline_rounded),
               onPressed: controller.isAreaDefinitionDeletable(definition.id)

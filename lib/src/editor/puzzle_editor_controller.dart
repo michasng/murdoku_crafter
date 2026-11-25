@@ -218,10 +218,21 @@ final class PuzzleEditorController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Whether no cell uses the area definition with [id], so that it can be
-  /// deleted.
+  /// Why the area definition with [id] cannot be deleted although no cell
+  /// uses it, or null if no clue names it.
+  String? areaDefinitionNamingReason(int id) {
+    final namingCharacter = _puzzle.characters.firstWhereOrNull(
+      (character) => character.clue.referencedAreaIds.contains(id),
+    );
+    if (namingCharacter == null) return null;
+    return 'Wird im Hinweis von ${namingCharacter.name} erwähnt';
+  }
+
+  /// Whether no cell and no clue uses the area definition with [id], so that
+  /// it can be deleted.
   bool isAreaDefinitionDeletable(int id) =>
-      _puzzle.cells.every((cell) => cell.areaDefinitionId != id);
+      _puzzle.cells.every((cell) => cell.areaDefinitionId != id) &&
+      areaDefinitionNamingReason(id) == null;
 
   /// Removes the area definition with [id] unless a cell uses it; selects the
   /// eraser if it was the selected tool.
@@ -238,11 +249,12 @@ final class PuzzleEditorController extends ChangeNotifier {
     );
   }
 
-  /// Adds an area definition named [name] with [texture] and selects it as
-  /// the tool.
+  /// Adds an area definition named [name] with [texture] and [gender] and
+  /// selects it as the tool.
   void createAreaDefinition({
     required String name,
     required AreaTexture texture,
+    GrammaticalGender gender = GrammaticalGender.feminine,
   }) {
     final highestId = _puzzle.areaDefinitions
         .map((definition) => definition.id)
@@ -253,7 +265,7 @@ final class PuzzleEditorController extends ChangeNotifier {
       _puzzle.copyWith(
         areaDefinitions: [
           ..._puzzle.areaDefinitions,
-          AreaDefinition(id: id, name: name, texture: texture),
+          AreaDefinition(id: id, name: name, texture: texture, gender: gender),
         ],
       ),
     );

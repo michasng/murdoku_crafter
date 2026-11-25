@@ -1338,5 +1338,120 @@ void main() {
         expect(result.status, SolverStatus.multiple);
       },
     );
+
+    group('in areas', () {
+      const westArea = AreaReference(
+        id: 0,
+        name: 'Küche',
+        gender: GrammaticalGender.feminine,
+      );
+      const eastArea = AreaReference(
+        id: 1,
+        name: 'Bad',
+        gender: GrammaticalGender.neuter,
+      );
+
+      Condition inAreas(
+        Set<AreaReference> areas, {
+        bool isUnique = false,
+        bool isNegated = false,
+      }) => InAreaCondition(
+        areas: areas,
+        isUnique: isUnique,
+        isNegated: isNegated,
+      );
+
+      List<Solution> solutionsOf({
+        required Condition condition,
+        required int column,
+        Clue biankaClue = Clue.none,
+      }) => solvePuzzle(
+        buildTestPuzzle(
+          areaRows: ['aabb', 'aabb', 'aabb'],
+          characters: [
+            anton(
+              Clue([
+                condition,
+                InColumnCondition(column: column, isNegated: false),
+                const InRowCondition(row: 0, isNegated: false),
+              ]),
+            ),
+            bianka(biankaClue),
+            otto,
+          ],
+        ),
+      ).solutions;
+
+      test('in an area, then Anton is in it', () {
+        final solutions = solutionsOf(
+          condition: inAreas({eastArea}),
+          column: 2,
+        );
+
+        expect(solutions, isNotEmpty);
+        expect(solutionsOf(condition: inAreas({eastArea}), column: 1), isEmpty);
+      });
+
+      test('in one of several areas, then any of them is allowed', () {
+        final condition = inAreas({westArea, eastArea});
+
+        expect(solutionsOf(condition: condition, column: 1), isNotEmpty);
+        expect(solutionsOf(condition: condition, column: 2), isNotEmpty);
+      });
+
+      test('not in an area, then Anton is in the other one', () {
+        final condition = inAreas({eastArea}, isNegated: true);
+
+        expect(solutionsOf(condition: condition, column: 1), isNotEmpty);
+        expect(solutionsOf(condition: condition, column: 2), isEmpty);
+      });
+
+      test('not in any of several areas, then it has no solution', () {
+        final condition = inAreas({westArea, eastArea}, isNegated: true);
+
+        expect(solutionsOf(condition: condition, column: 1), isEmpty);
+        expect(solutionsOf(condition: condition, column: 2), isEmpty);
+      });
+
+      test('as the only one in an area, then nobody else is in it', () {
+        final condition = inAreas({eastArea}, isUnique: true);
+
+        final solutions = solutionsOf(condition: condition, column: 2);
+
+        expect(solutions, isNotEmpty);
+        expect(
+          solutions.map(
+            (solution) => solution.positionsByCharacterId[biankaId]!.column,
+          ),
+          everyElement(lessThan(2)),
+        );
+        expect(
+          solutionsOf(
+            condition: condition,
+            column: 2,
+            biankaClue: Clue([
+              inAreas({eastArea}),
+            ]),
+          ),
+          isEmpty,
+        );
+      });
+
+      test('as the only one not in an area, then everyone else is in it', () {
+        final condition = inAreas({westArea}, isUnique: true, isNegated: true);
+
+        expect(solutionsOf(condition: condition, column: 2), isNotEmpty);
+        expect(
+          solutionsOf(
+            condition: condition,
+            column: 2,
+            biankaClue: Clue([
+              inAreas({westArea}, isNegated: true),
+            ]),
+          ),
+          isEmpty,
+        );
+      });
+    });
   });
 }
