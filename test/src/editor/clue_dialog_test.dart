@@ -62,6 +62,16 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> addCondition(WidgetTester tester) async {
+      await tester.tap(find.text('Bedingung hinzufügen'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> confirmCondition(WidgetTester tester) async {
+      await tester.tap(find.text('Übernehmen').last);
+      await tester.pumpAndSettle();
+    }
+
     Future<void> choose(
       WidgetTester tester,
       String label,
@@ -84,11 +94,13 @@ void main() {
     testWidgets('when "Neben" is chosen with the toggle on, then the clue '
         'describes the only person beside the object', (tester) async {
       await openDialog(tester);
+      await addCondition(tester);
 
       await choose(tester, 'Hinweis', 'Neben');
       await choose(tester, 'Gegenstand', 'Pflanze');
       await tester.tap(find.text(_onlyPersonLabel));
       await tester.pumpAndSettle();
+      await confirmCondition(tester);
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
 
@@ -107,6 +119,7 @@ void main() {
     testWidgets('when "Auf" is chosen, then only occupiable objects are '
         'offered', (tester) async {
       await openDialog(tester);
+      await addCondition(tester);
       await choose(tester, 'Hinweis', 'Auf');
 
       await openOptions(tester, 'Gegenstand');
@@ -120,6 +133,7 @@ void main() {
       tester,
     ) async {
       await openDialog(tester);
+      await addCondition(tester);
       await choose(tester, 'Hinweis', 'Richtung');
       await choose(tester, 'Himmelsrichtung', 'Norden');
 
@@ -131,6 +145,7 @@ void main() {
 
       await tester.tap(find.text('Otto').last);
       await tester.pumpAndSettle();
+      await confirmCondition(tester);
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
       expect(
@@ -148,12 +163,14 @@ void main() {
     testWidgets('when "Zeile" is chosen, then the toggle is off and disabled '
         'and the row is stored from zero', (tester) async {
       await openDialog(tester);
+      await addCondition(tester);
 
       await choose(tester, 'Hinweis', 'Zeile');
       await choose(tester, 'Nummer', '4');
 
       expect(onlyPersonSwitch(tester).value, isFalse);
       expect(onlyPersonSwitch(tester).onChanged, isNull);
+      await confirmCondition(tester);
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
       expect(
@@ -165,11 +182,12 @@ void main() {
     testWidgets('when "Allein mit" is chosen without a character, then it '
         'cannot be applied', (tester) async {
       await openDialog(tester);
+      await addCondition(tester);
 
       await choose(tester, 'Hinweis', 'Allein mit');
 
       final applyButton = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Übernehmen'),
+        find.widgetWithText(FilledButton, 'Übernehmen').last,
       );
       expect(applyButton.onPressed, isNull);
     });
@@ -183,17 +201,71 @@ void main() {
       expect((await editedClue)?.clue, _aloneWithBianka);
     });
 
-    testWidgets('given a clue, when cleared, then no clue is left', (
+    testWidgets('given a clue, when its condition is removed, then no clue is '
+        'left', (tester) async {
+      await openDialog(tester, clue: _aloneWithBianka);
+
+      await tester.tap(find.byTooltip('Bedingung entfernen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+
+      expect((await editedClue)?.clue, Clue.none);
+    });
+
+    testWidgets('given a clue, when its condition is edited, then the change '
+        'is applied', (tester) async {
+      await openDialog(tester, clue: _aloneWithBianka);
+
+      await tester.tap(find.text('War allein mit Bianka.', findRichText: true));
+      await tester.pumpAndSettle();
+      await choose(tester, 'Figur', 'Otto');
+      await confirmCondition(tester);
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        (await editedClue)?.clue,
+        const Clue([
+          AloneWithCondition(persons: [NamedPerson(2)], isNegated: false),
+        ]),
+      );
+    });
+
+    testWidgets('when conditions of different kinds are added, then the clue '
+        'holds them all', (tester) async {
+      await openDialog(tester);
+
+      await addCondition(tester);
+      await choose(tester, 'Hinweis', 'Zeile');
+      await choose(tester, 'Nummer', '2');
+      await confirmCondition(tester);
+      await addCondition(tester);
+      await choose(tester, 'Hinweis', 'Spalte');
+      await choose(tester, 'Nummer', '3');
+      await confirmCondition(tester);
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        (await editedClue)?.clue,
+        const Clue([
+          InRowCondition(row: 1, isNegated: false),
+          InColumnCondition(column: 2, isNegated: false),
+        ]),
+      );
+    });
+
+    testWidgets('given a kind is already used, then it is not offered again', (
       tester,
     ) async {
       await openDialog(tester, clue: _aloneWithBianka);
 
-      await tester.tap(find.text('Löschen'));
-      await tester.pumpAndSettle();
+      await addCondition(tester);
+      await openOptions(tester, 'Hinweis');
 
-      final result = await editedClue;
-      expect(result, isNotNull);
-      expect(result?.clue, Clue.none);
+      expect(find.text('Neben'), findsWidgets);
+      expect(find.text('Allein mit'), findsNothing);
     });
 
     testWidgets('when cancelled, then nothing is edited', (tester) async {

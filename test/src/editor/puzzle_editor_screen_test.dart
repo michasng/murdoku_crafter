@@ -169,6 +169,8 @@ void main() {
 
       await tester.tap(find.text('Hinweis hinzufügen').first);
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Bedingung hinzufügen'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(InputDecorator, 'Hinweis'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Spalte').last);
@@ -176,6 +178,8 @@ void main() {
       await tester.tap(find.widgetWithText(InputDecorator, 'Nummer'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('2').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Übernehmen').last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
