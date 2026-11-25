@@ -53,7 +53,10 @@ class SolverReplayScreen extends StatelessWidget {
               child: MapView(
                 puzzle: controller.puzzle,
                 placements: controller.placements,
+                candidateMarks: controller.candidateMarks,
+                blockedCells: controller.blockedCells,
                 exclusionMarks: controller.exclusionMarks,
+                highlightedCells: controller.highlightedCells,
               ),
             ),
             Expanded(child: _buildStepList()),
