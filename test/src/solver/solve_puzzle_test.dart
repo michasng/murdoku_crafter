@@ -695,6 +695,54 @@ void main() {
         });
       });
 
+      group('with objects', () {
+        List<Solution> solveWithObjects({
+          required bool isUnique,
+          required bool isNegated,
+          ObjectType objectType = ObjectType.table,
+        }) => solvePuzzle(
+          buildTestPuzzle(
+            areaRows: ['aa', 'aa'],
+            objects: {_topRight: ObjectType.table},
+            characters: [
+              anton(
+                Clue([
+                  WithObjectsCondition(
+                    objectTypes: {objectType},
+                    isUnique: isUnique,
+                    isNegated: isNegated,
+                  ),
+                ]),
+              ),
+              otto,
+            ],
+          ),
+        ).solutions;
+
+        test('then the area must contain the object', () {
+          expect(solveWithObjects(isUnique: false, isNegated: false), [
+            _solution(anton: _topLeft, otto: _bottomRight),
+            _solution(anton: _bottomRight, otto: _topLeft),
+          ]);
+        });
+
+        test('negated, then the area must not contain it', () {
+          expect(solveWithObjects(isUnique: false, isNegated: true), isEmpty);
+          expect(
+            solveWithObjects(
+              isUnique: false,
+              isNegated: true,
+              objectType: ObjectType.plant,
+            ),
+            hasLength(2),
+          );
+        });
+
+        test('as the only person, then nobody else is in such an area', () {
+          expect(solveWithObjects(isUnique: true, isNegated: false), isEmpty);
+        });
+      });
+
       test('negated alone with several persons, then none shares the area', () {
         final result = solvePuzzle(
           buildTestPuzzle(

@@ -68,6 +68,15 @@ class _ConditionDialogState extends State<ConditionDialog> {
         _objectTypes = {...objectTypes};
         _isUnique = isUnique;
         _isNegated = isNegated;
+      case WithObjectsCondition(
+        :final objectTypes,
+        :final isUnique,
+        :final isNegated,
+      ):
+        _kind = .withObjects;
+        _objectTypes = {...objectTypes};
+        _isUnique = isUnique;
+        _isNegated = isNegated;
       case OnCondition(:final objectTypes, :final isUnique, :final isNegated):
         _kind = .on;
         _objectTypes = {...objectTypes};
@@ -190,6 +199,11 @@ class _ConditionDialogState extends State<ConditionDialog> {
         isUnique: _effectiveIsUnique,
         isNegated: _effectiveIsNegated,
       ),
+      .withObjects when objectTypes.isNotEmpty => WithObjectsCondition(
+        objectTypes: objectTypes,
+        isUnique: _effectiveIsUnique,
+        isNegated: _effectiveIsNegated,
+      ),
       .on when objectTypes.isNotEmpty => OnCondition(
         objectTypes: objectTypes,
         isUnique: _effectiveIsUnique,
@@ -292,7 +306,8 @@ class _ConditionDialogState extends State<ConditionDialog> {
             if (kind == .beside ||
                 kind == .on ||
                 kind == .rowWith ||
-                kind == .columnWith)
+                kind == .columnWith ||
+                kind == .withObjects)
               ClueChipSelection(
                 label: 'Gegenstand',
                 selected: _selectedObjectTypes,

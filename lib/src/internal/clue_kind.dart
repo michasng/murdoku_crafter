@@ -38,7 +38,14 @@ enum ClueKind {
   ),
 
   /// Alone in the area with another character.
-  aloneWith(germanLabel: 'Allein mit', canBeUnique: false, canBeNegated: true);
+  aloneWith(germanLabel: 'Allein mit', canBeUnique: false, canBeNegated: true),
+
+  /// In an area containing objects.
+  withObjects(
+    germanLabel: 'Bereich mit',
+    canBeUnique: true,
+    canBeNegated: true,
+  );
 
   const ClueKind({
     required this.germanLabel,
@@ -72,6 +79,7 @@ enum ClueKind {
     ColumnWithCondition() => columnWith,
     AloneWithCountCondition() => alone,
     AloneWithCondition() => aloneWith,
+    WithObjectsCondition() => withObjects,
     _ => null,
   };
 }

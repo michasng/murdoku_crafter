@@ -63,6 +63,12 @@ final class MapFacts {
             puzzle.cellAt(other).objectType == objectType,
       );
 
+  /// Whether the area of [position] contains an object of [objectType].
+  bool areaContainsObject(CellPosition position, ObjectType objectType) =>
+      areaCells[_areaIndexByCell[position] ?? -1].any(
+        (cell) => puzzle.cellAt(cell).objectType == objectType,
+      );
+
   /// The sides of the cell at [position] that are a wall: the neighbor there
   /// is in another area, empty, or off the map.
   Set<CardinalDirection> wallSidesAt(CellPosition position) => {

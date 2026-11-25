@@ -107,6 +107,34 @@ void main() {
       );
     });
 
+    test('given with objects conditions, then the area is described', () {
+      expect(
+        format(
+          _clue(
+            WithObjectsCondition(
+              objectTypes: {ObjectType.table, ObjectType.plant},
+              isUnique: false,
+              isNegated: false,
+            ),
+          ),
+        ),
+        'War in einem Bereich mit einem Tisch und einer Pflanze.',
+      );
+      expect(
+        format(
+          _clue(
+            WithObjectsCondition(
+              objectTypes: {ObjectType.table, ObjectType.plant},
+              isUnique: true,
+              isNegated: true,
+            ),
+          ),
+        ),
+        'War die einzige Person nicht in einem Bereich mit einem Tisch oder '
+        'einer Pflanze.',
+      );
+    });
+
     test('given negated multiple selections, then they read "oder"', () {
       expect(
         format(

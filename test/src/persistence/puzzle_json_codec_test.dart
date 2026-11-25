@@ -48,6 +48,11 @@ void main() {
               isUnique: false,
               isNegated: true,
             ),
+            WithObjectsCondition(
+              objectTypes: {ObjectType.table, ObjectType.plant},
+              isUnique: true,
+              isNegated: true,
+            ),
           ]),
         ),
         Character(

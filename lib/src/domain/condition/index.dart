@@ -14,3 +14,4 @@ export 'row_with_condition.dart';
 export 'text_segment.dart';
 export 'truth.dart';
 export 'victim_condition.dart';
+export 'with_objects_condition.dart';
