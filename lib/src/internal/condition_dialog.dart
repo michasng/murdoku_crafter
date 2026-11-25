@@ -94,6 +94,24 @@ class _ConditionDialogState extends State<ConditionDialog> {
         _kind = .inCorner;
         _isUnique = isUnique;
         _isNegated = isNegated;
+      case RowWithCondition(
+        :final objectTypes,
+        :final isUnique,
+        :final isNegated,
+      ):
+        _kind = .rowWith;
+        _objectTypes = {...objectTypes};
+        _isUnique = isUnique;
+        _isNegated = isNegated;
+      case ColumnWithCondition(
+        :final objectTypes,
+        :final isUnique,
+        :final isNegated,
+      ):
+        _kind = .columnWith;
+        _objectTypes = {...objectTypes};
+        _isUnique = isUnique;
+        _isNegated = isNegated;
       case AloneWithCountCondition(:final isUnique, :final isNegated):
         _kind = .alone;
         _isUnique = isUnique;
@@ -198,6 +216,16 @@ class _ConditionDialogState extends State<ConditionDialog> {
         isUnique: _effectiveIsUnique,
         isNegated: _effectiveIsNegated,
       ),
+      .rowWith when objectTypes.isNotEmpty => RowWithCondition(
+        objectTypes: objectTypes,
+        isUnique: _effectiveIsUnique,
+        isNegated: _effectiveIsNegated,
+      ),
+      .columnWith when objectTypes.isNotEmpty => ColumnWithCondition(
+        objectTypes: objectTypes,
+        isUnique: _effectiveIsUnique,
+        isNegated: _effectiveIsNegated,
+      ),
       .alone => AloneWithCountCondition(
         count: 0,
         isUnique: _effectiveIsUnique,
@@ -261,7 +289,10 @@ class _ConditionDialogState extends State<ConditionDialog> {
               labelOf: (kind) => kind.germanLabel,
               onChanged: (kind) => setState(() => _kind = kind),
             ),
-            if (kind == .beside || kind == .on)
+            if (kind == .beside ||
+                kind == .on ||
+                kind == .rowWith ||
+                kind == .columnWith)
               ClueChipSelection(
                 label: 'Gegenstand',
                 selected: _selectedObjectTypes,

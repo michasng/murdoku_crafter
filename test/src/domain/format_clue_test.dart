@@ -67,6 +67,46 @@ void main() {
       expect(format(clue), 'War neben einem Tisch und einer Pflanze.');
     });
 
+    test('given row and column conditions, then they read as in the spec', () {
+      expect(
+        format(
+          _clue(
+            RowWithCondition(
+              objectTypes: {ObjectType.table, ObjectType.plant},
+              isUnique: false,
+              isNegated: false,
+            ),
+          ),
+        ),
+        'War in einer Zeile mit einem Tisch und einer Pflanze.',
+      );
+      expect(
+        format(
+          _clue(
+            ColumnWithCondition(
+              objectTypes: {ObjectType.chair},
+              isUnique: true,
+              isNegated: false,
+            ),
+          ),
+        ),
+        'War die einzige Person in einer Spalte mit einem Stuhl.',
+      );
+      expect(
+        format(
+          _clue(
+            RowWithCondition(
+              objectTypes: {ObjectType.table, ObjectType.plant},
+              isUnique: true,
+              isNegated: true,
+            ),
+          ),
+        ),
+        'War die einzige Person nicht in einer Zeile mit einem Tisch oder '
+        'einer Pflanze.',
+      );
+    });
+
     test('given negated multiple selections, then they read "oder"', () {
       expect(
         format(

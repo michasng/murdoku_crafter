@@ -47,6 +47,22 @@ final class MapFacts {
             puzzle.cellAt(neighbor).objectType == objectType,
       );
 
+  /// Whether the row of [position] holds an object of [objectType].
+  bool rowContainsObject(CellPosition position, ObjectType objectType) =>
+      puzzle.positions.any(
+        (other) =>
+            other.row == position.row &&
+            puzzle.cellAt(other).objectType == objectType,
+      );
+
+  /// Whether the column of [position] holds an object of [objectType].
+  bool columnContainsObject(CellPosition position, ObjectType objectType) =>
+      puzzle.positions.any(
+        (other) =>
+            other.column == position.column &&
+            puzzle.cellAt(other).objectType == objectType,
+      );
+
   /// The sides of the cell at [position] that are a wall: the neighbor there
   /// is in another area, empty, or off the map.
   Set<CardinalDirection> wallSidesAt(CellPosition position) => {

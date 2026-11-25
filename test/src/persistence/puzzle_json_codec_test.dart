@@ -92,6 +92,24 @@ void main() {
           ]),
         ),
         Character(
+          id: 8,
+          name: 'Hanna',
+          avatar: Avatar.standard,
+          isVictim: false,
+          clue: Clue([
+            RowWithCondition(
+              objectTypes: {ObjectType.plant},
+              isUnique: true,
+              isNegated: false,
+            ),
+            ColumnWithCondition(
+              objectTypes: {ObjectType.chair, ObjectType.table},
+              isUnique: false,
+              isNegated: true,
+            ),
+          ]),
+        ),
+        Character(
           id: 6,
           name: 'Gustav',
           avatar: Avatar.standard,

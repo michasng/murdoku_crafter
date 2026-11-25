@@ -10,6 +10,8 @@ final Map<String, ConditionDecoder> conditionDecoders = {
   DirectionCondition.typeKey: DirectionCondition.fromJson,
   InRowCondition.typeKey: InRowCondition.fromJson,
   InColumnCondition.typeKey: InColumnCondition.fromJson,
+  RowWithCondition.typeKey: RowWithCondition.fromJson,
+  ColumnWithCondition.typeKey: ColumnWithCondition.fromJson,
   AloneWithCondition.typeKey: AloneWithCondition.fromJson,
   AloneWithCountCondition.typeKey: AloneWithCountCondition.fromJson,
   AtWallCondition.typeKey: AtWallCondition.fromJson,

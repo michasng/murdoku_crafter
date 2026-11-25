@@ -626,6 +626,75 @@ void main() {
         });
       });
 
+      group('row and column with object types', () {
+        final objects = {
+          const CellPosition(column: 1, row: 0): ObjectType.table,
+          const CellPosition(column: 2, row: 0): ObjectType.plant,
+          const CellPosition(column: 0, row: 1): ObjectType.table,
+        };
+        const both = {ObjectType.table, ObjectType.plant};
+
+        SolverResult solveWith(List<Condition> conditions) => solvePuzzle(
+          buildTestPuzzle(
+            areaRows: ['aaa', 'aaa'],
+            objects: objects,
+            characters: [anton(Clue(conditions)), otto],
+          ),
+        );
+
+        test('then the row holds all of them', () {
+          final result = solveWith([
+            const RowWithCondition(
+              objectTypes: both,
+              isUnique: false,
+              isNegated: false,
+            ),
+          ]);
+
+          expect(
+            result.solutions
+                .map((solution) => solution.positionsByCharacterId[antonId])
+                .toSet(),
+            {const CellPosition(column: 0, row: 0)},
+          );
+        });
+
+        test('negated, then the column holds none of them', () {
+          final result = solveWith([
+            const ColumnWithCondition(
+              objectTypes: {ObjectType.plant},
+              isUnique: false,
+              isNegated: true,
+            ),
+            const InRowCondition(row: 1, isNegated: false),
+          ]);
+
+          expect(
+            result.solutions
+                .map((solution) => solution.positionsByCharacterId[antonId])
+                .toSet(),
+            {const CellPosition(column: 1, row: 1)},
+          );
+        });
+
+        test('as the only person, then the clue still holds', () {
+          final result = solveWith([
+            const RowWithCondition(
+              objectTypes: both,
+              isUnique: true,
+              isNegated: false,
+            ),
+          ]);
+
+          expect(
+            result.solutions
+                .map((solution) => solution.positionsByCharacterId[antonId])
+                .toSet(),
+            {const CellPosition(column: 0, row: 0)},
+          );
+        });
+      });
+
       test('negated alone with several persons, then none shares the area', () {
         final result = solvePuzzle(
           buildTestPuzzle(

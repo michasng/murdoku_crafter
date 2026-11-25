@@ -35,6 +35,9 @@ void main() {
       WidgetTester tester, {
       Clue clue = Clue.none,
     }) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
           home: Builder(
