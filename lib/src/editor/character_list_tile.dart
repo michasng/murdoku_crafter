@@ -46,7 +46,7 @@ class CharacterListTile extends StatelessWidget {
   /// Why removal is blocked, shown as tooltip of the disabled remove button.
   final String? removalBlockReason;
 
-  Widget _buildTrailing() => Row(
+  Widget _buildTrailing(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
       IconButton(
@@ -57,6 +57,7 @@ class CharacterListTile extends StatelessWidget {
       if (onRemoved != null)
         IconButton(
           tooltip: removalBlockReason ?? 'Person entfernen',
+          color: Theme.of(context).colorScheme.error,
           icon: const Icon(Icons.person_remove_outlined),
           onPressed: removalBlockReason == null ? onRemoved : null,
         ),
@@ -96,6 +97,6 @@ class CharacterListTile extends StatelessWidget {
     subtitle: _buildClue(),
     selected: isSelected,
     onTap: onSelected,
-    trailing: _buildTrailing(),
+    trailing: _buildTrailing(context),
   );
 }
