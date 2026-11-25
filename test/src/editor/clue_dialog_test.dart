@@ -25,6 +25,7 @@ const _aloneWithBianka = Clue([
   AloneWithCondition(persons: [NamedPerson(1)], isNegated: false),
 ]);
 const _onlyPersonLabel = 'Alleinstellungsmerkmal';
+const _negatedLabel = 'Verneinung';
 
 void main() {
   group('ClueDialog', () {
@@ -91,13 +92,17 @@ void main() {
     SwitchListTile onlyPersonSwitch(WidgetTester tester) =>
         tester.widget(find.widgetWithText(SwitchListTile, _onlyPersonLabel));
 
+    SwitchListTile negatedSwitch(WidgetTester tester) =>
+        tester.widget(find.widgetWithText(SwitchListTile, _negatedLabel));
+
     testWidgets('when "Neben" is chosen with the toggle on, then the clue '
         'describes the only person beside the object', (tester) async {
       await openDialog(tester);
       await addCondition(tester);
 
       await choose(tester, 'Hinweis', 'Neben');
-      await choose(tester, 'Gegenstand', 'Pflanze');
+      await tester.tap(find.widgetWithText(FilterChip, 'Pflanze'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(_onlyPersonLabel));
       await tester.pumpAndSettle();
       await confirmCondition(tester);
@@ -122,10 +127,8 @@ void main() {
       await addCondition(tester);
       await choose(tester, 'Hinweis', 'Auf');
 
-      await openOptions(tester, 'Gegenstand');
-
-      expect(find.text('Stuhl'), findsWidgets);
-      expect(find.text('Pflanze'), findsNothing);
+      expect(find.widgetWithText(FilterChip, 'Stuhl'), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'Pflanze'), findsNothing);
     });
 
     testWidgets('when "Richtung" is chosen, then other characters including '
@@ -219,7 +222,9 @@ void main() {
 
       await tester.tap(find.text('War allein mit Bianka.', findRichText: true));
       await tester.pumpAndSettle();
-      await choose(tester, 'Figur', 'Otto');
+      await tester.tap(find.widgetWithText(FilterChip, 'Bianka'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Otto'));
+      await tester.pumpAndSettle();
       await confirmCondition(tester);
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
@@ -230,6 +235,80 @@ void main() {
           AloneWithCondition(persons: [NamedPerson(2)], isNegated: false),
         ]),
       );
+    });
+
+    testWidgets('when several objects are selected and the condition is '
+        'negated, then the clue holds all of them negated', (tester) async {
+      await openDialog(tester);
+      await addCondition(tester);
+
+      await choose(tester, 'Hinweis', 'Auf');
+      await tester.tap(find.widgetWithText(FilterChip, 'Stuhl'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Teppich'));
+      await tester.tap(find.text(_negatedLabel));
+      await tester.pumpAndSettle();
+      await confirmCondition(tester);
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        (await editedClue)?.clue,
+        Clue([
+          OnCondition(
+            objectTypes: {ObjectType.chair, ObjectType.carpet},
+            isUnique: false,
+            isNegated: true,
+          ),
+        ]),
+      );
+    });
+
+    testWidgets('when "Richtung" is chosen, then it cannot be negated', (
+      tester,
+    ) async {
+      await openDialog(tester);
+      await addCondition(tester);
+
+      await choose(tester, 'Hinweis', 'Richtung');
+
+      expect(negatedSwitch(tester).onChanged, isNull);
+      expect(onlyPersonSwitch(tester).onChanged, isNotNull);
+    });
+
+    testWidgets('when "Zeile" is chosen, then it can be negated', (
+      tester,
+    ) async {
+      await openDialog(tester);
+      await addCondition(tester);
+
+      await choose(tester, 'Hinweis', 'Zeile');
+
+      expect(negatedSwitch(tester).onChanged, isNotNull);
+    });
+
+    testWidgets('given "Allein" is unique, then it cannot also be negated', (
+      tester,
+    ) async {
+      await openDialog(tester);
+      await addCondition(tester);
+      await choose(tester, 'Hinweis', 'Allein');
+
+      await tester.tap(find.text(_onlyPersonLabel));
+      await tester.pumpAndSettle();
+
+      expect(negatedSwitch(tester).onChanged, isNull);
+    });
+
+    testWidgets('given "Allein mit" is chosen, then it cannot be unique', (
+      tester,
+    ) async {
+      await openDialog(tester);
+      await addCondition(tester);
+
+      await choose(tester, 'Hinweis', 'Allein mit');
+
+      expect(onlyPersonSwitch(tester).onChanged, isNull);
+      expect(negatedSwitch(tester).onChanged, isNotNull);
     });
 
     testWidgets('when conditions of different kinds are added, then the clue '

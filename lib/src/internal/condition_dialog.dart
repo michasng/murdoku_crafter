@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import 'clue_chip_selection.dart';
 import 'clue_dropdown.dart';
 import 'clue_kind.dart';
 
@@ -46,24 +47,32 @@ class ConditionDialog extends StatefulWidget {
 
 class _ConditionDialogState extends State<ConditionDialog> {
   ClueKind? _kind;
-  ObjectType? _objectType;
+  Set<ObjectType> _objectTypes = {};
   CardinalDirection? _direction;
   int? _characterId;
+  Set<int> _characterIds = {};
   int? _lineIndex;
-  bool _isOnlyPerson = false;
+  bool _isUnique = false;
+  bool _isNegated = false;
 
   @override
   void initState() {
     super.initState();
     switch (widget.initial) {
-      case BesideCondition(:final objectTypes, :final isUnique):
+      case BesideCondition(
+        :final objectTypes,
+        :final isUnique,
+        :final isNegated,
+      ):
         _kind = .beside;
-        _objectType = objectTypes.firstOrNull;
-        _isOnlyPerson = isUnique;
-      case OnCondition(:final objectTypes, :final isUnique):
+        _objectTypes = {...objectTypes};
+        _isUnique = isUnique;
+        _isNegated = isNegated;
+      case OnCondition(:final objectTypes, :final isUnique, :final isNegated):
         _kind = .on;
-        _objectType = objectTypes.firstOrNull;
-        _isOnlyPerson = isUnique;
+        _objectTypes = {...objectTypes};
+        _isUnique = isUnique;
+        _isNegated = isNegated;
       case DirectionCondition(
         :final direction,
         :final characterId,
@@ -72,18 +81,23 @@ class _ConditionDialogState extends State<ConditionDialog> {
         _kind = .direction;
         _direction = direction;
         _characterId = characterId;
-        _isOnlyPerson = isUnique;
-      case InRowCondition(:final row):
+        _isUnique = isUnique;
+      case InRowCondition(:final row, :final isNegated):
         _kind = .inRow;
         _lineIndex = row;
-      case InColumnCondition(:final column):
+        _isNegated = isNegated;
+      case InColumnCondition(:final column, :final isNegated):
         _kind = .inColumn;
         _lineIndex = column;
-      case AloneWithCountCondition():
+        _isNegated = isNegated;
+      case AloneWithCountCondition(:final isUnique, :final isNegated):
         _kind = .alone;
-      case AloneWithCondition(:final referencedCharacterIds):
+        _isUnique = isUnique;
+        _isNegated = isNegated;
+      case AloneWithCondition(:final referencedCharacterIds, :final isNegated):
         _kind = .aloneWith;
-        _characterId = referencedCharacterIds.firstOrNull;
+        _characterIds = {...referencedCharacterIds};
+        _isNegated = isNegated;
       case _:
         break;
     }
@@ -104,8 +118,15 @@ class _ConditionDialogState extends State<ConditionDialog> {
     (index) => index,
   );
 
-  ObjectType? get _selectedObjectType =>
-      _objectTypeOptions.contains(_objectType) ? _objectType : null;
+  Set<ObjectType> get _selectedObjectTypes => {
+    for (final objectType in _objectTypes)
+      if (_objectTypeOptions.contains(objectType)) objectType,
+  };
+
+  Set<int> get _selectedCharacterIds => {
+    for (final character in _characterOptions)
+      if (_characterIds.contains(character.id)) character.id,
+  };
 
   int? get _selectedCharacterId =>
       _characterOptions.any((character) => character.id == _characterId)
@@ -115,52 +136,76 @@ class _ConditionDialogState extends State<ConditionDialog> {
   int? get _selectedLineIndex =>
       _lineIndexOptions.contains(_lineIndex) ? _lineIndex : null;
 
-  bool get _effectiveIsOnlyPerson =>
-      _kind?.canToggleOnlyPerson == true && _isOnlyPerson;
+  bool get _effectiveIsNegated => _kind?.canBeNegated == true && _isNegated;
+
+  bool get _effectiveIsUnique {
+    final kind = _kind;
+    if (kind == null || !kind.canBeUnique || !_isUnique) return false;
+    return kind.canBeUniqueAndNegated || !_effectiveIsNegated;
+  }
 
   Condition? get _condition {
-    final objectType = _selectedObjectType;
+    final objectTypes = _selectedObjectTypes;
+    final characterIds = _selectedCharacterIds;
     final direction = _direction;
     final characterId = _selectedCharacterId;
     final lineIndex = _selectedLineIndex;
     return switch (_kind) {
       null => null,
-      .beside when objectType != null => BesideCondition(
-        objectTypes: {objectType},
-        isUnique: _effectiveIsOnlyPerson,
-        isNegated: false,
+      .beside when objectTypes.isNotEmpty => BesideCondition(
+        objectTypes: objectTypes,
+        isUnique: _effectiveIsUnique,
+        isNegated: _effectiveIsNegated,
       ),
-      .on when objectType != null => OnCondition(
-        objectTypes: {objectType},
-        isUnique: _effectiveIsOnlyPerson,
-        isNegated: false,
+      .on when objectTypes.isNotEmpty => OnCondition(
+        objectTypes: objectTypes,
+        isUnique: _effectiveIsUnique,
+        isNegated: _effectiveIsNegated,
       ),
       .direction when direction != null && characterId != null =>
         DirectionCondition(
           direction: direction,
           characterId: characterId,
-          isUnique: _effectiveIsOnlyPerson,
+          isUnique: _effectiveIsUnique,
         ),
       .inRow when lineIndex != null => InRowCondition(
         row: lineIndex,
-        isNegated: false,
+        isNegated: _effectiveIsNegated,
       ),
       .inColumn when lineIndex != null => InColumnCondition(
         column: lineIndex,
-        isNegated: false,
+        isNegated: _effectiveIsNegated,
       ),
       .alone => AloneWithCountCondition(
         count: 0,
-        isUnique: false,
-        isNegated: false,
+        isUnique: _effectiveIsUnique,
+        isNegated: _effectiveIsNegated,
       ),
-      .aloneWith when characterId != null => AloneWithCondition(
-        persons: [NamedPerson(characterId)],
-        isNegated: false,
+      .aloneWith when characterIds.isNotEmpty => AloneWithCondition(
+        persons: [
+          for (final characterId in characterIds) NamedPerson(characterId),
+        ],
+        isNegated: _effectiveIsNegated,
       ),
       _ => null,
     };
   }
+
+  bool get _canChangeUnique {
+    final kind = _kind;
+    if (kind == null || !kind.canBeUnique) return false;
+    return kind.canBeUniqueAndNegated || !_effectiveIsNegated;
+  }
+
+  bool get _canChangeNegated {
+    final kind = _kind;
+    if (kind == null || !kind.canBeNegated) return false;
+    return kind.canBeUniqueAndNegated || !_effectiveIsUnique;
+  }
+
+  Set<T> _toggled<T>(Set<T> selection, T option) => selection.contains(option)
+      ? ({...selection}..remove(option))
+      : {...selection, option};
 
   void _apply() {
     final condition = _condition;
@@ -174,65 +219,92 @@ class _ConditionDialogState extends State<ConditionDialog> {
     final isComplete = _condition != null;
     return AlertDialog(
       title: Text('Bedingung für ${widget.character.name}'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: _fieldSpacingPixels,
-        children: [
-          ClueDropdown(
-            label: 'Hinweis',
-            value: kind,
-            options: widget.kinds,
-            labelOf: (kind) => kind.germanLabel,
-            onChanged: (kind) => setState(() => _kind = kind),
-          ),
-          if (kind == .beside || kind == .on)
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: _fieldSpacingPixels,
+          children: [
             ClueDropdown(
-              label: 'Gegenstand',
-              value: _selectedObjectType,
-              options: _objectTypeOptions,
-              labelOf: (objectType) => objectType.germanNoun,
-              onChanged: (objectType) =>
-                  setState(() => _objectType = objectType),
+              label: 'Hinweis',
+              value: kind,
+              options: widget.kinds,
+              labelOf: (kind) => kind.germanLabel,
+              onChanged: (kind) => setState(() => _kind = kind),
             ),
-          if (kind == .direction)
-            ClueDropdown(
-              label: 'Himmelsrichtung',
-              value: _direction,
-              options: CardinalDirection.values,
-              labelOf: (direction) => direction.germanName,
-              onChanged: (direction) => setState(() => _direction = direction),
+            if (kind == .beside || kind == .on)
+              ClueChipSelection(
+                label: 'Gegenstand',
+                selected: _selectedObjectTypes,
+                options: _objectTypeOptions,
+                labelOf: (objectType) => objectType.germanNoun,
+                onToggled: (objectType) => setState(
+                  () => _objectTypes = _toggled(_objectTypes, objectType),
+                ),
+              ),
+            if (kind == .direction)
+              ClueDropdown(
+                label: 'Himmelsrichtung',
+                value: _direction,
+                options: CardinalDirection.values,
+                labelOf: (direction) => direction.germanName,
+                onChanged: (direction) =>
+                    setState(() => _direction = direction),
+              ),
+            if (kind == .aloneWith)
+              ClueChipSelection(
+                label: 'Figur',
+                selected: _selectedCharacterIds,
+                options: [
+                  for (final character in _characterOptions) character.id,
+                ],
+                labelOf: (characterId) => _characterOptions
+                    .firstWhere((character) => character.id == characterId)
+                    .name,
+                onToggled: (characterId) => setState(
+                  () => _characterIds = _toggled(_characterIds, characterId),
+                ),
+              ),
+            if (kind == .direction)
+              ClueDropdown(
+                label: 'Figur',
+                value: _selectedCharacterId,
+                options: [
+                  for (final character in _characterOptions) character.id,
+                ],
+                labelOf: (characterId) => _characterOptions
+                    .firstWhere((character) => character.id == characterId)
+                    .name,
+                onChanged: (characterId) =>
+                    setState(() => _characterId = characterId),
+              ),
+            if (kind == .inRow || kind == .inColumn)
+              ClueDropdown(
+                label: 'Nummer',
+                value: _selectedLineIndex,
+                options: _lineIndexOptions,
+                labelOf: (lineIndex) => '${lineIndex + 1}',
+                onChanged: (lineIndex) =>
+                    setState(() => _lineIndex = lineIndex),
+              ),
+            SwitchListTile(
+              title: const Text('Alleinstellungsmerkmal'),
+              subtitle: const Text('Einzige Person'),
+              value: _effectiveIsUnique,
+              onChanged: _canChangeUnique
+                  ? (isUnique) => setState(() => _isUnique = isUnique)
+                  : null,
             ),
-          if (kind == .direction || kind == .aloneWith)
-            ClueDropdown(
-              label: 'Figur',
-              value: _selectedCharacterId,
-              options: [
-                for (final character in _characterOptions) character.id,
-              ],
-              labelOf: (characterId) => _characterOptions
-                  .firstWhere((character) => character.id == characterId)
-                  .name,
-              onChanged: (characterId) =>
-                  setState(() => _characterId = characterId),
+            SwitchListTile(
+              title: const Text('Verneinung'),
+              subtitle: const Text('Nicht'),
+              value: _effectiveIsNegated,
+              onChanged: _canChangeNegated
+                  ? (isNegated) => setState(() => _isNegated = isNegated)
+                  : null,
             ),
-          if (kind == .inRow || kind == .inColumn)
-            ClueDropdown(
-              label: 'Nummer',
-              value: _selectedLineIndex,
-              options: _lineIndexOptions,
-              labelOf: (lineIndex) => '${lineIndex + 1}',
-              onChanged: (lineIndex) => setState(() => _lineIndex = lineIndex),
-            ),
-          SwitchListTile(
-            title: const Text('Alleinstellungsmerkmal'),
-            subtitle: const Text('Einzige Person'),
-            value: _effectiveIsOnlyPerson,
-            onChanged: kind?.canToggleOnlyPerson ?? false
-                ? (isOnlyPerson) => setState(() => _isOnlyPerson = isOnlyPerson)
-                : null,
-          ),
-        ],
+          ],
+        ),
       ),
       actions: [
         TextButton(

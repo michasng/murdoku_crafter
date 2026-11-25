@@ -316,6 +316,194 @@ void main() {
       });
     });
 
+    group('given conditions with flags and several selections', () {
+      const rows = ['aa', 'aa'];
+      final chairAndCarpet = {
+        ..._tablesOffDiagonal,
+        _topLeft: ObjectType.chair,
+        _bottomRight: ObjectType.carpet,
+      };
+
+      List<Solution> solutionsOf(
+        Clue clue, {
+        Map<CellPosition, ObjectType>? objects,
+      }) => solvePuzzle(
+        buildTestPuzzle(
+          areaRows: rows,
+          objects: objects ?? chairAndCarpet,
+          characters: [anton(clue), otto],
+        ),
+      ).solutions;
+
+      test('on one of several, then any of them is allowed', () {
+        final solutions = solutionsOf(
+          Clue([
+            OnCondition(
+              objectTypes: {ObjectType.chair, ObjectType.carpet},
+              isUnique: false,
+              isNegated: false,
+            ),
+            const InColumnCondition(column: 1, isNegated: false),
+          ]),
+        );
+
+        expect(solutions, [_solution(anton: _bottomRight, otto: _topLeft)]);
+      });
+
+      test('on none of several, then it has no solution', () {
+        final solutions = solutionsOf(
+          Clue([
+            OnCondition(
+              objectTypes: {ObjectType.chair, ObjectType.carpet},
+              isUnique: false,
+              isNegated: true,
+            ),
+          ]),
+        );
+
+        expect(solutions, isEmpty);
+      });
+
+      test('not on a chair, then he is on the other cell', () {
+        final solutions = solutionsOf(
+          Clue([
+            OnCondition(
+              objectTypes: {ObjectType.chair},
+              isUnique: false,
+              isNegated: true,
+            ),
+          ]),
+        );
+
+        expect(solutions, [_solution(anton: _bottomRight, otto: _topLeft)]);
+      });
+
+      test('as the only one not on a chair, then everyone else is on one', () {
+        final solutions = solutionsOf(
+          Clue([
+            OnCondition(
+              objectTypes: {ObjectType.chair},
+              isUnique: true,
+              isNegated: true,
+            ),
+          ]),
+        );
+
+        expect(solutions, [_solution(anton: _bottomRight, otto: _topLeft)]);
+      });
+
+      group('beside several object types', () {
+        final objects = {
+          const CellPosition(column: 1, row: 0): ObjectType.table,
+          const CellPosition(column: 2, row: 0): ObjectType.plant,
+          const CellPosition(column: 1, row: 1): ObjectType.table,
+        };
+
+        SolverResult solveBeside({
+          required Set<ObjectType> objectTypes,
+          required bool isNegated,
+          required int column,
+        }) => solvePuzzle(
+          buildTestPuzzle(
+            areaRows: ['aaa', 'aaa'],
+            objects: objects,
+            characters: [
+              anton(
+                Clue([
+                  BesideCondition(
+                    objectTypes: objectTypes,
+                    isUnique: false,
+                    isNegated: isNegated,
+                  ),
+                  InColumnCondition(column: column, isNegated: false),
+                ]),
+              ),
+              otto,
+            ],
+          ),
+        );
+
+        test('then all of them must be beside', () {
+          const both = {ObjectType.table, ObjectType.plant};
+
+          expect(
+            solveBeside(objectTypes: both, isNegated: false, column: 2).status,
+            isNot(SolverStatus.none),
+          );
+          expect(
+            solveBeside(objectTypes: both, isNegated: false, column: 0).status,
+            SolverStatus.none,
+          );
+        });
+
+        test('negated, then none of them may be beside', () {
+          const both = {ObjectType.table, ObjectType.plant};
+
+          expect(
+            solveBeside(objectTypes: both, isNegated: true, column: 0).status,
+            SolverStatus.none,
+          );
+          expect(
+            solveBeside(
+              objectTypes: {ObjectType.plant},
+              isNegated: true,
+              column: 0,
+            ).status,
+            isNot(SolverStatus.none),
+          );
+        });
+      });
+
+      test('negated alone with several persons, then none shares the area', () {
+        final result = solvePuzzle(
+          buildTestPuzzle(
+            areaRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
+            characters: [
+              anton(
+                const Clue([
+                  AloneWithCondition(
+                    persons: [NamedPerson(biankaId), NamedPerson(carlaId)],
+                    isNegated: true,
+                  ),
+                ]),
+              ),
+              bianka(),
+              carla(),
+              otto,
+            ],
+          ),
+        );
+
+        String quadrantOf(Solution solution, int characterId) {
+          final cell = solution.positionsByCharacterId[characterId];
+          return '${(cell?.row ?? 0) ~/ 2}${(cell?.column ?? 0) ~/ 2}';
+        }
+
+        expect(result.solutions, isNotEmpty);
+        for (final solution in result.solutions) {
+          expect(
+            quadrantOf(solution, biankaId),
+            isNot(quadrantOf(solution, antonId)),
+          );
+          expect(
+            quadrantOf(solution, carlaId),
+            isNot(quadrantOf(solution, antonId)),
+          );
+        }
+      });
+
+      test('in a row and not in a column, then only the rest is left', () {
+        final solutions = solutionsOf(
+          const Clue([
+            InRowCondition(row: 1, isNegated: false),
+            InColumnCondition(column: 0, isNegated: true),
+          ]),
+        );
+
+        expect(solutions, [_solution(anton: _bottomRight, otto: _topLeft)]);
+      });
+    });
+
     test(
       'given no clues, then the victim is alone with exactly one suspect',
       () {

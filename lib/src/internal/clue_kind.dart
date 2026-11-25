@@ -3,36 +3,49 @@ import '../domain/index.dart';
 /// The kinds of clue offered in the clue dialog.
 enum ClueKind {
   /// Beside an object.
-  beside(germanLabel: 'Neben', canToggleOnlyPerson: true),
+  beside(germanLabel: 'Neben', canBeUnique: true, canBeNegated: true),
 
   /// On an occupiable object.
-  on(germanLabel: 'Auf', canToggleOnlyPerson: true),
+  on(germanLabel: 'Auf', canBeUnique: true, canBeNegated: true),
 
   /// In a direction of another character.
-  direction(germanLabel: 'Richtung', canToggleOnlyPerson: true),
+  direction(germanLabel: 'Richtung', canBeUnique: true, canBeNegated: false),
 
   /// In a row.
-  inRow(germanLabel: 'Zeile', canToggleOnlyPerson: false),
+  inRow(germanLabel: 'Zeile', canBeUnique: false, canBeNegated: true),
 
   /// In a column.
-  inColumn(germanLabel: 'Spalte', canToggleOnlyPerson: false),
+  inColumn(germanLabel: 'Spalte', canBeUnique: false, canBeNegated: true),
 
   /// Alone in the area.
-  alone(germanLabel: 'Allein', canToggleOnlyPerson: false),
+  alone(
+    germanLabel: 'Allein',
+    canBeUnique: true,
+    canBeNegated: true,
+    canBeUniqueAndNegated: false,
+  ),
 
   /// Alone in the area with another character.
-  aloneWith(germanLabel: 'Allein mit', canToggleOnlyPerson: false);
+  aloneWith(germanLabel: 'Allein mit', canBeUnique: false, canBeNegated: true);
 
   const ClueKind({
     required this.germanLabel,
-    required this.canToggleOnlyPerson,
+    required this.canBeUnique,
+    required this.canBeNegated,
+    this.canBeUniqueAndNegated = true,
   });
 
   /// The label shown in the dialog.
   final String germanLabel;
 
-  /// Whether "Einzige Person" is optional; otherwise it always applies.
-  final bool canToggleOnlyPerson;
+  /// Whether the condition can be marked "Einzige Person".
+  final bool canBeUnique;
+
+  /// Whether the condition can be negated.
+  final bool canBeNegated;
+
+  /// Whether the condition can be unique and negated at once.
+  final bool canBeUniqueAndNegated;
 
   /// The kind of [condition]; `null` for conditions the dialog cannot edit.
   static ClueKind? of(Condition condition) => switch (condition) {

@@ -12,7 +12,8 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// Directly beside all of several object types in the same area ("neben").
+/// Directly beside all of several object types in the same area ("neben");
+/// negated, beside none of them.
 final class BesideCondition extends Condition {
   /// Creates the condition.
   const BesideCondition({
@@ -49,6 +50,28 @@ final class BesideCondition extends Condition {
 
   @override
   String get type => typeKey;
+
+  @override
+  Truth evaluate({
+    required Character owner,
+    required CellPosition cell,
+    required MapFacts mapFacts,
+    required CharacterOptions options,
+  }) {
+    if (!isNegated) {
+      return evaluateAffirmative(
+        owner: owner,
+        cell: cell,
+        mapFacts: mapFacts,
+        options: options,
+      );
+    }
+    return Truth.of(
+      objectTypes.none(
+        (objectType) => mapFacts.isBesideObject(cell, objectType),
+      ),
+    );
+  }
 
   @override
   Truth evaluateAffirmative({

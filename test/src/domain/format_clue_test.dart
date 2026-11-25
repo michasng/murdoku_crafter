@@ -67,6 +67,44 @@ void main() {
       expect(format(clue), 'War neben einem Tisch und einer Pflanze.');
     });
 
+    test('given negated multiple selections, then they read "oder"', () {
+      expect(
+        format(
+          _clue(
+            BesideCondition(
+              objectTypes: {ObjectType.table, ObjectType.plant},
+              isUnique: true,
+              isNegated: true,
+            ),
+          ),
+        ),
+        'War die einzige Person nicht neben einem Tisch oder einer Pflanze.',
+      );
+      expect(
+        format(
+          _clue(
+            const AloneWithCondition(
+              persons: [NamedPerson(1), NamedPerson(2)],
+              isNegated: true,
+            ),
+          ),
+        ),
+        'War nicht allein mit Bianka oder Chris.',
+      );
+      expect(
+        format(
+          _clue(
+            OnCondition(
+              objectTypes: {ObjectType.chair, ObjectType.carpet},
+              isUnique: false,
+              isNegated: true,
+            ),
+          ),
+        ),
+        'War nicht auf einem Stuhl oder einem Teppich.',
+      );
+    });
+
     test('given direction conditions, then they name the character', () {
       expect(
         format(
