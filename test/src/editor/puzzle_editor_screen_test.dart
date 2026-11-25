@@ -156,7 +156,10 @@ void main() {
       for (final character in controller.puzzle.characters) {
         expect(find.text(character.name), findsOneWidget);
       }
-      expect(find.text('Allein mit dem Mörder'), findsOneWidget);
+      expect(
+        find.text('War allein mit dem Mörder.', findRichText: true),
+        findsOneWidget,
+      );
     });
 
     testWidgets('when a suspect\'s clue is written, then it is shown', (
@@ -177,14 +180,16 @@ void main() {
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
 
-      expect(find.text('In Spalte 2'), findsOneWidget);
-      expect(controller.puzzle.characters.first.clue, isNotNull);
+      expect(find.text('War in Spalte 2.', findRichText: true), findsOneWidget);
+      expect(controller.puzzle.characters.first.clue, isNot(Clue.none));
     });
 
     testWidgets('then the victim\'s clue cannot be edited', (tester) async {
       await showEditor(tester);
 
-      await tester.tap(find.text('Allein mit dem Mörder'));
+      await tester.tap(
+        find.text('War allein mit dem Mörder.', findRichText: true),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byType(ClueDialog), findsNothing);

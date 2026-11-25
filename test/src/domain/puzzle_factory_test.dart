@@ -59,8 +59,10 @@ void main() {
           everyElement(Avatar.standard),
         );
         expect(
-          puzzle.characters.map((character) => character.clue),
-          everyElement(isNull),
+          puzzle.characters
+              .where((character) => !character.isVictim)
+              .map((character) => character.clue),
+          everyElement(Clue.none),
         );
       });
 

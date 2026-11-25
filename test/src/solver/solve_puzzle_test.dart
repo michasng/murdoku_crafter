@@ -51,14 +51,16 @@ SolverResult _solveWithAntonOnDiagonal(Clue clue) => solvePuzzle(
   ),
 );
 
-SolverResult _solve3By3Diagonal({Clue? antonClue, Clue? biankaClue}) =>
-    solvePuzzle(
-      buildTestPuzzle(
-        areaRows: _diagonal3By3Rows,
-        objects: _tablesOff3By3Diagonal,
-        characters: [anton(antonClue), bianka(biankaClue), otto],
-      ),
-    );
+SolverResult _solve3By3Diagonal({
+  Clue antonClue = Clue.none,
+  Clue biankaClue = Clue.none,
+}) => solvePuzzle(
+  buildTestPuzzle(
+    areaRows: _diagonal3By3Rows,
+    objects: _tablesOff3By3Diagonal,
+    characters: [anton(antonClue), bianka(biankaClue), otto],
+  ),
+);
 
 Solution _solution({
   required CellPosition anton,
@@ -122,16 +124,40 @@ void main() {
       });
     });
 
+    test(
+      'given Anton was not in the top row, then he is in the bottom row',
+      () {
+        final result = _solveWithAntonOnDiagonal(
+          const Clue([InRowCondition(row: 0, isNegated: true)]),
+        );
+
+        expect(result.status, SolverStatus.unique);
+        expect(
+          result.solutions.single,
+          _solution(anton: _bottomRight, otto: _topLeft),
+        );
+      },
+    );
+
+    test('given Anton was in the top row, then he is in the top left', () {
+      final result = _solveWithAntonOnDiagonal(
+        const Clue([InRowCondition(row: 0, isNegated: false)]),
+      );
+
+      expect(result.status, SolverStatus.unique);
+      expect(
+        result.solutions.single,
+        _solution(anton: _topLeft, otto: _bottomRight),
+      );
+    });
+
     group('given Anton is on a chair', () {
       test('then the only solution puts him on it', () {
         final result = solvePuzzle(
           buildTestPuzzle(
             areaRows: ['aa', 'aa'],
             objects: {..._tablesOffDiagonal, _topLeft: ObjectType.chair},
-            characters: [
-              anton(OnClue(objectType: ObjectType.chair, isOnlyPerson: false)),
-              otto,
-            ],
+            characters: [anton(onObjectClue(ObjectType.chair)), otto],
           ),
         );
 
@@ -151,7 +177,7 @@ void main() {
               _bottomRight: ObjectType.chair,
             },
             characters: [
-              anton(OnClue(objectType: ObjectType.chair, isOnlyPerson: true)),
+              anton(onObjectClue(ObjectType.chair, isUnique: true)),
               otto,
             ],
           ),
@@ -165,7 +191,7 @@ void main() {
     });
 
     test('given Anton is in row 2, then he is placed in it', () {
-      final result = _solveWithAntonOnDiagonal(const InRowClue(row: 1));
+      final result = _solveWithAntonOnDiagonal(inRowClue(1));
 
       expect(result.solutions, [
         _solution(anton: _bottomRight, otto: _topLeft),
@@ -173,7 +199,7 @@ void main() {
     });
 
     test('given Anton is in column 1, then he is placed in it', () {
-      final result = _solveWithAntonOnDiagonal(const InColumnClue(column: 0));
+      final result = _solveWithAntonOnDiagonal(inColumnClue(0));
 
       expect(result.solutions, [
         _solution(anton: _topLeft, otto: _bottomRight),
@@ -189,11 +215,7 @@ void main() {
       ]) {
         test('when it is ${direction.germanName}, then he is placed there', () {
           final result = _solveWithAntonOnDiagonal(
-            DirectionClue(
-              direction: direction,
-              characterId: ottoId,
-              isOnlyPerson: false,
-            ),
+            directionClue(direction, ottoId),
           );
 
           expect(result.solutions, [
@@ -204,10 +226,10 @@ void main() {
 
       test('as the only person, then nobody else is in that direction', () {
         final result = _solve3By3Diagonal(
-          antonClue: const DirectionClue(
-            direction: CardinalDirection.north,
-            characterId: ottoId,
-            isOnlyPerson: true,
+          antonClue: directionClue(
+            CardinalDirection.north,
+            ottoId,
+            isUnique: true,
           ),
         );
 
@@ -219,11 +241,7 @@ void main() {
 
       test('not as the only person, then others may be there too', () {
         final result = _solve3By3Diagonal(
-          antonClue: const DirectionClue(
-            direction: CardinalDirection.north,
-            characterId: ottoId,
-            isOnlyPerson: false,
-          ),
+          antonClue: directionClue(CardinalDirection.north, ottoId),
         );
 
         expect(result.status, SolverStatus.multiple);
@@ -242,15 +260,7 @@ void main() {
               const CellPosition(column: 1, row: 1): ObjectType.table,
               ...plant,
             },
-            characters: [
-              anton(
-                const BesideClue(
-                  objectType: ObjectType.plant,
-                  isOnlyPerson: false,
-                ),
-              ),
-              otto,
-            ],
+            characters: [anton(besideObjectClue(ObjectType.plant)), otto],
           ),
         );
 
@@ -267,15 +277,7 @@ void main() {
           buildTestPuzzle(
             areaRows: ['ba', 'aa'],
             objects: {_topLeft: ObjectType.plant},
-            characters: [
-              anton(
-                const BesideClue(
-                  objectType: ObjectType.plant,
-                  isOnlyPerson: false,
-                ),
-              ),
-              otto,
-            ],
+            characters: [anton(besideObjectClue(ObjectType.plant)), otto],
           ),
         );
 
@@ -288,12 +290,7 @@ void main() {
             areaRows: plantRows,
             objects: plant,
             characters: [
-              anton(
-                const BesideClue(
-                  objectType: ObjectType.plant,
-                  isOnlyPerson: true,
-                ),
-              ),
+              anton(besideObjectClue(ObjectType.plant, isUnique: true)),
               otto,
             ],
           ),
@@ -345,7 +342,7 @@ void main() {
     );
 
     test('given Anton is alone, then he is the only one in his area', () {
-      final result = _solve3By3Diagonal(antonClue: const AloneClue());
+      final result = _solve3By3Diagonal(antonClue: aloneClue());
 
       expect(result.solutions.toSet(), {
         _solution(anton: _topLeft, otto: _middle, bianka: _bottomRight3By3),
@@ -355,8 +352,8 @@ void main() {
 
     test('given Anton and Bianka are both alone, then it has no solution', () {
       final result = _solve3By3Diagonal(
-        antonClue: const AloneClue(),
-        biankaClue: const AloneClue(),
+        antonClue: aloneClue(),
+        biankaClue: aloneClue(),
       );
 
       expect(result.status, SolverStatus.none);
@@ -365,9 +362,7 @@ void main() {
     test(
       'given Anton is alone with Otto, then nobody else is in their area',
       () {
-        final result = _solve3By3Diagonal(
-          antonClue: const AloneWithClue(characterId: ottoId),
-        );
+        final result = _solve3By3Diagonal(antonClue: aloneWithClue(ottoId));
 
         expect(result.solutions.toSet(), {
           _solution(anton: _middle, otto: _bottomRight3By3, bianka: _topLeft),
@@ -378,9 +373,7 @@ void main() {
 
     test('given Anton is alone with Bianka, then the victim is alone and it '
         'has no solution', () {
-      final result = _solve3By3Diagonal(
-        antonClue: const AloneWithClue(characterId: biankaId),
-      );
+      final result = _solve3By3Diagonal(antonClue: aloneWithClue(biankaId));
 
       expect(result.status, SolverStatus.none);
     });
@@ -402,11 +395,7 @@ void main() {
 
       test('given Anton is north of Otto, then clue filtering solves it', () {
         final result = _solveWithAntonOnDiagonal(
-          const DirectionClue(
-            direction: CardinalDirection.north,
-            characterId: ottoId,
-            isOnlyPerson: false,
-          ),
+          directionClue(CardinalDirection.north, ottoId),
         );
 
         expectSolvedWithoutGuessBy(result, 'Hinweis');
@@ -425,7 +414,7 @@ void main() {
               _bottomRight: ObjectType.chair,
             },
             characters: [
-              anton(OnClue(objectType: ObjectType.chair, isOnlyPerson: true)),
+              anton(onObjectClue(ObjectType.chair, isUnique: true)),
               otto,
             ],
           ),
@@ -433,19 +422,19 @@ void main() {
 
         expectSolvedWithoutGuessBy(result, 'Einzige Person');
       });
-      test('given Anton is alone, then the alone rule solves it', () {
+      test('given Anton is alone, then the clue rule solves it', () {
         final result = solvePuzzle(
           buildTestPuzzle(
             areaRows: ['aab', 'aab'],
             objects: {_topLeft: ObjectType.chair},
             characters: [
-              anton(const AloneClue()),
-              bianka(OnClue(objectType: ObjectType.chair, isOnlyPerson: false)),
+              anton(aloneClue()),
+              bianka(onObjectClue(ObjectType.chair)),
             ],
           ),
         );
 
-        expectSolvedWithoutGuessBy(result, 'Allein');
+        expectSolvedWithoutGuessBy(result, 'Hinweis');
         expect(result.solutions, [
           Solution({
             antonId: const CellPosition(column: 2, row: 1),
@@ -453,21 +442,21 @@ void main() {
           }),
         ]);
       });
-      test('given Anton is alone with Bianka, then the alone-with rule '
+      test('given Anton is alone with Bianka, then the clue rule '
           'solves it', () {
         final result = solvePuzzle(
           buildTestPuzzle(
             areaRows: ['aab', 'aab', 'aab'],
             objects: {_bottomLeft: ObjectType.chair},
             characters: [
-              anton(const AloneWithClue(characterId: biankaId)),
-              bianka(OnClue(objectType: ObjectType.chair, isOnlyPerson: false)),
-              carla(const InRowClue(row: 0)),
+              anton(aloneWithClue(biankaId)),
+              bianka(onObjectClue(ObjectType.chair)),
+              carla(inRowClue(0)),
             ],
           ),
         );
 
-        expectSolvedWithoutGuessBy(result, 'Allein mit');
+        expectSolvedWithoutGuessBy(result, 'Hinweis');
         expect(result.solutions, [
           Solution({
             antonId: const CellPosition(column: 1, row: 2),
@@ -476,20 +465,17 @@ void main() {
           }),
         ]);
       });
-      test('given only one area can hold a suspect, then the victim rule '
+      test('given only one area can hold a suspect, then the victim clue '
           'puts the victim there', () {
         final result = solvePuzzle(
           buildTestPuzzle(
             areaRows: ['abb', 'abb'],
             objects: {_topRight: ObjectType.chair},
-            characters: [
-              anton(OnClue(objectType: ObjectType.chair, isOnlyPerson: false)),
-              otto,
-            ],
+            characters: [anton(onObjectClue(ObjectType.chair)), otto],
           ),
         );
 
-        expectSolvedWithoutGuessBy(result, 'Opfer und Mörder');
+        expectSolvedWithoutGuessBy(result, 'Hinweis');
         expect(result.solutions, [
           _solution(
             anton: _topRight,
@@ -516,7 +502,7 @@ void main() {
       test(
         'given Anton has a single cell left, then placing him solves it',
         () {
-          final result = _solveWithAntonOnDiagonal(const InRowClue(row: 1));
+          final result = _solveWithAntonOnDiagonal(inRowClue(1));
 
           expectSolvedWithoutGuessBy(result, 'Einzige Möglichkeit');
         },
@@ -531,8 +517,8 @@ void main() {
               _bottomRight: ObjectType.chair,
             },
             characters: [
-              anton(OnClue(objectType: ObjectType.chair, isOnlyPerson: false)),
-              bianka(const InColumnClue(column: 1)),
+              anton(onObjectClue(ObjectType.chair)),
+              bianka(inColumnClue(1)),
             ],
           ),
         );
@@ -552,11 +538,9 @@ void main() {
           const CellPosition(column: 1, row: 2): ObjectType.carpet,
         };
         final lineCharacters = [
-          anton(OnClue(objectType: ObjectType.chair, isOnlyPerson: false)),
-          bianka(
-            const BesideClue(objectType: ObjectType.plant, isOnlyPerson: false),
-          ),
-          carla(OnClue(objectType: ObjectType.carpet, isOnlyPerson: false)),
+          anton(onObjectClue(ObjectType.chair)),
+          bianka(besideObjectClue(ObjectType.plant)),
+          carla(onObjectClue(ObjectType.carpet)),
         ];
         final lineSolution = Solution({
           antonId: _topLeft,
@@ -604,10 +588,7 @@ void main() {
               _topLeft: ObjectType.chair,
               _bottomRight: ObjectType.chair,
             },
-            characters: [
-              otto,
-              anton(OnClue(objectType: ObjectType.chair, isOnlyPerson: false)),
-            ],
+            characters: [otto, anton(onObjectClue(ObjectType.chair))],
           ),
         );
 
@@ -628,10 +609,10 @@ void main() {
 
       test('given a wrong guess, then it is taken back', () {
         final result = _solve3By3Diagonal(
-          antonClue: const DirectionClue(
-            direction: CardinalDirection.north,
-            characterId: ottoId,
-            isOnlyPerson: true,
+          antonClue: directionClue(
+            CardinalDirection.north,
+            biankaId,
+            isUnique: true,
           ),
         );
 
@@ -665,7 +646,7 @@ void main() {
 
       test('given a clue rules out cells, then a deduction is recorded with '
           'the remaining options', () {
-        final result = _solveWithAntonOnDiagonal(const InRowClue(row: 1));
+        final result = _solveWithAntonOnDiagonal(inRowClue(1));
 
         final deduction = result.steps.firstWhere(
           (step) => step.characterId == antonId,
@@ -677,11 +658,7 @@ void main() {
       test('given deductions, then each names its rule, character and the '
           'cells it rules out', () {
         final result = _solveWithAntonOnDiagonal(
-          const DirectionClue(
-            direction: CardinalDirection.north,
-            characterId: ottoId,
-            isOnlyPerson: false,
-          ),
+          directionClue(CardinalDirection.north, ottoId),
         );
 
         final deductions = result.steps
@@ -691,7 +668,7 @@ void main() {
         expect(deductions.first.characterId, antonId);
         expect(deductions.first.cells, {_bottomRight});
         expect(deductions.first.description, 'Anton: nur Feld (1,1) möglich');
-        expect(deductions[1].ruleName, 'Hinweis');
+        expect(deductions[1].ruleName, 'Einzige Möglichkeit');
         expect(deductions[1].characterId, ottoId);
         expect(deductions[1].cells, {_topLeft});
         expect(deductions[1].description, 'Otto: nur Feld (2,2) möglich');

@@ -1,4 +1,4 @@
-import 'character_options.dart';
+import '../../domain/index.dart';
 import 'deduction.dart';
 import 'deduction_rule.dart';
 import 'exclusion_collector.dart';

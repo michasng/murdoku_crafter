@@ -16,7 +16,7 @@ const ottoId = 2;
 const carlaId = 3;
 
 /// Anton with [clue].
-Character anton([Clue? clue]) => Character(
+Character anton([Clue clue = Clue.none]) => Character(
   id: antonId,
   name: 'Anton',
   avatar: Avatar.standard,
@@ -25,7 +25,7 @@ Character anton([Clue? clue]) => Character(
 );
 
 /// Bianka with [clue].
-Character bianka([Clue? clue]) => Character(
+Character bianka([Clue clue = Clue.none]) => Character(
   id: biankaId,
   name: 'Bianka',
   avatar: Avatar.standard,
@@ -34,7 +34,7 @@ Character bianka([Clue? clue]) => Character(
 );
 
 /// Carla with [clue].
-Character carla([Clue? clue]) => Character(
+Character carla([Clue clue = Clue.none]) => Character(
   id: carlaId,
   name: 'Carla',
   avatar: Avatar.standard,
@@ -49,6 +49,50 @@ const otto = Character(
   avatar: Avatar.standard,
   isVictim: true,
 );
+
+/// A clue that the character is on [objectType].
+Clue onObjectClue(ObjectType objectType, {bool isUnique = false}) => Clue([
+  OnCondition(objectTypes: {objectType}, isUnique: isUnique, isNegated: false),
+]);
+
+/// A clue that the character is beside [objectType].
+Clue besideObjectClue(ObjectType objectType, {bool isUnique = false}) => Clue([
+  BesideCondition(
+    objectTypes: {objectType},
+    isUnique: isUnique,
+    isNegated: false,
+  ),
+]);
+
+/// A clue that the character is in the zero-based [row].
+Clue inRowClue(int row) => Clue([InRowCondition(row: row, isNegated: false)]);
+
+/// A clue that the character is in the zero-based [column].
+Clue inColumnClue(int column) =>
+    Clue([InColumnCondition(column: column, isNegated: false)]);
+
+/// A clue that the character is in [direction] of [characterId].
+Clue directionClue(
+  CardinalDirection direction,
+  int characterId, {
+  bool isUnique = false,
+}) => Clue([
+  DirectionCondition(
+    direction: direction,
+    characterId: characterId,
+    isUnique: isUnique,
+  ),
+]);
+
+/// A clue that the character is alone in their area.
+Clue aloneClue() => Clue([
+  AloneWithCountCondition(count: 0, isUnique: false, isNegated: false),
+]);
+
+/// A clue that the character is alone with [characterId].
+Clue aloneWithClue(int characterId) => Clue([
+  AloneWithCondition(persons: [NamedPerson(characterId)], isNegated: false),
+]);
 
 /// A puzzle whose map is drawn by [areaRows], one string per row: each
 /// letter is an area definition ("a", "b", …), "." an empty cell.

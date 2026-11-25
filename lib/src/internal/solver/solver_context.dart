@@ -1,5 +1,3 @@
-import 'package:collection/collection.dart';
-
 import '../../domain/index.dart';
 
 /// What solver rules look up repeatedly: the map facts and the characters.
@@ -15,10 +13,6 @@ final class SolverContext {
 
   /// The characters to place.
   List<Character> get characters => puzzle.characters;
-
-  /// The victim, if the puzzle has one.
-  Character? get victim =>
-      characters.firstWhereOrNull((character) => character.isVictim);
 
   /// The name of the character with [characterId].
   String nameOf(int characterId) =>

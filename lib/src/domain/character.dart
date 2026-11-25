@@ -9,8 +9,8 @@ final class Character {
     required this.name,
     required this.avatar,
     required this.isVictim,
-    this.clue,
-  });
+    Clue clue = Clue.none,
+  }) : clue = isVictim ? Clue.victim : clue;
 
   /// The ID, unique within a puzzle.
   final int id;
@@ -21,19 +21,19 @@ final class Character {
   /// The picture shown for this character.
   final Avatar avatar;
 
-  /// Whether this character is the victim; the victim's clue is implicit.
+  /// Whether this character is the victim, whose clue is fixed.
   final bool isVictim;
 
-  /// The clue about this character, if any.
-  final Clue? clue;
+  /// The clue about this character; fixed for the victim.
+  final Clue clue;
 
   /// A copy with [name] or [clue] replaced.
-  Character copyWith({String? name, Clue? Function()? clue}) => Character(
+  Character copyWith({String? name, Clue? clue}) => Character(
     id: id,
     name: name ?? this.name,
     avatar: avatar,
     isVictim: isVictim,
-    clue: clue == null ? this.clue : clue(),
+    clue: clue ?? this.clue,
   );
 
   /// The first letter of [name], or an empty string if [name] is empty.

@@ -435,39 +435,53 @@ void main() {
     );
 
     group('when a suspect\'s clue is changed', () {
-      const clue = AloneWithClue(characterId: 1);
+      const clue = Clue([
+        AloneWithCondition(persons: [NamedPerson(1)], isNegated: false),
+      ]);
 
       setUp(() => controller.changeClue(0, clue));
 
       test('then only that suspect has the clue', () {
         final [first, ...others] = controller.puzzle.characters;
         expect(first.clue, clue);
-        expect(others.map((character) => character.clue), everyElement(null));
+        expect(
+          others
+              .where((character) => !character.isVictim)
+              .map((character) => character.clue),
+          everyElement(Clue.none),
+        );
       });
 
       test('when cleared, then the suspect has no clue', () {
-        controller.changeClue(0, null);
+        controller.changeClue(0, Clue.none);
 
-        expect(controller.puzzle.characters.first.clue, isNull);
+        expect(controller.puzzle.characters.first.clue, Clue.none);
       });
     });
 
     for (final (description, clue) in [
       (
         'a direction',
-        const DirectionClue(
-          direction: CardinalDirection.north,
-          characterId: 0,
-          isOnlyPerson: false,
-        ),
+        const Clue([
+          DirectionCondition(
+            direction: CardinalDirection.north,
+            characterId: 0,
+            isUnique: false,
+          ),
+        ]),
       ),
-      ('alone with', const AloneWithClue(characterId: 0)),
+      (
+        'an alone-with',
+        const Clue([
+          AloneWithCondition(persons: [NamedPerson(0)], isNegated: false),
+        ]),
+      ),
     ]) {
       test('when a suspect is given $description clue about itself, then it '
           'is refused', () {
         controller.changeClue(0, clue);
 
-        expect(controller.puzzle.characters.first.clue, isNull);
+        expect(controller.puzzle.characters.first.clue, Clue.none);
       });
     }
 
@@ -476,7 +490,13 @@ void main() {
       expect(
         () => controller.changeClue(
           0,
-          OnClue(objectType: ObjectType.table, isOnlyPerson: false),
+          Clue([
+            OnCondition(
+              objectTypes: {ObjectType.table},
+              isUnique: false,
+              isNegated: false,
+            ),
+          ]),
         ),
         throwsArgumentError,
       );
@@ -485,7 +505,10 @@ void main() {
     test('when the victim\'s clue is changed, then it stays implicit', () {
       final victim = controller.puzzle.characters.last;
 
-      controller.changeClue(victim.id, const AloneClue());
+      controller.changeClue(
+        victim.id,
+        const Clue([InRowCondition(row: 0, isNegated: false)]),
+      );
 
       expect(controller.puzzle.characters.last, victim);
     });

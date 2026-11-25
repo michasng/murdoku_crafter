@@ -22,13 +22,13 @@ void main() {
     final puzzle = createTestPuzzle(id: '1', name: 'Villa');
 
     final puzzleWithCharacters = puzzle.copyWith(
-      characters: const [
+      characters: [
         Character(
           id: 0,
           name: 'Anna',
           avatar: Avatar.standard,
           isVictim: false,
-          clue: InRowClue(row: 1),
+          clue: const Clue([InRowCondition(row: 1, isNegated: false)]),
         ),
         Character(
           id: 1,
@@ -56,7 +56,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    List<Character> createCharacters(int count, {Clue? clue}) => [
+    List<Character> createCharacters(int count, {Clue clue = Clue.none}) => [
       for (var id = 0; id < count; id++)
         Character(
           id: id,
@@ -106,9 +106,12 @@ void main() {
       expect(find.text('Anna'), findsOneWidget);
       expect(find.text('Bert'), findsOneWidget);
       expect(find.text('Cora'), findsOneWidget);
-      expect(find.text('In Zeile 2'), findsOneWidget);
+      expect(find.text('War in Zeile 2.', findRichText: true), findsOneWidget);
       expect(find.text('Kein Hinweis'), findsOneWidget);
-      expect(find.text('Allein mit dem Mörder'), findsOneWidget);
+      expect(
+        find.text('War allein mit dem Mörder.', findRichText: true),
+        findsOneWidget,
+      );
       expect(find.byType(AvatarPicture), findsNWidgets(3));
     });
 
@@ -141,11 +144,13 @@ void main() {
         puzzle.copyWith(
           characters: createCharacters(
             12,
-            clue: const DirectionClue(
-              direction: CardinalDirection.south,
-              characterId: 0,
-              isOnlyPerson: true,
-            ),
+            clue: const Clue([
+              DirectionCondition(
+                direction: CardinalDirection.south,
+                characterId: 0,
+                isUnique: true,
+              ),
+            ]),
           ),
         ),
       );

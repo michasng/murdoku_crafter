@@ -24,65 +24,81 @@ void main() {
         AreaDefinition(id: 1, name: 'Garten', texture: AreaTexture.grass),
       ],
       characters: [
-        const Character(
+        Character(
           id: 0,
           name: 'Anton',
           avatar: Avatar.standard,
           isVictim: false,
-          clue: BesideClue(objectType: ObjectType.plant, isOnlyPerson: true),
+          clue: Clue([
+            BesideCondition(
+              objectTypes: {ObjectType.plant, ObjectType.table},
+              isUnique: true,
+              isNegated: false,
+            ),
+          ]),
         ),
         Character(
           id: 1,
           name: 'Berta',
           avatar: Avatar.standard,
           isVictim: false,
-          clue: OnClue(objectType: ObjectType.chair, isOnlyPerson: false),
+          clue: Clue([
+            OnCondition(
+              objectTypes: {ObjectType.chair},
+              isUnique: false,
+              isNegated: true,
+            ),
+          ]),
         ),
-        const Character(
+        Character(
           id: 2,
           name: 'Chris',
           avatar: Avatar.standard,
           isVictim: false,
-          clue: DirectionClue(
-            direction: CardinalDirection.north,
-            characterId: 0,
-            isOnlyPerson: false,
-          ),
+          clue: Clue([
+            DirectionCondition(
+              direction: CardinalDirection.north,
+              characterId: 0,
+              isUnique: false,
+            ),
+          ]),
         ),
-        const Character(
+        Character(
           id: 3,
           name: 'Dora',
           avatar: Avatar.standard,
           isVictim: false,
-          clue: InRowClue(row: 1),
+          clue: Clue([InRowCondition(row: 1, isNegated: true)]),
         ),
-        const Character(
+        Character(
           id: 4,
           name: 'Emil',
           avatar: Avatar.standard,
           isVictim: false,
-          clue: InColumnClue(column: 0),
+          clue: Clue([InColumnCondition(column: 0, isNegated: false)]),
         ),
-        const Character(
+        Character(
           id: 5,
           name: 'Frieda',
           avatar: Avatar.standard,
           isVictim: false,
-          clue: AloneClue(),
+          clue: Clue([
+            AloneWithCountCondition(count: 0, isUnique: true, isNegated: false),
+          ]),
         ),
-        const Character(
+        Character(
           id: 6,
           name: 'Gustav',
           avatar: Avatar.standard,
           isVictim: false,
-          clue: AloneWithClue(characterId: 7),
+          clue: Clue([
+            AloneWithCondition(
+              persons: [NamedPerson(7), AnySuspect()],
+              isNegated: true,
+            ),
+          ]),
         ),
-        const Character(
-          id: 7,
-          name: 'Otto',
-          avatar: Avatar.standard,
-          isVictim: true,
-        ),
+        Character(id: 7, name: 'Otto', avatar: Avatar.standard, isVictim: true),
       ],
       status: PuzzleStatus.valid,
       solution: const Solution({
@@ -100,7 +116,7 @@ void main() {
     test('when a puzzle is encoded, then it includes the schema version', () {
       final json = jsonDecode(codec.encode(puzzle));
 
-      expect(json, containsPair('schemaVersion', 1));
+      expect(json, containsPair('schemaVersion', 2));
     });
 
     test(
@@ -108,7 +124,7 @@ void main() {
       () {
         final json = codec
             .encode(puzzle)
-            .replaceFirst('"schemaVersion":1', '"schemaVersion":99');
+            .replaceFirst('"schemaVersion":2', '"schemaVersion":99');
 
         expect(() => codec.decode(json), throwsFormatException);
       },
@@ -122,8 +138,28 @@ void main() {
       expect(() => codec.decode(json), throwsFormatException);
     });
 
+    test('given a clue in the old single-object format, when decoded, then it '
+        'fails', () {
+      final json = codec
+          .encode(puzzle)
+          .replaceFirst(
+            RegExp(r'"clue":\[[^\]]*\]'),
+            '"clue":{"type":"alone"}',
+          );
+
+      expect(() => codec.decode(json), throwsFormatException);
+    });
+
+    test('given an unknown condition type, when decoded, then it fails', () {
+      final json = codec
+          .encode(puzzle)
+          .replaceFirst('"type":"inRow"', '"type":"x"');
+
+      expect(() => codec.decode(json), throwsFormatException);
+    });
+
     test('given malformed puzzle JSON, when decoded, then it fails', () {
-      expect(() => codec.decode('{"schemaVersion":1}'), throwsFormatException);
+      expect(() => codec.decode('{"schemaVersion":2}'), throwsFormatException);
       expect(() => codec.decode('not json'), throwsFormatException);
     });
   });

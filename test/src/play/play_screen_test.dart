@@ -12,7 +12,7 @@ const _topLeft = CellPosition(column: 0, row: 0);
 
 final _puzzle = buildTestPuzzle(
   areaRows: ['aaaa', 'aaaa', 'aaaa', 'aaaa'],
-  characters: [anton(const InRowClue(row: 1)), bianka(), otto],
+  characters: [anton(inRowClue(1)), bianka(), otto],
 );
 
 void main() {
@@ -58,8 +58,14 @@ void main() {
         await showPlayScreen(tester, size: wideSize);
 
         expect(find.text('Anton'), findsOneWidget);
-        expect(find.text('In Zeile 2'), findsOneWidget);
-        expect(find.text('Allein mit dem Mörder'), findsOneWidget);
+        expect(
+          find.text('War in Zeile 2.', findRichText: true),
+          findsOneWidget,
+        );
+        expect(
+          find.text('War allein mit dem Mörder.', findRichText: true),
+          findsOneWidget,
+        );
         expect(find.byType(DraggableScrollableSheet), findsNothing);
         expect(
           tester.getCenter(find.text('Anton')).dx,
@@ -74,9 +80,7 @@ void main() {
         await tester.longPressAt(centerOf(tester, _topLeft));
         await tester.pump();
 
-        expect(controller.placements, {
-          _topLeft: anton(const InRowClue(row: 1)),
-        });
+        expect(controller.placements, {_topLeft: anton(inRowClue(1))});
       });
 
       testWidgets('when a cell is clicked secondarily, then the selected '

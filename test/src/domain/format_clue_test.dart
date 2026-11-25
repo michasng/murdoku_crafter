@@ -15,107 +15,165 @@ const _chris = Character(
 );
 const _characters = [_bianka, _chris];
 
+Clue _clue(Condition condition) => Clue([condition]);
+
 void main() {
   group('formatClue', () {
-    String format(Clue clue) => formatClue(clue, characters: _characters);
+    String format(Clue clue) => formatClueAsText(clue, characters: _characters);
 
-    test('given beside clues, then the dative article fits the object', () {
-      expect(
-        format(
-          const BesideClue(objectType: ObjectType.plant, isOnlyPerson: false),
-        ),
-        'Neben einer Pflanze',
-      );
-      expect(
-        format(
-          const BesideClue(objectType: ObjectType.table, isOnlyPerson: false),
-        ),
-        'Neben einem Tisch',
-      );
-      expect(
-        format(
-          const BesideClue(objectType: ObjectType.shelf, isOnlyPerson: false),
-        ),
-        'Neben einem Regal',
-      );
+    test('given a clue without conditions, then there is no hint', () {
+      expect(format(Clue.none), 'Kein Hinweis');
     });
 
-    test('given an only-person beside clue, then it starts with '
-        '"Einzige Person"', () {
-      expect(
-        format(
-          const BesideClue(objectType: ObjectType.plant, isOnlyPerson: true),
+    test('given the victim clue, then key terms are bold', () {
+      expect(formatClue(Clue.victim, characters: _characters), const [
+        TextSegment.plain('War '),
+        TextSegment.bold('allein'),
+        TextSegment.plain(' mit dem '),
+        TextSegment.bold('Mörder'),
+        TextSegment.plain('.'),
+      ]);
+    });
+
+    test('given a unique negated on condition, then key terms are bold', () {
+      final clue = _clue(
+        OnCondition(
+          objectTypes: {ObjectType.chair},
+          isUnique: true,
+          isNegated: true,
         ),
-        'Einzige Person neben einer Pflanze',
       );
+
+      expect(formatClue(clue, characters: _characters), const [
+        TextSegment.plain('War die '),
+        TextSegment.bold('einzige'),
+        TextSegment.plain(' Person '),
+        TextSegment.bold('nicht'),
+        TextSegment.plain(' auf einem '),
+        TextSegment.bold('Stuhl'),
+        TextSegment.plain('.'),
+      ]);
     });
 
-    test('given on clues, then the dative article fits the object', () {
-      expect(
-        format(OnClue(objectType: ObjectType.chair, isOnlyPerson: false)),
-        'Auf einem Stuhl',
+    test('given beside conditions, then several objects are joined', () {
+      final clue = _clue(
+        BesideCondition(
+          objectTypes: {ObjectType.table, ObjectType.plant},
+          isUnique: false,
+          isNegated: false,
+        ),
       );
-      expect(
-        format(OnClue(objectType: ObjectType.carpet, isOnlyPerson: true)),
-        'Einzige Person auf einem Teppich',
-      );
+
+      expect(format(clue), 'War neben einem Tisch und einer Pflanze.');
     });
 
-    test('given direction clues, then they name the referenced character', () {
+    test('given direction conditions, then they name the character', () {
       expect(
         format(
-          const DirectionClue(
-            direction: CardinalDirection.north,
-            characterId: 1,
-            isOnlyPerson: false,
+          _clue(
+            const DirectionCondition(
+              direction: CardinalDirection.north,
+              characterId: 1,
+              isUnique: false,
+            ),
           ),
         ),
-        'Nördlich von Bianka',
+        'War nördlich von Bianka.',
       );
       expect(
         format(
-          const DirectionClue(
-            direction: CardinalDirection.south,
-            characterId: 2,
-            isOnlyPerson: false,
+          _clue(
+            const DirectionCondition(
+              direction: CardinalDirection.east,
+              characterId: 2,
+              isUnique: true,
+            ),
           ),
         ),
-        'Südlich von Chris',
+        'War die einzige Person östlich von Chris.',
+      );
+    });
+
+    test('given row and column conditions, then they count from one', () {
+      expect(
+        format(_clue(const InRowCondition(row: 2, isNegated: false))),
+        'War in Zeile 3.',
+      );
+      expect(
+        format(_clue(const InColumnCondition(column: 0, isNegated: true))),
+        'War nicht in Spalte 1.',
+      );
+    });
+
+    test('given alone-with conditions, then they list the persons', () {
+      expect(
+        format(
+          _clue(
+            const AloneWithCondition(
+              persons: [NamedPerson(1), NamedPerson(2)],
+              isNegated: false,
+            ),
+          ),
+        ),
+        'War allein mit Bianka und Chris.',
       );
       expect(
         format(
-          const DirectionClue(
-            direction: CardinalDirection.west,
-            characterId: 1,
-            isOnlyPerson: false,
+          _clue(
+            const AloneWithCondition(persons: [AnySuspect()], isNegated: false),
           ),
         ),
-        'Westlich von Bianka',
+        'War allein mit einem Verdächtigen.',
+      );
+    });
+
+    test('given a condition about an unknown character, then it shows "?"', () {
+      expect(
+        format(
+          _clue(
+            const AloneWithCondition(
+              persons: [NamedPerson(9)],
+              isNegated: false,
+            ),
+          ),
+        ),
+        'War allein mit ?.',
+      );
+    });
+
+    test('given alone conditions, then they read "allein"', () {
+      expect(
+        format(
+          _clue(
+            AloneWithCountCondition(
+              count: 0,
+              isUnique: false,
+              isNegated: false,
+            ),
+          ),
+        ),
+        'War allein.',
       );
       expect(
         format(
-          const DirectionClue(
-            direction: CardinalDirection.east,
-            characterId: 1,
-            isOnlyPerson: true,
+          _clue(
+            AloneWithCountCondition(count: 0, isUnique: true, isNegated: false),
           ),
         ),
-        'Einzige Person östlich von Bianka',
+        'War die einzige Person, die allein war.',
       );
     });
 
-    test('given row and column clues, then they count from one', () {
-      expect(format(const InRowClue(row: 2)), 'In Zeile 3');
-      expect(format(const InColumnClue(column: 0)), 'In Spalte 1');
-    });
-
-    test('given alone clues, then they read "Allein"', () {
-      expect(format(const AloneClue()), 'Allein');
-      expect(format(const AloneWithClue(characterId: 2)), 'Allein mit Chris');
-    });
-
-    test('given a clue about an unknown character, then it shows "?"', () {
-      expect(format(const AloneWithClue(characterId: 9)), 'Allein mit ?');
+    test('given several conditions, then each is its own sentence', () {
+      expect(
+        format(
+          const Clue([
+            InRowCondition(row: 0, isNegated: false),
+            InColumnCondition(column: 1, isNegated: false),
+          ]),
+        ),
+        'War in Zeile 1. War in Spalte 2.',
+      );
     });
   });
 }

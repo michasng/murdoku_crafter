@@ -1,6 +1,5 @@
 import '../../domain/index.dart';
 import 'build_deductions.dart';
-import 'character_options.dart';
 import 'deduction.dart';
 import 'find_unsupported_cells.dart';
 import 'solver_context.dart';

@@ -1,5 +1,4 @@
 import '../../domain/index.dart';
-import 'character_options.dart';
 import 'deduction.dart';
 import 'describe_exclusion.dart';
 import 'solver_context.dart';

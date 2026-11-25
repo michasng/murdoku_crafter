@@ -3,7 +3,6 @@ import 'package:collection/collection.dart';
 import '../../domain/index.dart';
 import '../../solver/solver_step.dart';
 import '../../solver/solver_step_kind.dart';
-import 'character_options.dart';
 import 'deduction_rule.dart';
 import 'format_cell_position.dart';
 import 'solver_context.dart';
@@ -105,7 +104,10 @@ final class BacktrackingSearch {
   }
 
   bool _hasClue(int characterId) => context.characters.any(
-    (character) => character.id == characterId && character.clue != null,
+    (character) =>
+        character.id == characterId &&
+        !character.isVictim &&
+        character.clue.conditions.isNotEmpty,
   );
 
   /// Applies the rules to [options] until none changes anything; returns

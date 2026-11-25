@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import '../domain/index.dart';
+import '../internal/decode_enum.dart';
+import 'condition_decoders.dart';
 
 /// Encodes puzzles as JSON strings and decodes them back.
 final class PuzzleJsonCodec {
@@ -8,7 +10,7 @@ final class PuzzleJsonCodec {
   const PuzzleJsonCodec();
 
   /// The version of the JSON format written by [encode].
-  static const schemaVersion = 1;
+  static const schemaVersion = 2;
 
   /// The JSON string for [puzzle].
   String encode(Puzzle puzzle) => jsonEncode({
@@ -62,7 +64,7 @@ final class PuzzleJsonCodec {
         cells: cells.map(_decodeCell).toList(),
         areaDefinitions: areaDefinitions.map(_decodeAreaDefinition).toList(),
         characters: characters.map(_decodeCharacter).toList(),
-        status: _decodeEnum(PuzzleStatus.values, status),
+        status: decodeEnum(PuzzleStatus.values, status),
         solution: solution == null ? null : _decodeSolution(solution),
       );
     }
@@ -85,7 +87,7 @@ final class PuzzleJsonCodec {
         areaDefinitionId: areaDefinitionId,
         objectType: objectType == null
             ? null
-            : _decodeEnum(ObjectType.values, objectType),
+            : decodeEnum(ObjectType.values, objectType),
         draftCharacterId: draftCharacterId,
       );
     }
@@ -107,7 +109,7 @@ final class PuzzleJsonCodec {
       return AreaDefinition(
         id: id,
         name: name,
-        texture: _decodeEnum(AreaTexture.values, texture),
+        texture: decodeEnum(AreaTexture.values, texture),
       );
     }
     throw const FormatException('Not an area definition');
@@ -118,10 +120,7 @@ final class PuzzleJsonCodec {
     'name': character.name,
     'avatar': character.avatar.name,
     'isVictim': character.isVictim,
-    'clue': switch (character.clue) {
-      null => null,
-      final clue => _encodeClue(clue),
-    },
+    'clue': _encodeClue(character.clue),
   };
 
   Character _decodeCharacter(Object? json) {
@@ -137,100 +136,30 @@ final class PuzzleJsonCodec {
       return Character(
         id: id,
         name: name,
-        avatar: _decodeEnum(Avatar.values, avatar),
+        avatar: decodeEnum(Avatar.values, avatar),
         isVictim: isVictim,
-        clue: clue == null ? null : _decodeClue(clue),
+        clue: _decodeClue(clue),
       );
     }
     throw const FormatException('Not a character');
   }
 
-  Map<String, Object?> _encodeClue(Clue clue) => switch (clue) {
-    BesideClue(:final objectType, :final isOnlyPerson) => {
-      'type': _ClueType.beside.name,
-      'objectType': objectType.name,
-      'isOnlyPerson': isOnlyPerson,
-    },
-    OnClue(:final objectType, :final isOnlyPerson) => {
-      'type': _ClueType.on.name,
-      'objectType': objectType.name,
-      'isOnlyPerson': isOnlyPerson,
-    },
-    DirectionClue(:final direction, :final characterId, :final isOnlyPerson) =>
-      {
-        'type': _ClueType.direction.name,
-        'direction': direction.name,
-        'characterId': characterId,
-        'isOnlyPerson': isOnlyPerson,
-      },
-    InRowClue(:final row) => {'type': _ClueType.inRow.name, 'row': row},
-    InColumnClue(:final column) => {
-      'type': _ClueType.inColumn.name,
-      'column': column,
-    },
-    AloneClue() => {'type': _ClueType.alone.name},
-    AloneWithClue(:final characterId) => {
-      'type': _ClueType.aloneWith.name,
-      'characterId': characterId,
-    },
-  };
+  List<Map<String, Object?>> _encodeClue(Clue clue) => [
+    for (final condition in clue.conditions) condition.toJson(),
+  ];
 
-  Clue _decodeClue(Object json) {
-    if (json case {'type': final String type}) {
-      final clue = switch ((_decodeEnum(_ClueType.values, type), json)) {
-        (
-          .beside,
-          {
-            'objectType': final String objectType,
-            'isOnlyPerson': final bool isOnlyPerson,
-          },
-        ) =>
-          BesideClue(
-            objectType: _decodeEnum(ObjectType.values, objectType),
-            isOnlyPerson: isOnlyPerson,
-          ),
-        (
-          .on,
-          {
-            'objectType': final String objectType,
-            'isOnlyPerson': final bool isOnlyPerson,
-          },
-        ) =>
-          _decodeOnClue(objectType, isOnlyPerson),
-        (
-          .direction,
-          {
-            'direction': final String direction,
-            'characterId': final int characterId,
-            'isOnlyPerson': final bool isOnlyPerson,
-          },
-        ) =>
-          DirectionClue(
-            direction: _decodeEnum(CardinalDirection.values, direction),
-            characterId: characterId,
-            isOnlyPerson: isOnlyPerson,
-          ),
-        (.inRow, {'row': final int row}) => InRowClue(row: row),
-        (.inColumn, {'column': final int column}) => InColumnClue(
-          column: column,
-        ),
-        (.alone, _) => const AloneClue(),
-        (.aloneWith, {'characterId': final int characterId}) => AloneWithClue(
-          characterId: characterId,
-        ),
-        _ => null,
-      };
-      if (clue != null) return clue;
-    }
-    throw const FormatException('Not a clue');
+  Clue _decodeClue(Object? json) {
+    if (json is! List<Object?>) throw const FormatException('Not a clue');
+    return Clue(json.map(_decodeCondition).toList());
   }
 
-  OnClue _decodeOnClue(String objectType, bool isOnlyPerson) {
-    final decodedObjectType = _decodeEnum(ObjectType.values, objectType);
-    if (!decodedObjectType.isOccupiable) {
-      throw const FormatException('Not an occupiable object');
+  Condition _decodeCondition(Object? json) {
+    if (json case {'type': final String type}
+        when json is Map<String, Object?>) {
+      final decoder = conditionDecoders[type];
+      if (decoder != null) return decoder(json);
     }
-    return OnClue(objectType: decodedObjectType, isOnlyPerson: isOnlyPerson);
+    throw const FormatException('Not a condition');
   }
 
   List<Map<String, Object?>> _encodeSolution(Solution solution) => [
@@ -258,10 +187,4 @@ final class PuzzleJsonCodec {
     }
     throw const FormatException('Not a solution entry');
   }
-
-  T _decodeEnum<T extends Enum>(List<T> values, String name) =>
-      values.asNameMap()[name] ??
-      (throw FormatException('Unknown ${T.toString()} "$name"'));
 }
-
-enum _ClueType { beside, on, direction, inRow, inColumn, alone, aloneWith }

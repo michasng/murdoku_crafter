@@ -1,34 +1,26 @@
 import '../domain/index.dart';
-import '../internal/solver/alone_rule.dart';
-import '../internal/solver/alone_with_rule.dart';
 import '../internal/solver/backtracking_search.dart';
-import '../internal/solver/clue_filter_rule.dart';
+import '../internal/solver/condition_rule.dart';
 import '../internal/solver/deduction_rule.dart';
 import '../internal/solver/last_candidate_line_rule.dart';
 import '../internal/solver/line_axis.dart';
 import '../internal/solver/line_group_rule.dart';
-import '../internal/solver/only_person_rule.dart';
-import '../internal/solver/placement_consistency_rule.dart';
 import '../internal/solver/shared_blocking_rule.dart';
 import '../internal/solver/single_placement_rule.dart';
 import '../internal/solver/solver_context.dart';
-import '../internal/solver/victim_area_rule.dart';
+import '../internal/solver/unique_rule.dart';
 import 'solver_result.dart';
 import 'solver_status.dart';
 
 const List<DeductionRule> _deductionRules = [
-  ClueFilterRule(),
-  OnlyPersonRule(),
-  AloneRule(),
-  AloneWithRule(),
-  VictimAreaRule(),
+  ConditionRule(),
+  UniqueRule(),
   SinglePlacementRule(),
   SharedBlockingRule(),
   LastCandidateLineRule(LineAxis.row),
   LastCandidateLineRule(LineAxis.column),
   LineGroupRule(LineAxis.row),
   LineGroupRule(LineAxis.column),
-  PlacementConsistencyRule(),
 ];
 
 /// Finds out whether [puzzle] has no, exactly one or several solutions,

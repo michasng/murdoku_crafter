@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import '../internal/clue_text.dart';
 import '../internal/tile_leading.dart';
 import '../map/index.dart';
 
@@ -37,8 +38,10 @@ class CharacterListTile extends StatelessWidget {
   final VoidCallback onClueTapped;
 
   Widget _buildClue() {
-    if (character.isVictim) return const Text('Allein mit dem Mörder');
     final clue = character.clue;
+    if (character.isVictim) {
+      return ClueText(clue: clue, characters: characters);
+    }
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: TextButton(
@@ -50,11 +53,9 @@ class CharacterListTile extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
         ),
         onPressed: onClueTapped,
-        child: Text(
-          clue == null
-              ? 'Hinweis hinzufügen'
-              : formatClue(clue, characters: characters),
-        ),
+        child: clue.conditions.isEmpty
+            ? const Text('Hinweis hinzufügen')
+            : ClueText(clue: clue, characters: characters),
       ),
     );
   }

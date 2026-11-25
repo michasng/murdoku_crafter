@@ -21,13 +21,19 @@ const _otto = Character(
   avatar: Avatar.standard,
   isVictim: true,
 );
+const _aloneWithBianka = Clue([
+  AloneWithCondition(persons: [NamedPerson(1)], isNegated: false),
+]);
 const _onlyPersonLabel = 'Alleinstellungsmerkmal';
 
 void main() {
   group('ClueDialog', () {
     late Future<EditedClue?> editedClue;
 
-    Future<void> openDialog(WidgetTester tester, {Clue? clue}) async {
+    Future<void> openDialog(
+      WidgetTester tester, {
+      Clue clue = Clue.none,
+    }) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Builder(
@@ -88,7 +94,13 @@ void main() {
 
       expect(
         (await editedClue)?.clue,
-        const BesideClue(objectType: ObjectType.plant, isOnlyPerson: true),
+        const Clue([
+          BesideCondition(
+            objectTypes: {ObjectType.plant},
+            isUnique: true,
+            isNegated: false,
+          ),
+        ]),
       );
     });
 
@@ -123,26 +135,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         (await editedClue)?.clue,
-        const DirectionClue(
-          direction: CardinalDirection.north,
-          characterId: 2,
-          isOnlyPerson: false,
-        ),
+        const Clue([
+          DirectionCondition(
+            direction: CardinalDirection.north,
+            characterId: 2,
+            isUnique: false,
+          ),
+        ]),
       );
     });
 
-    testWidgets('when "Zeile" is chosen, then the toggle is on but disabled '
+    testWidgets('when "Zeile" is chosen, then the toggle is off and disabled '
         'and the row is stored from zero', (tester) async {
       await openDialog(tester);
 
       await choose(tester, 'Hinweis', 'Zeile');
       await choose(tester, 'Nummer', '4');
 
-      expect(onlyPersonSwitch(tester).value, isTrue);
+      expect(onlyPersonSwitch(tester).value, isFalse);
       expect(onlyPersonSwitch(tester).onChanged, isNull);
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
-      expect((await editedClue)?.clue, const InRowClue(row: 3));
+      expect(
+        (await editedClue)?.clue,
+        const Clue([InRowCondition(row: 3, isNegated: false)]),
+      );
     });
 
     testWidgets('when "Allein mit" is chosen without a character, then it '
@@ -158,29 +175,29 @@ void main() {
     });
 
     testWidgets('given a clue, then it is preselected', (tester) async {
-      await openDialog(tester, clue: const AloneWithClue(characterId: 1));
+      await openDialog(tester, clue: _aloneWithBianka);
 
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
 
-      expect((await editedClue)?.clue, const AloneWithClue(characterId: 1));
+      expect((await editedClue)?.clue, _aloneWithBianka);
     });
 
     testWidgets('given a clue, when cleared, then no clue is left', (
       tester,
     ) async {
-      await openDialog(tester, clue: const AloneClue());
+      await openDialog(tester, clue: _aloneWithBianka);
 
       await tester.tap(find.text('Löschen'));
       await tester.pumpAndSettle();
 
       final result = await editedClue;
       expect(result, isNotNull);
-      expect(result?.clue, isNull);
+      expect(result?.clue, Clue.none);
     });
 
     testWidgets('when cancelled, then nothing is edited', (tester) async {
-      await openDialog(tester, clue: const AloneClue());
+      await openDialog(tester, clue: _aloneWithBianka);
 
       await tester.tap(find.text('Abbrechen'));
       await tester.pumpAndSettle();

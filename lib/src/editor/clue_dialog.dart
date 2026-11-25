@@ -47,31 +47,37 @@ class _ClueDialogState extends State<ClueDialog> {
   @override
   void initState() {
     super.initState();
-    final clue = widget.character.clue;
-    if (clue == null) return;
-    _isOnlyPerson = clue.isOnlyPerson;
-    switch (clue) {
-      case BesideClue(:final objectType):
+    switch (widget.character.clue.conditions.firstOrNull) {
+      case BesideCondition(:final objectTypes, :final isUnique):
         _kind = .beside;
-        _objectType = objectType;
-      case OnClue(:final objectType):
+        _objectType = objectTypes.firstOrNull;
+        _isOnlyPerson = isUnique;
+      case OnCondition(:final objectTypes, :final isUnique):
         _kind = .on;
-        _objectType = objectType;
-      case DirectionClue(:final direction, :final characterId):
+        _objectType = objectTypes.firstOrNull;
+        _isOnlyPerson = isUnique;
+      case DirectionCondition(
+        :final direction,
+        :final characterId,
+        :final isUnique,
+      ):
         _kind = .direction;
         _direction = direction;
         _characterId = characterId;
-      case InRowClue(:final row):
+        _isOnlyPerson = isUnique;
+      case InRowCondition(:final row):
         _kind = .inRow;
         _lineIndex = row;
-      case InColumnClue(:final column):
+      case InColumnCondition(:final column):
         _kind = .inColumn;
         _lineIndex = column;
-      case AloneClue():
+      case AloneWithCountCondition():
         _kind = .alone;
-      case AloneWithClue(:final characterId):
+      case AloneWithCondition(:final referencedCharacterIds):
         _kind = .aloneWith;
-        _characterId = characterId;
+        _characterId = referencedCharacterIds.firstOrNull;
+      case _:
+        break;
     }
   }
 
@@ -102,36 +108,51 @@ class _ClueDialogState extends State<ClueDialog> {
       _lineIndexOptions.contains(_lineIndex) ? _lineIndex : null;
 
   bool get _effectiveIsOnlyPerson =>
-      _kind?.canToggleOnlyPerson == false || _isOnlyPerson;
+      _kind?.canToggleOnlyPerson == true && _isOnlyPerson;
 
   Clue? get _clue {
     final objectType = _selectedObjectType;
     final direction = _direction;
     final characterId = _selectedCharacterId;
     final lineIndex = _selectedLineIndex;
-    return switch (_kind) {
+    final condition = switch (_kind) {
       null => null,
-      .beside when objectType != null => BesideClue(
-        objectType: objectType,
-        isOnlyPerson: _isOnlyPerson,
+      .beside when objectType != null => BesideCondition(
+        objectTypes: {objectType},
+        isUnique: _effectiveIsOnlyPerson,
+        isNegated: false,
       ),
-      .on when objectType != null => OnClue(
-        objectType: objectType,
-        isOnlyPerson: _isOnlyPerson,
+      .on when objectType != null => OnCondition(
+        objectTypes: {objectType},
+        isUnique: _effectiveIsOnlyPerson,
+        isNegated: false,
       ),
-      .direction when direction != null && characterId != null => DirectionClue(
-        direction: direction,
-        characterId: characterId,
-        isOnlyPerson: _isOnlyPerson,
+      .direction when direction != null && characterId != null =>
+        DirectionCondition(
+          direction: direction,
+          characterId: characterId,
+          isUnique: _effectiveIsOnlyPerson,
+        ),
+      .inRow when lineIndex != null => InRowCondition(
+        row: lineIndex,
+        isNegated: false,
       ),
-      .inRow when lineIndex != null => InRowClue(row: lineIndex),
-      .inColumn when lineIndex != null => InColumnClue(column: lineIndex),
-      .alone => const AloneClue(),
-      .aloneWith when characterId != null => AloneWithClue(
-        characterId: characterId,
+      .inColumn when lineIndex != null => InColumnCondition(
+        column: lineIndex,
+        isNegated: false,
+      ),
+      .alone => AloneWithCountCondition(
+        count: 0,
+        isUnique: false,
+        isNegated: false,
+      ),
+      .aloneWith when characterId != null => AloneWithCondition(
+        persons: [NamedPerson(characterId)],
+        isNegated: false,
       ),
       _ => null,
     };
+    return condition == null ? null : Clue([condition]);
   }
 
   void _apply() {
@@ -208,7 +229,8 @@ class _ClueDialogState extends State<ClueDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(const EditedClue(null)),
+          onPressed: () =>
+              Navigator.of(context).pop(const EditedClue(Clue.none)),
           child: const Text('Löschen'),
         ),
         TextButton(

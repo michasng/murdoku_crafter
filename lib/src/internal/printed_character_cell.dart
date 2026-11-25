@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../map/index.dart';
+import 'clue_text.dart';
 
 const _avatarSizePoints = 48.0;
 const _gapPoints = 2.0;
@@ -45,8 +46,9 @@ class PrintedCharacterCell extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          Text(
-            describeCharacterClue(character, characters: characters),
+          ClueText(
+            clue: character.clue,
+            characters: characters,
             textAlign: TextAlign.center,
             style: textTheme.bodySmall?.copyWith(color: color),
           ),

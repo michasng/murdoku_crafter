@@ -79,17 +79,17 @@ final class PuzzleEditorController extends ChangeNotifier {
     _applyEdit(_puzzle.copyWith(characters: editedCharacters));
   }
 
-  /// Replaces the clue of the suspect with [characterId] by [clue], or clears
-  /// it when [clue] is `null`; the victim's clue stays implicit, and a clue
-  /// referring to the suspect itself is refused.
-  void changeClue(int characterId, Clue? clue) {
-    if (clue != null && _referencedCharacterIdOf(clue) == characterId) return;
+  /// Replaces the clue of the suspect with [characterId] by [clue]; the
+  /// victim's clue stays fixed, and a clue referring to the suspect itself is
+  /// refused.
+  void changeClue(int characterId, Clue clue) {
+    if (clue.referencedCharacterIds.contains(characterId)) return;
     _applyEdit(
       _puzzle.copyWith(
         characters: [
           for (final character in _puzzle.characters)
             character.id == characterId && !character.isVictim
-                ? character.copyWith(clue: () => clue)
+                ? character.copyWith(clue: clue)
                 : character,
         ],
       ),
@@ -126,16 +126,6 @@ final class PuzzleEditorController extends ChangeNotifier {
     notifyListeners();
     await savePuzzle();
   }
-
-  static int? _referencedCharacterIdOf(Clue clue) => switch (clue) {
-    DirectionClue(:final characterId) ||
-    AloneWithClue(:final characterId) => characterId,
-    BesideClue() ||
-    OnClue() ||
-    InRowClue() ||
-    InColumnClue() ||
-    AloneClue() => null,
-  };
 
   bool _differsFromDraft(Solution solution) => draftPlacements.entries.any(
     (placement) =>

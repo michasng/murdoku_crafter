@@ -1,18 +1,54 @@
-import '../cardinal_direction.dart';
-import '../object_type.dart';
+import 'package:collection/collection.dart';
 
-part 'alone_clue.dart';
-part 'alone_with_clue.dart';
-part 'beside_clue.dart';
-part 'direction_clue.dart';
-part 'in_column_clue.dart';
-part 'in_row_clue.dart';
-part 'on_clue.dart';
+import '../cell_position.dart';
+import '../character.dart';
+import '../character_options.dart';
+import '../condition/condition.dart';
+import '../condition/truth.dart';
+import '../condition/victim_condition.dart';
+import '../map_facts.dart';
 
-/// A statement about a character's position that must hold in the solution.
-sealed class Clue {
-  const Clue();
+/// Everything known about a person's position: conditions that must all hold.
+final class Clue {
+  /// Creates a clue of [conditions].
+  const Clue(this.conditions);
 
-  /// Whether no other character may meet the same condition.
-  bool get isOnlyPerson;
+  /// The clue of a person without any hint.
+  static const none = Clue([]);
+
+  /// The fixed clue of the victim.
+  static const victim = Clue([VictimCondition()]);
+
+  /// The conditions, all of which must hold.
+  final List<Condition> conditions;
+
+  /// The IDs of the characters the conditions name.
+  Set<int> get referencedCharacterIds => {
+    for (final condition in conditions) ...condition.referencedCharacterIds,
+  };
+
+  /// Whether [owner] standing on [cell] meets every condition, given what is
+  /// known about the map and every character's remaining [options].
+  Truth evaluate({
+    required Character owner,
+    required CellPosition cell,
+    required MapFacts mapFacts,
+    required CharacterOptions options,
+  }) => Truth.all([
+    for (final condition in conditions)
+      condition.evaluate(
+        owner: owner,
+        cell: cell,
+        mapFacts: mapFacts,
+        options: options,
+      ),
+  ]);
+
+  @override
+  bool operator ==(Object other) =>
+      other is Clue &&
+      const ListEquality<Condition>().equals(other.conditions, conditions);
+
+  @override
+  int get hashCode => const ListEquality<Condition>().hash(conditions);
 }

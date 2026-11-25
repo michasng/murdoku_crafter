@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../domain/index.dart';
+import '../internal/clue_text.dart';
 import '../internal/tile_leading.dart';
 import '../map/index.dart';
 import 'play_session_controller.dart';
@@ -30,12 +30,12 @@ class PlayToolPanel extends StatelessWidget {
   Widget _buildToolTile({
     required Widget leading,
     required String title,
-    String? subtitle,
+    Widget? subtitle,
     required PlayTool tool,
   }) => ListTile(
     leading: leading,
     title: Text(title),
-    subtitle: subtitle == null ? null : Text(subtitle),
+    subtitle: subtitle,
     selected: controller.selectedTool == tool,
     onTap: () => controller.selectTool(tool),
   );
@@ -54,8 +54,8 @@ class PlayToolPanel extends StatelessWidget {
               sizePixels: tileLeadingSizePixels,
             ),
             title: character.name,
-            subtitle: describeCharacterClue(
-              character,
+            subtitle: ClueText(
+              clue: character.clue,
               characters: controller.puzzle.characters,
             ),
             tool: PlayCharacterTool(character.id),
