@@ -5,6 +5,8 @@ import 'exclusion_collector.dart';
 import 'read_tracking_options.dart';
 import 'solver_context.dart';
 
+const _difficultyWeight = 2;
+
 /// Rules out, for everyone else, the cells where a unique condition of a
 /// person certainly holds.
 final class UniqueRule implements DeductionRule {
@@ -13,6 +15,9 @@ final class UniqueRule implements DeductionRule {
 
   @override
   String get name => 'Einzige Person';
+
+  @override
+  int get difficultyWeight => _difficultyWeight;
 
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) {

@@ -5,6 +5,8 @@ import 'exclusion_collector.dart';
 import 'find_cells_blocked_by_every_option.dart';
 import 'solver_context.dart';
 
+const _difficultyWeight = 1;
+
 /// Places a character with a single cell left, which blocks its row and
 /// column for everyone else.
 final class SinglePlacementRule implements DeductionRule {
@@ -13,6 +15,9 @@ final class SinglePlacementRule implements DeductionRule {
 
   @override
   String get name => 'Einzige Möglichkeit';
+
+  @override
+  int get difficultyWeight => _difficultyWeight;
 
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) {

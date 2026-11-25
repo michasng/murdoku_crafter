@@ -12,6 +12,7 @@ final class SolverStep {
     required this.description,
     required this.optionsByCharacterId,
     this.premises = const [],
+    this.difficultyWeight = 0,
   });
 
   /// What the step did.
@@ -35,4 +36,7 @@ final class SolverStep {
 
   /// The earlier steps whose exclusions this step relies on.
   final List<SolverStep> premises;
+
+  /// How much this step adds to the puzzle's difficulty.
+  final int difficultyWeight;
 }

@@ -5,6 +5,8 @@ import 'exclusion_collector.dart';
 import 'find_cells_blocked_by_every_option.dart';
 import 'solver_context.dart';
 
+const _difficultyWeight = 4;
+
 /// Blocks, for everyone else, the cells that every option of a character
 /// with several options would block.
 final class SharedBlockingRule implements DeductionRule {
@@ -13,6 +15,9 @@ final class SharedBlockingRule implements DeductionRule {
 
   @override
   String get name => 'Gemeinsam gesperrt';
+
+  @override
+  int get difficultyWeight => _difficultyWeight;
 
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) {

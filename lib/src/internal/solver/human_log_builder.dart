@@ -11,6 +11,8 @@ import 'solver_context.dart';
 const _maximumHypothesisDepth = 2;
 const _hypothesisRuleName = 'Hypothese';
 const _guessRuleName = 'Ausprobieren';
+const _hypothesisWeightPerDepth = 10;
+const _guessWeight = 50;
 
 typedef _Refutation = ({Set<SolverStep> premises, int stuckCharacterId});
 
@@ -95,6 +97,7 @@ final class HumanLogBuilder {
               cells: excludedCells,
               description: deduction.description,
               premises: premises,
+              difficultyWeight: rule.difficultyWeight,
             );
           } else {
             state.originsByCharacterId[deduction.characterId] = premises;
@@ -118,7 +121,7 @@ final class HumanLogBuilder {
           final assumed = state.copy()..assume(characterId, cell);
           final refutation = _refute(assumed, depth - 1);
           if (refutation == null) continue;
-          _ruleOut(state, characterId, cell, refutation);
+          _ruleOut(state, characterId, cell, refutation, depth);
           return true;
         }
       }
@@ -168,6 +171,7 @@ final class HumanLogBuilder {
     int characterId,
     CellPosition cell,
     _Refutation refutation,
+    int depth,
   ) {
     final premises = {
       ...state.originsOf([characterId]),
@@ -187,6 +191,7 @@ final class HumanLogBuilder {
           '${context.nameOf(refutation.stuckCharacterId)} hat kein mögliches '
           'Feld mehr',
       premises: premises,
+      difficultyWeight: depth * _hypothesisWeightPerDepth,
     );
     state.inheritOrigins(narrowings);
   }
@@ -214,6 +219,7 @@ final class HumanLogBuilder {
           '$_guessRuleName: ${context.nameOf(characterId)} auf Feld '
           '${formatCellPosition(cell)}',
       premises: premises,
+      difficultyWeight: _guessWeight,
     );
     state.inheritOrigins(narrowings);
     return true;
@@ -227,6 +233,7 @@ final class HumanLogBuilder {
     required Set<CellPosition> cells,
     required String description,
     required Set<SolverStep> premises,
+    required int difficultyWeight,
   }) {
     final step = SolverStep(
       kind: kind,
@@ -239,6 +246,7 @@ final class HumanLogBuilder {
           key: Set<CellPosition>.unmodifiable(value),
       }),
       premises: List.unmodifiable(premises),
+      difficultyWeight: difficultyWeight,
     );
     _steps.add(step);
     state.originsByCharacterId[characterId] = {step};

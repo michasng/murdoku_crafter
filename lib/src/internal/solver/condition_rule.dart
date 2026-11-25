@@ -5,6 +5,8 @@ import 'exclusion_collector.dart';
 import 'read_tracking_options.dart';
 import 'solver_context.dart';
 
+const _difficultyWeight = 1;
+
 /// Rules out the cells where a person's own clue certainly fails.
 final class ConditionRule implements DeductionRule {
   /// Creates the rule.
@@ -12,6 +14,9 @@ final class ConditionRule implements DeductionRule {
 
   @override
   String get name => 'Hinweis';
+
+  @override
+  int get difficultyWeight => _difficultyWeight;
 
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) {

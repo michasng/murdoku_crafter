@@ -43,6 +43,11 @@ class SolverReplayScreen extends StatelessWidget {
               'Ergebnis: ${formatSolverStatus(controller.result.status)}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
+            if (controller.result.difficulty case final difficulty?)
+              Text(
+                'Schwierigkeit: $difficulty',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             Expanded(
               child: MapView(
                 puzzle: controller.puzzle,

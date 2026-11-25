@@ -38,6 +38,13 @@ SolverResult solvePuzzle(Puzzle puzzle) {
     ..run();
   final solutions = search.solutions;
   final solution = solutions.singleOrNull;
+  final steps = solution == null
+      ? search.steps
+      : HumanLogBuilder(
+          context: context,
+          rules: _humanRules,
+          solution: solution,
+        ).build();
   return SolverResult(
     status: switch (solutions.length) {
       0 => SolverStatus.none,
@@ -45,12 +52,9 @@ SolverResult solvePuzzle(Puzzle puzzle) {
       _ => SolverStatus.multiple,
     },
     solutions: solutions,
-    steps: solution == null
-        ? search.steps
-        : HumanLogBuilder(
-            context: context,
-            rules: _humanRules,
-            solution: solution,
-          ).build(),
+    steps: steps,
+    difficulty: solution == null
+        ? null
+        : steps.fold<int>(0, (sum, step) => sum + step.difficultyWeight),
   );
 }

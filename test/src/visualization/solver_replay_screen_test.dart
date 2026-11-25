@@ -42,8 +42,14 @@ void main() {
       ],
     );
 
-    Future<void> showReplay(WidgetTester tester) async {
-      final controller = SolverReplayController(puzzle: puzzle, result: result);
+    Future<void> showReplay(
+      WidgetTester tester, {
+      SolverResult? replayedResult,
+    }) async {
+      final controller = SolverReplayController(
+        puzzle: puzzle,
+        result: replayedResult ?? result,
+      );
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         MaterialApp(home: SolverReplayScreen(controller: controller)),
@@ -72,6 +78,30 @@ void main() {
       await tester.pump();
 
       expect(mapView(tester).placements, isEmpty);
+    });
+
+    testWidgets('when the puzzle has a difficulty, then it is shown', (
+      tester,
+    ) async {
+      await showReplay(
+        tester,
+        replayedResult: SolverResult(
+          status: SolverStatus.unique,
+          solutions: const [],
+          steps: result.steps,
+          difficulty: 42,
+        ),
+      );
+
+      expect(find.text('Schwierigkeit: 42'), findsOneWidget);
+    });
+
+    testWidgets('when the puzzle has no difficulty, then none is shown', (
+      tester,
+    ) async {
+      await showReplay(tester);
+
+      expect(find.textContaining('Schwierigkeit'), findsNothing);
     });
   });
 }

@@ -747,6 +747,24 @@ void main() {
         expect(hypothesis.premises, isNotEmpty);
       });
 
+      test('given a puzzle needing a hypothesis, then it is harder than one '
+          'solved by its clue alone', () {
+        final easy = _solveWithAntonOnDiagonal(inRowClue(1));
+
+        final hard = solvePuzzle(puzzleNeedingHypothesis);
+
+        expect(easy.difficulty, isPositive);
+        expect(hard.difficulty, greaterThan(easy.difficulty ?? 0));
+      });
+
+      test('given a puzzle without a unique solution, then it has no '
+          'difficulty', () {
+        final result = _solveWithAntonOnDiagonal(Clue.none);
+
+        expect(result.status, SolverStatus.multiple);
+        expect(result.difficulty, isNull);
+      });
+
       test('given the clue deduces everything, then no hypothesis is '
           'needed', () {
         final result = _solveWithAntonOnDiagonal(inRowClue(1));

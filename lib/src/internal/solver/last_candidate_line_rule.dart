@@ -5,6 +5,8 @@ import 'exclusion_collector.dart';
 import 'line_axis.dart';
 import 'solver_context.dart';
 
+const _difficultyWeight = 3;
+
 /// When there are as many characters as lines along [axis] with occupiable
 /// cells, every such line needs a character; a line only one character can
 /// still use must hold that character.
@@ -17,6 +19,9 @@ final class LastCandidateLineRule implements DeductionRule {
 
   @override
   String get name => 'Einzige Figur für ${axis.germanSingular}';
+
+  @override
+  int get difficultyWeight => _difficultyWeight;
 
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) {

@@ -7,6 +7,8 @@ import 'solver_context.dart';
 
 const _minimumGroupSize = 2;
 
+const _difficultyWeight = 5;
+
 /// Closes the lines along [axis] to everyone else when a group of N ≥ 2
 /// characters can together only use exactly N of them.
 final class LineGroupRule implements DeductionRule {
@@ -18,6 +20,9 @@ final class LineGroupRule implements DeductionRule {
 
   @override
   String get name => 'Gruppe in ${axis.germanPlural}';
+
+  @override
+  int get difficultyWeight => _difficultyWeight;
 
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) {

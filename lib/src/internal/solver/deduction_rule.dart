@@ -7,6 +7,9 @@ abstract interface class DeductionRule {
   /// The German name shown in solver steps.
   String get name;
 
+  /// How much one step of this rule adds to a puzzle's difficulty.
+  int get difficultyWeight;
+
   /// The cells this rule rules out given [options]; each deduction must
   /// exclude at least one cell that is still an option.
   List<Deduction> deduce(SolverContext context, CharacterOptions options);
