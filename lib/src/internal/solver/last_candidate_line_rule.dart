@@ -37,6 +37,7 @@ final class LastCandidateLineRule implements DeductionRule {
         (options[candidateId] ?? {}).where(
           (cell) => axis.indexOf(cell) != lineIndex,
         ),
+        readCharacterIds: options.keys,
       );
     }
     return collector.toDeductions();

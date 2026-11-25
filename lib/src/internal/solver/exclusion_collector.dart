@@ -18,11 +18,22 @@ final class ExclusionCollector {
 
   final Map<int, Set<CellPosition>> _excludedCellsByCharacterId = {};
 
-  /// Rules out [cells] for the character with [characterId].
-  void exclude(int characterId, Iterable<CellPosition> cells) =>
-      _excludedCellsByCharacterId
-          .putIfAbsent(characterId, () => {})
-          .addAll(cells);
+  final Map<int, Set<int>> _readCharacterIdsByCharacterId = {};
+
+  /// Rules out [cells] for the character with [characterId], having read the
+  /// options of [readCharacterIds].
+  void exclude(
+    int characterId,
+    Iterable<CellPosition> cells, {
+    Iterable<int> readCharacterIds = const [],
+  }) {
+    _excludedCellsByCharacterId
+        .putIfAbsent(characterId, () => {})
+        .addAll(cells);
+    _readCharacterIdsByCharacterId
+        .putIfAbsent(characterId, () => {})
+        .addAll(readCharacterIds);
+  }
 
   /// Rules out each option of either character for which no option of the
   /// other one satisfies [holds], given as (first cell, second cell).
@@ -48,6 +59,10 @@ final class ExclusionCollector {
   }
 
   /// One deduction per character that loses at least one option.
-  List<Deduction> toDeductions() =>
-      buildDeductions(context, options, _excludedCellsByCharacterId);
+  List<Deduction> toDeductions() => buildDeductions(
+    context,
+    options,
+    _excludedCellsByCharacterId,
+    _readCharacterIdsByCharacterId,
+  );
 }

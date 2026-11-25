@@ -6,6 +6,10 @@ enum SolverStepKind {
   /// A character was placed on a cell by assumption ("Annahme").
   guess,
 
+  /// A cell was ruled out because assuming a character on it led to a
+  /// contradiction ("Hypothese").
+  hypothesis,
+
   /// An assumption was taken back after exploring it.
   undo,
 

@@ -17,6 +17,7 @@ final class SolverResult {
   /// The solutions found: none, one, or the first two.
   final List<Solution> solutions;
 
-  /// Every step taken, in order.
+  /// The steps a person would take, if the puzzle has exactly one solution;
+  /// otherwise every step the search took, in order.
   final List<SolverStep> steps;
 }

@@ -2,6 +2,7 @@ import '../../domain/index.dart';
 import 'deduction.dart';
 import 'deduction_rule.dart';
 import 'exclusion_collector.dart';
+import 'read_tracking_options.dart';
 import 'solver_context.dart';
 
 /// Rules out, for everyone else, the cells where a unique condition of a
@@ -21,17 +22,18 @@ final class UniqueRule implements DeductionRule {
         if (!condition.isUnique) continue;
         for (final other in context.characters) {
           if (other.id == character.id) continue;
+          final trackedOptions = ReadTrackingOptions(options);
           collector.exclude(other.id, [
             for (final cell in options[other.id] ?? const <CellPosition>{})
               if (condition.evaluate(
                     owner: other,
                     cell: cell,
                     mapFacts: context.mapFacts,
-                    options: options,
+                    options: trackedOptions,
                   ) ==
                   Truth.yes)
                 cell,
-          ]);
+          ], readCharacterIds: trackedOptions.readCharacterIds);
         }
       }
     }

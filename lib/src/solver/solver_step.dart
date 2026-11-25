@@ -11,6 +11,7 @@ final class SolverStep {
     required this.cells,
     required this.description,
     required this.optionsByCharacterId,
+    this.premises = const [],
   });
 
   /// What the step did.
@@ -31,4 +32,7 @@ final class SolverStep {
   /// The cells each character can still be on after this step, keyed by
   /// character ID.
   final Map<int, Set<CellPosition>> optionsByCharacterId;
+
+  /// The earlier steps whose exclusions this step relies on.
+  final List<SolverStep> premises;
 }

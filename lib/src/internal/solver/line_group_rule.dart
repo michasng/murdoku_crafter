@@ -51,6 +51,7 @@ final class LineGroupRule implements DeductionRule {
           (options[characterId] ?? {}).where(
             (cell) => groupLineMask & (1 << axis.indexOf(cell)) != 0,
           ),
+          readCharacterIds: [for (final index in members) characterIds[index]],
         );
       }
     }

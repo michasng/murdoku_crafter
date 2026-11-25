@@ -499,14 +499,13 @@ void main() {
           isNot(contains(SolverStepKind.guess)),
         );
       });
-      test(
-        'given Anton has a single cell left, then placing him solves it',
-        () {
-          final result = _solveWithAntonOnDiagonal(inRowClue(1));
+      test('given Anton has a single cell left, then his placement is implied '
+          'and not logged', () {
+        final result = _solveWithAntonOnDiagonal(inRowClue(1));
 
-          expectSolvedWithoutGuessBy(result, 'Einzige Möglichkeit');
-        },
-      );
+        expect(result.status, SolverStatus.unique);
+        expect(result.steps.map((step) => step.ruleName), ['Hinweis']);
+      });
       test('given every option of Anton blocks the same cell, then blocking '
           'it for everyone else solves it', () {
         final result = solvePuzzle(
@@ -607,14 +606,9 @@ void main() {
         expect(result.steps.last.description, 'Lösung 2 gefunden');
       });
 
-      test('given a wrong guess, then it is taken back', () {
-        final result = _solve3By3Diagonal(
-          antonClue: directionClue(
-            CardinalDirection.north,
-            biankaId,
-            isUnique: true,
-          ),
-        );
+      test('given the first solution is found, then its guess is taken '
+          'back', () {
+        final result = _solve3By3Diagonal();
 
         final kinds = result.steps.map((step) => step.kind);
         expect(kinds, contains(SolverStepKind.undo));
@@ -668,10 +662,88 @@ void main() {
         expect(deductions.first.characterId, antonId);
         expect(deductions.first.cells, {_bottomRight});
         expect(deductions.first.description, 'Anton: nur Feld (1,1) möglich');
-        expect(deductions[1].ruleName, 'Einzige Möglichkeit');
-        expect(deductions[1].characterId, ottoId);
-        expect(deductions[1].cells, {_topLeft});
-        expect(deductions[1].description, 'Otto: nur Feld (2,2) möglich');
+        expect(deductions, hasLength(1));
+      });
+    });
+
+    group('human log', () {
+      final puzzleNeedingHypothesis = buildTestPuzzle(
+        areaRows: ['bbaa', 'abab', 'abab', 'baaa'],
+        objects: {
+          for (final (column, row) in [
+            (2, 0),
+            (3, 1),
+            (1, 2),
+            (2, 2),
+            (0, 3),
+            (1, 3),
+            (3, 3),
+          ])
+            CellPosition(column: column, row: row): ObjectType.table,
+        },
+        characters: [
+          anton(inColumnClue(1)),
+          bianka(inRowClue(0)),
+          carla(),
+          otto,
+        ],
+      );
+
+      test('given a unique puzzle, then every person ends up placed', () {
+        final result = solvePuzzle(puzzleNeedingHypothesis);
+
+        expect(result.status, SolverStatus.unique);
+        expect(
+          result.steps.last.optionsByCharacterId.values,
+          everyElement(hasLength(1)),
+        );
+      });
+
+      test('given a unique puzzle, then every premise is an earlier step of '
+          'the log', () {
+        final steps = solvePuzzle(puzzleNeedingHypothesis).steps;
+
+        for (final (index, step) in steps.indexed) {
+          expect(steps.take(index), containsAll(step.premises));
+        }
+      });
+
+      test('given a unique puzzle, then no step is a dead end', () {
+        final steps = solvePuzzle(puzzleNeedingHypothesis).steps;
+
+        for (final (index, step) in steps.indexed.take(steps.length - 1)) {
+          expect(
+            steps.skip(index + 1).any((later) => later.premises.contains(step)),
+            isTrue,
+            reason: step.description,
+          );
+        }
+      });
+
+      test('given deductions are not enough, then a hypothesis states its '
+          'assumption and contradiction', () {
+        final result = solvePuzzle(puzzleNeedingHypothesis);
+
+        final hypothesis = result.steps.singleWhere(
+          (step) => step.kind == SolverStepKind.hypothesis,
+        );
+        expect(
+          hypothesis.description,
+          'Hypothese: Bianka auf Feld (1,1) führt zum Widerspruch: Otto hat '
+          'kein mögliches Feld mehr',
+        );
+        expect(hypothesis.cells, {_topLeft});
+        expect(hypothesis.premises, isNotEmpty);
+      });
+
+      test('given the clue deduces everything, then no hypothesis is '
+          'needed', () {
+        final result = _solveWithAntonOnDiagonal(inRowClue(1));
+
+        expect(
+          result.steps.map((step) => step.kind),
+          isNot(contains(SolverStepKind.hypothesis)),
+        );
       });
     });
 

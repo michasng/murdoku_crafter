@@ -1,0 +1,246 @@
+import 'package:collection/collection.dart';
+
+import '../../domain/index.dart';
+import '../../solver/solver_step.dart';
+import '../../solver/solver_step_kind.dart';
+import 'deduction_rule.dart';
+import 'format_cell_position.dart';
+import 'reasoning_state.dart';
+import 'solver_context.dart';
+
+const _maximumHypothesisDepth = 2;
+const _hypothesisRuleName = 'Hypothese';
+const _guessRuleName = 'Ausprobieren';
+
+typedef _Refutation = ({Set<SolverStep> premises, int stuckCharacterId});
+
+/// Builds the log of how a person would solve a puzzle with a known
+/// [solution]: deduces until stuck, then rules cells out by hypotheses of
+/// growing depth, and places a person by trial only as a last resort.
+final class HumanLogBuilder {
+  /// Creates a builder for [context]'s puzzle using [rules].
+  HumanLogBuilder({
+    required this.context,
+    required this.rules,
+    required this.solution,
+  });
+
+  /// The puzzle being solved and its facts.
+  final SolverContext context;
+
+  /// The rules applied while deducing, in order.
+  final List<DeductionRule> rules;
+
+  /// The puzzle's only solution.
+  final Solution solution;
+
+  final List<SolverStep> _steps = [];
+
+  /// The steps some placement relies on, in order, ending with every person
+  /// placed.
+  List<SolverStep> build() {
+    _steps.clear();
+    final state = ReasoningState(
+      options: {
+        for (final character in context.characters)
+          character.id: {...context.mapFacts.occupiableCells},
+      },
+      occupiableCells: context.mapFacts.occupiableCells,
+    )..propagatePlacements();
+    while (true) {
+      _deduceUntilStable(state, logged: true);
+      if (state.undecidedCharacterIds.isEmpty) break;
+      if (_ruleOutByHypothesis(state)) continue;
+      if (!_placeByTrial(state)) break;
+    }
+    return _keepRelevant(state);
+  }
+
+  List<SolverStep> _keepRelevant(ReasoningState state) {
+    final relevantSteps = <SolverStep>{};
+    final pending = [...state.originsOf(state.options.keys)];
+    while (pending.isNotEmpty) {
+      final step = pending.removeLast();
+      if (relevantSteps.add(step)) pending.addAll(step.premises);
+    }
+    return List.unmodifiable(_steps.where(relevantSteps.contains));
+  }
+
+  /// Applies the rules to [state] until none changes anything; returns
+  /// whether every character still has a cell left. Steps are only logged
+  /// when [logged]; otherwise the state just remembers which logged steps
+  /// its options rely on.
+  bool _deduceUntilStable(ReasoningState state, {required bool logged}) {
+    var hasChanged = true;
+    while (hasChanged) {
+      hasChanged = false;
+      for (final rule in rules) {
+        for (final deduction in rule.deduce(context, state.options)) {
+          final cells = state.options[deduction.characterId] ?? {};
+          final excludedCells = cells.intersection(deduction.excludedCells);
+          if (excludedCells.isEmpty) continue;
+          hasChanged = true;
+          final premises = state.originsOf({
+            deduction.characterId,
+            ...deduction.readCharacterIds,
+          });
+          cells.removeAll(excludedCells);
+          final narrowings = state.propagatePlacements();
+          if (logged) {
+            _logStep(
+              state,
+              kind: SolverStepKind.deduction,
+              ruleName: rule.name,
+              characterId: deduction.characterId,
+              cells: excludedCells,
+              description: deduction.description,
+              premises: premises,
+            );
+          } else {
+            state.originsByCharacterId[deduction.characterId] = premises;
+          }
+          state.inheritOrigins(narrowings);
+          if (state.stuckCharacterId != null) return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  bool _ruleOutByHypothesis(ReasoningState state) {
+    for (var depth = 1; depth <= _maximumHypothesisDepth; depth++) {
+      final characterIds = state.undecidedCharacterIds.sortedBy<num>(
+        (characterId) => state.options[characterId]?.length ?? 0,
+      );
+      for (final characterId in characterIds) {
+        for (final cell in [...?state.options[characterId]]) {
+          if (cell == solution.positionsByCharacterId[characterId]) continue;
+          final assumed = state.copy()..assume(characterId, cell);
+          final refutation = _refute(assumed, depth - 1);
+          if (refutation == null) continue;
+          _ruleOut(state, characterId, cell, refutation);
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /// Whether deducing from [assumed], and if need be assuming more up to
+  /// [remainingDepth] times, always ends in a contradiction.
+  _Refutation? _refute(ReasoningState assumed, int remainingDepth) {
+    if (!_deduceUntilStable(assumed, logged: false)) {
+      final stuckCharacterId = assumed.stuckCharacterId;
+      if (stuckCharacterId == null) return null;
+      return (
+        premises: assumed.originsOf([stuckCharacterId]),
+        stuckCharacterId: stuckCharacterId,
+      );
+    }
+    if (remainingDepth == 0) return null;
+    final undecidedCharacterIds = assumed.undecidedCharacterIds;
+    if (undecidedCharacterIds.isEmpty) return null;
+    final branchedCharacterId = undecidedCharacterIds
+        .sortedBy<num>(
+          (characterId) => assumed.options[characterId]?.length ?? 0,
+        )
+        .firstOrNull;
+    if (branchedCharacterId == null) return null;
+    final premises = {
+      ...assumed.originsOf([branchedCharacterId]),
+    };
+    int? stuckCharacterId;
+    for (final cell in [...?assumed.options[branchedCharacterId]]) {
+      final refutation = _refute(
+        assumed.copy()..assume(branchedCharacterId, cell),
+        remainingDepth - 1,
+      );
+      if (refutation == null) return null;
+      premises.addAll(refutation.premises);
+      stuckCharacterId = refutation.stuckCharacterId;
+    }
+    if (stuckCharacterId == null) return null;
+    return (premises: premises, stuckCharacterId: stuckCharacterId);
+  }
+
+  void _ruleOut(
+    ReasoningState state,
+    int characterId,
+    CellPosition cell,
+    _Refutation refutation,
+  ) {
+    final premises = {
+      ...state.originsOf([characterId]),
+      ...refutation.premises,
+    };
+    state.options[characterId]?.remove(cell);
+    final narrowings = state.propagatePlacements();
+    _logStep(
+      state,
+      kind: SolverStepKind.hypothesis,
+      ruleName: _hypothesisRuleName,
+      characterId: characterId,
+      cells: {cell},
+      description:
+          'Hypothese: ${context.nameOf(characterId)} auf Feld '
+          '${formatCellPosition(cell)} führt zum Widerspruch: '
+          '${context.nameOf(refutation.stuckCharacterId)} hat kein mögliches '
+          'Feld mehr',
+      premises: premises,
+    );
+    state.inheritOrigins(narrowings);
+  }
+
+  bool _placeByTrial(ReasoningState state) {
+    final characterId = state.undecidedCharacterIds
+        .sortedBy<num>((characterId) => state.options[characterId]?.length ?? 0)
+        .firstOrNull;
+    final cell = characterId == null
+        ? null
+        : solution.positionsByCharacterId[characterId];
+    final cells = characterId == null ? null : state.options[characterId];
+    if (characterId == null || cell == null || cells == null) return false;
+    final premises = state.originsOf([characterId]);
+    final excludedCells = cells.difference({cell});
+    cells.removeAll(excludedCells);
+    final narrowings = state.propagatePlacements();
+    _logStep(
+      state,
+      kind: SolverStepKind.guess,
+      ruleName: _guessRuleName,
+      characterId: characterId,
+      cells: excludedCells,
+      description:
+          '$_guessRuleName: ${context.nameOf(characterId)} auf Feld '
+          '${formatCellPosition(cell)}',
+      premises: premises,
+    );
+    state.inheritOrigins(narrowings);
+    return true;
+  }
+
+  void _logStep(
+    ReasoningState state, {
+    required SolverStepKind kind,
+    required String ruleName,
+    required int characterId,
+    required Set<CellPosition> cells,
+    required String description,
+    required Set<SolverStep> premises,
+  }) {
+    final step = SolverStep(
+      kind: kind,
+      ruleName: ruleName,
+      characterId: characterId,
+      cells: Set.unmodifiable(cells),
+      description: description,
+      optionsByCharacterId: Map.unmodifiable({
+        for (final MapEntry(:key, :value) in state.options.entries)
+          key: Set<CellPosition>.unmodifiable(value),
+      }),
+      premises: List.unmodifiable(premises),
+    );
+    _steps.add(step);
+    state.originsByCharacterId[characterId] = {step};
+  }
+}

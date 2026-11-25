@@ -27,7 +27,11 @@ final class SharedBlockingRule implements DeductionRule {
       if (blockedCells.isEmpty) continue;
       for (final otherId in options.keys) {
         if (otherId == characterId) continue;
-        collector.exclude(otherId, blockedCells);
+        collector.exclude(
+          otherId,
+          blockedCells,
+          readCharacterIds: [characterId],
+        );
       }
     }
     return collector.toDeductions();

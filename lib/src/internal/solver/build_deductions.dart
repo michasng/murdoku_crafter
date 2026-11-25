@@ -9,6 +9,7 @@ List<Deduction> buildDeductions(
   SolverContext context,
   CharacterOptions options,
   Map<int, Set<CellPosition>> excludedCellsByCharacterId,
+  Map<int, Set<int>> readCharacterIdsByCharacterId,
 ) => [
   for (final MapEntry(key: characterId, value: excludedCells)
       in excludedCellsByCharacterId.entries)
@@ -23,5 +24,6 @@ List<Deduction> buildDeductions(
             ruledOutCells,
             cells.difference(ruledOutCells),
           ),
+          readCharacterIds: readCharacterIdsByCharacterId[characterId] ?? {},
         ),
 ];

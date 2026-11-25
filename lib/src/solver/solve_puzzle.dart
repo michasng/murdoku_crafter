@@ -2,6 +2,7 @@ import '../domain/index.dart';
 import '../internal/solver/backtracking_search.dart';
 import '../internal/solver/condition_rule.dart';
 import '../internal/solver/deduction_rule.dart';
+import '../internal/solver/human_log_builder.dart';
 import '../internal/solver/last_candidate_line_rule.dart';
 import '../internal/solver/line_axis.dart';
 import '../internal/solver/line_group_rule.dart';
@@ -23,14 +24,20 @@ const List<DeductionRule> _deductionRules = [
   LineGroupRule(LineAxis.column),
 ];
 
+final List<DeductionRule> _humanRules = [
+  for (final rule in _deductionRules)
+    if (rule is! SinglePlacementRule) rule,
+];
+
 /// Finds out whether [puzzle] has no, exactly one or several solutions,
-/// returning up to two of them and every step taken.
+/// returning up to two of them and the steps taken: a person's way to the
+/// solution if it is unique, otherwise the search.
 SolverResult solvePuzzle(Puzzle puzzle) {
-  final search = BacktrackingSearch(
-    context: SolverContext(puzzle),
-    rules: _deductionRules,
-  )..run();
+  final context = SolverContext(puzzle);
+  final search = BacktrackingSearch(context: context, rules: _deductionRules)
+    ..run();
   final solutions = search.solutions;
+  final solution = solutions.singleOrNull;
   return SolverResult(
     status: switch (solutions.length) {
       0 => SolverStatus.none,
@@ -38,6 +45,12 @@ SolverResult solvePuzzle(Puzzle puzzle) {
       _ => SolverStatus.multiple,
     },
     solutions: solutions,
-    steps: search.steps,
+    steps: solution == null
+        ? search.steps
+        : HumanLogBuilder(
+            context: context,
+            rules: _humanRules,
+            solution: solution,
+          ).build(),
   );
 }

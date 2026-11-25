@@ -26,7 +26,11 @@ final class SinglePlacementRule implements DeductionRule {
       );
       for (final otherId in options.keys) {
         if (otherId == characterId) continue;
-        collector.exclude(otherId, blockedCells);
+        collector.exclude(
+          otherId,
+          blockedCells,
+          readCharacterIds: [characterId],
+        );
       }
     }
     return collector.toDeductions();
