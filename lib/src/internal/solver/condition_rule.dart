@@ -1,6 +1,7 @@
 import '../../domain/index.dart';
 import 'deduction.dart';
 import 'deduction_rule.dart';
+import 'describe_person_condition.dart';
 import 'exclusion_collector.dart';
 import 'read_tracking_options.dart';
 import 'solver_context.dart';
@@ -13,19 +14,28 @@ final class ConditionRule implements DeductionRule {
   const ConditionRule();
 
   @override
-  String get name => 'Hinweis';
-
-  @override
   int get difficultyWeight => _difficultyWeight;
 
   @override
-  List<Deduction> deduce(SolverContext context, CharacterOptions options) {
-    final collector = ExclusionCollector(context, options);
-    for (final character in context.characters) {
-      final trackedOptions = ReadTrackingOptions(options);
-      collector.exclude(character.id, [
+  List<Deduction> deduce(SolverContext context, CharacterOptions options) => [
+    for (final character in context.characters)
+      for (final condition in character.clue.conditions)
+        ..._deduceFromCondition(context, options, character, condition),
+  ];
+
+  List<Deduction> _deduceFromCondition(
+    SolverContext context,
+    CharacterOptions options,
+    Character character,
+    Condition condition,
+  ) {
+    final collector = ExclusionCollector(options);
+    final trackedOptions = ReadTrackingOptions(options);
+    collector.exclude(
+      character.id,
+      [
         for (final cell in options[character.id] ?? const <CellPosition>{})
-          if (character.clue.evaluate(
+          if (condition.evaluate(
                 owner: character,
                 cell: cell,
                 mapFacts: context.mapFacts,
@@ -33,8 +43,21 @@ final class ConditionRule implements DeductionRule {
               ) ==
               Truth.no)
             cell,
-      ], readCharacterIds: trackedOptions.readCharacterIds);
-    }
+      ],
+      title: describePersonCondition(
+        character.name,
+        condition,
+        context.characters,
+      ),
+      subtitle: [
+        const TextSegment.plain(
+          'Auf die anderen Felder trifft der Hinweis von ',
+        ),
+        TextSegment.bold(character.name),
+        const TextSegment.plain(' nicht zu.'),
+      ],
+      readCharacterIds: trackedOptions.readCharacterIds,
+    );
     return collector.toDeductions();
   }
 }

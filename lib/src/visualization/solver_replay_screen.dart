@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../internal/segments_text.dart';
 import '../map/index.dart';
 import '../solver/index.dart';
 import 'solver_replay_controller.dart';
@@ -21,8 +22,8 @@ class SolverReplayScreen extends StatelessWidget {
       final step = controller.result.steps[index];
       return ListTile(
         selected: index == controller.selectedIndex,
-        title: Text('${index + 1} · ${step.ruleName}'),
-        subtitle: Text(step.description),
+        title: SegmentsText(step.title),
+        subtitle: SegmentsText(step.subtitle),
         trailing: Text('+${step.difficultyWeight}'),
         onTap: () => controller.selectStep(index),
       );

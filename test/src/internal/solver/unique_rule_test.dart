@@ -4,6 +4,7 @@ import 'package:murdoku_maker/src/internal/solver/solver_context.dart';
 import 'package:murdoku_maker/src/internal/solver/unique_rule.dart';
 
 import '../../solver/build_test_puzzle.dart';
+import '../../solver/segments_as_text.dart';
 
 void main() {
   group('UniqueRule', () {
@@ -38,6 +39,18 @@ void main() {
       for (final deduction in deductions) {
         expect(deduction.excludedCells, {chairCell});
       }
+    });
+
+    test('given a unique condition, then the texts name its owner', () {
+      final context = contextOf(onObjectClue(ObjectType.chair, isUnique: true));
+
+      final deduction = rule.deduce(context, options).first;
+
+      expect(deduction.title.first, const TextSegment.bold('Anton'));
+      expect(
+        segmentsAsText(deduction.subtitle),
+        'Niemand außer Anton kann diese Bedingung erfüllen.',
+      );
     });
 
     test('given a condition that is not unique, then nothing is ruled '

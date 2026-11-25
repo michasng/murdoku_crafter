@@ -15,14 +15,18 @@ void main() {
 
     SolverStep step(
       SolverStepKind kind,
-      String description, {
+      String title, {
       Set<CellPosition>? options,
     }) => SolverStep(
       kind: kind,
-      ruleName: 'Annahme',
       characterId: firstCharacter.id,
       cells: {topLeft},
-      description: description,
+      title: [TextSegment.plain(title)],
+      subtitle: [
+        const TextSegment.plain('Weil '),
+        TextSegment.bold(firstCharacter.name),
+        const TextSegment.plain(' es so sagt.'),
+      ],
       optionsByCharacterId: {
         firstCharacter.id: options ?? {topLeft},
       },
@@ -32,7 +36,7 @@ void main() {
       status: SolverStatus.none,
       solutions: const [],
       steps: [
-        step(SolverStepKind.guess, 'Annahme: Anton auf Feld (1,1)'),
+        step(SolverStepKind.guess, 'Annahme für Anton'),
         step(
           SolverStepKind.contradiction,
           'Kein Feld mehr möglich',
@@ -63,9 +67,18 @@ void main() {
         'is shown on the map', (tester) async {
       await showReplay(tester);
 
-      expect(find.text('Annahme: Anton auf Feld (1,1)'), findsOneWidget);
-      expect(find.text('Kein Feld mehr möglich'), findsOneWidget);
-      expect(find.text('Annahme zurückgenommen'), findsOneWidget);
+      expect(
+        find.text('Annahme für Anton', findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Kein Feld mehr möglich', findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Annahme zurückgenommen', findRichText: true),
+        findsOneWidget,
+      );
       expect(mapView(tester).placements, {topLeft: firstCharacter});
       expect(find.text('Ergebnis: Keine Lösung'), findsOneWidget);
     });
@@ -74,10 +87,33 @@ void main() {
         'that step', (tester) async {
       await showReplay(tester);
 
-      await tester.tap(find.text('Kein Feld mehr möglich'));
+      await tester.tap(find.text('Kein Feld mehr möglich', findRichText: true));
       await tester.pump();
 
       expect(mapView(tester).placements, isEmpty);
+    });
+
+    testWidgets('when opened, then person names in step texts are bold', (
+      tester,
+    ) async {
+      await showReplay(tester);
+
+      final subtitle = tester.widget<RichText>(
+        find
+            .descendant(
+              of: find.byType(ListTile).first,
+              matching: find.byType(RichText),
+            )
+            .at(1),
+      );
+      final names = <String>[];
+      subtitle.text.visitChildren((span) {
+        if (span is TextSpan && span.style?.fontWeight == FontWeight.bold) {
+          names.add(span.text ?? '');
+        }
+        return true;
+      });
+      expect(names, [firstCharacter.name]);
     });
 
     testWidgets(
@@ -91,10 +127,10 @@ void main() {
             steps: [
               SolverStep(
                 kind: SolverStepKind.placement,
-                ruleName: 'Platzierung',
                 characterId: firstCharacter.id,
                 cells: const {},
-                description: 'Anton ist platziert',
+                title: const [TextSegment.plain('Anton ist platziert')],
+                subtitle: const [TextSegment.plain('Ein Feld bleibt.')],
                 optionsByCharacterId: {
                   firstCharacter.id: {topLeft},
                 },

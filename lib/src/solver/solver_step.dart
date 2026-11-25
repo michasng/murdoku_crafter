@@ -6,10 +6,10 @@ final class SolverStep {
   /// Creates a step.
   const SolverStep({
     required this.kind,
-    required this.ruleName,
+    required this.title,
+    required this.subtitle,
     required this.characterId,
     required this.cells,
-    required this.description,
     required this.optionsByCharacterId,
     this.premises = const [],
     this.difficultyWeight = 0,
@@ -18,17 +18,17 @@ final class SolverStep {
   /// What the step did.
   final SolverStepKind kind;
 
-  /// The German name of the rule applied, e.g. "Annahme".
-  final String ruleName;
+  /// What the step found out, e.g. "**Anton** war in einer Ecke".
+  final List<TextSegment> title;
+
+  /// A brief explanation of the deduction, without cell coordinates.
+  final List<TextSegment> subtitle;
 
   /// The ID of the affected character, if any.
   final int? characterId;
 
   /// The affected cells.
   final Set<CellPosition> cells;
-
-  /// The German description, e.g. "Anton: nur Feld (3,4) möglich".
-  final String description;
 
   /// The cells each character can still be on after this step, keyed by
   /// character ID.

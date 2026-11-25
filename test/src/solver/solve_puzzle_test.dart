@@ -3,6 +3,7 @@ import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/solver/index.dart';
 
 import 'build_test_puzzle.dart';
+import 'segments_as_text.dart';
 
 const _fullSizeLength = 12;
 const _topLeft = CellPosition(column: 0, row: 0);
@@ -1034,7 +1035,10 @@ void main() {
     });
 
     group('deduction', () {
-      void expectSolvedWithoutGuessBy(SolverResult result, String ruleName) {
+      void expectSolvedWithoutGuessBy(
+        SolverResult result,
+        String subtitleFragment,
+      ) {
         expect(result.status, SolverStatus.unique);
         expect(
           result.steps.map((step) => step.kind),
@@ -1043,8 +1047,8 @@ void main() {
         expect(
           result.steps
               .where((step) => step.kind == SolverStepKind.deduction)
-              .map((step) => step.ruleName),
-          contains(ruleName),
+              .map((step) => segmentsAsText(step.subtitle)),
+          contains(contains(subtitleFragment)),
         );
       }
 
@@ -1053,7 +1057,7 @@ void main() {
           directionClue(CardinalDirection.north, ottoId),
         );
 
-        expectSolvedWithoutGuessBy(result, 'Hinweis');
+        expectSolvedWithoutGuessBy(result, 'Hinweis von');
         expect(result.solutions, [
           _solution(anton: _topLeft, otto: _bottomRight),
         ]);
@@ -1075,7 +1079,7 @@ void main() {
           ),
         );
 
-        expectSolvedWithoutGuessBy(result, 'Einzige Person');
+        expectSolvedWithoutGuessBy(result, 'Niemand außer Anton');
       });
       test('given Anton is alone, then the clue rule solves it', () {
         final result = solvePuzzle(
@@ -1089,7 +1093,7 @@ void main() {
           ),
         );
 
-        expectSolvedWithoutGuessBy(result, 'Hinweis');
+        expectSolvedWithoutGuessBy(result, 'Hinweis von');
         expect(result.solutions, [
           Solution({
             antonId: const CellPosition(column: 2, row: 1),
@@ -1111,7 +1115,7 @@ void main() {
           ),
         );
 
-        expectSolvedWithoutGuessBy(result, 'Hinweis');
+        expectSolvedWithoutGuessBy(result, 'Hinweis von');
         expect(result.solutions, [
           Solution({
             antonId: const CellPosition(column: 1, row: 2),
@@ -1130,7 +1134,7 @@ void main() {
           ),
         );
 
-        expectSolvedWithoutGuessBy(result, 'Hinweis');
+        expectSolvedWithoutGuessBy(result, 'Hinweis von');
         expect(result.solutions, [
           _solution(
             anton: _topRight,
@@ -1197,7 +1201,11 @@ void main() {
           ),
         );
 
-        expectSolvedWithoutGuessBy(result, 'Gemeinsam gesperrt');
+        expectSolvedWithoutGuessBy(
+          result,
+          'Diese Felder könnten nicht besetzt werden, egal wo Anton platziert '
+          'wird.',
+        );
         expect(result.solutions, [
           Solution({antonId: _topLeft, biankaId: _bottomRight}),
         ]);
@@ -1232,7 +1240,7 @@ void main() {
             ),
           );
 
-          expectSolvedWithoutGuessBy(result, 'Einzige Figur für Zeile');
+          expectSolvedWithoutGuessBy(result, 'Nur Carla kann in Zeile 3 sein.');
           expect(result.solutions, [lineSolution]);
         });
 
@@ -1246,7 +1254,11 @@ void main() {
             ),
           );
 
-          expectSolvedWithoutGuessBy(result, 'Gruppe in Zeilen');
+          expectSolvedWithoutGuessBy(
+            result,
+            'Anton und Bianka sind 2 Personen in 2 Zeilen, also kann niemand '
+            'anderes in diesen Zeilen sein.',
+          );
           expect(result.solutions, [lineSolution]);
         });
       });
@@ -1270,7 +1282,8 @@ void main() {
           (step) => step.kind == SolverStepKind.guess,
         );
         expect(firstGuess.characterId, antonId);
-        expect(firstGuess.description, 'Annahme: Anton auf Feld (1,1)');
+        expect(firstGuess.cells, {_topLeft});
+        expect(segmentsAsText(firstGuess.title), 'Annahme für Anton');
       });
 
       test('given several solutions, then the search stops at the second', () {
@@ -1278,7 +1291,7 @@ void main() {
 
         expect(result.solutions, hasLength(2));
         expect(result.steps.last.kind, SolverStepKind.solution);
-        expect(result.steps.last.description, 'Lösung 2 gefunden');
+        expect(segmentsAsText(result.steps.last.title), 'Lösung 2 gefunden');
       });
 
       test('given the first solution is found, then its guess is taken '
@@ -1288,11 +1301,13 @@ void main() {
         final kinds = result.steps.map((step) => step.kind);
         expect(kinds, contains(SolverStepKind.undo));
         expect(
-          result.steps
-              .where((step) => step.kind == SolverStepKind.undo)
-              .first
-              .description,
-          startsWith('Annahme zurückgenommen: '),
+          segmentsAsText(
+            result.steps
+                .where((step) => step.kind == SolverStepKind.undo)
+                .first
+                .title,
+          ),
+          'Annahme zurückgenommen',
         );
       });
 
@@ -1306,9 +1321,11 @@ void main() {
           contains(SolverStepKind.contradiction),
         );
         expect(
-          result.steps
-              .firstWhere((step) => step.kind == SolverStepKind.contradiction)
-              .description,
+          segmentsAsText(
+            result.steps
+                .firstWhere((step) => step.kind == SolverStepKind.contradiction)
+                .subtitle,
+          ),
           contains('hat kein mögliches Feld mehr'),
         );
       });
@@ -1321,11 +1338,15 @@ void main() {
           (step) => step.characterId == antonId,
         );
         expect(deduction.kind, SolverStepKind.deduction);
-        expect(deduction.description, 'Anton: nur Feld (2,2) möglich');
+        expect(deduction.title, [
+          const TextSegment.bold('Anton'),
+          const TextSegment.plain(' war in '),
+          const TextSegment.bold('Zeile 2'),
+        ]);
         expect(deduction.optionsByCharacterId[antonId], {_bottomRight});
       });
-      test('given deductions, then each names its rule, character and the '
-          'cells it rules out', () {
+      test('given deductions, then each names its character and the cells it '
+          'rules out', () {
         final result = _solveWithAntonOnDiagonal(
           directionClue(CardinalDirection.north, ottoId),
         );
@@ -1333,10 +1354,12 @@ void main() {
         final deductions = result.steps
             .where((step) => step.kind == SolverStepKind.deduction)
             .toList();
-        expect(deductions.first.ruleName, 'Hinweis');
         expect(deductions.first.characterId, antonId);
         expect(deductions.first.cells, {_bottomRight});
-        expect(deductions.first.description, 'Anton: nur Feld (1,1) möglich');
+        expect(
+          segmentsAsText(deductions.first.title),
+          startsWith('Anton war '),
+        );
         expect(deductions, hasLength(1));
       });
     });
@@ -1363,6 +1386,18 @@ void main() {
           otto,
         ],
       );
+
+      test('given a unique puzzle, then no step text lists cell '
+          'coordinates', () {
+        final steps = solvePuzzle(puzzleNeedingHypothesis).steps;
+
+        for (final step in steps) {
+          expect(
+            segmentsAsText([...step.title, ...step.subtitle]),
+            isNot(matches(RegExp(r'\(\d+,\d+\)'))),
+          );
+        }
+      });
 
       test('given a unique puzzle, then every person ends up placed', () {
         final result = solvePuzzle(puzzleNeedingHypothesis);
@@ -1391,7 +1426,7 @@ void main() {
           expect(
             steps.skip(index + 1).any((later) => later.premises.contains(step)),
             isTrue,
-            reason: step.description,
+            reason: segmentsAsText(step.title),
           );
         }
       });
@@ -1403,11 +1438,13 @@ void main() {
         final hypothesis = result.steps.singleWhere(
           (step) => step.kind == SolverStepKind.hypothesis,
         );
+        expect(segmentsAsText(hypothesis.title), 'Bianka war nicht hier');
         expect(
-          hypothesis.description,
-          'Hypothese: Bianka auf Feld (1,1) führt zum Widerspruch: Otto hat '
-          'kein mögliches Feld mehr',
+          segmentsAsText(hypothesis.subtitle),
+          'Wenn Bianka hier stehen würde, hätte Otto kein mögliches Feld '
+          'mehr.',
         );
+        expect(hypothesis.title.first, const TextSegment.bold('Bianka'));
         expect(hypothesis.cells, {_topLeft});
         expect(hypothesis.premises, isNotEmpty);
       });

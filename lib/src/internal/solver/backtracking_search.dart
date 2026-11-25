@@ -4,7 +4,6 @@ import '../../domain/index.dart';
 import '../../solver/solver_step.dart';
 import '../../solver/solver_step_kind.dart';
 import 'deduction_rule.dart';
-import 'format_cell_position.dart';
 import 'solver_context.dart';
 
 const _maximumSolutionCount = 2;
@@ -66,24 +65,30 @@ final class BacktrackingSearch {
       _record(
         guessedOptions,
         kind: SolverStepKind.guess,
-        ruleName: 'Annahme',
         characterId: guessedCharacterId,
         cells: {cell},
-        description:
-            'Annahme: ${context.nameOf(guessedCharacterId)} auf Feld '
-            '${formatCellPosition(cell)}',
+        title: [
+          const TextSegment.plain('Annahme für '),
+          TextSegment.bold(context.nameOf(guessedCharacterId)),
+        ],
+        subtitle: [
+          TextSegment.bold(context.nameOf(guessedCharacterId)),
+          const TextSegment.plain(' wird probeweise auf ein Feld gesetzt.'),
+        ],
       );
       _search(guessedOptions);
       if (_isDone) return;
       _record(
         options,
         kind: SolverStepKind.undo,
-        ruleName: 'Annahme',
         characterId: guessedCharacterId,
         cells: {cell},
-        description:
-            'Annahme zurückgenommen: ${context.nameOf(guessedCharacterId)} '
-            'auf Feld ${formatCellPosition(cell)}',
+        title: const [TextSegment.plain('Annahme zurückgenommen')],
+        subtitle: [
+          const TextSegment.plain('Die Annahme für '),
+          TextSegment.bold(context.nameOf(guessedCharacterId)),
+          const TextSegment.plain(' ist ausgeschöpft.'),
+        ],
       );
     }
   }
@@ -127,10 +132,10 @@ final class BacktrackingSearch {
           _record(
             options,
             kind: SolverStepKind.deduction,
-            ruleName: rule.name,
             characterId: deduction.characterId,
             cells: excludedCells,
-            description: deduction.description,
+            title: deduction.title,
+            subtitle: deduction.subtitle,
           );
           if (!_haveCellsLeft(options)) return false;
         }
@@ -147,12 +152,13 @@ final class BacktrackingSearch {
     _record(
       options,
       kind: SolverStepKind.contradiction,
-      ruleName: 'Widerspruch',
       characterId: stuckCharacterId,
       cells: const {},
-      description:
-          'Widerspruch: ${context.nameOf(stuckCharacterId)} hat kein '
-          'mögliches Feld mehr',
+      title: const [TextSegment.plain('Widerspruch')],
+      subtitle: [
+        TextSegment.bold(context.nameOf(stuckCharacterId)),
+        const TextSegment.plain(' hat kein mögliches Feld mehr.'),
+      ],
     );
     return false;
   }
@@ -167,28 +173,28 @@ final class BacktrackingSearch {
     _record(
       options,
       kind: SolverStepKind.solution,
-      ruleName: 'Lösung',
       characterId: null,
       cells: {for (final cells in options.values) ...cells},
-      description: 'Lösung ${_solutions.length} gefunden',
+      title: [TextSegment.plain('Lösung ${_solutions.length} gefunden')],
+      subtitle: const [TextSegment.plain('Jede Person hat genau ein Feld.')],
     );
   }
 
   void _record(
     CharacterOptions options, {
     required SolverStepKind kind,
-    required String ruleName,
     required int? characterId,
     required Set<CellPosition> cells,
-    required String description,
+    required List<TextSegment> title,
+    required List<TextSegment> subtitle,
   }) {
     _steps.add(
       SolverStep(
         kind: kind,
-        ruleName: ruleName,
         characterId: characterId,
         cells: Set.unmodifiable(cells),
-        description: description,
+        title: title,
+        subtitle: subtitle,
         optionsByCharacterId: Map.unmodifiable({
           for (final MapEntry(key: characterId, value: cells)
               in options.entries)

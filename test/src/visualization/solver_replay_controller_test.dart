@@ -23,10 +23,10 @@ void main() {
       Map<int, Set<CellPosition>> optionsByCharacterId,
     ) => SolverStep(
       kind: SolverStepKind.deduction,
-      ruleName: 'Regel',
       characterId: null,
       cells: const {},
-      description: description,
+      title: [TextSegment.plain(description)],
+      subtitle: const [],
       optionsByCharacterId: optionsByCharacterId,
     );
 
