@@ -309,6 +309,23 @@ void main() {
         expect(find.byTooltip('Person entfernen'), findsOneWidget);
       });
 
+      testWidgets('given a removable suspect, then its remove button is red', (
+        tester,
+      ) async {
+        await showEditor(tester);
+
+        final button = tester.widget<IconButton>(
+          find.widgetWithIcon(IconButton, Icons.person_remove_outlined),
+        );
+
+        expect(
+          button.color,
+          Theme.of(tester.element(find.byType(Scaffold).first))
+              .colorScheme
+              .error,
+        );
+      });
+
       testWidgets('when the last suspect is removed, then a person can be '
           'added again', (tester) async {
         await showEditor(tester);
