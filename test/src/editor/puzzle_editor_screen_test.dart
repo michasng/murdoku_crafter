@@ -456,8 +456,8 @@ void main() {
           'replayed', (tester) async {
         final [character, ..._] = controller.puzzle.characters;
         solver.result = SolverResult(
-          status: SolverStatus.none,
-          solutions: const [],
+          status: SolverStatus.unique,
+          solutions: [solutionPlacingFirstCharacterAt(0)],
           steps: [
             SolverStep(
               kind: SolverStepKind.contradiction,
@@ -482,6 +482,50 @@ void main() {
           find.text('${character.name}: kein Feld mehr möglich'),
           findsOneWidget,
         );
+      });
+
+      testWidgets('when saving from the result dialog, then the verified '
+          'puzzle is saved and the dialog closes', (tester) async {
+        solver.result = SolverResult(
+          status: SolverStatus.unique,
+          solutions: [solutionPlacingFirstCharacterAt(0)],
+          steps: const [],
+        );
+        await showEditor(tester);
+        await verify(tester);
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('Speichern'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final saved = await repository.getPuzzle(controller.puzzle.id);
+        expect(saved?.status, PuzzleStatus.valid);
+        expect(find.byType(AlertDialog), findsNothing);
+      });
+
+      testWidgets('when closing the result dialog, then it closes', (
+        tester,
+      ) async {
+        await showEditor(tester);
+        await verify(tester);
+
+        await tester.tap(find.text('Schließen'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsNothing);
+      });
+
+      testWidgets('given no unique solution, then no solution path is '
+          'offered', (tester) async {
+        await showEditor(tester);
+
+        await verify(tester);
+
+        expect(find.text('Lösungsweg'), findsNothing);
       });
 
       testWidgets('given no solution, then it is reported', (tester) async {

@@ -15,6 +15,7 @@ import 'object_picture.dart';
 const _numberFontSizeCellFraction = 0.4;
 const _labelFontSizeCellFraction = 0.25;
 const _numberBandCount = 1;
+const _surroundingBandCount = 2;
 const _exclusionMarkSizeCellFraction = 0.6;
 const _candidateMarkFontSizeCellFraction = 0.2;
 const _candidateMarkPaddingCellFraction = 0.05;
@@ -89,16 +90,16 @@ class MapView extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final cellSize = min(
-        constraints.maxWidth / (puzzle.columnCount + _numberBandCount),
-        constraints.maxHeight / (puzzle.rowCount + _numberBandCount),
+        constraints.maxWidth / (puzzle.columnCount + _surroundingBandCount),
+        constraints.maxHeight / (puzzle.rowCount + _surroundingBandCount),
       );
       final colorScheme = Theme.of(context).colorScheme;
       final areas = computeAreas(puzzle);
       return Align(
         alignment: alignment,
         child: SizedBox(
-          width: cellSize * (puzzle.columnCount + _numberBandCount),
-          height: cellSize * (puzzle.rowCount + _numberBandCount),
+          width: cellSize * (puzzle.columnCount + _surroundingBandCount),
+          height: cellSize * (puzzle.rowCount + _surroundingBandCount),
           child: Stack(
             children: [
               Positioned(
