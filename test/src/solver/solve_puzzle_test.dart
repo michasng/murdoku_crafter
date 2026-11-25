@@ -32,7 +32,7 @@ final _fullSizeCast = [
   for (var id = 0; id < _fullSizeLength - 1; id++)
     Character(
       id: id,
-      name: 'Figur $id',
+      name: 'Person $id',
       avatar: Avatar.standard,
       isVictim: false,
     ),

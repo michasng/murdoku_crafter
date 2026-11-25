@@ -477,7 +477,7 @@ class _ConditionFormState extends State<ConditionForm> {
               ),
             if (kind == .aloneWith)
               ClueChipSelection(
-                label: 'Figur',
+                label: 'Person',
                 selected: _selectedPersons,
                 options: _personOptions,
                 labelOf: _labelOfPerson,
@@ -486,7 +486,7 @@ class _ConditionFormState extends State<ConditionForm> {
               ),
             if (kind == .direction)
               ClueDropdown(
-                label: 'Figur',
+                label: 'Person',
                 value: _selectedPerson,
                 options: _personOptions,
                 labelOf: _labelOfPerson,
@@ -517,7 +517,7 @@ class _ConditionFormState extends State<ConditionForm> {
               ),
             if (kind?.canBeUnique ?? false)
               SwitchListTile(
-                title: const Text('Alleinstellungsmerkmal'),
+                title: const Text('Einzigartig'),
                 subtitle: const Text('Einzige Person'),
                 value: _effectiveIsUnique,
                 onChanged: _canChangeUnique
@@ -526,8 +526,7 @@ class _ConditionFormState extends State<ConditionForm> {
               ),
             if (kind?.canBeNegated ?? false)
               SwitchListTile(
-                title: const Text('Verneinung'),
-                subtitle: const Text('Nicht'),
+                title: const Text('Nicht'),
                 value: _effectiveIsNegated,
                 onChanged: _canChangeNegated
                     ? (isNegated) => setState(() => _isNegated = isNegated)

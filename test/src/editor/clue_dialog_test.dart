@@ -24,8 +24,8 @@ const _otto = Character(
 const _aloneWithBianka = Clue([
   AloneWithCondition(persons: [NamedPerson(1)], isNegated: false),
 ]);
-const _onlyPersonLabel = 'Alleinstellungsmerkmal';
-const _negatedLabel = 'Verneinung';
+const _onlyPersonLabel = 'Einzigartig';
+const _negatedLabel = 'Nicht';
 
 void main() {
   group('ClueDialog', () {
@@ -149,7 +149,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilterChip, 'Norden'));
       await tester.pumpAndSettle();
 
-      await openOptions(tester, 'Figur');
+      await openOptions(tester, 'Person');
 
       expect(find.text('Bianka'), findsWidgets);
       expect(find.text('Otto'), findsWidgets);
@@ -180,7 +180,7 @@ void main() {
       await choose(tester, 'Hinweis', 'Richtung');
       await tester.tap(find.widgetWithText(FilterChip, 'Norden'));
       await tester.pumpAndSettle();
-      await choose(tester, 'Figur', 'Verdächtiger');
+      await choose(tester, 'Person', 'Verdächtiger');
       await confirmCondition(tester);
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
