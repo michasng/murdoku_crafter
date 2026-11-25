@@ -86,6 +86,14 @@ class _ConditionDialogState extends State<ConditionDialog> {
         _kind = .inColumn;
         _lineIndex = column;
         _isNegated = isNegated;
+      case AtWallCondition(:final isUnique, :final isNegated):
+        _kind = .atWall;
+        _isUnique = isUnique;
+        _isNegated = isNegated;
+      case InCornerCondition(:final isUnique, :final isNegated):
+        _kind = .inCorner;
+        _isUnique = isUnique;
+        _isNegated = isNegated;
       case AloneWithCountCondition(:final isUnique, :final isNegated):
         _kind = .alone;
         _isUnique = isUnique;
@@ -180,6 +188,14 @@ class _ConditionDialogState extends State<ConditionDialog> {
       ),
       .inColumn when lineIndex != null => InColumnCondition(
         column: lineIndex,
+        isNegated: _effectiveIsNegated,
+      ),
+      .atWall => AtWallCondition(
+        isUnique: _effectiveIsUnique,
+        isNegated: _effectiveIsNegated,
+      ),
+      .inCorner => InCornerCondition(
+        isUnique: _effectiveIsUnique,
         isNegated: _effectiveIsNegated,
       ),
       .alone => AloneWithCountCondition(

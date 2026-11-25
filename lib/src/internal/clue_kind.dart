@@ -17,6 +17,12 @@ enum ClueKind {
   /// In a column.
   inColumn(germanLabel: 'Spalte', canBeUnique: false, canBeNegated: true),
 
+  /// At a wall.
+  atWall(germanLabel: 'An einer Wand', canBeUnique: true, canBeNegated: true),
+
+  /// In a corner.
+  inCorner(germanLabel: 'In einer Ecke', canBeUnique: true, canBeNegated: true),
+
   /// Alone in the area.
   alone(
     germanLabel: 'Allein',
@@ -54,6 +60,8 @@ enum ClueKind {
     DirectionCondition() => direction,
     InRowCondition() => inRow,
     InColumnCondition() => inColumn,
+    AtWallCondition() => atWall,
+    InCornerCondition() => inCorner,
     AloneWithCountCondition() => alone,
     AloneWithCondition() => aloneWith,
     _ => null,

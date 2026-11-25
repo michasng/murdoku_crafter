@@ -190,6 +190,112 @@ void main() {
       });
     });
 
+    group('given Anton is at a wall on the 3x3 map', () {
+      final wallCells = {_topLeft, _bottomRight3By3};
+
+      test('then he is not in the middle', () {
+        final result = _solve3By3Diagonal(
+          antonClue: const Clue([
+            AtWallCondition(isUnique: false, isNegated: false),
+          ]),
+        );
+
+        expect(result.solutions, isNotEmpty);
+        expect(
+          result.solutions.map(
+            (solution) => solution.positionsByCharacterId[antonId],
+          ),
+          everyElement(isIn(wallCells)),
+        );
+      });
+
+      test('negated, then he is in the middle', () {
+        final result = _solve3By3Diagonal(
+          antonClue: const Clue([
+            AtWallCondition(isUnique: false, isNegated: true),
+          ]),
+        );
+
+        expect(result.solutions, isNotEmpty);
+        expect(
+          result.solutions.map(
+            (solution) => solution.positionsByCharacterId[antonId],
+          ),
+          everyElement(_middle),
+        );
+      });
+
+      test('as the only person, then nobody else is at a wall', () {
+        final result = _solve3By3Diagonal(
+          antonClue: const Clue([
+            AtWallCondition(isUnique: true, isNegated: false),
+          ]),
+        );
+
+        expect(result.status, SolverStatus.none);
+      });
+
+      test('negated as the only person, then everybody else is at a wall', () {
+        final result = _solve3By3Diagonal(
+          antonClue: const Clue([
+            AtWallCondition(isUnique: true, isNegated: true),
+          ]),
+        );
+
+        expect(result.solutions, isNotEmpty);
+        expect(
+          result.solutions.map(
+            (solution) => solution.positionsByCharacterId[antonId],
+          ),
+          everyElement(_middle),
+        );
+      });
+    });
+
+    group('given Anton is in a corner on the 3x3 map', () {
+      test('then he is not in the middle', () {
+        final result = _solve3By3Diagonal(
+          antonClue: const Clue([
+            InCornerCondition(isUnique: false, isNegated: false),
+          ]),
+        );
+
+        expect(result.solutions, isNotEmpty);
+        expect(
+          result.solutions.map(
+            (solution) => solution.positionsByCharacterId[antonId],
+          ),
+          everyElement(isNot(_middle)),
+        );
+      });
+
+      test('negated, then he is in the middle', () {
+        final result = _solve3By3Diagonal(
+          antonClue: const Clue([
+            InCornerCondition(isUnique: false, isNegated: true),
+          ]),
+        );
+
+        expect(result.solutions, isNotEmpty);
+        expect(
+          result.solutions.map(
+            (solution) => solution.positionsByCharacterId[antonId],
+          ),
+          everyElement(_middle),
+        );
+      });
+
+      test('as the only person, then nobody else is in a corner', () {
+        final result = _solve3By3Diagonal(
+          antonClue: const Clue([
+            InCornerCondition(isUnique: true, isNegated: false),
+          ]),
+        );
+
+        expect(result.status, SolverStatus.none);
+      });
+    });
+
     test('given Anton is in row 2, then he is placed in it', () {
       final result = _solveWithAntonOnDiagonal(inRowClue(1));
 

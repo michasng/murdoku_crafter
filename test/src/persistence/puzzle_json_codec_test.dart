@@ -103,6 +103,16 @@ void main() {
             ),
           ]),
         ),
+        Character(
+          id: 8,
+          name: 'Hanna',
+          avatar: Avatar.standard,
+          isVictim: false,
+          clue: Clue([
+            AtWallCondition(isUnique: true, isNegated: false),
+            InCornerCondition(isUnique: false, isNegated: true),
+          ]),
+        ),
         Character(id: 7, name: 'Otto', avatar: Avatar.standard, isVictim: true),
       ],
       status: PuzzleStatus.valid,

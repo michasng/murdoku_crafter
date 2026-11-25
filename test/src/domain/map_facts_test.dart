@@ -54,6 +54,32 @@ void main() {
       });
     });
 
+    group('given a corner check', () {
+      test('walls on two perpendicular sides make a corner', () {
+        final facts = MapFacts(_puzzleFromRows(['BB', 'BB']));
+
+        expect(facts.isCorner(_at(0, 0)), isTrue);
+      });
+
+      test('walls on three sides make a corner', () {
+        final facts = MapFacts(_puzzleFromRows(['BB']));
+
+        expect(facts.isCorner(_at(0, 0)), isTrue);
+      });
+
+      test('walls on two opposite sides do not make a corner', () {
+        final facts = MapFacts(_puzzleFromRows(['B', 'B', 'B']));
+
+        expect(facts.isCorner(_at(0, 1)), isFalse);
+      });
+
+      test('a wall on a single side does not make a corner', () {
+        final facts = MapFacts(_puzzleFromRows(['BBB', 'BBB']));
+
+        expect(facts.isCorner(_at(1, 0)), isFalse);
+      });
+    });
+
     group('given two rooms side by side', () {
       final facts = MapFacts(_puzzleFromRows(['BK']));
 

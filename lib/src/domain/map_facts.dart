@@ -56,6 +56,19 @@ final class MapFacts {
         direction,
   };
 
+  /// Whether the cell at [position] has walls on at least two perpendicular
+  /// sides.
+  bool isCorner(CellPosition position) {
+    final sides = wallSidesAt(position);
+    final hasVerticalWall =
+        sides.contains(CardinalDirection.north) ||
+        sides.contains(CardinalDirection.south);
+    final hasHorizontalWall =
+        sides.contains(CardinalDirection.west) ||
+        sides.contains(CardinalDirection.east);
+    return hasVerticalWall && hasHorizontalWall;
+  }
+
   CellPosition _neighborOf(
     CellPosition position,
     CardinalDirection direction,

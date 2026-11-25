@@ -167,6 +167,19 @@ void main() {
       );
     });
 
+    test('given wall and corner conditions, then they read as in the spec', () {
+      expect(
+        format(_clue(const AtWallCondition(isUnique: true, isNegated: true))),
+        'War die einzige Person nicht an einer Wand.',
+      );
+      expect(
+        format(
+          _clue(const InCornerCondition(isUnique: false, isNegated: false)),
+        ),
+        'War in einer Ecke.',
+      );
+    });
+
     test('given row and column conditions, then they count from one', () {
       expect(
         format(_clue(const InRowCondition(row: 2, isNegated: false))),
