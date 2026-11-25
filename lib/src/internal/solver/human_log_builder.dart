@@ -6,6 +6,7 @@ import '../../solver/solver_step_kind.dart';
 import 'deduction_rule.dart';
 import 'format_cell_position.dart';
 import 'reasoning_state.dart';
+import 'refutation.dart';
 import 'solver_context.dart';
 
 const _maximumHypothesisDepth = 2;
@@ -13,8 +14,6 @@ const _hypothesisRuleName = 'Hypothese';
 const _guessRuleName = 'Ausprobieren';
 const _hypothesisWeightPerDepth = 10;
 const _guessWeight = 50;
-
-typedef _Refutation = ({Set<SolverStep> premises, int stuckCharacterId});
 
 /// Builds the log of how a person would solve a puzzle with a known
 /// [solution]: deduces until stuck, then rules cells out by hypotheses of
@@ -131,7 +130,7 @@ final class HumanLogBuilder {
 
   /// Whether deducing from [assumed], and if need be assuming more up to
   /// [remainingDepth] times, always ends in a contradiction.
-  _Refutation? _refute(ReasoningState assumed, int remainingDepth) {
+  Refutation? _refute(ReasoningState assumed, int remainingDepth) {
     if (!_deduceUntilStable(assumed, logged: false)) {
       final stuckCharacterId = assumed.stuckCharacterId;
       if (stuckCharacterId == null) return null;
@@ -170,7 +169,7 @@ final class HumanLogBuilder {
     ReasoningState state,
     int characterId,
     CellPosition cell,
-    _Refutation refutation,
+    Refutation refutation,
     int depth,
   ) {
     final premises = {

@@ -1,9 +1,7 @@
 import '../../domain/index.dart';
 import '../../solver/solver_step.dart';
 import 'find_cells_blocked_by_every_option.dart';
-
-/// A character that became placed through another one's placement.
-typedef ImpliedNarrowing = ({int narrowedCharacterId, int placedCharacterId});
+import 'implied_narrowing.dart';
 
 /// The cells each character can still be on while reasoning, and the logged
 /// steps those options rely on.

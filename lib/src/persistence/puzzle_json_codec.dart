@@ -123,7 +123,9 @@ final class PuzzleJsonCodec {
     'name': character.name,
     'avatar': character.avatar.name,
     'isVictim': character.isVictim,
-    'clue': _encodeClue(character.clue),
+    'clue': character.isVictim
+        ? const <Object?>[]
+        : _encodeClue(character.clue),
   };
 
   Character _decodeCharacter(Object? json) {
@@ -141,7 +143,7 @@ final class PuzzleJsonCodec {
         name: name,
         avatar: decodeEnum(Avatar.values, avatar),
         isVictim: isVictim,
-        clue: _decodeClue(clue),
+        clue: isVictim ? Clue.victim : _decodeClue(clue),
       );
     }
     throw const FormatException('Not a character');
@@ -153,7 +155,12 @@ final class PuzzleJsonCodec {
 
   Clue _decodeClue(Object? json) {
     if (json is! List<Object?>) throw const FormatException('Not a clue');
-    return Clue(json.map(_decodeCondition).toList());
+    final conditions = json.map(_decodeCondition).toList();
+    final types = conditions.map((condition) => condition.type);
+    if (types.toSet().length != conditions.length) {
+      throw const FormatException('A clue repeats a kind of condition');
+    }
+    return Clue(conditions);
   }
 
   Condition _decodeCondition(Object? json) {

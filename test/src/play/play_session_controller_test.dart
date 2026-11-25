@@ -299,11 +299,17 @@ void main() {
             controller.submissionResult,
             SubmissionResult(
               verdicts: [
-                CharacterVerdict(character: anton(), isCorrect: true),
-                CharacterVerdict(character: bianka(), isCorrect: true),
+                CharacterVerdict(
+                  character: anton(inRowClue(1)),
+                  isCorrect: true,
+                ),
+                CharacterVerdict(
+                  character: bianka(inRowClue(2)),
+                  isCorrect: true,
+                ),
                 const CharacterVerdict(character: otto, isCorrect: true),
               ],
-              murderer: anton(),
+              murderer: anton(inRowClue(1)),
             ),
           );
           expect(controller.submissionResult?.isCorrect, isTrue);
@@ -324,8 +330,14 @@ void main() {
             controller.submissionResult,
             SubmissionResult(
               verdicts: [
-                CharacterVerdict(character: anton(), isCorrect: false),
-                CharacterVerdict(character: bianka(), isCorrect: false),
+                CharacterVerdict(
+                  character: anton(inRowClue(1)),
+                  isCorrect: false,
+                ),
+                CharacterVerdict(
+                  character: bianka(inRowClue(2)),
+                  isCorrect: false,
+                ),
                 const CharacterVerdict(character: otto, isCorrect: true),
               ],
               murderer: null,
@@ -351,8 +363,8 @@ void main() {
 
           expect(controller.submissionResult, isNull);
           expect(controller.placements, {
-            biankaSolvedCell: anton(),
-            antonSolvedCell: bianka(),
+            biankaSolvedCell: anton(inRowClue(1)),
+            antonSolvedCell: bianka(inRowClue(2)),
             ottoSolvedCell: otto,
           });
           expect(notificationCount, 1);

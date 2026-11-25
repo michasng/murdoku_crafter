@@ -1521,7 +1521,7 @@ void main() {
         expect(solutions, isNotEmpty);
         expect(
           solutions.map(
-            (solution) => solution.positionsByCharacterId[biankaId]!.column,
+            (solution) => solution.positionsByCharacterId[biankaId]?.column,
           ),
           everyElement(lessThan(2)),
         );

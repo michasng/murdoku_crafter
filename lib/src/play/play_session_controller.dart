@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/index.dart';
+import '../solver/find_correct_character_ids.dart';
 import 'character_verdict.dart';
 import 'submission_result.dart';
 import 'tool/index.dart';
@@ -107,24 +108,27 @@ final class PlaySessionController extends ChangeNotifier {
     }
   }
 
-  /// Compares every placement with the stored solution; ignored unless
-  /// [canSubmit].
+  /// Checks every placement against the conditions the solver uses; ignored
+  /// unless [canSubmit].
   void submit() {
-    final solution = puzzle.solution;
-    if (solution == null || !canSubmit) return;
+    if (!canSubmit) return;
+    final correctCharacterIds = findCorrectCharacterIds(
+      puzzle,
+      _positionsByCharacterId,
+    );
     final verdicts = [
       for (final character in puzzle.characters)
         CharacterVerdict(
           character: character,
-          isCorrect:
-              _positionsByCharacterId[character.id] ==
-              solution.positionsByCharacterId[character.id],
+          isCorrect: correctCharacterIds.contains(character.id),
         ),
     ];
     final isCorrect = verdicts.every((verdict) => verdict.isCorrect);
     _submissionResult = SubmissionResult(
       verdicts: verdicts,
-      murderer: isCorrect ? findMurderer(puzzle, solution) : null,
+      murderer: isCorrect
+          ? findMurderer(puzzle, Solution(_positionsByCharacterId))
+          : null,
     );
     notifyListeners();
   }

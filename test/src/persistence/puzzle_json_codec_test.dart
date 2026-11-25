@@ -66,11 +66,6 @@ void main() {
               person: NamedPerson(0),
               isUnique: false,
             ),
-            DirectionCondition(
-              directions: {CardinalDirection.east},
-              person: AnySuspect(),
-              isUnique: true,
-            ),
           ]),
         ),
         Character(
@@ -92,7 +87,14 @@ void main() {
           name: 'Emil',
           avatar: Avatar.standard,
           isVictim: false,
-          clue: Clue([InColumnCondition(column: 0, isNegated: false)]),
+          clue: Clue([
+            InColumnCondition(column: 0, isNegated: false),
+            DirectionCondition(
+              directions: {CardinalDirection.east},
+              person: AnySuspect(),
+              isUnique: true,
+            ),
+          ]),
         ),
         Character(
           id: 5,
@@ -201,6 +203,40 @@ void main() {
           .replaceFirst('"type":"inRow"', '"type":"x"');
 
       expect(() => codec.decode(json), throwsFormatException);
+    });
+
+    test('given a clue repeating a kind of condition, when decoded, then it '
+        'fails', () {
+      const repeated =
+          '"clue":[{"type":"inRow","row":0,"isNegated":false},'
+          '{"type":"inRow","row":1,"isNegated":false}]';
+      final json = codec
+          .encode(puzzle)
+          .replaceFirst(RegExp(r'"clue":\[[^\]]*\]'), repeated);
+
+      expect(() => codec.decode(json), throwsFormatException);
+    });
+
+    test('when a puzzle is encoded, then the victim stores no condition', () {
+      final json = jsonDecode(codec.encode(puzzle));
+
+      expect(json, containsPair('characters', anything));
+      final characters =
+          (json as Map<String, Object?>)['characters'] as List<Object?>;
+      expect(characters.last, containsPair('clue', isEmpty));
+    });
+
+    test('given a victim with a stored condition, when decoded, then the '
+        'victim keeps the fixed clue', () {
+      final json = codec
+          .encode(puzzle)
+          .replaceFirstMapped(
+            RegExp(r'("name":"Otto"[^}]*"clue":)\[\]'),
+            (match) =>
+                '${match[1]}[{"type":"inRow","row":0,"isNegated":false}]',
+          );
+
+      expect(codec.decode(json).characters.last.clue, Clue.victim);
     });
 
     test('given malformed puzzle JSON, when decoded, then it fails', () {

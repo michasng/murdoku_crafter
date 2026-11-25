@@ -1,0 +1,50 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:murdoku_maker/src/domain/index.dart';
+import 'package:murdoku_maker/src/internal/solver/solver_context.dart';
+import 'package:murdoku_maker/src/internal/solver/unique_rule.dart';
+
+import '../../solver/build_test_puzzle.dart';
+
+void main() {
+  group('UniqueRule', () {
+    const rule = UniqueRule();
+    const chairCell = CellPosition(column: 1, row: 1);
+    const plainCell = CellPosition(column: 0, row: 0);
+
+    SolverContext contextOf(Clue antonClue) => SolverContext(
+      buildTestPuzzle(
+        areaRows: ['aa', 'aa'],
+        objects: {chairCell: ObjectType.chair},
+        characters: [anton(antonClue), bianka(), otto],
+      ),
+    );
+
+    final options = {
+      antonId: {chairCell, plainCell},
+      biankaId: {chairCell, plainCell},
+      ottoId: {chairCell, plainCell},
+    };
+
+    test('given a unique condition, then every other person is ruled out '
+        'where it holds', () {
+      final context = contextOf(onObjectClue(ObjectType.chair, isUnique: true));
+
+      final deductions = rule.deduce(context, options);
+
+      expect(
+        {for (final deduction in deductions) deduction.characterId},
+        {biankaId, ottoId},
+      );
+      for (final deduction in deductions) {
+        expect(deduction.excludedCells, {chairCell});
+      }
+    });
+
+    test('given a condition that is not unique, then nothing is ruled '
+        'out', () {
+      final context = contextOf(onObjectClue(ObjectType.chair));
+
+      expect(rule.deduce(context, options), isEmpty);
+    });
+  });
+}
