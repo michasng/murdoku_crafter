@@ -94,16 +94,19 @@ void main() {
         expect(find.byType(AvatarPicture), findsNWidgets(4));
       });
 
-      testWidgets('when the exclusion tool is selected and a cell tapped, then it is '
-          'marked', (tester) async {
-        await showPlayScreen(tester, size: wideSize);
+      testWidgets(
+        'when the exclusion tool is selected and a cell tapped, then it is '
+        'marked',
+        (tester) async {
+          await showPlayScreen(tester, size: wideSize);
 
-        await tester.tap(find.text('Blockieren'));
-        await tester.tapAt(centerOf(tester, _topLeft));
-        await tester.pump();
+          await tester.tap(find.text('Blockieren'));
+          await tester.tapAt(centerOf(tester, _topLeft));
+          await tester.pump();
 
-        expect(controller.exclusionMarks, {_topLeft});
-      });
+          expect(controller.exclusionMarks, {_topLeft});
+        },
+      );
     });
 
     testWidgets('given a narrow window, then the characters are in a '

@@ -3,18 +3,13 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/index.dart';
 import '../solver/index.dart';
-import 'replay_speed.dart';
-import 'wait.dart';
 
-/// Replays a solver result's steps one after another on a puzzle's map.
+/// Lets the user pick any of a solver result's steps to see the puzzle's map
+/// after it.
 final class SolverReplayController extends ChangeNotifier {
-  /// Creates a replay of [result]'s steps on [puzzle] that shows each step
-  /// for as long as [wait] takes.
-  SolverReplayController({
-    required this.puzzle,
-    required this.result,
-    required this.wait,
-  });
+  /// Creates a replay of [result]'s steps on [puzzle], with the first step
+  /// selected.
+  SolverReplayController({required this.puzzle, required this.result});
 
   /// The solved puzzle.
   final Puzzle puzzle;
@@ -22,27 +17,13 @@ final class SolverReplayController extends ChangeNotifier {
   /// What the solver found, including the steps replayed.
   final SolverResult result;
 
-  /// Waits between two steps.
-  final Wait wait;
+  int _selectedIndex = 0;
 
-  int _stepIndex = 0;
-  ReplaySpeed _speed = ReplaySpeed.normal;
-  bool _isDisposed = false;
-
-  /// How fast the steps follow each other.
-  ReplaySpeed get speed => _speed;
+  /// The zero-based index of the step shown.
+  int get selectedIndex => _selectedIndex;
 
   /// The step shown, or `null` if there are no steps.
-  SolverStep? get currentStep => result.steps.elementAtOrNull(_stepIndex);
-
-  /// The one-based number of the step shown.
-  int get stepNumber => _stepIndex + 1;
-
-  /// The number of steps replayed.
-  int get stepCount => result.steps.length;
-
-  /// Whether the last step is shown.
-  bool get isFinished => _stepIndex >= stepCount - 1;
+  SolverStep? get currentStep => result.steps.elementAtOrNull(_selectedIndex);
 
   /// The characters with only one cell left after the step shown, by that
   /// cell.
@@ -64,26 +45,10 @@ final class SolverReplayController extends ChangeNotifier {
     };
   }
 
-  /// Shows the following steps one after another until the last one.
-  Future<void> play() async {
-    while (!isFinished) {
-      await wait(_speed.stepDuration);
-      if (_isDisposed) return;
-      _stepIndex++;
-      notifyListeners();
-    }
-  }
-
-  /// Changes how fast the following steps are shown.
-  void changeSpeed(ReplaySpeed speed) {
-    _speed = speed;
+  /// Shows the step at [index] of the result's steps.
+  void selectStep(int index) {
+    _selectedIndex = index;
     notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    _isDisposed = true;
-    super.dispose();
   }
 
   Set<CellPosition> _optionsOf(Character character) =>

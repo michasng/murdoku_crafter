@@ -55,11 +55,8 @@ Future<void> main() async {
           solver: (puzzle) => compute(solvePuzzle, puzzle),
           puzzle: puzzle,
         ),
-        createReplayController: (puzzle, result) => SolverReplayController(
-          puzzle: puzzle,
-          result: result,
-          wait: Future<void>.delayed,
-        ),
+        createReplayController: (puzzle, result) =>
+            SolverReplayController(puzzle: puzzle, result: result),
         createPlayController: (puzzle) => PlaySessionController(puzzle: puzzle),
         themeController: themeController,
       ),
