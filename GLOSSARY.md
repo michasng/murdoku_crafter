@@ -1,11 +1,11 @@
 # Murdoku
 
-Murdoku is a logic puzzle inspired by Sudoku and Cluedo: characters are placed on a crime-scene map so that every clue holds, and the murderer is deduced from the result. The app (making and playing puzzles) is in German; each term lists its German counterpart.
+Murdoku is a logic puzzle inspired by Sudoku and Cluedo: persons are placed on a crime-scene map so that every clue holds, and the murderer is deduced from the result. The app (making and playing puzzles) is in German; each term lists its German counterpart.
 
 ## Puzzle
 
 **Puzzle (German: Rätsel)**:
-One complete Murdoku to solve, consisting of a map and a set of characters with clues.
+One complete Murdoku to solve, consisting of a map and a set of persons with clues.
 _Avoid_: Level, case
 
 **Valid puzzle (German: Gültiges Rätsel)**:
@@ -16,7 +16,7 @@ The crime scene, made up of cells on a grid; it can have any shape.
 _Avoid_: Board, grid
 
 **Cell (German: Feld)**:
-One position on the map that can hold at most one character.
+One position on the map that can hold at most one person.
 _Avoid_: Square, tile
 
 **Row (German: Zeile)**:
@@ -37,29 +37,29 @@ Something shown on the map, such as a chair, plant, carpet, table or door; clues
 _Avoid_: Item, furniture
 
 **Occupiable object (German: Besetzbarer Gegenstand)**:
-An object whose cell can still hold a character, such as a chair, carpet or bed.
+An object whose cell can still hold a person, such as a chair, carpet or bed.
 
 **Non-occupiable object (German: Nicht besetzbarer Gegenstand)**:
-An object that makes its cell unusable for any character, such as a plant, table or shelf.
+An object that makes its cell unusable for any person, such as a plant, table or shelf.
 
 **Border object (German: Grenzobjekt)**:
 An object that sits on an area border instead of a cell, such as a door or window; it cannot be occupied.
 
 **Blocked cell (German: Gesperrtes Feld)**:
-A cell in a row or column where another character is already placed, so no further character can be placed there.
+A cell in a row or column where another person is already placed, so no further person can be placed there.
 _Avoid_: Occupied cell
 
 ## People
 
-**Character (German: Figur)**:
-A person who must be placed on the map; a character has any number of clues, including none.
-_Avoid_: Person, player
+**Person (German: Person)**:
+Someone who must be placed on the map; a person has exactly one clue.
+_Avoid_: Character, figure, player
 
 **Suspect (German: Verdächtiger)**:
-Any character other than the victim.
+Any person other than the victim.
 
 **Victim (German: Opfer)**:
-The character who was killed; placed on the map like any other character; their clue is always that they were alone with the murderer.
+The person who was killed; placed on the map like any other person; their clue is fixed to the single condition "allein mit einem Verdächtigen", written "allein mit dem Mörder".
 
 **Murderer (German: Mörder)**:
 The suspect who ends up alone with the victim in the same area once the puzzle is solved.
@@ -68,26 +68,29 @@ _Avoid_: Killer, culprit
 ## Solving
 
 **Clue (German: Hinweis)**:
-A statement about a character's position relative to areas, objects or other characters; every clue must be true in the solution.
+Everything known about a person's position: any number of conditions, all of which must be true in the solution. A new person's clue has no conditions.
 _Avoid_: Hint
 
+**Condition (German: Bedingung)**:
+One independent statement in a clue about the person's position relative to areas, objects, walls or other persons; it may be unique and/or negated. Some conditions refer to several objects, areas or persons: where only one of them can apply at a time, one of them must hold ("auf einem Stuhl oder einem Teppich"); otherwise all of them ("neben einem Tisch und einer Pflanze"). Negated, none of them may hold ("nicht neben einem Tisch oder einer Pflanze"). Some conditions can never be unique or never be negated.
+
 **Placement (German: Platzierung)**:
-Putting a character on a cell.
+Putting a person on a cell.
 
 **Exclusion Mark (German: X-Markierung)**:
-A note on a cell recording that no character can be there; it has no effect on correctness.
+A note on a cell recording that no person can be there; it has no effect on correctness.
 _Avoid_: Cross, note
 
 **Candidate mark (German: Kandidat)**:
-A note on a cell recording that a character might be there; several characters may mark the same cell, and it has no effect on correctness or blocking.
+A note on a cell recording that a person might be there; several persons may mark the same cell, and it has no effect on correctness or blocking.
 _Avoid_: Pencil mark, guess
 
 **Solution (German: Lösung)**:
-The placement of every character, including the victim, such that each row and each column holds at most one character and all clues are true.
+The placement of every person, including the victim, such that each row and each column holds at most one person and all clues are true.
 _Avoid_: Answer
 
 **Submission (German: Abgabe)**:
-Handing in the map with every character placed for checking; a wrong one reports incorrect placements.
+Handing in the map with every person placed for checking; a wrong one reports incorrect placements.
 
 **Reveal (German: Auflösung)**:
 Showing the murderer once a submission is correct.
@@ -102,22 +105,34 @@ _Avoid_: Next to, diagonal
 Used with a border object: on any cell touching it (two cells, or one at the edge of the map).
 
 **Direction (German: Himmelsrichtung)**:
-The cardinal directions north, south, east and west, alone or combined (e.g. northeast), relative to a referenced character or object. Each one is strict (north is above, east is to the right) and leaves the other axis free unless combined.
+The cardinal directions north, south, east and west, alone or combined (e.g. northeast), relative to one referenced person, suspect or object. Each one is strict (north is above, east is to the right) and leaves the other axis free unless combined.
 _Avoid_: Directly above, directly below
 
-**Only person (German: Einzige Person)**:
-No other character shares the described object or condition.
+**Unique (German: Einzigartig)**:
+No other person meets the same condition; written "die einzige Person ...".
+_Avoid_: Only person
 
 **Alone (German: Allein)**:
-The character is the only one in the relevant area.
+No other person is in the person's area.
 
-**Alone with (German: Allein mit)**:
-The only characters in the relevant area are the ones named or described.
+**Wall (German: Wand)**:
+Any area border, including the edge of the map.
+
+**Corner (German: Ecke)**:
+A cell with walls on at least two perpendicular sides.
+
+**Not (German: Nicht)**:
+Negates one condition, e.g. "nicht auf einem Stuhl oder einem Teppich".
+
+**A suspect (German: Ein Verdächtiger)**:
+Stands in for a named person in a clue: holds if it holds for at least one suspect other than the person themself.
 
 ## Rules
 
-- Each row and each column holds at most one character, the victim included.
+- Each row and each column holds at most one person, the victim included.
 - Every clue is a rule, never a hint; the map (areas, objects) is evidence.
-- An area may hold any number of characters, including none.
-- The area with the victim holds exactly one other character: the murderer.
+- An area may hold any number of persons, including none.
+- No person can be beside another person, since neighboring cells share a row or column; "beside" only ever refers to objects.
+- Clues refer to objects by type only: "a plant" means any plant on the map.
+- The area with the victim holds exactly one other person: the murderer.
 - The murderer is found last, after the map is solved.
