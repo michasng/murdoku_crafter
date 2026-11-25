@@ -25,10 +25,10 @@ void main() {
       Set<CellPosition> cells = const {},
     }) => SolverStep(
       kind: SolverStepKind.deduction,
-      ruleName: 'Regel',
       characterId: characterId,
       cells: cells,
-      description: description,
+      title: [TextSegment.plain(description)],
+      subtitle: const [],
       optionsByCharacterId: optionsByCharacterId,
     );
 

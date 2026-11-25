@@ -4,17 +4,13 @@ import '../../domain/index.dart';
 import '../../solver/solver_step.dart';
 import '../../solver/solver_step_kind.dart';
 import 'deduction_rule.dart';
-import 'format_cell_position.dart';
 import 'reasoning_state.dart';
 import 'refutation.dart';
 import 'solver_context.dart';
 
 const _maximumHypothesisDepth = 2;
-const _hypothesisRuleName = 'Hypothese';
-const _guessRuleName = 'Ausprobieren';
 const _hypothesisWeightPerDepth = 10;
 const _guessWeight = 50;
-const _placementRuleName = 'Platzierung';
 const _placementWeight = 1;
 
 /// Builds the log of how a person would solve a puzzle with a known
@@ -100,10 +96,10 @@ final class HumanLogBuilder {
             _logStep(
               state,
               kind: SolverStepKind.deduction,
-              ruleName: rule.name,
               characterId: deduction.characterId,
               cells: excludedCells,
-              description: deduction.description,
+              title: deduction.title,
+              subtitle: deduction.subtitle,
               premises: premises,
               difficultyWeight: rule.difficultyWeight,
             );
@@ -191,14 +187,19 @@ final class HumanLogBuilder {
     _logStep(
       state,
       kind: SolverStepKind.hypothesis,
-      ruleName: _hypothesisRuleName,
       characterId: characterId,
       cells: {cell},
-      description:
-          'Hypothese: ${context.nameOf(characterId)} auf Feld '
-          '${formatCellPosition(cell)} führt zum Widerspruch: '
-          '${context.nameOf(refutation.stuckCharacterId)} hat kein mögliches '
-          'Feld mehr',
+      title: [
+        TextSegment.bold(context.nameOf(characterId)),
+        const TextSegment.plain(' war nicht hier'),
+      ],
+      subtitle: [
+        const TextSegment.plain('Wenn '),
+        TextSegment.bold(context.nameOf(characterId)),
+        const TextSegment.plain(' hier stehen würde, hätte '),
+        TextSegment.bold(context.nameOf(refutation.stuckCharacterId)),
+        const TextSegment.plain(' kein mögliches Feld mehr.'),
+      ],
       premises: premises,
       difficultyWeight: depth * _hypothesisWeightPerDepth,
     );
@@ -222,12 +223,19 @@ final class HumanLogBuilder {
     _logStep(
       state,
       kind: SolverStepKind.guess,
-      ruleName: _guessRuleName,
       characterId: characterId,
       cells: excludedCells,
-      description:
-          '$_guessRuleName: ${context.nameOf(characterId)} auf Feld '
-          '${formatCellPosition(cell)}',
+      title: [
+        TextSegment.bold(context.nameOf(characterId)),
+        const TextSegment.plain(' wurde durch Ausprobieren platziert'),
+      ],
+      subtitle: [
+        const TextSegment.plain(
+          'Keine Schlussfolgerung führte weiter, also wird ',
+        ),
+        TextSegment.bold(context.nameOf(characterId)),
+        const TextSegment.plain(' auf ein Feld gesetzt und geprüft.'),
+      ],
       premises: premises,
       difficultyWeight: _guessWeight,
     );
@@ -253,10 +261,17 @@ final class HumanLogBuilder {
       _logStep(
         state,
         kind: SolverStepKind.placement,
-        ruleName: _placementRuleName,
         characterId: characterId,
         cells: const {},
-        description: '${context.nameOf(characterId)} ist platziert',
+        title: [
+          TextSegment.bold(context.nameOf(characterId)),
+          const TextSegment.plain(' ist platziert'),
+        ],
+        subtitle: [
+          const TextSegment.plain('Für '),
+          TextSegment.bold(context.nameOf(characterId)),
+          const TextSegment.plain(' ist nur noch ein Feld möglich.'),
+        ],
         premises: state.originsOf([characterId]),
         difficultyWeight: _placementWeight,
       );
@@ -287,19 +302,19 @@ final class HumanLogBuilder {
   void _logStep(
     ReasoningState state, {
     required SolverStepKind kind,
-    required String ruleName,
     required int characterId,
     required Set<CellPosition> cells,
-    required String description,
+    required List<TextSegment> title,
+    required List<TextSegment> subtitle,
     required Set<SolverStep> premises,
     required int difficultyWeight,
   }) {
     final step = SolverStep(
       kind: kind,
-      ruleName: ruleName,
       characterId: characterId,
       cells: Set.unmodifiable(cells),
-      description: description,
+      title: title,
+      subtitle: subtitle,
       optionsByCharacterId: _snapshotOptions(state, characterId),
       premises: List.unmodifiable(premises),
       difficultyWeight: difficultyWeight,

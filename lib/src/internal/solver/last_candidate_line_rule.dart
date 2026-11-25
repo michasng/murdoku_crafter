@@ -18,9 +18,6 @@ final class LastCandidateLineRule implements DeductionRule {
   final LineAxis axis;
 
   @override
-  String get name => 'Einzige Figur für ${axis.germanSingular}';
-
-  @override
   int get difficultyWeight => _difficultyWeight;
 
   @override
@@ -29,7 +26,7 @@ final class LastCandidateLineRule implements DeductionRule {
         .map(axis.indexOf)
         .toSet();
     if (options.length != lineIndices.length) return const [];
-    final collector = ExclusionCollector(context, options);
+    final collector = ExclusionCollector(options);
     for (final lineIndex in lineIndices) {
       final candidateIds = [
         for (final MapEntry(key: characterId, value: cells) in options.entries)
@@ -37,11 +34,23 @@ final class LastCandidateLineRule implements DeductionRule {
       ];
       if (candidateIds.length != 1) continue;
       final candidateId = candidateIds.single;
+      final candidateName = context.nameOf(candidateId);
+      final lineName = '${axis.germanSingular} ${lineIndex + 1}';
       collector.exclude(
         candidateId,
         (options[candidateId] ?? {}).where(
           (cell) => axis.indexOf(cell) != lineIndex,
         ),
+        title: [
+          TextSegment.bold(candidateName),
+          const TextSegment.plain(' war in '),
+          TextSegment.bold(lineName),
+        ],
+        subtitle: [
+          const TextSegment.plain('Nur '),
+          TextSegment.bold(candidateName),
+          TextSegment.plain(' kann in $lineName sein.'),
+        ],
         readCharacterIds: options.keys,
       );
     }

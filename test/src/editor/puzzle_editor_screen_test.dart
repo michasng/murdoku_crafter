@@ -475,10 +475,10 @@ void main() {
           steps: [
             SolverStep(
               kind: SolverStepKind.contradiction,
-              ruleName: 'Widerspruch',
               characterId: character.id,
               cells: const {},
-              description: '${character.name}: kein Feld mehr möglich',
+              title: [TextSegment.plain('${character.name}: Widerspruch')],
+              subtitle: const [],
               optionsByCharacterId: {
                 character.id: {_topLeft},
               },
@@ -493,7 +493,7 @@ void main() {
 
         expect(find.byType(SolverReplayScreen), findsOneWidget);
         expect(
-          find.text('${character.name}: kein Feld mehr möglich'),
+          find.text('${character.name}: Widerspruch', findRichText: true),
           findsOneWidget,
         );
       });

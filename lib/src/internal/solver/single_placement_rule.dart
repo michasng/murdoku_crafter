@@ -14,14 +14,11 @@ final class SinglePlacementRule implements DeductionRule {
   const SinglePlacementRule();
 
   @override
-  String get name => 'Einzige Möglichkeit';
-
-  @override
   int get difficultyWeight => _difficultyWeight;
 
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) {
-    final collector = ExclusionCollector(context, options);
+    final collector = ExclusionCollector(options);
     final occupiableCells = context.mapFacts.occupiableCells;
     for (final MapEntry(key: characterId, value: cells) in options.entries) {
       if (cells.length != 1) continue;
@@ -34,6 +31,15 @@ final class SinglePlacementRule implements DeductionRule {
         collector.exclude(
           otherId,
           blockedCells,
+          title: [
+            TextSegment.bold(context.nameOf(characterId)),
+            const TextSegment.plain(' ist platziert'),
+          ],
+          subtitle: [
+            const TextSegment.plain('Für '),
+            TextSegment.bold(context.nameOf(characterId)),
+            const TextSegment.plain(' ist nur noch ein Feld möglich.'),
+          ],
           readCharacterIds: [characterId],
         );
       }
