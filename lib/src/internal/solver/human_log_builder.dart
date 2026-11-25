@@ -14,6 +14,8 @@ const _hypothesisRuleName = 'Hypothese';
 const _guessRuleName = 'Ausprobieren';
 const _hypothesisWeightPerDepth = 10;
 const _guessWeight = 50;
+const _placementRuleName = 'Platzierung';
+const _placementWeight = 1;
 
 /// Builds the log of how a person would solve a puzzle with a known
 /// [solution]: deduces until stuck, then rules cells out by hypotheses of
@@ -37,10 +39,16 @@ final class HumanLogBuilder {
 
   final List<SolverStep> _steps = [];
 
+  final Set<int> _loggedPlacementIds = {};
+
+  final Map<int, Set<CellPosition>> _shownOptionsByCharacterId = {};
+
   /// The steps some placement relies on, in order, ending with every person
   /// placed.
   List<SolverStep> build() {
     _steps.clear();
+    _loggedPlacementIds.clear();
+    _shownOptionsByCharacterId.clear();
     final state = ReasoningState(
       options: {
         for (final character in context.characters)
@@ -48,6 +56,7 @@ final class HumanLogBuilder {
       },
       occupiableCells: context.mapFacts.occupiableCells,
     )..propagatePlacements();
+    _logPendingPlacements(state);
     while (true) {
       _deduceUntilStable(state, logged: true);
       if (state.undecidedCharacterIds.isEmpty) break;
@@ -102,6 +111,7 @@ final class HumanLogBuilder {
             state.originsByCharacterId[deduction.characterId] = premises;
           }
           state.inheritOrigins(narrowings);
+          if (logged) _logPendingPlacements(state);
           if (state.stuckCharacterId != null) return false;
         }
       }
@@ -193,6 +203,7 @@ final class HumanLogBuilder {
       difficultyWeight: depth * _hypothesisWeightPerDepth,
     );
     state.inheritOrigins(narrowings);
+    _logPendingPlacements(state);
   }
 
   bool _placeByTrial(ReasoningState state) {
@@ -221,7 +232,56 @@ final class HumanLogBuilder {
       difficultyWeight: _guessWeight,
     );
     state.inheritOrigins(narrowings);
+    _logPendingPlacements(state);
     return true;
+  }
+
+  /// Logs a step for every person that has a single cell left but whose
+  /// placement is not logged yet, one at a time.
+  void _logPendingPlacements(ReasoningState state) {
+    while (true) {
+      final characterId = state.options.entries
+          .where(
+            (entry) =>
+                entry.value.length == 1 &&
+                !_loggedPlacementIds.contains(entry.key),
+          )
+          .map((entry) => entry.key)
+          .firstOrNull;
+      if (characterId == null) return;
+      _loggedPlacementIds.add(characterId);
+      _logStep(
+        state,
+        kind: SolverStepKind.placement,
+        ruleName: _placementRuleName,
+        characterId: characterId,
+        cells: const {},
+        description: '${context.nameOf(characterId)} ist platziert',
+        premises: state.originsOf([characterId]),
+        difficultyWeight: _placementWeight,
+      );
+    }
+  }
+
+  /// The options as shown after a step: a person with a single cell left
+  /// only counts as placed once their placement is logged or a step
+  /// narrows them itself, so that no step places more than one person.
+  Map<int, Set<CellPosition>> _snapshotOptions(
+    ReasoningState state,
+    int? stepCharacterId,
+  ) {
+    final shown = {
+      for (final MapEntry(:key, :value) in state.options.entries)
+        key: Set<CellPosition>.unmodifiable(
+          value.length == 1 &&
+                  key != stepCharacterId &&
+                  !_loggedPlacementIds.contains(key)
+              ? _shownOptionsByCharacterId[key] ?? state.occupiableCells.toSet()
+              : value,
+        ),
+    };
+    _shownOptionsByCharacterId.addAll(shown);
+    return Map.unmodifiable(shown);
   }
 
   void _logStep(
@@ -240,10 +300,7 @@ final class HumanLogBuilder {
       characterId: characterId,
       cells: Set.unmodifiable(cells),
       description: description,
-      optionsByCharacterId: Map.unmodifiable({
-        for (final MapEntry(:key, :value) in state.options.entries)
-          key: Set<CellPosition>.unmodifiable(value),
-      }),
+      optionsByCharacterId: _snapshotOptions(state, characterId),
       premises: List.unmodifiable(premises),
       difficultyWeight: difficultyWeight,
     );
