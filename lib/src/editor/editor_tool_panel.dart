@@ -99,6 +99,16 @@ class EditorToolPanel extends StatelessWidget {
                 controller.selectTool(CharacterTool(character.id)),
             onNameRerolled: () => controller.rerollCharacterName(character.id),
             onClueTapped: () => _editClue(context, character),
+            onRemoved: character == controller.lastSuspect
+                ? controller.removeLastSuspect
+                : null,
+            removalBlockReason: controller.lastSuspectRemovalBlockReason,
+          ),
+        if (controller.canAddCharacter)
+          IconButton(
+            tooltip: 'Person hinzufügen',
+            icon: const Icon(Icons.person_add_outlined),
+            onPressed: controller.addCharacter,
           ),
         const Divider(),
         ListTile(

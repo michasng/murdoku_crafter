@@ -296,6 +296,44 @@ void main() {
       expect(find.text('Gespeichert'), findsOneWidget);
     });
 
+    group('when persons are added and removed', () {
+      testWidgets('given the full cast, then only the last suspect can be '
+          'removed and none added', (tester) async {
+        await showEditor(tester);
+
+        expect(find.byTooltip('Person hinzufügen'), findsNothing);
+        expect(find.byTooltip('Person entfernen'), findsOneWidget);
+      });
+
+      testWidgets('when the last suspect is removed, then a person can be '
+          'added again', (tester) async {
+        await showEditor(tester);
+
+        await tester.tap(find.byTooltip('Person entfernen'));
+        await tester.pumpAndSettle();
+
+        expect(controller.puzzle.characters, hasLength(3));
+        await tester.tap(find.byTooltip('Person hinzufügen'));
+        await tester.pumpAndSettle();
+        expect(controller.puzzle.characters, hasLength(4));
+        expect(find.byTooltip('Person hinzufügen'), findsNothing);
+      });
+
+      testWidgets('given the only suspect, then removal is disabled with a '
+          'reason', (tester) async {
+        controller
+          ..removeLastSuspect()
+          ..removeLastSuspect();
+        await showEditor(tester);
+
+        final button = tester.widget<IconButton>(
+          find.widgetWithIcon(IconButton, Icons.person_remove_outlined),
+        );
+        expect(button.onPressed, isNull);
+        expect(button.tooltip, 'Mindestens ein Verdächtiger ist nötig');
+      });
+    });
+
     group('when verified', () {
       Solution solutionPlacingFirstCharacterAt(int column) => Solution({
         for (final (index, character) in controller.puzzle.characters.indexed)
