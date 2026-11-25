@@ -50,6 +50,20 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('given a narrow window, then the tools are in a sheet', (
+      tester,
+    ) async {
+      await showEditor(tester, size: const Size(500, 900));
+
+      expect(
+        find.descendant(
+          of: find.byType(DraggableScrollableSheet),
+          matching: find.text('Neuer Bereich'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     Offset centerOf(WidgetTester tester, CellPosition position) {
       final mapRect = tester.getRect(
         find.descendant(
@@ -463,10 +477,10 @@ void main() {
           steps: [
             SolverStep(
               kind: SolverStepKind.contradiction,
-              ruleName: 'Widerspruch',
               characterId: character.id,
               cells: const {},
-              description: '${character.name}: kein Feld mehr möglich',
+              title: [TextSegment.plain('${character.name}: Widerspruch')],
+              subtitle: const [],
               optionsByCharacterId: {
                 character.id: {_topLeft},
               },
@@ -481,7 +495,7 @@ void main() {
 
         expect(find.byType(SolverReplayScreen), findsOneWidget);
         expect(
-          find.text('${character.name}: kein Feld mehr möglich'),
+          find.text('${character.name}: Widerspruch', findRichText: true),
           findsOneWidget,
         );
       });

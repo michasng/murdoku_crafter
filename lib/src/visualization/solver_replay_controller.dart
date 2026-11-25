@@ -32,18 +32,50 @@ final class SolverReplayController extends ChangeNotifier {
       ?_optionsOf(character).singleOrNull: character,
   };
 
-  /// The map's cells that no character can be on after the step shown.
+  /// The cells sharing a row or column with a placed character.
+  Set<CellPosition> get blockedCells =>
+      findBlockedCells(puzzle, placements.keys.toSet());
+
+  /// The occupiable cells, neither blocked nor placed, that no unplaced
+  /// character can be on after the step shown.
   Set<CellPosition> get exclusionMarks {
     final step = currentStep;
     if (step == null) return const {};
-    final possibleCells = step.optionsByCharacterId.values.flattened.toSet();
+    final placedCharacterIds = {
+      for (final character in placements.values) character.id,
+    };
+    final possibleCells = {
+      for (final MapEntry(key: characterId, value: cells)
+          in step.optionsByCharacterId.entries)
+        if (!placedCharacterIds.contains(characterId)) ...cells,
+    };
+    final unavailableCells = {...blockedCells, ...placements.keys};
     return {
       for (final position in puzzle.positions)
         if (_isOccupiable(puzzle.cellAt(position)) &&
-            !possibleCells.contains(position))
+            !possibleCells.contains(position) &&
+            !unavailableCells.contains(position))
           position,
     };
   }
+
+  /// The step's character as a candidate on each cell it can still be on,
+  /// or nothing if that character is placed.
+  Map<CellPosition, List<Character>> get candidateMarks {
+    final characterId = currentStep?.characterId;
+    final character = puzzle.characters
+        .where((character) => character.id == characterId)
+        .firstOrNull;
+    if (character == null) return const {};
+    final options = _optionsOf(character);
+    if (options.length <= 1) return const {};
+    return {
+      for (final position in options) position: [character],
+    };
+  }
+
+  /// The cells the step shown ruled out.
+  Set<CellPosition> get highlightedCells => currentStep?.cells ?? const {};
 
   /// Shows the step at [index] of the result's steps.
   void selectStep(int index) {

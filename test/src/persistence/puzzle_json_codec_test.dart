@@ -152,6 +152,7 @@ void main() {
         0: CellPosition(column: 1, row: 0),
         7: CellPosition(column: 0, row: 1),
       }),
+      difficulty: 12,
     );
 
     test('given a puzzle, when encoded and decoded, then it is unchanged', () {
@@ -172,6 +173,15 @@ void main() {
         final json = codec
             .encode(puzzle)
             .replaceFirst('"schemaVersion":2', '"schemaVersion":99');
+
+        expect(() => codec.decode(json), throwsFormatException);
+      },
+    );
+
+    test(
+      'given a valid puzzle without difficulty, when decoded, then it fails',
+      () {
+        final json = codec.encode(puzzle.copyWith(difficulty: () => null));
 
         expect(() => codec.decode(json), throwsFormatException);
       },

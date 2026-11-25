@@ -14,14 +14,11 @@ final class SharedBlockingRule implements DeductionRule {
   const SharedBlockingRule();
 
   @override
-  String get name => 'Gemeinsam gesperrt';
-
-  @override
   int get difficultyWeight => _difficultyWeight;
 
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) {
-    final collector = ExclusionCollector(context, options);
+    final collector = ExclusionCollector(options);
     final occupiableCells = context.mapFacts.occupiableCells;
     for (final MapEntry(key: characterId, value: cells) in options.entries) {
       if (cells.length < 2) continue;
@@ -35,6 +32,17 @@ final class SharedBlockingRule implements DeductionRule {
         collector.exclude(
           otherId,
           blockedCells,
+          title: [
+            const TextSegment.plain('Ausgeschlossen durch '),
+            TextSegment.bold(context.nameOf(characterId)),
+          ],
+          subtitle: [
+            const TextSegment.plain(
+              'Diese Felder könnten nicht besetzt werden, egal wo ',
+            ),
+            TextSegment.bold(context.nameOf(characterId)),
+            const TextSegment.plain(' platziert wird.'),
+          ],
           readCharacterIds: [characterId],
         );
       }

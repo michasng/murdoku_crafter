@@ -193,6 +193,7 @@ final class PuzzleEditorController extends ChangeNotifier {
           ? PuzzleStatus.invalid
           : PuzzleStatus.valid,
       solution: () => uniqueSolution,
+      difficulty: () => uniqueSolution == null ? null : result.difficulty,
     );
     _verificationReport = VerificationReport(
       result: result,
@@ -396,6 +397,7 @@ final class PuzzleEditorController extends ChangeNotifier {
     _puzzle = editedPuzzle.copyWith(
       status: PuzzleStatus.unchecked,
       solution: () => null,
+      difficulty: () => null,
     );
     _verificationReport = null;
     notifyListeners();

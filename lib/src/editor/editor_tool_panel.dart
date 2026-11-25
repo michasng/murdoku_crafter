@@ -15,11 +15,23 @@ import 'tool/index.dart';
 /// character plus the eraser; creates and deletes area definitions, re-rolls
 /// names and edits clues.
 class EditorToolPanel extends StatelessWidget {
-  /// Creates the panel for [controller].
-  const EditorToolPanel({super.key, required this.controller});
+  /// Creates the panel for [controller], scrolled by [scrollController] if
+  /// given.
+  const EditorToolPanel({
+    super.key,
+    required this.controller,
+    this.scrollController,
+    this.header,
+  });
 
   /// Holds the puzzle being edited and the selected tool.
   final PuzzleEditorController controller;
+
+  /// Scrolls the list, e.g. one of a draggable sheet.
+  final ScrollController? scrollController;
+
+  /// Shown above the tools, if given.
+  final Widget? header;
 
   Future<void> _createAreaDefinition(BuildContext context) async {
     final settings = await showDialog<NewAreaDefinitionSettings>(
@@ -54,7 +66,9 @@ class EditorToolPanel extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: controller,
     builder: (context, _) => ListView(
+      controller: scrollController,
       children: [
+        ?header,
         for (final definition in controller.puzzle.areaDefinitions)
           ListTile(
             key: ValueKey(AreaTool(definition.id)),
