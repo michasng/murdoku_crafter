@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'map_sheet_drag_handle.dart';
 import 'responsive_menu_builder.dart';
 
 const _menuWidthPixels = 400.0;
@@ -7,13 +8,12 @@ const _minimumMapWidthPixels = 200.0;
 const _sheetInitialSizeFraction = 0.35;
 const _sheetMinimumSizeFraction = 0.12;
 const _sheetMaximumSizeFraction = 0.85;
-const _dragHandleWidthPixels = 32.0;
-const _dragHandleHeightPixels = 4.0;
-const _dragHandleMarginPixels = 12.0;
 const _sheetElevation = 4.0;
 const _sheetCornerRadiusPixels = 16.0;
-const _menuPadding = EdgeInsets.all(8);
-const _sheetMenuPadding = EdgeInsets.symmetric(horizontal: 8);
+const _paddingPixels = 8.0;
+const _menuPadding = EdgeInsets.all(_paddingPixels);
+const _sheetMenuPadding = EdgeInsets.symmetric(horizontal: _paddingPixels);
+const _sideMenuBreakpointPixels = _menuWidthPixels + _minimumMapWidthPixels;
 
 /// Shows a map with a menu: beside it in a side column on wide windows, or in
 /// a draggable bottom sheet below the breakpoint. The menu is clipped to its
@@ -48,9 +48,8 @@ class ResponsiveMapLayout extends StatelessWidget {
     minChildSize: _sheetMinimumSizeFraction,
     maxChildSize: _sheetMaximumSizeFraction,
     builder: (context, scrollController) {
-      final colorScheme = Theme.of(context).colorScheme;
       return Material(
-        color: colorScheme.surfaceContainerLow,
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
         elevation: _sheetElevation,
         clipBehavior: Clip.hardEdge,
         borderRadius: const BorderRadius.vertical(
@@ -61,19 +60,7 @@ class ResponsiveMapLayout extends StatelessWidget {
           child: menuBuilder(
             context,
             scrollController,
-            Center(
-              child: Container(
-                width: _dragHandleWidthPixels,
-                height: _dragHandleHeightPixels,
-                margin: const EdgeInsets.symmetric(
-                  vertical: _dragHandleMarginPixels,
-                ),
-                decoration: BoxDecoration(
-                  color: colorScheme.onSurfaceVariant,
-                  borderRadius: BorderRadius.circular(_dragHandleHeightPixels),
-                ),
-              ),
-            ),
+            const MapSheetDragHandle(),
           ),
         ),
       );
@@ -83,7 +70,7 @@ class ResponsiveMapLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      if (constraints.maxWidth >= _menuWidthPixels + _minimumMapWidthPixels) {
+      if (constraints.maxWidth >= _sideMenuBreakpointPixels) {
         return Row(
           crossAxisAlignment: .stretch,
           children: [

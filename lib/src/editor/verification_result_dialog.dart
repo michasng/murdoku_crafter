@@ -8,7 +8,6 @@ import '../visualization/index.dart';
 import 'verification_report.dart';
 
 const _solutionMapSizePixels = 320.0;
-const _dialogWidthPixels = 720.0;
 const _spacingPixels = 12.0;
 
 /// Shows whether a puzzle has exactly one, several or no solution, with the
@@ -101,7 +100,7 @@ class VerificationResultDialog extends StatelessWidget {
       ),
       content: SingleChildScrollView(
         child: SizedBox(
-          width: _dialogWidthPixels,
+          width: double.maxFinite,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

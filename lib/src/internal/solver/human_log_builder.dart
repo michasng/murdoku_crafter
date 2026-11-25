@@ -281,23 +281,19 @@ final class HumanLogBuilder {
   /// The options as shown after a step: a person with a single cell left
   /// only counts as placed once their placement is logged or a step
   /// narrows them itself, so that no step places more than one person.
-  Map<int, Set<CellPosition>> _snapshotOptions(
+  Map<int, Set<CellPosition>> _shownOptions(
     ReasoningState state,
     int? stepCharacterId,
-  ) {
-    final shown = {
-      for (final MapEntry(:key, :value) in state.options.entries)
-        key: Set<CellPosition>.unmodifiable(
-          value.length == 1 &&
-                  key != stepCharacterId &&
-                  !_loggedPlacementIds.contains(key)
-              ? _shownOptionsByCharacterId[key] ?? state.occupiableCells.toSet()
-              : value,
-        ),
-    };
-    _shownOptionsByCharacterId.addAll(shown);
-    return Map.unmodifiable(shown);
-  }
+  ) => {
+    for (final MapEntry(:key, :value) in state.options.entries)
+      key: Set<CellPosition>.unmodifiable(
+        value.length == 1 &&
+                key != stepCharacterId &&
+                !_loggedPlacementIds.contains(key)
+            ? _shownOptionsByCharacterId[key] ?? state.occupiableCells.toSet()
+            : value,
+      ),
+  };
 
   void _logStep(
     ReasoningState state, {
@@ -309,13 +305,15 @@ final class HumanLogBuilder {
     required Set<SolverStep> premises,
     required int difficultyWeight,
   }) {
+    final shownOptions = _shownOptions(state, characterId);
+    _shownOptionsByCharacterId.addAll(shownOptions);
     final step = SolverStep(
       kind: kind,
       characterId: characterId,
       cells: Set.unmodifiable(cells),
       title: title,
       subtitle: subtitle,
-      optionsByCharacterId: _snapshotOptions(state, characterId),
+      optionsByCharacterId: Map.unmodifiable(shownOptions),
       premises: List.unmodifiable(premises),
       difficultyWeight: difficultyWeight,
     );

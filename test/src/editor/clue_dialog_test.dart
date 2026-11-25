@@ -269,6 +269,57 @@ void main() {
       );
     });
 
+    testWidgets('when the orientation changes to an axis with fewer lines, '
+        'then the line number is clamped', (tester) async {
+      await openDialog(tester);
+      await addCondition(tester);
+
+      await choose(tester, 'Hinweis', 'Spalte / Zeile');
+      await chooseOrientation(tester, 'Spalte');
+      await choose(tester, 'Nummer', '5');
+      await chooseOrientation(tester, 'Zeile');
+      await confirmCondition(tester);
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        (await editedClue)?.clue,
+        const Clue([InRowCondition(row: 3, isNegated: false)]),
+      );
+    });
+
+    testWidgets('when the orientation changes to a valid line number, then '
+        'the number is kept', (tester) async {
+      await openDialog(tester);
+      await addCondition(tester);
+
+      await choose(tester, 'Hinweis', 'Spalte / Zeile');
+      await choose(tester, 'Nummer', '2');
+      await chooseOrientation(tester, 'Spalte');
+      await confirmCondition(tester);
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+
+      expect(
+        (await editedClue)?.clue,
+        const Clue([InColumnCondition(column: 1, isNegated: false)]),
+      );
+    });
+
+    testWidgets('when only the column orientation is still available, then '
+        'the label names the column', (tester) async {
+      await openDialog(
+        tester,
+        clue: const Clue([InRowCondition(row: 1, isNegated: false)]),
+      );
+      await addCondition(tester);
+
+      await openOptions(tester, 'Hinweis');
+
+      expect(find.text('Spalte'), findsOneWidget);
+      expect(find.text('Spalte / Zeile'), findsNothing);
+    });
+
     testWidgets('when "Allein mit" is chosen without a character, then it '
         'cannot be applied', (tester) async {
       await openDialog(tester);
@@ -441,7 +492,7 @@ void main() {
       await choose(tester, 'Nummer', '2');
       await confirmCondition(tester);
       await addCondition(tester);
-      await choose(tester, 'Hinweis', 'Spalte / Zeile');
+      await choose(tester, 'Hinweis', 'Spalte');
       await choose(tester, 'Nummer', '3');
       await confirmCondition(tester);
       await tester.tap(find.text('Übernehmen'));

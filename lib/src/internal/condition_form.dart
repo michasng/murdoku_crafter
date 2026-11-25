@@ -352,7 +352,7 @@ class _ConditionFormState extends State<ConditionForm> {
     final hasCounterpart =
         counterpart != null && widget.kinds.contains(counterpart);
     if (!hasCounterpart) return false;
-    return kind == .inColumn || kind == .columnWith;
+    return _isColumnKind(kind);
   }
 
   List<ClueKind> get _orientationOptions {
@@ -366,8 +366,26 @@ class _ConditionFormState extends State<ConditionForm> {
   }
 
   int _byOrientation(ClueKind first, ClueKind second) =>
-      (first == .inColumn || first == .columnWith ? 1 : 0) -
-      (second == .inColumn || second == .columnWith ? 1 : 0);
+      (_isColumnKind(first) ? 1 : 0) - (_isColumnKind(second) ? 1 : 0);
+
+  String _labelOfKind(ClueKind kind) {
+    final counterpart = kind.orientationCounterpart;
+    if (counterpart == null || widget.kinds.contains(counterpart)) {
+      return kind.germanLabel;
+    }
+    final label = _isColumnKind(kind) ? 'Spalte' : 'Zeile';
+    return kind == .rowWith || kind == .columnWith ? '$label mit' : label;
+  }
+
+  bool _isColumnKind(ClueKind kind) => kind == .inColumn || kind == .columnWith;
+
+  void _selectOrientation(ClueKind kind) => setState(() {
+    _kind = kind;
+    final lineIndex = _lineIndex;
+    if (lineIndex != null) {
+      _lineIndex = lineIndex.clamp(0, _lineIndexOptions.length - 1);
+    }
+  });
 
   void _changeKind(ClueKind kind) => setState(() {
     _kind = kind;
@@ -399,7 +417,7 @@ class _ConditionFormState extends State<ConditionForm> {
                   ? kind
                   : kind?.orientationCounterpart,
               options: _kindOptions,
-              labelOf: (kind) => kind.germanLabel,
+              labelOf: _labelOfKind,
               onChanged: _changeKind,
             ),
             if (kind != null && _orientationOptions.length > 1)
@@ -408,16 +426,12 @@ class _ConditionFormState extends State<ConditionForm> {
                   for (final option in _orientationOptions)
                     ButtonSegment(
                       value: option,
-                      label: Text(
-                        option == .inRow || option == .rowWith
-                            ? 'Zeile'
-                            : 'Spalte',
-                      ),
+                      label: Text(_isColumnKind(option) ? 'Spalte' : 'Zeile'),
                     ),
                 ],
                 selected: {kind},
                 onSelectionChanged: (selection) =>
-                    setState(() => _kind = selection.single),
+                    _selectOrientation(selection.single),
               ),
             if (kind == .beside ||
                 kind == .on ||
