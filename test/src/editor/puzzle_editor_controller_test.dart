@@ -15,6 +15,8 @@ const _topRight = CellPosition(column: 3, row: 0);
 const _secondRowSecondColumn = CellPosition(column: 1, row: 1);
 const _bottomLeft = CellPosition(column: 0, row: 3);
 
+const _difficulty = 7;
+
 void main() {
   group('PuzzleEditorController', () {
     late PuzzleRepositoryFake repository;
@@ -409,6 +411,7 @@ void main() {
           puzzle: controller.puzzle.copyWith(
             status: PuzzleStatus.valid,
             solution: () => const Solution({}),
+            difficulty: () => _difficulty,
           ),
         );
       });
@@ -420,6 +423,7 @@ void main() {
 
         expect(controller.puzzle.status, PuzzleStatus.unchecked);
         expect(controller.puzzle.solution, isNull);
+        expect(controller.puzzle.difficulty, isNull);
       });
 
       test('when it is renamed, then the status is unchecked', () {
@@ -672,6 +676,7 @@ void main() {
         },
         solutions: solutions,
         steps: const [],
+        difficulty: solutions.length == 1 ? _difficulty : null,
       );
 
       test('then the edited puzzle is solved', () async {
@@ -706,6 +711,7 @@ void main() {
 
           expect(controller.puzzle.status, PuzzleStatus.valid);
           expect(controller.puzzle.solution, solution);
+          expect(controller.puzzle.difficulty, _difficulty);
           expect(
             controller.verificationReport?.result.status,
             SolverStatus.unique,

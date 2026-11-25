@@ -20,6 +20,7 @@ final class Puzzle {
     required this.characters,
     required this.status,
     this.solution,
+    this.difficulty,
   }) : assert(cells.length == columnCount * rowCount);
 
   /// The ID, unique among stored puzzles.
@@ -49,6 +50,10 @@ final class Puzzle {
   /// The verified solution; set only when [status] is [PuzzleStatus.valid].
   final Solution? solution;
 
+  /// How hard the verified solution is to find; set only when [status] is
+  /// [PuzzleStatus.valid].
+  final int? difficulty;
+
   /// The positions of all cells in reading order (row by row).
   Iterable<CellPosition> get positions => Iterable.generate(
     cells.length,
@@ -60,8 +65,8 @@ final class Puzzle {
   Cell cellAt(CellPosition position) =>
       cells[position.row * columnCount + position.column];
 
-  /// A copy with the given fields replaced; [solution] returns the new
-  /// solution, so that it can be cleared.
+  /// A copy with the given fields replaced; [solution] and [difficulty]
+  /// return the new value, so that it can be cleared.
   Puzzle copyWith({
     String? id,
     String? name,
@@ -70,6 +75,7 @@ final class Puzzle {
     List<Character>? characters,
     PuzzleStatus? status,
     Solution? Function()? solution,
+    int? Function()? difficulty,
   }) => Puzzle(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -80,6 +86,7 @@ final class Puzzle {
     characters: characters ?? this.characters,
     status: status ?? this.status,
     solution: solution == null ? this.solution : solution(),
+    difficulty: difficulty == null ? this.difficulty : difficulty(),
   );
 
   @override
@@ -96,7 +103,8 @@ final class Puzzle {
       ) &&
       const ListEquality<Character>().equals(other.characters, characters) &&
       other.status == status &&
-      other.solution == solution;
+      other.solution == solution &&
+      other.difficulty == difficulty;
 
   @override
   int get hashCode => Object.hash(
@@ -109,5 +117,6 @@ final class Puzzle {
     Object.hashAll(characters),
     status,
     solution,
+    difficulty,
   );
 }

@@ -32,6 +32,7 @@ final class PuzzleJsonCodec {
       null => null,
       final solution => _encodeSolution(solution),
     },
+    'difficulty': puzzle.difficulty,
   });
 
   /// The puzzle in [json]; throws a [FormatException] if [json] is not a
@@ -54,8 +55,13 @@ final class PuzzleJsonCodec {
           'characters': final List<Object?> characters,
           'status': final String status,
           'solution': final Object? solution,
+          'difficulty': final int? difficulty,
         }
         when cells.length == columnCount * rowCount) {
+      final decodedStatus = decodeEnum(PuzzleStatus.values, status);
+      if (decodedStatus == PuzzleStatus.valid && difficulty == null) {
+        throw const FormatException('A valid puzzle needs a difficulty');
+      }
       return Puzzle(
         id: id,
         name: name,
@@ -64,8 +70,9 @@ final class PuzzleJsonCodec {
         cells: cells.map(_decodeCell).toList(),
         areaDefinitions: areaDefinitions.map(_decodeAreaDefinition).toList(),
         characters: characters.map(_decodeCharacter).toList(),
-        status: decodeEnum(PuzzleStatus.values, status),
+        status: decodedStatus,
         solution: solution == null ? null : _decodeSolution(solution),
+        difficulty: difficulty,
       );
     }
     throw const FormatException('Not a puzzle');

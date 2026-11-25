@@ -11,8 +11,8 @@ const _wideLayoutMinimumWidthPixels = 560.0;
 const _padding = EdgeInsets.all(8);
 const _actionBarPadding = EdgeInsets.only(right: 8, bottom: 8);
 
-/// Shows one puzzle with a preview of its map, its name, its status unless
-/// valid, and its actions: beside the name in wide cards, below otherwise.
+/// Shows one puzzle with a preview of its map, its name, its status or
+/// difficulty, and its actions: beside the name in wide cards, below otherwise.
 class PuzzleCard extends StatelessWidget {
   /// Creates the card for [puzzle] that reports chosen actions to
   /// [onActionSelected], showing the print progress given by [isPrinting] and
@@ -49,7 +49,14 @@ class PuzzleCard extends StatelessWidget {
       ),
       title: Text(puzzle.name),
       subtitle: switch (puzzle.status) {
-        PuzzleStatus.valid => null,
+        PuzzleStatus.valid => switch (puzzle.difficulty) {
+          null => null,
+          final difficulty => StatusBadge(
+            label: 'Schwierigkeit: $difficulty',
+            backgroundColor: colorScheme.tertiaryContainer,
+            foregroundColor: colorScheme.onTertiaryContainer,
+          ),
+        },
         PuzzleStatus.invalid => StatusBadge(
           label: 'ungültig',
           backgroundColor: colorScheme.errorContainer,
@@ -57,8 +64,8 @@ class PuzzleCard extends StatelessWidget {
         ),
         PuzzleStatus.unchecked => StatusBadge(
           label: 'ungeprüft',
-          backgroundColor: colorScheme.tertiaryContainer,
-          foregroundColor: colorScheme.onTertiaryContainer,
+          backgroundColor: colorScheme.surfaceContainerHighest,
+          foregroundColor: colorScheme.onSurfaceVariant,
         ),
       },
     );

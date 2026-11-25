@@ -140,6 +140,7 @@ void main() {
           status: SolverStatus.unique,
           solutions: [Solution({})],
           steps: [],
+          difficulty: 5,
         );
       await tester.pumpWidget(startApp(solver: solver));
       await tester.pumpAndSettle();
