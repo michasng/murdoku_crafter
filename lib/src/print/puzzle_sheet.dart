@@ -33,6 +33,7 @@ class PuzzleSheet extends StatelessWidget {
           children: [
             Expanded(
               child: Column(
+                spacing: 16,
                 children: [
                   Text(
                     puzzle.name,
