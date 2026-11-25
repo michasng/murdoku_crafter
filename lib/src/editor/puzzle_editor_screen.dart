@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/index.dart';
 import '../map/index.dart';
 import '../visualization/index.dart';
 import 'editor_action_button.dart';
@@ -8,12 +9,8 @@ import 'puzzle_editor_controller.dart';
 import 'rename_puzzle_dialog.dart';
 import 'verification_result_dialog.dart';
 
-const _wideLayoutMinimumWidthPixels = 600.0;
 const _labeledActionsMinimumWidthPixels = 960.0;
-const _sidePanelWidthPixels = 280.0;
-const _bottomPanelHeightFraction = 0.4;
 const _mapPaddingPixels = 16.0;
-const _toolPanelPadding = EdgeInsets.all(8);
 const _actionSpacingPixels = 8.0;
 const _appBarActionBarPadding = EdgeInsets.only(right: 8);
 
@@ -108,7 +105,6 @@ class PuzzleEditorScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final widthPixels = MediaQuery.sizeOf(context).width;
-    final isWide = widthPixels >= _wideLayoutMinimumWidthPixels;
     final hasCompactActions = widthPixels < _labeledActionsMinimumWidthPixels;
     return Scaffold(
       appBar: AppBar(
@@ -123,45 +119,24 @@ class PuzzleEditorScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final map = Padding(
-            padding: const EdgeInsets.all(_mapPaddingPixels),
-            child: ListenableBuilder(
-              listenable: controller,
-              builder: (context, _) => MapView(
-                puzzle: controller.puzzle,
-                placements: controller.draftPlacements,
-                exclusionMarks: controller.exclusionMarks,
-                onCellPointed: controller.applySelectedToolAt,
-              ),
+      body: ResponsiveMapLayout(
+        map: Padding(
+          padding: const EdgeInsets.all(_mapPaddingPixels),
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) => MapView(
+              puzzle: controller.puzzle,
+              placements: controller.draftPlacements,
+              exclusionMarks: controller.exclusionMarks,
+              onCellPointed: controller.applySelectedToolAt,
             ),
-          );
-          final toolPanel = Card(
-            child: Padding(
-              padding: _toolPanelPadding,
-              child: EditorToolPanel(controller: controller),
-            ),
-          );
-          if (isWide) {
-            return Row(
-              crossAxisAlignment: .stretch,
-              children: [
-                SizedBox(width: _sidePanelWidthPixels, child: toolPanel),
-                Expanded(child: map),
-              ],
-            );
-          }
-          return Column(
-            children: [
-              Expanded(child: map),
-              SizedBox(
-                height: constraints.maxHeight * _bottomPanelHeightFraction,
-                child: toolPanel,
-              ),
-            ],
-          );
-        },
+          ),
+        ),
+        menuBuilder: (context, scrollController, header) => EditorToolPanel(
+          controller: controller,
+          scrollController: scrollController,
+          header: header,
+        ),
       ),
     );
   }

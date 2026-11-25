@@ -50,6 +50,20 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('given a narrow window, then the tools are in a sheet', (
+      tester,
+    ) async {
+      await showEditor(tester, size: const Size(500, 900));
+
+      expect(
+        find.descendant(
+          of: find.byType(DraggableScrollableSheet),
+          matching: find.text('Neuer Bereich'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     Offset centerOf(WidgetTester tester, CellPosition position) {
       final mapRect = tester.getRect(
         find.descendant(
