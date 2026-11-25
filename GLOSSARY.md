@@ -32,14 +32,14 @@ _Avoid_: Room, zone
 **Area border (German: Bereichsgrenze)**:
 A bold grid line between cells of different areas, or along the edge of the map.
 
-**Object (German: Gegenstand)**:
+**Object (German: Objekt)**:
 Something shown on the map, such as a chair, plant, carpet, table or door; clues may refer to it. Either occupiable, non-occupiable, or a border object.
-_Avoid_: Item, furniture
+_Avoid_: Item, furniture, Gegenstand
 
-**Occupiable object (German: Besetzbarer Gegenstand)**:
+**Occupiable object (German: Besetzbares Objekt)**:
 An object whose cell can still hold a person, such as a chair, carpet or bed.
 
-**Non-occupiable object (German: Nicht besetzbarer Gegenstand)**:
+**Non-occupiable object (German: Nicht besetzbares Objekt)**:
 An object that makes its cell unusable for any person, such as a plant, table or shelf.
 
 **Border object (German: Grenzobjekt)**:
@@ -77,8 +77,8 @@ One independent statement in a clue about the person's position relative to area
 **Placement (German: Platzierung)**:
 Putting a person on a cell.
 
-**Exclusion Mark (German: X-Markierung)**:
-A note on a cell recording that no person can be there; it has no effect on correctness.
+**Exclusion Mark (German: Ausschluss)**:
+A note on a cell recording that no person can be there, as deduced from the clues; a blocked cell needs no exclusion mark. It has no effect on correctness.
 _Avoid_: Cross, note
 
 **Candidate mark (German: Kandidat)**:
