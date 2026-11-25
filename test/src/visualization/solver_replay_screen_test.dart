@@ -80,6 +80,24 @@ void main() {
       expect(mapView(tester).placements, isEmpty);
     });
 
+    testWidgets('given a narrow window, then the steps are in a sheet', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(500, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await showReplay(tester);
+
+      expect(
+        find.descendant(
+          of: find.byType(DraggableScrollableSheet),
+          matching: find.text('Annahme zurückgenommen'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('when the puzzle has a difficulty, then it is shown', (
       tester,
     ) async {
