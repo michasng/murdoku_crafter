@@ -21,10 +21,11 @@ void main() {
     SolverStep step(
       String description,
       Map<int, Set<CellPosition>> optionsByCharacterId, {
+      SolverStepKind kind = SolverStepKind.deduction,
       int? characterId,
       Set<CellPosition> cells = const {},
     }) => SolverStep(
-      kind: SolverStepKind.deduction,
+      kind: kind,
       characterId: characterId,
       cells: cells,
       title: [TextSegment.plain(description)],
@@ -37,10 +38,15 @@ void main() {
         for (final (index, id) in characterIds.indexed)
           id: _cellsOfColumn(index),
       }),
-      step('Zweiter Schritt', {
-        for (final (index, id) in characterIds.indexed)
-          id: index == 0 ? {topLeft} : _cellsOfColumn(index),
-      }),
+      step(
+        'Zweiter Schritt',
+        {
+          for (final (index, id) in characterIds.indexed)
+            id: index == 0 ? {topLeft} : _cellsOfColumn(index),
+        },
+        kind: SolverStepKind.placement,
+        characterId: firstCharacter.id,
+      ),
       step('Dritter Schritt', const {}),
     ];
 
@@ -85,9 +91,110 @@ void main() {
       expect(notifications, 1);
     });
 
-    test('given a character with one cell left, then it is placed and its '
-        'row and column are blocked', () {
-      final controller = createController(steps);
+    test('given a deduction narrows a person to one cell, then the person is '
+        'not placed yet, does not block cells, and appears as a candidate '
+        'mark', () {
+      final ruledOut = _cellsOfColumn(0).difference({topLeft});
+      final controller = createController([
+        step(
+          'Ausschluss',
+          {
+            for (final (index, id) in characterIds.indexed)
+              id: index == 0 ? {topLeft} : _cellsOfColumn(index),
+          },
+          characterId: firstCharacter.id,
+          cells: ruledOut,
+        ),
+      ]);
+
+      expect(controller.placements, isEmpty);
+      expect(controller.blockedCells, isEmpty);
+      expect(controller.candidateMarks, {
+        topLeft: [firstCharacter],
+      });
+      expect(controller.highlightedCells, ruledOut);
+    });
+
+    test('given a placement step for a person, then the person is placed, '
+        'blocks their row and column, and stays placed on later steps', () {
+      final secondCharacter = puzzle.characters[1];
+      final optionsWithFirstNarrowed = {
+        for (final (index, id) in characterIds.indexed)
+          id: index == 0 ? {topLeft} : _cellsOfColumn(index),
+      };
+      final controller = createController([
+        step(
+          'Ausschluss',
+          optionsWithFirstNarrowed,
+          characterId: firstCharacter.id,
+        ),
+        step(
+          'Platzierung',
+          optionsWithFirstNarrowed,
+          kind: SolverStepKind.placement,
+          characterId: firstCharacter.id,
+        ),
+        step(
+          'Weiterer Ausschluss',
+          optionsWithFirstNarrowed,
+          characterId: secondCharacter.id,
+        ),
+      ]);
+
+      controller.selectStep(1);
+
+      expect(controller.placements, {topLeft: firstCharacter});
+      expect(controller.blockedCells, {
+        const CellPosition(column: 1, row: 0),
+        const CellPosition(column: 2, row: 0),
+        const CellPosition(column: 3, row: 0),
+        ..._cellsOfColumn(0).difference({topLeft}),
+      });
+      expect(controller.candidateMarks, isEmpty);
+
+      controller.selectStep(2);
+
+      expect(controller.placements, {topLeft: firstCharacter});
+      expect(controller.blockedCells, {
+        const CellPosition(column: 1, row: 0),
+        const CellPosition(column: 2, row: 0),
+        const CellPosition(column: 3, row: 0),
+        ..._cellsOfColumn(0).difference({topLeft}),
+      });
+      expect(controller.candidateMarks, {
+        for (final cell in _cellsOfColumn(1)) cell: [secondCharacter],
+      });
+    });
+
+    test('given a guess step for a person, then the person is placed, '
+        'blocks their row and column, and stays placed on later steps', () {
+      final secondCharacter = puzzle.characters[1];
+      final optionsAfterGuess = {
+        for (final (index, id) in characterIds.indexed)
+          id: index == 0 ? {topLeft} : _cellsOfColumn(index),
+      };
+      final controller = createController([
+        step(
+          'Annahme',
+          optionsAfterGuess,
+          kind: SolverStepKind.guess,
+          characterId: firstCharacter.id,
+        ),
+        step(
+          'Folgeschritt',
+          optionsAfterGuess,
+          characterId: secondCharacter.id,
+        ),
+      ]);
+
+      expect(controller.placements, {topLeft: firstCharacter});
+      expect(controller.blockedCells, {
+        const CellPosition(column: 1, row: 0),
+        const CellPosition(column: 2, row: 0),
+        const CellPosition(column: 3, row: 0),
+        ..._cellsOfColumn(0).difference({topLeft}),
+      });
+      expect(controller.candidateMarks, isEmpty);
 
       controller.selectStep(1);
 
@@ -100,17 +207,31 @@ void main() {
       });
     });
 
-    test('given cells nobody unplaced can be on, then they are marked unless '
-        'blocked or placed', () {
+    test('given cells nobody unplaced can be on, then exclusion marks stay '
+        'consistent before and after a person is placed', () {
+      final options = {
+        for (final (index, id) in characterIds.indexed)
+          id: index == 0
+              ? {topLeft}
+              : _cellsOfColumn(index)
+                    .difference({const CellPosition(column: 1, row: 1)}),
+      };
       final controller = createController([
-        step('Schritt', {
-          for (final (index, id) in characterIds.indexed)
-            id: index == 0
-                ? {topLeft}
-                : _cellsOfColumn(index)
-                      .difference({const CellPosition(column: 1, row: 1)}),
-        }),
+        step('Ausschluss', options, characterId: firstCharacter.id),
+        step(
+          'Platzierung',
+          options,
+          kind: SolverStepKind.placement,
+          characterId: firstCharacter.id,
+        ),
       ]);
+
+      expect(controller.exclusionMarks, {
+        ..._cellsOfColumn(0).difference({topLeft}),
+        const CellPosition(column: 1, row: 1),
+      });
+
+      controller.selectStep(1);
 
       expect(controller.exclusionMarks, {
         const CellPosition(column: 1, row: 1),
@@ -135,10 +256,15 @@ void main() {
     test('given the step\'s character is placed, then there are no candidate '
         'marks', () {
       final controller = createController([
-        step('Schritt', {
-          for (final (index, id) in characterIds.indexed)
-            id: index == 0 ? {topLeft} : _cellsOfColumn(index),
-        }, characterId: firstCharacter.id),
+        step(
+          'Platzierung',
+          {
+            for (final (index, id) in characterIds.indexed)
+              id: index == 0 ? {topLeft} : _cellsOfColumn(index),
+          },
+          kind: SolverStepKind.placement,
+          characterId: firstCharacter.id,
+        ),
       ]);
 
       expect(controller.candidateMarks, isEmpty);

@@ -1,18 +1,18 @@
 import '../../domain/index.dart';
 import '../../solver/solver_step.dart';
 import 'find_cells_blocked_by_every_option.dart';
-import 'implied_narrowing.dart';
 
 /// The cells each character can still be on while reasoning, and the logged
-/// steps those options rely on.
+/// steps that excluded each other cell.
 final class ReasoningState {
-  /// Creates a state with [options] relying on [originsByCharacterId].
+  /// Creates a state with [options] and per-cell
+  /// [exclusionOriginsByCharacterId].
   ReasoningState({
     required this.options,
     required this.occupiableCells,
-    Map<int, Set<SolverStep>>? originsByCharacterId,
+    Map<int, Map<CellPosition, Set<SolverStep>>>? exclusionOriginsByCharacterId,
     Set<int>? placedCharacterIds,
-  }) : originsByCharacterId = originsByCharacterId ?? {},
+  }) : exclusionOriginsByCharacterId = exclusionOriginsByCharacterId ?? {},
        _placedCharacterIds = placedCharacterIds ?? {};
 
   /// The cells each character can still be on.
@@ -21,8 +21,9 @@ final class ReasoningState {
   /// The cells a character can be on at all.
   final List<CellPosition> occupiableCells;
 
-  /// The logged steps each character's options rely on.
-  final Map<int, Set<SolverStep>> originsByCharacterId;
+  /// For each character, the logged steps that excluded each cell.
+  final Map<int, Map<CellPosition, Set<SolverStep>>>
+  exclusionOriginsByCharacterId;
 
   final Set<int> _placedCharacterIds;
 
@@ -32,9 +33,13 @@ final class ReasoningState {
       for (final MapEntry(:key, :value) in options.entries) key: {...value},
     },
     occupiableCells: occupiableCells,
-    originsByCharacterId: {
-      for (final MapEntry(:key, :value) in originsByCharacterId.entries)
-        key: {...value},
+    exclusionOriginsByCharacterId: {
+      for (final MapEntry(:key, :value)
+          in exclusionOriginsByCharacterId.entries)
+        key: {
+          for (final MapEntry(key: cell, value: steps) in value.entries)
+            cell: {...steps},
+        },
     },
     placedCharacterIds: {..._placedCharacterIds},
   );
@@ -53,56 +58,69 @@ final class ReasoningState {
       if (value.length > 1) key,
   ];
 
-  /// The logged steps the options of [characterIds] rely on.
+  /// The logged steps that excluded any cell of [characterIds].
   Set<SolverStep> originsOf(Iterable<int> characterIds) => {
     for (final characterId in characterIds)
-      ...?originsByCharacterId[characterId],
+      for (final steps
+          in (exclusionOriginsByCharacterId[characterId] ?? const {}).values)
+        ...steps,
   };
 
+  /// Rules out [cells] for [characterId] and attributes each newly excluded
+  /// cell to [origins].
+  void excludeCells(
+    int characterId,
+    Set<CellPosition> cells,
+    Set<SolverStep> origins,
+  ) {
+    final currentOptions = options[characterId];
+    if (currentOptions == null) return;
+    final newlyExcluded = currentOptions.intersection(cells);
+    if (newlyExcluded.isEmpty) return;
+    currentOptions.removeAll(newlyExcluded);
+    final originsByCell = exclusionOriginsByCharacterId.putIfAbsent(
+      characterId,
+      () => {},
+    );
+    for (final cell in newlyExcluded) {
+      originsByCell[cell] = {...origins};
+    }
+  }
+
+  /// Rules out the cells that placing [placedCharacterId] blocks for everyone
+  /// else, attributing each newly excluded cell to [origins].
+  void propagatePlacement(int placedCharacterId, Set<SolverStep> origins) {
+    final cells = options[placedCharacterId];
+    if (cells == null || cells.length != 1) return;
+    if (!_placedCharacterIds.add(placedCharacterId)) return;
+    final blockedCells = findCellsBlockedByEveryOption(occupiableCells, cells);
+    for (final otherId in options.keys) {
+      if (otherId == placedCharacterId) continue;
+      excludeCells(otherId, blockedCells, origins);
+    }
+  }
+
   /// Rules out the cells that newly placed characters block for everyone
-  /// else, returning who was narrowed because of whom.
-  List<ImpliedNarrowing> propagatePlacements() {
-    final narrowings = <ImpliedNarrowing>[];
+  /// else, attributing each newly excluded cell to the origins of the placed
+  /// character.
+  void propagatePlacements() {
     var hasChanged = true;
     while (hasChanged) {
       hasChanged = false;
       for (final MapEntry(key: placedId, value: cells) in options.entries) {
-        if (cells.length != 1 || !_placedCharacterIds.add(placedId)) continue;
-        hasChanged = true;
-        final blockedCells = findCellsBlockedByEveryOption(
-          occupiableCells,
-          cells,
-        );
-        for (final MapEntry(key: otherId, value: otherCells)
-            in options.entries) {
-          if (otherId == placedId) continue;
-          final cellCount = otherCells.length;
-          otherCells.removeAll(blockedCells);
-          if (otherCells.length == cellCount) continue;
-          narrowings.add((
-            narrowedCharacterId: otherId,
-            placedCharacterId: placedId,
-          ));
+        if (cells.length != 1 || _placedCharacterIds.contains(placedId)) {
+          continue;
         }
+        hasChanged = true;
+        propagatePlacement(placedId, originsOf([placedId]));
       }
-    }
-    return narrowings;
-  }
-
-  /// Makes narrowed characters rely on the steps behind the placements that
-  /// narrowed them.
-  void inheritOrigins(List<ImpliedNarrowing> narrowings) {
-    for (final narrowing in narrowings) {
-      originsByCharacterId[narrowing.narrowedCharacterId] = {
-        ...?originsByCharacterId[narrowing.narrowedCharacterId],
-        ...?originsByCharacterId[narrowing.placedCharacterId],
-      };
     }
   }
 
   /// Assumes [characterId] is on [cell] and applies what that places.
   void assume(int characterId, CellPosition cell) {
     options[characterId] = {cell};
-    inheritOrigins(propagatePlacements());
+    exclusionOriginsByCharacterId.remove(characterId);
+    propagatePlacements();
   }
 }
