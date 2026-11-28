@@ -82,5 +82,77 @@ void main() {
 
       expect(deductions, isEmpty);
     });
+
+    test('given a negated alone-with clue and one referenced person is '
+        'elsewhere, then nothing is ruled out', () {
+      final context = SolverContext(
+        buildTestPuzzle(
+          areaRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
+          characters: [
+            anton(
+              Clue([
+                AloneWithCondition(
+                  persons: const [NamedPerson(biankaId), NamedPerson(carlaId)],
+                  isNegated: true,
+                ),
+              ]),
+            ),
+            bianka(),
+            carla(),
+            otto,
+          ],
+        ),
+      );
+
+      final deductions = rule.deduce(context, {
+        antonId: {
+          const CellPosition(column: 0, row: 0),
+          const CellPosition(column: 0, row: 3),
+        },
+        biankaId: {const CellPosition(column: 1, row: 1)},
+        carlaId: {const CellPosition(column: 1, row: 3)},
+        ottoId: {const CellPosition(column: 1, row: 4)},
+      });
+
+      expect(deductions, isEmpty);
+    });
+
+    test('given a negated alone-with clue and the referenced persons are '
+        'certainly alone with him, then those cells are ruled out', () {
+      final context = SolverContext(
+        buildTestPuzzle(
+          areaRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
+          characters: [
+            anton(
+              Clue([
+                AloneWithCondition(
+                  persons: const [NamedPerson(biankaId), NamedPerson(carlaId)],
+                  isNegated: true,
+                ),
+              ]),
+            ),
+            bianka(),
+            carla(),
+            otto,
+          ],
+        ),
+      );
+
+      final deductions = rule.deduce(context, {
+        antonId: {
+          const CellPosition(column: 0, row: 0),
+          const CellPosition(column: 0, row: 3),
+        },
+        biankaId: {const CellPosition(column: 1, row: 1)},
+        carlaId: {const CellPosition(column: 2, row: 1)},
+        ottoId: {const CellPosition(column: 1, row: 4)},
+      });
+
+      expect(deductions, hasLength(1));
+      expect(deductions.single.characterId, antonId);
+      expect(deductions.single.excludedCells, {
+        const CellPosition(column: 0, row: 0),
+      });
+    });
   });
 }

@@ -15,6 +15,9 @@ const ottoId = 2;
 /// Carla, a suspect.
 const carlaId = 3;
 
+/// Dora, a suspect.
+const doraId = 4;
+
 /// Anton with [clue].
 Character anton([Clue clue = Clue.none]) => Character(
   id: antonId,
@@ -37,6 +40,15 @@ Character bianka([Clue clue = Clue.none]) => Character(
 Character carla([Clue clue = Clue.none]) => Character(
   id: carlaId,
   name: 'Carla',
+  avatar: Avatar.standard,
+  isVictim: false,
+  clue: clue,
+);
+
+/// Dora with [clue].
+Character dora([Clue clue = Clue.none]) => Character(
+  id: doraId,
+  name: 'Dora',
   avatar: Avatar.standard,
   isVictim: false,
   clue: clue,
@@ -66,6 +78,12 @@ Clue besideObjectClue(ObjectType objectType, {bool isUnique = false}) => Clue([
 
 /// A clue that the character is in the zero-based [row].
 Clue inRowClue(int row) => Clue([InRowCondition(row: row, isNegated: false)]);
+
+/// A clue that the character is in the zero-based [row] and [column].
+Clue rowColumnClue(int row, int column) => Clue([
+  InRowCondition(row: row, isNegated: false),
+  InColumnCondition(column: column, isNegated: false),
+]);
 
 /// A clue that the character is in the zero-based [column].
 Clue inColumnClue(int column) =>
