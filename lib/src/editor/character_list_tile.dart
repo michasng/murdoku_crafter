@@ -93,7 +93,7 @@ class CharacterListTile extends StatelessWidget {
       avatar: character.avatar,
       sizePixels: tileLeadingSizePixels,
     ),
-    title: Text(character.name),
+    title: Text(formatCharacterName(character)),
     subtitle: _buildClue(),
     selected: isSelected,
     onTap: onSelected,

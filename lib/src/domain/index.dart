@@ -13,6 +13,7 @@ export 'compute_areas.dart';
 export 'condition/index.dart';
 export 'find_blocked_cells.dart';
 export 'find_murderer.dart';
+export 'format_character_name.dart';
 export 'format_clue.dart';
 export 'format_clue_as_text.dart';
 export 'gender.dart';

@@ -113,7 +113,7 @@ void main() {
       await showCharacters(tester, puzzleWithCharacters);
 
       expect(find.text('Anna'), findsOneWidget);
-      expect(find.text('Bert'), findsOneWidget);
+      expect(find.text('Bert (Er)'), findsOneWidget);
       expect(find.text('Cora'), findsOneWidget);
       expect(
         find.text('Sie war in Zeile 2.', findRichText: true),
@@ -135,7 +135,7 @@ void main() {
         puzzle.copyWith(characters: createCharacters(5)),
       );
 
-      double top(int id) => tester.getTopLeft(find.text('Name$id')).dy;
+      double top(int id) => tester.getTopLeft(find.text('Name$id (Er)')).dy;
       expect(top(1), top(0));
       expect(top(3), top(0));
       expect(top(4), greaterThan(top(0)));

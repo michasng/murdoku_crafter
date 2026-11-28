@@ -171,9 +171,10 @@ void main() {
     ) async {
       await showEditor(tester);
 
-      for (final character in controller.puzzle.characters) {
-        expect(find.text(character.name), findsOneWidget);
+      for (final name in ['Anton', 'Bernd', 'Chris']) {
+        expect(find.text('$name (Er)'), findsOneWidget);
       }
+      expect(find.text('Otto'), findsOneWidget);
       expect(
         find.text('Er war allein mit dem Mörder.', findRichText: true),
         findsOneWidget,
@@ -208,6 +209,8 @@ void main() {
         find.text('Er war in Spalte 2.', findRichText: true),
         findsOneWidget,
       );
+      expect(find.text('Anton'), findsOneWidget);
+      expect(find.text('Anton (Er)'), findsNothing);
       expect(controller.puzzle.characters.first.clue, isNot(Clue.none));
     });
 
@@ -226,16 +229,12 @@ void main() {
       tester,
     ) async {
       await showEditor(tester);
-      final firstName = controller.puzzle.characters.first.name;
 
       await tester.tap(find.byTooltip('Neu würfeln').first);
       await tester.pumpAndSettle();
 
-      expect(find.text(firstName), findsNothing);
-      expect(
-        find.text(controller.puzzle.characters.first.name),
-        findsOneWidget,
-      );
+      expect(find.text('Anton (Er)'), findsNothing);
+      expect(find.text('Anna (Sie)'), findsOneWidget);
     });
 
     testWidgets('when an object is placed, then it is drawn on the map', (
@@ -263,7 +262,7 @@ void main() {
         await showEditor(tester);
         final firstCharacter = controller.puzzle.characters.first;
 
-        await tester.tap(find.text(firstCharacter.name));
+        await tester.tap(find.text('${firstCharacter.name} (Er)'));
         await tester.tapAt(centerOf(tester, _topLeft));
         await tester.tap(find.text('Blockierungen'));
         await tester.pumpAndSettle();
@@ -444,7 +443,9 @@ void main() {
           steps: const [],
         );
         await showEditor(tester);
-        await tester.tap(find.text(controller.puzzle.characters.first.name));
+        await tester.tap(
+          find.text('${controller.puzzle.characters.first.name} (Er)'),
+        );
         await tester.tapAt(centerOf(tester, _topLeft));
 
         await verify(tester);

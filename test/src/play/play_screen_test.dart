@@ -58,6 +58,7 @@ void main() {
         await showPlayScreen(tester, size: wideSize);
 
         expect(find.text('Anton'), findsOneWidget);
+        expect(find.text('Bianka (Sie)'), findsOneWidget);
         expect(
           find.text('Er war in Zeile 2.', findRichText: true),
           findsOneWidget,
@@ -86,7 +87,7 @@ void main() {
       testWidgets('when a cell is clicked secondarily, then the selected '
           'character is placed', (tester) async {
         await showPlayScreen(tester, size: wideSize);
-        await tester.tap(find.text('Bianka'));
+        await tester.tap(find.text('Bianka (Sie)'));
 
         await tester.tapAt(
           centerOf(tester, _topLeft),

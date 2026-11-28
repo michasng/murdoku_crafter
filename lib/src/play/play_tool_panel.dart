@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/index.dart';
 import '../internal/clue_text.dart';
 import '../internal/tile_leading.dart';
 import '../map/index.dart';
@@ -53,7 +54,7 @@ class PlayToolPanel extends StatelessWidget {
               avatar: character.avatar,
               sizePixels: tileLeadingSizePixels,
             ),
-            title: character.name,
+            title: formatCharacterName(character),
             subtitle: ClueText(
               clue: character.clue,
               owner: character,

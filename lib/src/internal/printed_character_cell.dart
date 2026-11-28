@@ -39,7 +39,7 @@ class PrintedCharacterCell extends StatelessWidget {
             sizePixels: _avatarSizePoints,
           ),
           Text(
-            character.name,
+            formatCharacterName(character),
             textAlign: TextAlign.center,
             style: textTheme.labelLarge?.copyWith(
               color: color,
