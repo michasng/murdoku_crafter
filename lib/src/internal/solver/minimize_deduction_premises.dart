@@ -20,11 +20,13 @@ Set<SolverStep> minimizeDeductionPremises({
   required Set<SolverStep> candidatePremises,
 }) {
   if (candidatePremises.isEmpty) return const {};
-  var workingOptions = _copyOptions(state.options);
+  final droppedPremises = <SolverStep>{};
   final requiredPremises = <SolverStep>{};
   for (final premise in candidatePremises) {
-    final trialOptions = _copyOptions(workingOptions);
-    _restorePremiseExclusions(trialOptions, state, premise);
+    final trialOptions = state.optionsRestoringPremises({
+      ...droppedPremises,
+      premise,
+    });
     if (_stillExcludes(
       rule,
       context,
@@ -32,33 +34,12 @@ Set<SolverStep> minimizeDeductionPremises({
       characterId,
       excludedCells,
     )) {
-      workingOptions = trialOptions;
+      droppedPremises.add(premise);
     } else {
       requiredPremises.add(premise);
     }
   }
   return requiredPremises;
-}
-
-CharacterOptions _copyOptions(CharacterOptions options) => {
-  for (final MapEntry(:key, :value) in options.entries) key: {...value},
-};
-
-void _restorePremiseExclusions(
-  CharacterOptions options,
-  ReasoningState state,
-  SolverStep premise,
-) {
-  for (final MapEntry(key: characterId, value: originsByCell)
-      in state.exclusionOriginsByCharacterId.entries) {
-    final characterOptions = options[characterId];
-    if (characterOptions == null) continue;
-    for (final MapEntry(key: cell, value: origins) in originsByCell.entries) {
-      if (origins.contains(premise)) {
-        characterOptions.add(cell);
-      }
-    }
-  }
 }
 
 bool _stillExcludes(

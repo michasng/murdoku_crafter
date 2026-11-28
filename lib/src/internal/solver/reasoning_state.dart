@@ -12,7 +12,7 @@ final class ReasoningState {
     required this.occupiableCells,
     Map<int, Map<CellPosition, Set<SolverStep>>>? exclusionOriginsByCharacterId,
     Set<int>? placedCharacterIds,
-  }) : exclusionOriginsByCharacterId = exclusionOriginsByCharacterId ?? {},
+  }) : _exclusionOriginsByCharacterId = exclusionOriginsByCharacterId ?? {},
        _placedCharacterIds = placedCharacterIds ?? {};
 
   /// The cells each character can still be on.
@@ -21,9 +21,8 @@ final class ReasoningState {
   /// The cells a character can be on at all.
   final List<CellPosition> occupiableCells;
 
-  /// For each character, the logged steps that excluded each cell.
   final Map<int, Map<CellPosition, Set<SolverStep>>>
-  exclusionOriginsByCharacterId;
+  _exclusionOriginsByCharacterId;
 
   final Set<int> _placedCharacterIds;
 
@@ -35,7 +34,7 @@ final class ReasoningState {
     occupiableCells: occupiableCells,
     exclusionOriginsByCharacterId: {
       for (final MapEntry(:key, :value)
-          in exclusionOriginsByCharacterId.entries)
+          in _exclusionOriginsByCharacterId.entries)
         key: {
           for (final MapEntry(key: cell, value: steps) in value.entries)
             cell: {...steps},
@@ -62,9 +61,23 @@ final class ReasoningState {
   Set<SolverStep> originsOf(Iterable<int> characterIds) => {
     for (final characterId in characterIds)
       for (final steps
-          in (exclusionOriginsByCharacterId[characterId] ?? const {}).values)
+          in (_exclusionOriginsByCharacterId[characterId] ?? const {}).values)
         ...steps,
   };
+
+  /// A copy of [options] with every cell restored whose exclusion origins
+  /// include any step in [droppedPremises].
+  CharacterOptions optionsRestoringPremises(Set<SolverStep> droppedPremises) =>
+      {
+        for (final MapEntry(key: characterId, value: cells) in options.entries)
+          characterId: {
+            ...cells,
+            for (final MapEntry(key: cell, value: origins)
+                in (_exclusionOriginsByCharacterId[characterId] ?? const {})
+                    .entries)
+              if (origins.any(droppedPremises.contains)) cell,
+          },
+      };
 
   /// Rules out [cells] for [characterId] and attributes each newly excluded
   /// cell to [origins].
@@ -78,7 +91,7 @@ final class ReasoningState {
     final newlyExcluded = currentOptions.intersection(cells);
     if (newlyExcluded.isEmpty) return;
     currentOptions.removeAll(newlyExcluded);
-    final originsByCell = exclusionOriginsByCharacterId.putIfAbsent(
+    final originsByCell = _exclusionOriginsByCharacterId.putIfAbsent(
       characterId,
       () => {},
     );
@@ -120,7 +133,7 @@ final class ReasoningState {
   /// Assumes [characterId] is on [cell] and applies what that places.
   void assume(int characterId, CellPosition cell) {
     options[characterId] = {cell};
-    exclusionOriginsByCharacterId.remove(characterId);
+    _exclusionOriginsByCharacterId.remove(characterId);
     propagatePlacements();
   }
 }

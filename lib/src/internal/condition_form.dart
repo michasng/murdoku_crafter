@@ -207,10 +207,7 @@ class _ConditionFormState extends State<ConditionForm> {
       ClueChipSelection<ObjectType>(
         label: label,
         selectionHint: _selectionHint(selectionMode, isNegated),
-        selected: {
-          for (final objectType in _state.objectTypes)
-            if (!occupiableOnly || objectType.isOccupiable) objectType,
-        },
+        selected: _state.objectTypes,
         options: [
           for (final objectType in ObjectType.values)
             if (!occupiableOnly || objectType.isOccupiable) objectType,
@@ -284,10 +281,7 @@ class _ConditionFormState extends State<ConditionForm> {
     ),
     LineNumberField(:final label, :final lineCount) => ClueDropdown<int>(
       label: label,
-      value: switch (_state.lineIndex) {
-        final index? when index >= 0 && index < lineCount => index,
-        _ => null,
-      },
+      value: _state.lineIndex,
       options: List.generate(lineCount, (index) => index),
       labelOf: (lineIndex) => '${lineIndex + 1}',
       onChanged: (lineIndex) =>
@@ -295,7 +289,7 @@ class _ConditionFormState extends State<ConditionForm> {
     ),
     OtherPersonCountField(:final label) => ClueDropdown<int>(
       label: label,
-      value: _state.otherPersonCount.clamp(0, _context.otherCharacters.length),
+      value: _state.otherPersonCount,
       options: List.generate(
         _context.otherCharacters.length + 1,
         (count) => count,

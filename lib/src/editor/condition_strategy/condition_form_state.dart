@@ -66,9 +66,7 @@ final class ConditionFormState {
     Set<CardinalDirection>? directions,
     Set<PersonReference>? persons,
     PersonReference? person,
-    bool clearPerson = false,
     ObjectType? referencedObjectType,
-    bool clearReferencedObjectType = false,
     int? lineIndex,
     bool clearLineIndex = false,
     int? otherPersonCount,
@@ -80,10 +78,8 @@ final class ConditionFormState {
     areaIds: areaIds ?? this.areaIds,
     directions: directions ?? this.directions,
     persons: persons ?? this.persons,
-    person: clearPerson ? null : (person ?? this.person),
-    referencedObjectType: clearReferencedObjectType
-        ? null
-        : (referencedObjectType ?? this.referencedObjectType),
+    person: person ?? this.person,
+    referencedObjectType: referencedObjectType ?? this.referencedObjectType,
     lineIndex: clearLineIndex ? null : (lineIndex ?? this.lineIndex),
     otherPersonCount: otherPersonCount ?? this.otherPersonCount,
     isUnique: isUnique ?? this.isUnique,
