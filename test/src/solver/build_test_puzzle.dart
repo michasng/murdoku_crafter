@@ -52,6 +52,7 @@ Character carla([Clue clue = Clue.none]) => Character(
 Character dora([Clue clue = Clue.none]) => Character(
   id: doraId,
   name: 'Dora',
+  gender: Gender.woman,
   avatar: Avatar.standard,
   isVictim: false,
   clue: clue,
