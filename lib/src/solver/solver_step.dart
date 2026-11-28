@@ -18,7 +18,7 @@ final class SolverStep {
   /// What the step did.
   final SolverStepKind kind;
 
-  /// What the step found out, e.g. "**Anton** war in einer Ecke".
+  /// What the step found out, e.g. "**Anton**: Er war in einer Ecke".
   final List<TextSegment> title;
 
   /// A brief explanation of the deduction, without cell coordinates.

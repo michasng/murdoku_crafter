@@ -1,3 +1,4 @@
+import '../../internal/condition/describe_sentence.dart';
 import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
@@ -36,12 +37,19 @@ final class VictimCondition extends Condition {
   );
 
   @override
-  List<TextSegment> describe({required List<Character> characters}) => const [
-    TextSegment.plain('War '),
-    TextSegment.bold('allein'),
-    TextSegment.plain(' mit dem '),
-    TextSegment.bold('Mörder'),
-  ];
+  List<TextSegment> describe({
+    required Character owner,
+    required List<Character> characters,
+  }) => describeSentence(
+    ownerGender: owner.gender,
+    isUnique: false,
+    isNegated: false,
+    predicate: const [
+      TextSegment.bold('allein'),
+      TextSegment.plain(' mit dem '),
+      TextSegment.bold('Mörder'),
+    ],
+  );
 
   @override
   Map<String, Object?> toJson() => _aloneWithSuspect.toJson();

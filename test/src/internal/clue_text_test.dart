@@ -3,14 +3,29 @@ import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/internal/clue_text.dart';
 
+const _manVictim = Character(
+  id: 0,
+  name: 'Chris',
+  gender: Gender.man,
+  avatar: Avatar.standard,
+  isVictim: true,
+);
+const _womanVictim = Character(
+  id: 1,
+  name: 'Eva',
+  gender: Gender.woman,
+  avatar: Avatar.standard,
+  isVictim: true,
+);
+
 void main() {
   group('ClueText', () {
-    testWidgets('given the victim clue, then key terms are bold', (
+    testWidgets('given the victim clue of a man, then key terms are bold', (
       tester,
     ) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: ClueText(clue: Clue.victim, characters: []),
+          home: ClueText(clue: Clue.victim, owner: _manVictim, characters: []),
         ),
       );
 
@@ -25,6 +40,29 @@ void main() {
       });
 
       expect(boldTexts, ['allein', 'Mörder']);
+      expect(
+        find.text('Er war allein mit dem Mörder.', findRichText: true),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('given the victim clue of a woman, then she is the subject', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: ClueText(
+            clue: Clue.victim,
+            owner: _womanVictim,
+            characters: [],
+          ),
+        ),
+      );
+
+      expect(
+        find.text('Sie war allein mit dem Mörder.', findRichText: true),
+        findsOneWidget,
+      );
     });
 
     testWidgets('given a clue without conditions, then there is no hint', (
@@ -32,7 +70,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: ClueText(clue: Clue.none, characters: []),
+          home: ClueText(clue: Clue.none, owner: _manVictim, characters: []),
         ),
       );
 

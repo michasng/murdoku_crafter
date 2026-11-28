@@ -1,21 +1,15 @@
 import '../../domain/index.dart';
 import '../condition/merge_text_segments.dart';
 
-/// The condition as a past-tense statement about the person called [name],
-/// e.g. "**Anton** war in einer **Ecke**".
+/// The condition as the clue of [character] reads it: the person's name in
+/// bold, then their pronoun-prefixed sentence, e.g.
+/// "**Anton**: Er war in einer **Ecke**".
 List<TextSegment> describePersonCondition(
-  String name,
+  Character character,
   Condition condition,
   List<Character> characters,
-) {
-  final sentence = condition.describe(characters: characters);
-  final first = sentence.first.text;
-  return mergeTextSegments([
-    TextSegment.bold(name),
-    TextSegment.plain(
-      ' ${first.substring(0, 1).toLowerCase()}'
-      '${first.substring(1)}',
-    ),
-    ...sentence.skip(1),
-  ]);
-}
+) => mergeTextSegments([
+  TextSegment.bold(character.name),
+  const TextSegment.plain(': '),
+  ...condition.describe(owner: character, characters: characters),
+]);

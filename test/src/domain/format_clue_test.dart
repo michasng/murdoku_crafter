@@ -1,6 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 
+const _anton = Character(
+  id: 0,
+  name: 'Anton',
+  gender: Gender.man,
+  avatar: Avatar.standard,
+  isVictim: false,
+);
 const _bianka = Character(
   id: 1,
   name: 'Bianka',
@@ -15,26 +22,67 @@ const _chris = Character(
   avatar: Avatar.standard,
   isVictim: true,
 );
-const _characters = [_bianka, _chris];
+const _eva = Character(
+  id: 3,
+  name: 'Eva',
+  gender: Gender.woman,
+  avatar: Avatar.standard,
+  isVictim: true,
+);
+const _characters = [_anton, _bianka, _chris];
 
 Clue _clue(Condition condition) => Clue([condition]);
 
 void main() {
   group('formatClue', () {
-    String format(Clue clue) => formatClueAsText(clue, characters: _characters);
+    String format(Clue clue, {Character owner = _anton}) =>
+        formatClueAsText(clue, owner: owner, characters: _characters);
 
     test('given a clue without conditions, then there is no hint', () {
       expect(format(Clue.none), 'Kein Hinweis');
     });
 
-    test('given the victim clue, then key terms are bold', () {
-      expect(formatClue(Clue.victim, characters: _characters), const [
-        TextSegment.plain('War '),
-        TextSegment.bold('allein'),
-        TextSegment.plain(' mit dem '),
-        TextSegment.bold('Mörder'),
-        TextSegment.plain('.'),
-      ]);
+    test('given the victim clue of a man, then key terms are bold', () {
+      expect(
+        formatClue(Clue.victim, owner: _chris, characters: _characters),
+        const [
+          TextSegment.plain('Er war '),
+          TextSegment.bold('allein'),
+          TextSegment.plain(' mit dem '),
+          TextSegment.bold('Mörder'),
+          TextSegment.plain('.'),
+        ],
+      );
+    });
+
+    test('given the victim clue of a woman, then she is the subject', () {
+      expect(
+        format(Clue.victim, owner: _eva),
+        'Sie war allein mit dem Mörder.',
+      );
+    });
+
+    test('given a woman, then her sentences start with "Sie war"', () {
+      expect(
+        format(
+          _clue(const InRowCondition(row: 2, isNegated: false)),
+          owner: _bianka,
+        ),
+        'Sie war in Zeile 3.',
+      );
+      expect(
+        format(
+          _clue(
+            ColumnWithCondition(
+              objectTypes: {ObjectType.chair},
+              isUnique: true,
+              isNegated: false,
+            ),
+          ),
+          owner: _bianka,
+        ),
+        'Sie war die einzige Person in einer Spalte mit einem Stuhl.',
+      );
     });
 
     test('given a unique negated on condition, then key terms are bold', () {
@@ -46,8 +94,8 @@ void main() {
         ),
       );
 
-      expect(formatClue(clue, characters: _characters), const [
-        TextSegment.plain('War die '),
+      expect(formatClue(clue, owner: _anton, characters: _characters), const [
+        TextSegment.plain('Er war die '),
         TextSegment.bold('einzige'),
         TextSegment.plain(' Person '),
         TextSegment.bold('nicht'),
@@ -66,7 +114,7 @@ void main() {
         ),
       );
 
-      expect(format(clue), 'War neben einem Tisch und einer Pflanze.');
+      expect(format(clue), 'Er war neben einem Tisch und einer Pflanze.');
     });
 
     test('given row and column conditions, then they read as in the spec', () {
@@ -80,7 +128,7 @@ void main() {
             ),
           ),
         ),
-        'War in einer Zeile mit einem Tisch und einer Pflanze.',
+        'Er war in einer Zeile mit einem Tisch und einer Pflanze.',
       );
       expect(
         format(
@@ -92,7 +140,7 @@ void main() {
             ),
           ),
         ),
-        'War die einzige Person in einer Spalte mit einem Stuhl.',
+        'Er war die einzige Person in einer Spalte mit einem Stuhl.',
       );
       expect(
         format(
@@ -104,7 +152,7 @@ void main() {
             ),
           ),
         ),
-        'War die einzige Person nicht in einer Zeile mit einem Tisch oder '
+        'Er war die einzige Person nicht in einer Zeile mit einem Tisch oder '
         'einer Pflanze.',
       );
     });
@@ -120,7 +168,7 @@ void main() {
             ),
           ),
         ),
-        'War in einem Bereich mit einem Tisch und einer Pflanze.',
+        'Er war in einem Bereich mit einem Tisch und einer Pflanze.',
       );
       expect(
         format(
@@ -132,8 +180,8 @@ void main() {
             ),
           ),
         ),
-        'War die einzige Person nicht in einem Bereich mit einem Tisch oder '
-        'einer Pflanze.',
+        'Er war die einzige Person nicht in einem Bereich mit einem Tisch '
+        'oder einer Pflanze.',
       );
     });
 
@@ -148,7 +196,7 @@ void main() {
             ),
           ),
         ),
-        'War die einzige Person nicht neben einem Tisch oder einer Pflanze.',
+        'Er war die einzige Person nicht neben einem Tisch oder einer Pflanze.',
       );
       expect(
         format(
@@ -159,7 +207,7 @@ void main() {
             ),
           ),
         ),
-        'War nicht allein mit Bianka oder Chris.',
+        'Er war nicht allein mit Bianka oder Chris.',
       );
       expect(
         format(
@@ -171,7 +219,7 @@ void main() {
             ),
           ),
         ),
-        'War nicht auf einem Stuhl oder einem Teppich.',
+        'Er war nicht auf einem Stuhl oder einem Teppich.',
       );
     });
 
@@ -186,7 +234,7 @@ void main() {
             ),
           ),
         ),
-        'War nördlich von Bianka.',
+        'Er war nördlich von Bianka.',
       );
       expect(
         format(
@@ -198,7 +246,7 @@ void main() {
             ),
           ),
         ),
-        'War die einzige Person östlich von Chris.',
+        'Er war die einzige Person östlich von Chris.',
       );
     });
 
@@ -208,6 +256,7 @@ void main() {
           _clue(
             const AloneWithCondition(persons: [AnySuspect()], isNegated: false),
           ),
+          owner: _anton,
           characters: _characters,
         ),
         contains(const TextSegment.bold('Verdächtigen')),
@@ -225,7 +274,7 @@ void main() {
             ),
           ),
         ),
-        'War die einzige Person südlich von einem Verdächtigen.',
+        'Er war die einzige Person südlich von einem Verdächtigen.',
       );
       expect(
         format(
@@ -233,20 +282,20 @@ void main() {
             const AloneWithCondition(persons: [AnySuspect()], isNegated: true),
           ),
         ),
-        'War nicht allein mit einem Verdächtigen.',
+        'Er war nicht allein mit einem Verdächtigen.',
       );
     });
 
     test('given wall and corner conditions, then they read as in the spec', () {
       expect(
         format(_clue(const AtWallCondition(isUnique: true, isNegated: true))),
-        'War die einzige Person nicht an einer Wand.',
+        'Er war die einzige Person nicht an einer Wand.',
       );
       expect(
         format(
           _clue(const InCornerCondition(isUnique: false, isNegated: false)),
         ),
-        'War in einer Ecke.',
+        'Er war in einer Ecke.',
       );
     });
 
@@ -267,7 +316,7 @@ void main() {
               ),
             ),
           ),
-          'War $adverb von Bianka.',
+          'Er war $adverb von Bianka.',
         );
       }
     });
@@ -283,18 +332,18 @@ void main() {
             ),
           ),
         ),
-        'War nordöstlich von einer Pflanze.',
+        'Er war nordöstlich von einer Pflanze.',
       );
     });
 
     test('given row and column conditions, then they count from one', () {
       expect(
         format(_clue(const InRowCondition(row: 2, isNegated: false))),
-        'War in Zeile 3.',
+        'Er war in Zeile 3.',
       );
       expect(
         format(_clue(const InColumnCondition(column: 0, isNegated: true))),
-        'War nicht in Spalte 1.',
+        'Er war nicht in Spalte 1.',
       );
     });
 
@@ -308,7 +357,7 @@ void main() {
             ),
           ),
         ),
-        'War allein mit Bianka und Chris.',
+        'Er war allein mit Bianka und Chris.',
       );
       expect(
         format(
@@ -316,7 +365,7 @@ void main() {
             const AloneWithCondition(persons: [AnySuspect()], isNegated: false),
           ),
         ),
-        'War allein mit einem Verdächtigen.',
+        'Er war allein mit einem Verdächtigen.',
       );
     });
 
@@ -330,7 +379,7 @@ void main() {
             ),
           ),
         ),
-        'War allein mit ?.',
+        'Er war allein mit ?.',
       );
     });
 
@@ -345,7 +394,7 @@ void main() {
             ),
           ),
         ),
-        'War allein.',
+        'Er war allein.',
       );
       expect(
         format(
@@ -353,7 +402,7 @@ void main() {
             AloneWithCountCondition(count: 0, isUnique: true, isNegated: false),
           ),
         ),
-        'War die einzige Person, die allein war.',
+        'Er war die einzige Person, die allein war.',
       );
     });
 
@@ -368,11 +417,11 @@ void main() {
         ),
       );
 
-      expect(formatCount(2), 'War allein mit 2 Personen.');
-      expect(formatCount(1), 'War allein mit 1 Person.');
+      expect(formatCount(2), 'Er war allein mit 2 Personen.');
+      expect(formatCount(1), 'Er war allein mit 1 Person.');
       expect(
         formatCount(2, isNegated: true),
-        'War nicht allein mit 2 Personen.',
+        'Er war nicht allein mit 2 Personen.',
       );
     });
 
@@ -384,7 +433,7 @@ void main() {
             InColumnCondition(column: 1, isNegated: false),
           ]),
         ),
-        'War in Zeile 1. War in Spalte 2.',
+        'Er war in Zeile 1. Er war in Spalte 2.',
       );
     });
 
@@ -415,7 +464,7 @@ void main() {
             ),
           ),
         ),
-        'War in der Küche oder im Bad.',
+        'Er war in der Küche oder im Bad.',
       );
       expect(
         format(
@@ -423,7 +472,7 @@ void main() {
             InAreaCondition(areas: {cellar}, isUnique: true, isNegated: false),
           ),
         ),
-        'War die einzige Person im Keller.',
+        'Er war die einzige Person im Keller.',
       );
       expect(
         format(
@@ -435,7 +484,7 @@ void main() {
             ),
           ),
         ),
-        'War nicht in der Küche oder im Bad.',
+        'Er war nicht in der Küche oder im Bad.',
       );
       expect(
         format(
@@ -447,7 +496,7 @@ void main() {
             ),
           ),
         ),
-        'War die einzige Person nicht in der Küche oder im Bad.',
+        'Er war die einzige Person nicht in der Küche oder im Bad.',
       );
     });
 
@@ -466,8 +515,8 @@ void main() {
         ),
       );
 
-      expect(formatClue(clue, characters: _characters), const [
-        TextSegment.plain('War in der '),
+      expect(formatClue(clue, owner: _anton, characters: _characters), const [
+        TextSegment.plain('Er war in der '),
         TextSegment.bold('Küche'),
         TextSegment.plain('.'),
       ]);

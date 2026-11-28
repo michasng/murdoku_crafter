@@ -60,18 +60,21 @@ final class InAreaCondition extends Condition {
   );
 
   @override
-  List<TextSegment> describe({required List<Character> characters}) =>
-      describeSentence(
-        isUnique: isUnique,
-        isNegated: isNegated,
-        predicate: joinGermanSegments([
-          for (final area in areas)
-            [
-              TextSegment.plain('${area.gender.locativePreposition} '),
-              TextSegment.bold(area.name),
-            ],
-        ], conjunction: 'oder'),
-      );
+  List<TextSegment> describe({
+    required Character owner,
+    required List<Character> characters,
+  }) => describeSentence(
+    ownerGender: owner.gender,
+    isUnique: isUnique,
+    isNegated: isNegated,
+    predicate: joinGermanSegments([
+      for (final area in areas)
+        [
+          TextSegment.plain('${area.gender.locativePreposition} '),
+          TextSegment.bold(area.name),
+        ],
+    ], conjunction: 'oder'),
+  );
 
   @override
   Map<String, Object?> toJson() => {

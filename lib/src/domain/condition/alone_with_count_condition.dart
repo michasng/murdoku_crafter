@@ -66,7 +66,10 @@ final class AloneWithCountCondition extends Condition {
   ], target: count);
 
   @override
-  List<TextSegment> describe({required List<Character> characters}) {
+  List<TextSegment> describe({
+    required Character owner,
+    required List<Character> characters,
+  }) {
     final withCount = count == 0
         ? const <TextSegment>[]
         : [
@@ -75,7 +78,7 @@ final class AloneWithCountCondition extends Condition {
             TextSegment.plain(count == 1 ? ' Person' : ' Personen'),
           ];
     return [
-      const TextSegment.plain('War '),
+      TextSegment.plain('${owner.gender.pronoun} war '),
       if (isNegated) ...const [
         TextSegment.bold('nicht'),
         TextSegment.plain(' '),

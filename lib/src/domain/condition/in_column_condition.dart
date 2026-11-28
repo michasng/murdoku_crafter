@@ -43,15 +43,18 @@ final class InColumnCondition extends Condition {
   }) => Truth.of(cell.column == column);
 
   @override
-  List<TextSegment> describe({required List<Character> characters}) =>
-      describeSentence(
-        isUnique: isUnique,
-        isNegated: isNegated,
-        predicate: [
-          const TextSegment.plain('in '),
-          TextSegment.bold('Spalte ${column + 1}'),
-        ],
-      );
+  List<TextSegment> describe({
+    required Character owner,
+    required List<Character> characters,
+  }) => describeSentence(
+    ownerGender: owner.gender,
+    isUnique: isUnique,
+    isNegated: isNegated,
+    predicate: [
+      const TextSegment.plain('in '),
+      TextSegment.bold('Spalte ${column + 1}'),
+    ],
+  );
 
   @override
   Map<String, Object?> toJson() => {

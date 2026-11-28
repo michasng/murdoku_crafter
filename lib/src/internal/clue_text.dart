@@ -4,11 +4,12 @@ import '../domain/index.dart';
 
 /// The text of [clue] with its key terms in bold.
 class ClueText extends StatelessWidget {
-  /// Creates the text of [clue], naming referenced characters from
-  /// [characters].
+  /// Creates the text of [clue] about [owner], naming referenced characters
+  /// from [characters].
   const ClueText({
     super.key,
     required this.clue,
+    required this.owner,
     required this.characters,
     this.style,
     this.textAlign,
@@ -16,6 +17,9 @@ class ClueText extends StatelessWidget {
 
   /// The clue shown.
   final Clue clue;
+
+  /// The person the clue is about.
+  final Character owner;
 
   /// All characters of the puzzle.
   final List<Character> characters;
@@ -30,7 +34,11 @@ class ClueText extends StatelessWidget {
   Widget build(BuildContext context) => Text.rich(
     TextSpan(
       children: [
-        for (final segment in formatClue(clue, characters: characters))
+        for (final segment in formatClue(
+          clue,
+          owner: owner,
+          characters: characters,
+        ))
           TextSpan(
             text: segment.text,
             style: segment.isBold

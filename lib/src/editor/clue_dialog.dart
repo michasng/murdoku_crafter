@@ -123,6 +123,7 @@ class _ClueDialogState extends State<ClueDialog> {
               contentPadding: EdgeInsets.zero,
               title: ClueText(
                 clue: Clue([condition]),
+                owner: widget.character,
                 characters: widget.characters,
               ),
               onTap: () => _edit(index),

@@ -86,20 +86,23 @@ final class RowWithCondition extends Condition {
   );
 
   @override
-  List<TextSegment> describe({required List<Character> characters}) =>
-      describeSentence(
-        isUnique: isUnique,
-        isNegated: isNegated,
-        predicate: [
-          const TextSegment.plain('in einer '),
-          const TextSegment.bold('Zeile'),
-          const TextSegment.plain(' mit '),
-          ...describeObjectTypes(
-            objectTypes,
-            conjunction: isNegated ? 'oder' : 'und',
-          ),
-        ],
-      );
+  List<TextSegment> describe({
+    required Character owner,
+    required List<Character> characters,
+  }) => describeSentence(
+    ownerGender: owner.gender,
+    isUnique: isUnique,
+    isNegated: isNegated,
+    predicate: [
+      const TextSegment.plain('in einer '),
+      const TextSegment.bold('Zeile'),
+      const TextSegment.plain(' mit '),
+      ...describeObjectTypes(
+        objectTypes,
+        conjunction: isNegated ? 'oder' : 'und',
+      ),
+    ],
+  );
 
   @override
   Map<String, Object?> toJson() => {

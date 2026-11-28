@@ -88,16 +88,19 @@ final class AloneWithCondition extends Condition {
   }
 
   @override
-  List<TextSegment> describe({required List<Character> characters}) =>
-      describeSentence(
-        isUnique: isUnique,
-        isNegated: isNegated,
-        predicate: [
-          const TextSegment.bold('allein'),
-          const TextSegment.plain(' mit '),
-          ..._describePersons(characters),
-        ],
-      );
+  List<TextSegment> describe({
+    required Character owner,
+    required List<Character> characters,
+  }) => describeSentence(
+    ownerGender: owner.gender,
+    isUnique: isUnique,
+    isNegated: isNegated,
+    predicate: [
+      const TextSegment.bold('allein'),
+      const TextSegment.plain(' mit '),
+      ..._describePersons(characters),
+    ],
+  );
 
   List<TextSegment> _describePersons(List<Character> characters) {
     if (_refersToSuspect) {

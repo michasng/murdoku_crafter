@@ -59,11 +59,11 @@ void main() {
 
         expect(find.text('Anton'), findsOneWidget);
         expect(
-          find.text('War in Zeile 2.', findRichText: true),
+          find.text('Er war in Zeile 2.', findRichText: true),
           findsOneWidget,
         );
         expect(
-          find.text('War allein mit dem Mörder.', findRichText: true),
+          find.text('Er war allein mit dem Mörder.', findRichText: true),
           findsOneWidget,
         );
         expect(find.byType(DraggableScrollableSheet), findsNothing);

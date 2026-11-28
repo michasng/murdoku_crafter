@@ -39,15 +39,18 @@ final class InCornerCondition extends Condition {
   }) => Truth.of(mapFacts.isCorner(cell));
 
   @override
-  List<TextSegment> describe({required List<Character> characters}) =>
-      describeSentence(
-        isUnique: isUnique,
-        isNegated: isNegated,
-        predicate: [
-          const TextSegment.plain('in einer '),
-          const TextSegment.bold('Ecke'),
-        ],
-      );
+  List<TextSegment> describe({
+    required Character owner,
+    required List<Character> characters,
+  }) => describeSentence(
+    ownerGender: owner.gender,
+    isUnique: isUnique,
+    isNegated: isNegated,
+    predicate: [
+      const TextSegment.plain('in einer '),
+      const TextSegment.bold('Ecke'),
+    ],
+  );
 
   @override
   Map<String, Object?> toJson() => {

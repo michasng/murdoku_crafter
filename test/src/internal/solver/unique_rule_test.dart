@@ -48,6 +48,10 @@ void main() {
 
       expect(deduction.title.first, const TextSegment.bold('Anton'));
       expect(
+        segmentsAsText(deduction.title),
+        'Anton: Er war die einzige Person auf einem Stuhl',
+      );
+      expect(
         segmentsAsText(deduction.subtitle),
         'Niemand außer Anton kann diese Bedingung erfüllen.',
       );

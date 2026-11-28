@@ -44,11 +44,7 @@ final class ConditionRule implements DeductionRule {
               Truth.no)
             cell,
       ],
-      title: describePersonCondition(
-        character.name,
-        condition,
-        context.characters,
-      ),
+      title: describePersonCondition(character, condition, context.characters),
       subtitle: [
         const TextSegment.plain(
           'Auf die anderen Felder trifft der Hinweis von ',

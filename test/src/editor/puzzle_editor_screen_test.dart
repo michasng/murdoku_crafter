@@ -175,7 +175,7 @@ void main() {
         expect(find.text(character.name), findsOneWidget);
       }
       expect(
-        find.text('War allein mit dem Mörder.', findRichText: true),
+        find.text('Er war allein mit dem Mörder.', findRichText: true),
         findsOneWidget,
       );
     });
@@ -204,7 +204,10 @@ void main() {
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
 
-      expect(find.text('War in Spalte 2.', findRichText: true), findsOneWidget);
+      expect(
+        find.text('Er war in Spalte 2.', findRichText: true),
+        findsOneWidget,
+      );
       expect(controller.puzzle.characters.first.clue, isNot(Clue.none));
     });
 
@@ -212,7 +215,7 @@ void main() {
       await showEditor(tester);
 
       await tester.tap(
-        find.text('War allein mit dem Mörder.', findRichText: true),
+        find.text('Er war allein mit dem Mörder.', findRichText: true),
       );
       await tester.pumpAndSettle();
 

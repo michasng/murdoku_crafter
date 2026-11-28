@@ -40,15 +40,18 @@ final class InRowCondition extends Condition {
   }) => Truth.of(cell.row == row);
 
   @override
-  List<TextSegment> describe({required List<Character> characters}) =>
-      describeSentence(
-        isUnique: isUnique,
-        isNegated: isNegated,
-        predicate: [
-          const TextSegment.plain('in '),
-          TextSegment.bold('Zeile ${row + 1}'),
-        ],
-      );
+  List<TextSegment> describe({
+    required Character owner,
+    required List<Character> characters,
+  }) => describeSentence(
+    ownerGender: owner.gender,
+    isUnique: isUnique,
+    isNegated: isNegated,
+    predicate: [
+      const TextSegment.plain('in '),
+      TextSegment.bold('Zeile ${row + 1}'),
+    ],
+  );
 
   @override
   Map<String, Object?> toJson() => {

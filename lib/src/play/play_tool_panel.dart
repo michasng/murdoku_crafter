@@ -56,6 +56,7 @@ class PlayToolPanel extends StatelessWidget {
             title: character.name,
             subtitle: ClueText(
               clue: character.clue,
+              owner: character,
               characters: controller.puzzle.characters,
             ),
             tool: PlayCharacterTool(character.id),

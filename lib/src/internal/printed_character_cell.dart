@@ -48,6 +48,7 @@ class PrintedCharacterCell extends StatelessWidget {
           ),
           ClueText(
             clue: character.clue,
+            owner: character,
             characters: characters,
             textAlign: TextAlign.center,
             style: textTheme.bodySmall?.copyWith(color: color),

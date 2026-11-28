@@ -115,10 +115,13 @@ void main() {
       expect(find.text('Anna'), findsOneWidget);
       expect(find.text('Bert'), findsOneWidget);
       expect(find.text('Cora'), findsOneWidget);
-      expect(find.text('War in Zeile 2.', findRichText: true), findsOneWidget);
+      expect(
+        find.text('Sie war in Zeile 2.', findRichText: true),
+        findsOneWidget,
+      );
       expect(find.text('Kein Hinweis'), findsOneWidget);
       expect(
-        find.text('War allein mit dem Mörder.', findRichText: true),
+        find.text('Sie war allein mit dem Mörder.', findRichText: true),
         findsOneWidget,
       );
       expect(find.byType(AvatarPicture), findsNWidgets(3));

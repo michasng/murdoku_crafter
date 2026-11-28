@@ -127,16 +127,19 @@ final class DirectionCondition extends Condition {
   }
 
   @override
-  List<TextSegment> describe({required List<Character> characters}) =>
-      describeSentence(
-        isUnique: isUnique,
-        isNegated: isNegated,
-        predicate: [
-          TextSegment.bold(describeDirections(directions)),
-          const TextSegment.plain(' von '),
-          ..._describeReference(characters),
-        ],
-      );
+  List<TextSegment> describe({
+    required Character owner,
+    required List<Character> characters,
+  }) => describeSentence(
+    ownerGender: owner.gender,
+    isUnique: isUnique,
+    isNegated: isNegated,
+    predicate: [
+      TextSegment.bold(describeDirections(directions)),
+      const TextSegment.plain(' von '),
+      ..._describeReference(characters),
+    ],
+  );
 
   List<TextSegment> _describeReference(List<Character> characters) {
     final referencedObjectType = objectType;

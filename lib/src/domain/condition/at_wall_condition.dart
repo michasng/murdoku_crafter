@@ -39,15 +39,18 @@ final class AtWallCondition extends Condition {
   }) => Truth.of(mapFacts.wallSidesAt(cell).isNotEmpty);
 
   @override
-  List<TextSegment> describe({required List<Character> characters}) =>
-      describeSentence(
-        isUnique: isUnique,
-        isNegated: isNegated,
-        predicate: [
-          const TextSegment.plain('an einer '),
-          const TextSegment.bold('Wand'),
-        ],
-      );
+  List<TextSegment> describe({
+    required Character owner,
+    required List<Character> characters,
+  }) => describeSentence(
+    ownerGender: owner.gender,
+    isUnique: isUnique,
+    isNegated: isNegated,
+    predicate: [
+      const TextSegment.plain('an einer '),
+      const TextSegment.bold('Wand'),
+    ],
+  );
 
   @override
   Map<String, Object?> toJson() => {

@@ -67,7 +67,7 @@ class CharacterListTile extends StatelessWidget {
   Widget _buildClue() {
     final clue = character.clue;
     if (character.isVictim) {
-      return ClueText(clue: clue, characters: characters);
+      return ClueText(clue: clue, owner: character, characters: characters);
     }
     return Align(
       alignment: AlignmentDirectional.centerStart,
@@ -82,7 +82,7 @@ class CharacterListTile extends StatelessWidget {
         onPressed: onClueTapped,
         child: clue.conditions.isEmpty
             ? const Text('Hinweis hinzufügen')
-            : ClueText(clue: clue, characters: characters),
+            : ClueText(clue: clue, owner: character, characters: characters),
       ),
     );
   }

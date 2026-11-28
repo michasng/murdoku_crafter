@@ -50,11 +50,25 @@ void main() {
       }).single;
 
       expect(deduction.title.first, const TextSegment.bold('Anton'));
-      expect(segmentsAsText(deduction.title), startsWith('Anton war '));
+      expect(segmentsAsText(deduction.title), startsWith('Anton: Er war '));
       expect(
         segmentsAsText(deduction.subtitle),
         'Auf die anderen Felder trifft der Hinweis von Anton nicht zu.',
       );
+    });
+
+    test('given a clue of a woman, then the title starts with "Sie war"', () {
+      final context = contextOf([
+        anton(),
+        bianka(onObjectClue(ObjectType.chair)),
+      ]);
+
+      final deduction = rule.deduce(context, {
+        antonId: {chairCell, plainCell},
+        biankaId: {chairCell, plainCell},
+      }).single;
+
+      expect(segmentsAsText(deduction.title), startsWith('Bianka: Sie war '));
     });
 
     test('given nobody has a clue, then nothing is ruled out', () {

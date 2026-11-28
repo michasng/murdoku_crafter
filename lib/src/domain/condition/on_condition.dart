@@ -74,15 +74,18 @@ final class OnCondition extends Condition {
   }) => Truth.of(objectTypes.contains(mapFacts.puzzle.cellAt(cell).objectType));
 
   @override
-  List<TextSegment> describe({required List<Character> characters}) =>
-      describeSentence(
-        isUnique: isUnique,
-        isNegated: isNegated,
-        predicate: [
-          const TextSegment.plain('auf '),
-          ...describeObjectTypes(objectTypes, conjunction: 'oder'),
-        ],
-      );
+  List<TextSegment> describe({
+    required Character owner,
+    required List<Character> characters,
+  }) => describeSentence(
+    ownerGender: owner.gender,
+    isUnique: isUnique,
+    isNegated: isNegated,
+    predicate: [
+      const TextSegment.plain('auf '),
+      ...describeObjectTypes(objectTypes, conjunction: 'oder'),
+    ],
+  );
 
   @override
   Map<String, Object?> toJson() => {

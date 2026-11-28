@@ -52,9 +52,13 @@ abstract class Condition {
     required CharacterOptions options,
   });
 
-  /// The sentence as segments, e.g. "War **neben** einer **Pflanze**", naming
-  /// referenced characters from [characters]; without the final period.
-  List<TextSegment> describe({required List<Character> characters});
+  /// The sentence about [owner] as segments, e.g. "Er war **neben** einer
+  /// **Pflanze**", naming referenced characters from [characters]; without
+  /// the final period.
+  List<TextSegment> describe({
+    required Character owner,
+    required List<Character> characters,
+  });
 
   /// The condition as JSON, including its [type].
   Map<String, Object?> toJson();

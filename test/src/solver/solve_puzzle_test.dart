@@ -1375,7 +1375,7 @@ void main() {
         expect(deduction.kind, SolverStepKind.deduction);
         expect(deduction.title, [
           const TextSegment.bold('Anton'),
-          const TextSegment.plain(' war in '),
+          const TextSegment.plain(': Er war in '),
           const TextSegment.bold('Zeile 2'),
         ]);
         expect(deduction.optionsByCharacterId[antonId], {_bottomRight});
@@ -1393,7 +1393,7 @@ void main() {
         expect(deductions.first.cells, {_bottomRight});
         expect(
           segmentsAsText(deductions.first.title),
-          startsWith('Anton war '),
+          startsWith('Anton: Er war '),
         );
         expect(deductions, hasLength(1));
       });

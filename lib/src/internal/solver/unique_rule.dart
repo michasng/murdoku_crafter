@@ -49,7 +49,7 @@ final class UniqueRule implements DeductionRule {
               cell,
         ],
         title: describePersonCondition(
-          character.name,
+          character,
           condition,
           context.characters,
         ),
