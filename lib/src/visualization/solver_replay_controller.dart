@@ -25,12 +25,15 @@ final class SolverReplayController extends ChangeNotifier {
   /// The step shown, or `null` if there are no steps.
   SolverStep? get currentStep => result.steps.elementAtOrNull(_selectedIndex);
 
-  /// The characters with only one cell left after the step shown, by that
-  /// cell.
-  Map<CellPosition, Character> get placements => {
-    for (final character in puzzle.characters)
-      ?_optionsOf(character).singleOrNull: character,
-  };
+  /// The characters placed at or before the step shown, by their cell.
+  Map<CellPosition, Character> get placements {
+    final placedIds = _placedCharacterIds;
+    return {
+      for (final character in puzzle.characters)
+        if (placedIds.contains(character.id))
+          ?_optionsOf(character).singleOrNull: character,
+    };
+  }
 
   /// The cells sharing a row or column with a placed character.
   Set<CellPosition> get blockedCells =>
@@ -66,11 +69,11 @@ final class SolverReplayController extends ChangeNotifier {
     final character = puzzle.characters
         .where((character) => character.id == characterId)
         .firstOrNull;
-    if (character == null) return const {};
-    final options = _optionsOf(character);
-    if (options.length <= 1) return const {};
+    if (character == null || _placedCharacterIds.contains(character.id)) {
+      return const {};
+    }
     return {
-      for (final position in options) position: [character],
+      for (final position in _optionsOf(character)) position: [character],
     };
   }
 
@@ -81,6 +84,23 @@ final class SolverReplayController extends ChangeNotifier {
   void selectStep(int index) {
     _selectedIndex = index;
     notifyListeners();
+  }
+
+  Set<int> get _placedCharacterIds {
+    if (currentStep == null) return const {};
+    final ids = <int>{};
+    for (var index = 0; index <= _selectedIndex; index++) {
+      final step = result.steps[index];
+      final characterId = step.characterId;
+      if (characterId == null) continue;
+      if (step.kind == SolverStepKind.placement ||
+          step.kind == SolverStepKind.guess) {
+        ids.add(characterId);
+      } else if (step.kind == SolverStepKind.undo) {
+        ids.remove(characterId);
+      }
+    }
+    return ids;
   }
 
   Set<CellPosition> _optionsOf(Character character) =>
