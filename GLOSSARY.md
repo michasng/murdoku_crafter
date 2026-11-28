@@ -84,7 +84,7 @@ Everything known about a person's position: any number of conditions, all of whi
 _Avoid_: Hint
 
 **Condition (German: Bedingung)**:
-One independent statement in a clue about the person's position relative to areas, objects, walls or other persons; it may be unique and/or negated. Some conditions refer to several objects, areas or persons: where only one of them can apply at a time, one of them must hold ("auf einem Stuhl oder einem Teppich"); otherwise all of them ("neben einem Tisch und einer Pflanze"). Negated, none of them may hold ("nicht neben einem Tisch oder einer Pflanze"). Some conditions can never be unique or never be negated.
+One independent statement in a clue about the person's position relative to areas, objects, walls or other persons; it may be unique and/or negated. Some conditions refer to several objects, areas or persons: where only one of them can apply at a time, one of them must hold ("auf einem Stuhl oder einem Teppich"); otherwise all of them ("neben einem Tisch und einer Pflanze"). Negated, none of them may hold ("nicht neben einem Tisch oder einer Pflanze"); a negated "allein mit" is the plain opposite of its affirmative statement. Some conditions can never be unique or never be negated.
 
 **Placement (German: Platzierung)**:
 Putting a person on a cell.

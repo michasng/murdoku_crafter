@@ -71,5 +71,65 @@ void main() {
 
       expect(correct, {ottoId});
     });
+
+    test('given the referenced person and an extra person share the owner\'s '
+        'area, then the owner is correct', () {
+      final puzzle = buildTestPuzzle(
+        areaRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
+        characters: [
+          anton(
+            Clue([
+              AloneWithCondition(
+                persons: const [NamedPerson(biankaId)],
+                isNegated: true,
+              ),
+            ]),
+          ),
+          bianka(),
+          carla(),
+          dora(),
+          otto,
+        ],
+      );
+
+      final correct = findCorrectCharacterIds(puzzle, {
+        antonId: const CellPosition(column: 0, row: 0),
+        biankaId: const CellPosition(column: 1, row: 1),
+        carlaId: const CellPosition(column: 2, row: 2),
+        ottoId: const CellPosition(column: 3, row: 3),
+        doraId: const CellPosition(column: 4, row: 4),
+      });
+
+      expect(correct, {antonId, biankaId, carlaId, ottoId, doraId});
+    });
+
+    test('given only the referenced person shares the owner\'s area, then '
+        'the owner is incorrect', () {
+      final puzzle = buildTestPuzzle(
+        areaRows: ['aaaaa', 'aaaaa', 'bbbbb', 'bbbbb', 'bbbbb'],
+        characters: [
+          anton(
+            Clue([
+              AloneWithCondition(
+                persons: const [NamedPerson(biankaId)],
+                isNegated: true,
+              ),
+            ]),
+          ),
+          bianka(),
+          carla(),
+          otto,
+        ],
+      );
+
+      final correct = findCorrectCharacterIds(puzzle, {
+        antonId: const CellPosition(column: 0, row: 0),
+        biankaId: const CellPosition(column: 1, row: 1),
+        carlaId: const CellPosition(column: 2, row: 2),
+        ottoId: const CellPosition(column: 3, row: 3),
+      });
+
+      expect(correct, {biankaId, carlaId, ottoId});
+    });
   });
 }

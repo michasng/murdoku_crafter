@@ -846,42 +846,75 @@ void main() {
         });
       });
 
-      test('negated alone with several persons, then none shares the area', () {
+      test('negated alone with several persons, then one of them may be '
+          'absent', () {
         final result = solvePuzzle(
           buildTestPuzzle(
             areaRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
             characters: [
               anton(
-                const Clue([
+                Clue([
                   AloneWithCondition(
-                    persons: [NamedPerson(biankaId), NamedPerson(carlaId)],
+                    persons: const [
+                      NamedPerson(biankaId),
+                      NamedPerson(carlaId),
+                    ],
                     isNegated: true,
                   ),
+                  const InRowCondition(row: 0, isNegated: false),
+                  const InColumnCondition(column: 0, isNegated: false),
                 ]),
               ),
-              bianka(),
-              carla(),
+              bianka(rowColumnClue(1, 1)),
+              carla(rowColumnClue(2, 2)),
               otto,
             ],
           ),
         );
 
-        String quadrantOf(Solution solution, int characterId) {
-          final cell = solution.positionsByCharacterId[characterId];
-          return '${(cell?.row ?? 0) ~/ 2}${(cell?.column ?? 0) ~/ 2}';
-        }
+        expect(result.solutions, [
+          const Solution({
+            antonId: _topLeft,
+            biankaId: CellPosition(column: 1, row: 1),
+            carlaId: CellPosition(column: 2, row: 2),
+            ottoId: CellPosition(column: 3, row: 3),
+          }),
+        ]);
+      });
 
-        expect(result.solutions, isNotEmpty);
-        for (final solution in result.solutions) {
-          expect(
-            quadrantOf(solution, biankaId),
-            isNot(quadrantOf(solution, antonId)),
-          );
-          expect(
-            quadrantOf(solution, carlaId),
-            isNot(quadrantOf(solution, antonId)),
-          );
-        }
+      test('negated alone with a person, then an extra person may share the '
+          'area', () {
+        final result = solvePuzzle(
+          buildTestPuzzle(
+            areaRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
+            characters: [
+              anton(
+                Clue([
+                  AloneWithCondition(
+                    persons: const [NamedPerson(biankaId)],
+                    isNegated: true,
+                  ),
+                  const InRowCondition(row: 0, isNegated: false),
+                  const InColumnCondition(column: 0, isNegated: false),
+                ]),
+              ),
+              bianka(rowColumnClue(1, 1)),
+              carla(rowColumnClue(2, 2)),
+              dora(rowColumnClue(4, 4)),
+              otto,
+            ],
+          ),
+        );
+
+        expect(result.solutions, [
+          const Solution({
+            antonId: CellPosition(column: 0, row: 0),
+            biankaId: CellPosition(column: 1, row: 1),
+            carlaId: CellPosition(column: 2, row: 2),
+            ottoId: CellPosition(column: 3, row: 3),
+            doraId: CellPosition(column: 4, row: 4),
+          }),
+        ]);
       });
 
       test('in a row and not in a column, then only the rest is left', () {

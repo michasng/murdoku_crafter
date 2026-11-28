@@ -16,7 +16,8 @@ import 'truth.dart';
 const _suspectCountInArea = 1;
 
 /// Alone in the area with all of the referenced persons ("allein mit");
-/// negated, none of them is in the area.
+/// negated, the plain opposite: some referenced person is absent or an
+/// additional person is in the area.
 final class AloneWithCondition extends Condition {
   /// Creates the condition; [persons] are either named persons or a single
   /// [AnySuspect].
@@ -56,27 +57,6 @@ final class AloneWithCondition extends Condition {
   };
 
   @override
-  Truth evaluate({
-    required Character owner,
-    required CellPosition cell,
-    required MapFacts mapFacts,
-    required CharacterOptions options,
-  }) {
-    if (!isNegated) {
-      return evaluateAffirmative(
-        owner: owner,
-        cell: cell,
-        mapFacts: mapFacts,
-        options: options,
-      );
-    }
-    return Truth.all([
-      for (final other in _othersReferenced(owner, mapFacts))
-        evaluateInAreaOf(cell, other, mapFacts, options).negated,
-    ]);
-  }
-
-  @override
   Truth evaluateAffirmative({
     required Character owner,
     required CellPosition cell,
@@ -106,16 +86,6 @@ final class AloneWithCondition extends Condition {
           inAreaOf(other).negated,
     ]);
   }
-
-  /// The characters other than [owner] that [persons] refers to.
-  Iterable<Character> _othersReferenced(Character owner, MapFacts mapFacts) =>
-      mapFacts.puzzle.characters.where(
-        (character) =>
-            character.id != owner.id &&
-            (_refersToSuspect
-                ? !character.isVictim
-                : referencedCharacterIds.contains(character.id)),
-      );
 
   @override
   List<TextSegment> describe({required List<Character> characters}) =>
