@@ -32,12 +32,11 @@ final class ConditionFormContext {
       if (candidate.id != character.id) candidate,
   ];
 
-  /// Person references offered in selectors: "Verdächtiger", "Mann",
-  /// "Frau" and every other character.
+  /// Person references offered in selectors: "Verdächtiger", one
+  /// reference per gender, and every other character.
   List<PersonReference> get personOptions => [
     const AnySuspect(),
-    const AnyPersonOfGender(Gender.man),
-    const AnyPersonOfGender(Gender.woman),
+    for (final gender in Gender.values) AnyPersonOfGender(gender),
     for (final other in otherCharacters) NamedPerson(other.id),
   ];
 }
