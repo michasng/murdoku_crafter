@@ -348,5 +348,404 @@ void main() {
       expect(hypothesis.cells, {_cell00});
       expect(hypothesis.premises, unorderedEquals([biankaClue, carlaClue]));
     });
+
+    test('given a deduction reads a person with an unrelated prior step, then '
+        'only the required premise is kept', () {
+      final puzzle = buildTestPuzzle(
+        areaRows: ['aaa', 'aaa', 'aaa'],
+        characters: [anton(), bianka(), carla()],
+      );
+      final builder = HumanLogBuilder(
+        context: SolverContext(puzzle),
+        rules: [
+          DeductionRuleFake((context, options) {
+            final antonOptions = options[antonId] ?? const {};
+            if (!antonOptions.contains(_cell20)) return const [];
+            return [
+              _deduction(
+                characterId: antonId,
+                excludedCells: {_cell20},
+                title: 'Anton unrelated',
+              ),
+            ];
+          }),
+          DeductionRuleFake((context, options) {
+            final toExclude = {
+              for (final cell in options[antonId] ?? const <CellPosition>{})
+                if (cell.row != 0) cell,
+            };
+            if (toExclude.isEmpty) return const [];
+            return [
+              _deduction(
+                characterId: antonId,
+                excludedCells: toExclude,
+                title: 'Anton in row 0',
+              ),
+            ];
+          }),
+          DeductionRuleFake((context, options) {
+            final antonOptions = options[antonId] ?? const {};
+            if (antonOptions.any((cell) => cell.row != 0)) return const [];
+            final toExclude = {
+              for (final cell in options[biankaId] ?? const <CellPosition>{})
+                if (cell.row == 0) cell,
+            };
+            if (toExclude.isEmpty) return const [];
+            return [
+              _deduction(
+                characterId: biankaId,
+                excludedCells: toExclude,
+                title: 'Bianka not in row 0',
+                readCharacterIds: {antonId},
+              ),
+            ];
+          }),
+          DeductionRuleFake((context, options) {
+            final toExclude = {
+              for (final cell in options[antonId] ?? const <CellPosition>{})
+                if (cell.column != 0) cell,
+            };
+            if (toExclude.isEmpty) return const [];
+            return [
+              _deduction(
+                characterId: antonId,
+                excludedCells: toExclude,
+                title: 'Anton in column 0',
+              ),
+            ];
+          }),
+          DeductionRuleFake((context, options) {
+            final toExclude = {
+              for (final cell in options[biankaId] ?? const <CellPosition>{})
+                if (cell != _cell11) cell,
+            };
+            if (toExclude.isEmpty) return const [];
+            return [
+              _deduction(
+                characterId: biankaId,
+                excludedCells: toExclude,
+                title: 'Bianka clue',
+              ),
+            ];
+          }),
+        ],
+        solution: const Solution({
+          antonId: _cell00,
+          biankaId: _cell11,
+          carlaId: _cell22,
+        }),
+      );
+
+      final steps = builder.build();
+
+      final antonInRow0 = steps.singleWhere(
+        (step) => segmentsAsText(step.title) == 'Anton in row 0',
+      );
+      final biankaNotInRow0 = steps.singleWhere(
+        (step) => segmentsAsText(step.title) == 'Bianka not in row 0',
+      );
+      expect(biankaNotInRow0.premises, [antonInRow0]);
+    });
+
+    test('given a chain of deductions leads to a placement, then required '
+        'transitive premises are kept while unrelated steps are dropped', () {
+      final puzzle = buildTestPuzzle(
+        areaRows: ['aaa', 'aaa', 'aaa'],
+        characters: [anton(), bianka(), carla()],
+      );
+      final builder = HumanLogBuilder(
+        context: SolverContext(puzzle),
+        rules: [
+          DeductionRuleFake((context, options) {
+            final antonOptions = options[antonId] ?? const {};
+            if (!antonOptions.contains(_cell20)) return const [];
+            return [
+              _deduction(
+                characterId: antonId,
+                excludedCells: {_cell20},
+                title: 'Anton unrelated',
+              ),
+            ];
+          }),
+          DeductionRuleFake((context, options) {
+            final toExclude = {
+              for (final cell in options[antonId] ?? const <CellPosition>{})
+                if (cell.row != 0) cell,
+            };
+            if (toExclude.isEmpty) return const [];
+            return [
+              _deduction(
+                characterId: antonId,
+                excludedCells: toExclude,
+                title: 'Anton in row 0',
+              ),
+            ];
+          }),
+          DeductionRuleFake((context, options) {
+            final antonOptions = options[antonId] ?? const {};
+            if (antonOptions.any((cell) => cell.row != 0)) return const [];
+            final toExclude = {
+              for (final cell in options[biankaId] ?? const <CellPosition>{})
+                if (cell.row == 0) cell,
+            };
+            if (toExclude.isEmpty) return const [];
+            return [
+              _deduction(
+                characterId: biankaId,
+                excludedCells: toExclude,
+                title: 'Bianka from Anton',
+                readCharacterIds: {antonId},
+              ),
+            ];
+          }),
+          DeductionRuleFake((context, options) {
+            final biankaOptions = options[biankaId] ?? const {};
+            if (biankaOptions.any((cell) => cell.row == 0)) return const [];
+            final toExclude = (options[carlaId] ?? const {}).difference({
+              _cell22,
+            });
+            if (toExclude.isEmpty) return const [];
+            return [
+              _deduction(
+                characterId: carlaId,
+                excludedCells: toExclude,
+                title: 'Carla from Bianka',
+                readCharacterIds: {biankaId},
+              ),
+            ];
+          }),
+          DeductionRuleFake((context, options) {
+            final toExclude = {
+              for (final cell in options[antonId] ?? const <CellPosition>{})
+                if (cell != _cell00) cell,
+            };
+            if (toExclude.isEmpty) return const [];
+            return [
+              _deduction(
+                characterId: antonId,
+                excludedCells: toExclude,
+                title: 'Anton clue',
+              ),
+            ];
+          }),
+        ],
+        solution: const Solution({
+          antonId: _cell00,
+          biankaId: _cell11,
+          carlaId: _cell22,
+        }),
+      );
+
+      final steps = builder.build();
+
+      final antonUnrelated = steps.singleWhere(
+        (step) => segmentsAsText(step.title) == 'Anton unrelated',
+      );
+      final antonInRow0 = steps.singleWhere(
+        (step) => segmentsAsText(step.title) == 'Anton in row 0',
+      );
+      final biankaFromAnton = steps.singleWhere(
+        (step) => segmentsAsText(step.title) == 'Bianka from Anton',
+      );
+      final carlaFromBianka = steps.singleWhere(
+        (step) => segmentsAsText(step.title) == 'Carla from Bianka',
+      );
+      final carlaPlacement = steps.singleWhere(
+        (step) =>
+            step.kind == SolverStepKind.placement &&
+            step.characterId == carlaId,
+      );
+      expect(biankaFromAnton.premises, [antonInRow0]);
+      expect(biankaFromAnton.premises, isNot(contains(antonUnrelated)));
+      expect(carlaFromBianka.premises, [biankaFromAnton]);
+      expect(carlaPlacement.premises, [carlaFromBianka]);
+    });
+
+    test('given two prior steps each suffice for a deduction, then only one '
+        'of them is kept as a premise', () {
+      final puzzle = buildTestPuzzle(
+        areaRows: ['aa', 'aa'],
+        characters: [anton(), bianka()],
+      );
+      final builder = HumanLogBuilder(
+        context: SolverContext(puzzle),
+        rules: [
+          DeductionRuleFake((context, options) {
+            final antonOptions = options[antonId] ?? const {};
+            if (!antonOptions.contains(_topRight)) return const [];
+            return [
+              _deduction(
+                characterId: antonId,
+                excludedCells: {_topRight},
+                title: 'Anton not top-right',
+              ),
+            ];
+          }),
+          DeductionRuleFake((context, options) {
+            final antonOptions = options[antonId] ?? const {};
+            if (!antonOptions.contains(_bottomLeft)) return const [];
+            return [
+              _deduction(
+                characterId: antonId,
+                excludedCells: {_bottomLeft},
+                title: 'Anton not bottom-left',
+              ),
+            ];
+          }),
+          DeductionRuleFake((context, options) {
+            final antonOptions = options[antonId] ?? const {};
+            final missingEither =
+                !antonOptions.contains(_topRight) ||
+                !antonOptions.contains(_bottomLeft);
+            if (!missingEither) return const [];
+            final toExclude = (options[biankaId] ?? const {}).difference({
+              _bottomRight,
+            });
+            if (toExclude.isEmpty) return const [];
+            return [
+              _deduction(
+                characterId: biankaId,
+                excludedCells: toExclude,
+                title: 'Bianka from either',
+                readCharacterIds: {antonId},
+              ),
+            ];
+          }),
+        ],
+        solution: const Solution({antonId: _topLeft, biankaId: _bottomRight}),
+      );
+
+      final steps = builder.build();
+
+      final antonNotTopRight = steps.singleWhere(
+        (step) => segmentsAsText(step.title) == 'Anton not top-right',
+      );
+      final antonNotBottomLeft = steps.singleWhere(
+        (step) => segmentsAsText(step.title) == 'Anton not bottom-left',
+      );
+      final biankaFromEither = steps.singleWhere(
+        (step) => segmentsAsText(step.title) == 'Bianka from either',
+      );
+      expect(biankaFromEither.premises, hasLength(1));
+      expect({
+        antonNotTopRight,
+        antonNotBottomLeft,
+      }, contains(biankaFromEither.premises.single));
+    });
+
+    test('given a hypothesis refutation runs an unlogged deduction reading a '
+        'person with an unneeded prior step, then that unneeded step is '
+        'omitted from the hypothesis premises', () {
+      final puzzle = buildTestPuzzle(
+        areaRows: ['aaa', 'aaa', 'aaa'],
+        characters: [anton(), bianka(), carla()],
+      );
+      final builder = HumanLogBuilder(
+        context: SolverContext(puzzle),
+        rules: [
+          DeductionRuleFake((context, options) {
+            final toExclude = (options[antonId] ?? const {}).difference({
+              _cell00,
+              _cell11,
+            });
+            if (toExclude.isEmpty) return const [];
+            return [
+              _deduction(
+                characterId: antonId,
+                excludedCells: toExclude,
+                title: 'Anton clue',
+              ),
+            ];
+          }),
+          DeductionRuleFake((context, options) {
+            final toExclude = (options[biankaId] ?? const {}).difference({
+              _cell02,
+              _cell12,
+            });
+            if (toExclude.isEmpty) return const [];
+            return [
+              _deduction(
+                characterId: biankaId,
+                excludedCells: toExclude,
+                title: 'Bianka clue',
+              ),
+            ];
+          }),
+          DeductionRuleFake((context, options) {
+            final carlaOptions = options[carlaId] ?? const {};
+            if (!carlaOptions.contains(_cell00)) return const [];
+            return [
+              _deduction(
+                characterId: carlaId,
+                excludedCells: {_cell00},
+                title: 'Carla unneeded',
+              ),
+            ];
+          }),
+          DeductionRuleFake((context, options) {
+            final toExclude = {
+              for (final cell in options[carlaId] ?? const <CellPosition>{})
+                if (cell.row == 2) cell,
+            };
+            if (toExclude.isEmpty) return const [];
+            return [
+              _deduction(
+                characterId: carlaId,
+                excludedCells: toExclude,
+                title: 'Carla not in row 2',
+              ),
+            ];
+          }),
+          DeductionRuleFake((context, options) {
+            final antonOptions = options[antonId] ?? const {};
+            final biankaOptions = options[biankaId] ?? const {};
+            final carlaOptions = options[carlaId] ?? const {};
+            final antonIsAt00 =
+                antonOptions.length == 1 && antonOptions.contains(_cell00);
+            final carlaNotInRow2 = carlaOptions.every((cell) => cell.row != 2);
+            if (!antonIsAt00 ||
+                !carlaNotInRow2 ||
+                !biankaOptions.contains(_cell12)) {
+              return const [];
+            }
+            return [
+              _deduction(
+                characterId: biankaId,
+                excludedCells: {_cell12},
+                title: 'Cross deduction',
+                readCharacterIds: {antonId, carlaId},
+              ),
+            ];
+          }),
+        ],
+        solution: const Solution({
+          antonId: _cell11,
+          biankaId: _cell02,
+          carlaId: _cell20,
+        }),
+      );
+
+      final steps = builder.build();
+
+      final biankaClue = steps.singleWhere(
+        (step) => segmentsAsText(step.title) == 'Bianka clue',
+      );
+      final carlaUnneeded = steps.singleWhere(
+        (step) => segmentsAsText(step.title) == 'Carla unneeded',
+      );
+      final carlaNotInRow2 = steps.singleWhere(
+        (step) => segmentsAsText(step.title) == 'Carla not in row 2',
+      );
+      final hypothesis = steps.singleWhere(
+        (step) => step.kind == SolverStepKind.hypothesis,
+      );
+      expect(hypothesis.characterId, antonId);
+      expect(hypothesis.cells, {_cell00});
+      expect(
+        hypothesis.premises,
+        unorderedEquals([biankaClue, carlaNotInRow2]),
+      );
+      expect(hypothesis.premises, isNot(contains(carlaUnneeded)));
+    });
   });
 }

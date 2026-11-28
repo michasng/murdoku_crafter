@@ -4,6 +4,7 @@ import '../../domain/index.dart';
 import '../../solver/solver_step.dart';
 import '../../solver/solver_step_kind.dart';
 import 'deduction_rule.dart';
+import 'minimize_deduction_premises.dart';
 import 'reasoning_state.dart';
 import 'refutation.dart';
 import 'solver_context.dart';
@@ -90,10 +91,18 @@ final class HumanLogBuilder {
           final excludedCells = cells.intersection(deduction.excludedCells);
           if (excludedCells.isEmpty) continue;
           hasChanged = true;
-          final premises = state.originsOf({
+          final candidatePremises = state.originsOf({
             deduction.characterId,
             ...deduction.readCharacterIds,
           });
+          final premises = minimizeDeductionPremises(
+            context: context,
+            state: state,
+            rule: rule,
+            characterId: deduction.characterId,
+            excludedCells: excludedCells,
+            candidatePremises: candidatePremises,
+          );
           if (logged) {
             final step = _buildStep(
               state,
