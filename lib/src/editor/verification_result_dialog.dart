@@ -54,7 +54,8 @@ class VerificationResultDialog extends StatelessWidget {
   List<Widget> _buildUniqueSolutionNotes(Solution solution) {
     final murderer = findMurderer(puzzle, solution);
     return [
-      if (murderer != null) Text('Der Mörder ist ${murderer.name}.'),
+      if (murderer != null)
+        Text('Der Mörder ist ${formatCharacterName(murderer)}.'),
       if (report.differsFromDraft)
         const Text('Die Lösung weicht von deinen Platzierungen ab.'),
     ];

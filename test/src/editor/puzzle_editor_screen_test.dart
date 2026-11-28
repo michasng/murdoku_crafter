@@ -429,7 +429,12 @@ void main() {
 
         final murderer = controller.puzzle.characters[2];
         expect(find.text('Eindeutig lösbar'), findsOneWidget);
-        expect(find.text('Der Mörder ist ${murderer.name}.'), findsOneWidget);
+        expect(
+          find.text(
+            'Der Mörder ist ${murderer.name} (${murderer.gender.pronoun}).',
+          ),
+          findsOneWidget,
+        );
         expect(dialogMaps(), findsOneWidget);
         expect(find.textContaining('weicht'), findsNothing);
         expect(controller.puzzle.status, PuzzleStatus.valid);

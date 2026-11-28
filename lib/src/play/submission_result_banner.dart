@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/index.dart';
 import 'submission_result.dart';
 
 /// Tells the player how the submission went and offers the ways to go on:
@@ -31,7 +32,7 @@ class SubmissionResultBanner extends StatelessWidget {
     if (!result.isCorrect) return 'Leider nicht ganz richtig.';
     final murderer = result.murderer;
     if (murderer == null) return 'Gelöst!';
-    return 'Der Mörder ist ${murderer.name}';
+    return 'Der Mörder ist ${formatCharacterName(murderer)}';
   }
 
   @override
