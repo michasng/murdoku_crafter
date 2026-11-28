@@ -12,6 +12,7 @@ import 'package:murdoku_maker/src/theme/index.dart';
 import 'package:murdoku_maker/src/visualization/index.dart';
 
 import '../create_test_puzzle.dart';
+import '../domain/name_source_fake.dart';
 import '../file_exchange/file_exchange_fake.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../print/puzzle_printer_spy.dart';
@@ -39,7 +40,10 @@ void main() {
             controller: PuzzleMenuController(
               repository: repository,
               puzzleFactory: PuzzleFactory(
-                nameGenerator: CharacterNameGenerator(RandomStub(0)),
+                nameGenerator: CharacterNameGenerator(
+                  random: RandomStub(0),
+                  nameSource: const NameSourceFake(),
+                ),
                 generatePuzzleId: () => 'new-id',
               ),
               codec: const PuzzleJsonCodec(),
@@ -49,7 +53,10 @@ void main() {
             ),
             createEditorController: (puzzle) => PuzzleEditorController(
               repository: repository,
-              nameGenerator: CharacterNameGenerator(RandomStub(0)),
+              nameGenerator: CharacterNameGenerator(
+                random: RandomStub(0),
+                nameSource: const NameSourceFake(),
+              ),
               solver: PuzzleSolverStub().solve,
               puzzle: puzzle,
             ),

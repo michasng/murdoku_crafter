@@ -10,7 +10,7 @@ final class PuzzleJsonCodec {
   const PuzzleJsonCodec();
 
   /// The version of the JSON format written by [encode].
-  static const schemaVersion = 2;
+  static const schemaVersion = 3;
 
   /// The JSON string for [puzzle].
   String encode(Puzzle puzzle) => jsonEncode({
@@ -128,6 +128,7 @@ final class PuzzleJsonCodec {
   Map<String, Object?> _encodeCharacter(Character character) => {
     'id': character.id,
     'name': character.name,
+    'gender': character.gender.name,
     'avatar': character.avatar.name,
     'isVictim': character.isVictim,
     'clue': character.isVictim
@@ -140,6 +141,7 @@ final class PuzzleJsonCodec {
         case {
           'id': final int id,
           'name': final String name,
+          'gender': final String gender,
           'avatar': final String avatar,
           'isVictim': final bool isVictim,
           'clue': final Object? clue,
@@ -148,6 +150,7 @@ final class PuzzleJsonCodec {
       return Character(
         id: id,
         name: name,
+        gender: decodeEnum(Gender.values, gender),
         avatar: decodeEnum(Avatar.values, avatar),
         isVictim: isVictim,
         clue: isVictim ? Clue.victim : _decodeClue(clue),

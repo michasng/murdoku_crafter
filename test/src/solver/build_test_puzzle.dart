@@ -19,6 +19,7 @@ const carlaId = 3;
 Character anton([Clue clue = Clue.none]) => Character(
   id: antonId,
   name: 'Anton',
+  gender: Gender.man,
   avatar: Avatar.standard,
   isVictim: false,
   clue: clue,
@@ -28,6 +29,7 @@ Character anton([Clue clue = Clue.none]) => Character(
 Character bianka([Clue clue = Clue.none]) => Character(
   id: biankaId,
   name: 'Bianka',
+  gender: Gender.woman,
   avatar: Avatar.standard,
   isVictim: false,
   clue: clue,
@@ -37,6 +39,7 @@ Character bianka([Clue clue = Clue.none]) => Character(
 Character carla([Clue clue = Clue.none]) => Character(
   id: carlaId,
   name: 'Carla',
+  gender: Gender.woman,
   avatar: Avatar.standard,
   isVictim: false,
   clue: clue,
@@ -46,6 +49,7 @@ Character carla([Clue clue = Clue.none]) => Character(
 const otto = Character(
   id: ottoId,
   name: 'Otto',
+  gender: Gender.man,
   avatar: Avatar.standard,
   isVictim: true,
 );

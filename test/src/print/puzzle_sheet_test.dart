@@ -26,6 +26,7 @@ void main() {
         Character(
           id: 0,
           name: 'Anna',
+          gender: Gender.woman,
           avatar: Avatar.standard,
           isVictim: false,
           clue: const Clue([InRowCondition(row: 1, isNegated: false)]),
@@ -33,10 +34,17 @@ void main() {
         Character(
           id: 1,
           name: 'Bert',
+          gender: Gender.man,
           avatar: Avatar.standard,
           isVictim: false,
         ),
-        Character(id: 2, name: 'Cora', avatar: Avatar.standard, isVictim: true),
+        Character(
+          id: 2,
+          name: 'Cora',
+          gender: Gender.woman,
+          avatar: Avatar.standard,
+          isVictim: true,
+        ),
       ],
     );
 
@@ -61,6 +69,7 @@ void main() {
         Character(
           id: id,
           name: 'Name$id',
+          gender: Gender.man,
           avatar: Avatar.standard,
           isVictim: false,
           clue: clue,
@@ -168,6 +177,7 @@ void main() {
               Character(
                 id: id,
                 name: 'VeryLongName' * 12,
+                gender: Gender.man,
                 avatar: Avatar.standard,
                 isVictim: false,
               ),

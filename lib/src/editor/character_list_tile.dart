@@ -6,7 +6,7 @@ import '../internal/tile_leading.dart';
 import '../map/index.dart';
 
 /// A character of the cast with avatar, name and clue; offers re-rolling the
-/// name and, for suspects, editing the clue.
+/// person and, for suspects, editing the clue.
 class CharacterListTile extends StatelessWidget {
   /// Creates the tile of [character], highlighted when [isSelected].
   const CharacterListTile({
@@ -15,7 +15,7 @@ class CharacterListTile extends StatelessWidget {
     required this.characters,
     required this.isSelected,
     required this.onSelected,
-    required this.onNameRerolled,
+    required this.onRerolled,
     required this.onClueTapped,
     this.onRemoved,
     this.removalBlockReason,
@@ -33,8 +33,8 @@ class CharacterListTile extends StatelessWidget {
   /// Called when the tile is tapped.
   final VoidCallback onSelected;
 
-  /// Called when another name is requested.
-  final VoidCallback onNameRerolled;
+  /// Called when another person is requested in the character's place.
+  final VoidCallback onRerolled;
 
   /// Called when a suspect's clue is tapped.
   final VoidCallback onClueTapped;
@@ -50,9 +50,9 @@ class CharacterListTile extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       IconButton(
-        tooltip: 'Neuer Name',
+        tooltip: 'Neu würfeln',
         icon: const Icon(Icons.casino_outlined),
-        onPressed: onNameRerolled,
+        onPressed: onRerolled,
       ),
       if (onRemoved != null)
         IconButton(

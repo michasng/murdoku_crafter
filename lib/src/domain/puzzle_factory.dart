@@ -9,6 +9,7 @@ import 'character_name_generator.dart';
 import 'puzzle.dart';
 import 'puzzle_status.dart';
 import 'suspect_initials.dart';
+import 'victim_initial.dart';
 
 /// Creates new puzzles with a default area and a cast of characters.
 final class PuzzleFactory {
@@ -25,7 +26,6 @@ final class PuzzleFactory {
   /// The largest number of columns or rows of a canvas.
   static const maximumCanvasSize = 12;
 
-  static const _victimInitial = 'O';
   static const _defaultAreaDefinitionId = 0;
 
   /// Picks the characters' names.
@@ -74,17 +74,20 @@ final class PuzzleFactory {
       characters: [
         for (var index = 0; index < suspectCount; index++)
           _createCharacter(id: index, initial: suspectInitials[index]),
-        _createCharacter(id: suspectCount, initial: _victimInitial),
+        _createCharacter(id: suspectCount, initial: victimInitial),
       ],
       status: PuzzleStatus.unchecked,
     );
   }
 
-  Character _createCharacter({required int id, required String initial}) =>
-      Character(
-        id: id,
-        name: nameGenerator.pickName(initial),
-        avatar: Avatar.standard,
-        isVictim: initial == _victimInitial,
-      );
+  Character _createCharacter({required int id, required String initial}) {
+    final person = nameGenerator.pickPerson(initial);
+    return Character(
+      id: id,
+      name: person.name,
+      gender: person.gender,
+      avatar: Avatar.standard,
+      isVictim: initial == victimInitial,
+    );
+  }
 }

@@ -7,6 +7,7 @@ import 'package:murdoku_maker/src/editor/index.dart';
 import 'package:murdoku_maker/src/solver/index.dart';
 
 import '../create_test_puzzle.dart';
+import '../domain/name_source_fake.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../solver/puzzle_solver_stub.dart';
 
@@ -29,7 +30,10 @@ void main() {
       controller = PuzzleEditorController(
         repository: repository,
         solver: solver.solve,
-        nameGenerator: CharacterNameGenerator(Random(1)),
+        nameGenerator: CharacterNameGenerator(
+          random: Random(1),
+          nameSource: const NameSourceFake(),
+        ),
         puzzle: createTestPuzzle(id: '1', name: 'Villa'),
       );
     });
@@ -446,7 +450,7 @@ void main() {
       );
 
       test(
-        'when a name without alternatives is re-rolled, then it is kept',
+        'when a person without a name pool is re-rolled, then it is kept',
         () {
           final [first, ...others] = controller.puzzle.characters;
           controller = PuzzleEditorController(
@@ -461,9 +465,10 @@ void main() {
             ),
           );
 
-          controller.rerollCharacterName(first.id);
+          controller.rerollCharacter(first.id);
 
           expect(controller.puzzle.characters.first.name, 'Zacharias');
+          expect(controller.puzzle.characters.first.gender, first.gender);
           expect(controller.puzzle.status, PuzzleStatus.valid);
         },
       );
@@ -475,19 +480,21 @@ void main() {
       });
     });
 
-    test(
-      'when a name is re-rolled, then only it changes and keeps its initial',
-      () {
-        final [first, ...others] = controller.puzzle.characters;
+    test('when a person is re-rolled, then its gender flips, its name fits the '
+        'new gender, and the others are unchanged', () {
+      final [first, ...others] = controller.puzzle.characters;
 
-        controller.rerollCharacterName(first.id);
+      controller.rerollCharacter(first.id);
 
-        final [rerolled, ...unchanged] = controller.puzzle.characters;
-        expect(rerolled.name, isNot(first.name));
-        expect(rerolled.initial, first.initial);
-        expect(unchanged, others);
-      },
-    );
+      final [rerolled, ...unchanged] = controller.puzzle.characters;
+      expect(rerolled.gender, first.gender.flipped);
+      expect(rerolled.initial, first.initial);
+      expect(
+        const NameSourceFake().namesFor(rerolled.initial, rerolled.gender),
+        contains(rerolled.name),
+      );
+      expect(unchanged, others);
+    });
 
     group('when a suspect\'s clue is changed', () {
       const clue = Clue([
@@ -599,6 +606,10 @@ void main() {
           final added = controller.puzzle.characters[2];
           expect(added.clue, Clue.none);
           expect(added.isVictim, isFalse);
+          expect(
+            const NameSourceFake().namesFor(added.initial, added.gender),
+            contains(added.name),
+          );
           expect(controller.canAddCharacter, isFalse);
         });
       });

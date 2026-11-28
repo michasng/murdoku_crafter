@@ -115,7 +115,7 @@ class EditorToolPanel extends StatelessWidget {
             isSelected: controller.selectedTool == CharacterTool(character.id),
             onSelected: () =>
                 controller.selectTool(CharacterTool(character.id)),
-            onNameRerolled: () => controller.rerollCharacterName(character.id),
+            onRerolled: () => controller.rerollCharacter(character.id),
             onClueTapped: () => _editClue(context, character),
             onRemoved: character == controller.lastSuspect
                 ? controller.removeLastSuspect

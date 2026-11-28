@@ -7,6 +7,7 @@ import 'package:murdoku_maker/src/solver/index.dart';
 import 'package:murdoku_maker/src/visualization/index.dart';
 
 import '../create_test_puzzle.dart';
+import '../domain/name_source_fake.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../random_stub.dart';
 import '../solver/puzzle_solver_stub.dart';
@@ -25,7 +26,10 @@ void main() {
       controller = PuzzleEditorController(
         repository: repository,
         solver: solver.solve,
-        nameGenerator: CharacterNameGenerator(RandomStub(0)),
+        nameGenerator: CharacterNameGenerator(
+          random: RandomStub(0),
+          nameSource: const NameSourceFake(),
+        ),
         puzzle: createTestPuzzle(id: '1', name: 'Villa'),
       );
     });
@@ -215,13 +219,13 @@ void main() {
       expect(find.byType(ClueDialog), findsNothing);
     });
 
-    testWidgets('when a name is re-rolled, then the new name is shown', (
+    testWidgets('when a person is re-rolled, then the new name is shown', (
       tester,
     ) async {
       await showEditor(tester);
       final firstName = controller.puzzle.characters.first.name;
 
-      await tester.tap(find.byTooltip('Neuer Name').first);
+      await tester.tap(find.byTooltip('Neu würfeln').first);
       await tester.pumpAndSettle();
 
       expect(find.text(firstName), findsNothing);

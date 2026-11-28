@@ -1,12 +1,18 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 
 import '../random_stub.dart';
+import 'name_source_fake.dart';
 
 void main() {
   group('PuzzleFactory', () {
     final factory = PuzzleFactory(
-      nameGenerator: CharacterNameGenerator(RandomStub(0)),
+      nameGenerator: CharacterNameGenerator(
+        random: RandomStub(0),
+        nameSource: const NameSourceFake(),
+      ),
       generatePuzzleId: () => 'new-id',
     );
 
@@ -64,6 +70,25 @@ void main() {
               .map((character) => character.clue),
           everyElement(Clue.none),
         );
+      });
+
+      test('then every character has a gender and a name of it', () {
+        const nameSource = NameSourceFake();
+        final puzzle = PuzzleFactory(
+          nameGenerator: CharacterNameGenerator(
+            random: Random(1),
+            nameSource: nameSource,
+          ),
+          generatePuzzleId: () => 'new-id',
+        ).createPuzzle(name: 'Villa', columnCount: 5, rowCount: 7);
+
+        for (final character in puzzle.characters) {
+          expect(
+            nameSource.namesFor(character.initial, character.gender),
+            contains(character.name),
+            reason: character.initial,
+          );
+        }
       });
 
       test('then it is unchecked and has no solution', () {

@@ -1,45 +1,56 @@
 import 'dart:math';
 
-import '../internal/german_first_names_by_initial.dart';
+import 'gender.dart';
+import 'name_source.dart';
 
-/// Picks random German first names for characters.
+/// The gender and first name of a person, as picked for a person of a
+/// puzzle.
+typedef PersonIdentity = ({Gender gender, String name});
+
+/// Picks a random gender and German first name for persons.
 final class CharacterNameGenerator {
-  /// Creates a generator that draws from [random].
-  const CharacterNameGenerator(this.random);
+  /// Creates a generator that draws from [random] and [nameSource].
+  const CharacterNameGenerator({
+    required this.random,
+    required this.nameSource,
+  });
 
   /// The source of randomness.
   final Random random;
 
-  /// A random first name starting with [initial] (A to K, or O for the
-  /// victim).
-  String pickName(String initial) {
-    final names = _namesStartingWith(initial);
-    return names[random.nextInt(names.length)];
+  /// The names to pick from, by initial and gender.
+  final NameSource nameSource;
+
+  /// A random identity for a new person with [initial]: one of the two
+  /// genders and one of its names starting with [initial].
+  PersonIdentity pickPerson(String initial) {
+    final gender = Gender.values[random.nextInt(Gender.values.length)];
+    return (gender: gender, name: _pickName(initial, gender));
   }
 
-  /// A random first name other than [name] with the same initial, or [name]
-  /// itself if there is no other name with its initial.
-  String pickOtherName(String name) {
-    final namesWithSameInitial = name.isEmpty
-        ? null
-        : germanFirstNamesByInitial[name.substring(0, 1)];
-    final otherNames = [
-      for (final candidate in namesWithSameInitial ?? const <String>[])
-        if (candidate != name) candidate,
-    ];
-    if (otherNames.isEmpty) return name;
-    return otherNames[random.nextInt(otherNames.length)];
+  /// The identity for re-rolling the person with [name] and [gender]: the
+  /// other gender and one of its names with [name]'s initial, or the given
+  /// identity if the source has no such names.
+  PersonIdentity pickOtherPerson(String name, Gender gender) {
+    final flipped = gender.flipped;
+    final names = nameSource.namesFor(_initialOf(name), flipped);
+    if (names.isEmpty) return (gender: gender, name: name);
+    return (gender: flipped, name: _pickFrom(names));
   }
 
-  List<String> _namesStartingWith(String initial) {
-    final names = germanFirstNamesByInitial[initial];
-    if (names == null) {
+  String _pickName(String initial, Gender gender) {
+    final names = nameSource.namesFor(initial, gender);
+    if (names.isEmpty) {
       throw ArgumentError.value(
         initial,
         'initial',
         'No names for this initial',
       );
     }
-    return names;
+    return _pickFrom(names);
   }
+
+  String _pickFrom(List<String> names) => names[random.nextInt(names.length)];
+
+  String _initialOf(String name) => name.isEmpty ? '' : name.substring(0, 1);
 }

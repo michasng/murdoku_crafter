@@ -27,6 +27,7 @@ void main() {
         Character(
           id: 0,
           name: 'Anton',
+          gender: Gender.man,
           avatar: Avatar.standard,
           isVictim: false,
           clue: Clue([
@@ -40,6 +41,7 @@ void main() {
         Character(
           id: 1,
           name: 'Berta',
+          gender: Gender.woman,
           avatar: Avatar.standard,
           isVictim: false,
           clue: Clue([
@@ -58,6 +60,7 @@ void main() {
         Character(
           id: 2,
           name: 'Chris',
+          gender: Gender.man,
           avatar: Avatar.standard,
           isVictim: false,
           clue: Clue([
@@ -71,6 +74,7 @@ void main() {
         Character(
           id: 3,
           name: 'Dora',
+          gender: Gender.woman,
           avatar: Avatar.standard,
           isVictim: false,
           clue: Clue([
@@ -85,6 +89,7 @@ void main() {
         Character(
           id: 4,
           name: 'Emil',
+          gender: Gender.man,
           avatar: Avatar.standard,
           isVictim: false,
           clue: Clue([
@@ -99,6 +104,7 @@ void main() {
         Character(
           id: 5,
           name: 'Frieda',
+          gender: Gender.woman,
           avatar: Avatar.standard,
           isVictim: false,
           clue: Clue([
@@ -108,6 +114,7 @@ void main() {
         Character(
           id: 8,
           name: 'Hanna',
+          gender: Gender.woman,
           avatar: Avatar.standard,
           isVictim: false,
           clue: Clue([
@@ -126,6 +133,7 @@ void main() {
         Character(
           id: 6,
           name: 'Gustav',
+          gender: Gender.man,
           avatar: Avatar.standard,
           isVictim: false,
           clue: Clue([
@@ -138,6 +146,7 @@ void main() {
         Character(
           id: 8,
           name: 'Hanna',
+          gender: Gender.woman,
           avatar: Avatar.standard,
           isVictim: false,
           clue: Clue([
@@ -145,7 +154,13 @@ void main() {
             InCornerCondition(isUnique: false, isNegated: true),
           ]),
         ),
-        Character(id: 7, name: 'Otto', avatar: Avatar.standard, isVictim: true),
+        Character(
+          id: 7,
+          name: 'Otto',
+          gender: Gender.man,
+          avatar: Avatar.standard,
+          isVictim: true,
+        ),
       ],
       status: PuzzleStatus.valid,
       solution: const Solution({
@@ -164,7 +179,7 @@ void main() {
     test('when a puzzle is encoded, then it includes the schema version', () {
       final json = jsonDecode(codec.encode(puzzle));
 
-      expect(json, containsPair('schemaVersion', 2));
+      expect(json, containsPair('schemaVersion', 3));
     });
 
     test(
@@ -172,7 +187,7 @@ void main() {
       () {
         final json = codec
             .encode(puzzle)
-            .replaceFirst('"schemaVersion":2', '"schemaVersion":99');
+            .replaceFirst('"schemaVersion":3', '"schemaVersion":99');
 
         expect(() => codec.decode(json), throwsFormatException);
       },
@@ -191,6 +206,12 @@ void main() {
       final json = codec
           .encode(puzzle)
           .replaceFirst('"name":"Anton"', '"name":""');
+
+      expect(() => codec.decode(json), throwsFormatException);
+    });
+
+    test('given a character without a gender, when decoded, then it fails', () {
+      final json = codec.encode(puzzle).replaceFirst('"gender":"man",', '');
 
       expect(() => codec.decode(json), throwsFormatException);
     });
@@ -250,7 +271,7 @@ void main() {
     });
 
     test('given malformed puzzle JSON, when decoded, then it fails', () {
-      expect(() => codec.decode('{"schemaVersion":2}'), throwsFormatException);
+      expect(() => codec.decode('{"schemaVersion":3}'), throwsFormatException);
       expect(() => codec.decode('not json'), throwsFormatException);
     });
 
@@ -261,6 +282,7 @@ void main() {
           Character(
             id: 0,
             name: 'Anton',
+            gender: Gender.man,
             avatar: Avatar.standard,
             isVictim: false,
             clue: Clue([

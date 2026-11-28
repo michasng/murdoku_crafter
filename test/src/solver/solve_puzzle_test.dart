@@ -33,12 +33,14 @@ final _fullSizeCast = [
     Character(
       id: id,
       name: 'Person $id',
+      gender: id.isEven ? Gender.man : Gender.woman,
       avatar: Avatar.standard,
       isVictim: false,
     ),
   const Character(
     id: _fullSizeLength - 1,
     name: 'Otto',
+    gender: Gender.man,
     avatar: Avatar.standard,
     isVictim: true,
   ),

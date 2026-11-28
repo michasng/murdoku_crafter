@@ -12,7 +12,7 @@ import 'verification_report.dart';
 /// Holds the puzzle being edited and the selected tool; applies edits and
 /// saves the puzzle.
 final class PuzzleEditorController extends ChangeNotifier {
-  /// Creates a controller editing [puzzle], re-rolling names with
+  /// Creates a controller editing [puzzle], re-rolling persons with
   /// [nameGenerator], saving to [repository] and verifying with [solver].
   PuzzleEditorController({
     required this.repository,
@@ -25,7 +25,7 @@ final class PuzzleEditorController extends ChangeNotifier {
   /// Where the puzzle is saved.
   final PuzzleRepository repository;
 
-  /// Picks new names for re-rolled characters.
+  /// Picks new persons for re-rolled characters.
   final CharacterNameGenerator nameGenerator;
 
   /// Finds out how many solutions the puzzle has.
@@ -61,16 +61,12 @@ final class PuzzleEditorController extends ChangeNotifier {
     _applyEdit(_puzzle.copyWith(name: name));
   }
 
-  /// Renames the character with [characterId] to another random name with
-  /// the same initial; keeps the name if there is no other.
-  void rerollCharacterName(int characterId) {
+  /// Re-rolls the person with [characterId]: the other gender and another
+  /// random name of it with the same initial.
+  void rerollCharacter(int characterId) {
     final editedCharacters = [
       for (final character in _puzzle.characters)
-        character.id == characterId
-            ? character.copyWith(
-                name: nameGenerator.pickOtherName(character.name),
-              )
-            : character,
+        character.id == characterId ? _rerolled(character) : character,
     ];
     if (const ListEquality<Character>().equals(
       editedCharacters,
@@ -79,6 +75,14 @@ final class PuzzleEditorController extends ChangeNotifier {
       return;
     }
     _applyEdit(_puzzle.copyWith(characters: editedCharacters));
+  }
+
+  Character _rerolled(Character character) {
+    final person = nameGenerator.pickOtherPerson(
+      character.name,
+      character.gender,
+    );
+    return character.copyWith(name: person.name, gender: person.gender);
   }
 
   /// Replaces the clue of the suspect with [characterId] by [clue]; the
@@ -120,8 +124,8 @@ final class PuzzleEditorController extends ChangeNotifier {
     return 'Wird im Hinweis von ${namingCharacter.name} erwähnt';
   }
 
-  /// Adds a suspect with a fresh ID, a random name, the standard avatar and
-  /// no clue just before the victim; does nothing at the maximum.
+  /// Adds a suspect with a fresh ID, a random gender and name, the standard
+  /// avatar and no clue just before the victim; does nothing at the maximum.
   void addCharacter() {
     if (!canAddCharacter) return;
     final characters = _puzzle.characters;
@@ -132,9 +136,11 @@ final class PuzzleEditorController extends ChangeNotifier {
           (candidate) => !usedInitials.contains(candidate),
           orElse: () => suspectInitials.substring(0, 1),
         );
+    final person = nameGenerator.pickPerson(initial);
     final newCharacter = Character(
       id: characters.map((character) => character.id).max + 1,
-      name: nameGenerator.pickName(initial),
+      name: person.name,
+      gender: person.gender,
       avatar: Avatar.standard,
       isVictim: false,
     );

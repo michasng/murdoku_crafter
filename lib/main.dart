@@ -20,6 +20,7 @@ import 'src/visualization/index.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final random = Random();
+  final nameSource = await AssetNameSource.load();
   final textureImages = await loadAreaTextureImages();
   final repository = SharedPreferencesPuzzleRepository(
     preferences: SharedPreferencesAsync(),
@@ -38,7 +39,10 @@ Future<void> main() async {
         menuController: PuzzleMenuController(
           repository: repository,
           puzzleFactory: PuzzleFactory(
-            nameGenerator: CharacterNameGenerator(random),
+            nameGenerator: CharacterNameGenerator(
+              random: random,
+              nameSource: nameSource,
+            ),
             generatePuzzleId: () => generateRandomPuzzleId(random),
           ),
           codec: const PuzzleJsonCodec(),
@@ -51,7 +55,10 @@ Future<void> main() async {
         ),
         createEditorController: (puzzle) => PuzzleEditorController(
           repository: repository,
-          nameGenerator: CharacterNameGenerator(random),
+          nameGenerator: CharacterNameGenerator(
+            random: random,
+            nameSource: nameSource,
+          ),
           solver: (puzzle) => compute(solvePuzzle, puzzle),
           puzzle: puzzle,
         ),

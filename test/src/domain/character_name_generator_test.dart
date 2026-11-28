@@ -4,79 +4,139 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 
 import '../random_stub.dart';
+import 'name_source_fake.dart';
 
 void main() {
   group('CharacterNameGenerator', () {
+    const nameSource = NameSourceFake();
     const initials = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
 
     test(
-      'when names are picked for suspects A to K, then each has its initial',
+      'when persons are picked for suspects A to K and the victim, then each '
+      'name has its initial and fits its gender',
       () {
-        final generator = CharacterNameGenerator(Random(1));
+        final generator = CharacterNameGenerator(
+          random: Random(1),
+          nameSource: nameSource,
+        );
 
-        final names = initials.map((initial) => generator.pickName(initial));
+        final identitiesByInitial = {
+          for (final initial in [...initials, 'O'])
+            initial: generator.pickPerson(initial),
+        };
 
-        expect(names.map((name) => name[0]), initials);
-      },
-    );
-
-    test('when a name is picked for the victim, then it starts with O', () {
-      final generator = CharacterNameGenerator(Random(1));
-
-      expect(generator.pickName('O'), startsWith('O'));
-    });
-
-    test('given different random values, then different names are picked', () {
-      final first = CharacterNameGenerator(RandomStub(0)).pickName('A');
-      final second = CharacterNameGenerator(RandomStub(1)).pickName('A');
-
-      expect(first, isNot(second));
-    });
-
-    test(
-      'given many random values, then about ten names are picked per initial',
-      () {
-        for (final initial in [...initials, 'O']) {
-          final names = {
-            for (var value = 0; value < 20; value++)
-              CharacterNameGenerator(RandomStub(value)).pickName(initial),
-          };
-
-          expect(names.length, greaterThanOrEqualTo(8), reason: initial);
+        for (final MapEntry(key: initial, value: identity)
+            in identitiesByInitial.entries) {
+          expect(identity.name, startsWith(initial), reason: initial);
+          expect(
+            nameSource.namesFor(initial, identity.gender),
+            contains(identity.name),
+            reason: initial,
+          );
         }
       },
     );
 
-    group('when a name is re-rolled', () {
-      for (final seed in [1, 2, 3, 4, 5]) {
-        test(
-          'with seed $seed, then another name with its initial is picked',
-          () {
-            final generator = CharacterNameGenerator(Random(seed));
+    test(
+      'given different random values, then different persons are picked',
+      () {
+        final first = CharacterNameGenerator(
+          random: RandomStub(0),
+          nameSource: nameSource,
+        ).pickPerson('A');
+        final second = CharacterNameGenerator(
+          random: RandomStub(1),
+          nameSource: nameSource,
+        ).pickPerson('A');
 
-            final name = generator.pickOtherName('Anton');
+        expect(first, isNot(second));
+      },
+    );
 
-            expect(name, startsWith('A'));
-            expect(name, isNot('Anton'));
-          },
-        );
-      }
+    test(
+      'given many random values, then persons of both genders are picked',
+      () {
+        final genders = {
+          for (var seed = 1; seed <= 20; seed++)
+            CharacterNameGenerator(
+              random: Random(seed),
+              nameSource: nameSource,
+            ).pickPerson('A').gender,
+        };
+
+        expect(genders, {Gender.man, Gender.woman});
+      },
+    );
+
+    test('given a deterministic random value, then the picked identity comes '
+        'from the pool', () {
+      final generator = CharacterNameGenerator(
+        random: RandomStub(0),
+        nameSource: nameSource,
+      );
+
+      expect(generator.pickPerson('A'), (gender: Gender.man, name: 'Anton'));
     });
 
-    group('when a name without alternatives is re-rolled', () {
-      for (final name in ['', 'Zacharias']) {
-        test('given "$name", then it is kept', () {
-          final generator = CharacterNameGenerator(Random(1));
+    group('when a person is re-rolled', () {
+      for (final seed in [1, 2, 3, 4, 5]) {
+        test('with seed $seed, then the gender flips and the name fits it and '
+            'keeps the initial', () {
+          final generator = CharacterNameGenerator(
+            random: Random(seed),
+            nameSource: nameSource,
+          );
 
-          expect(generator.pickOtherName(name), name);
+          final identity = generator.pickOtherPerson('Anton', Gender.man);
+
+          expect(identity.gender, Gender.woman);
+          expect(identity.name, startsWith('A'));
+          expect(
+            nameSource.namesFor('A', Gender.woman),
+            contains(identity.name),
+          );
+        });
+      }
+
+      test(
+        'given a deterministic random value, then the flipped identity comes '
+        'from the pool',
+        () {
+          final generator = CharacterNameGenerator(
+            random: RandomStub(0),
+            nameSource: nameSource,
+          );
+
+          final identity = generator.pickOtherPerson('Anton', Gender.man);
+
+          expect(identity, (gender: Gender.woman, name: 'Anna'));
+        },
+      );
+    });
+
+    group('when a person without names of the other gender is re-rolled', () {
+      for (final name in ['', 'Zacharias']) {
+        test('given "$name", then the identity is kept', () {
+          final generator = CharacterNameGenerator(
+            random: Random(1),
+            nameSource: nameSource,
+          );
+
+          expect(generator.pickOtherPerson(name, Gender.man), (
+            gender: Gender.man,
+            name: name,
+          ));
         });
       }
     });
 
-    test('given an initial without names, then it fails', () {
-      final generator = CharacterNameGenerator(Random(1));
+    test('given an initial without names, then picking fails', () {
+      final generator = CharacterNameGenerator(
+        random: Random(1),
+        nameSource: nameSource,
+      );
 
-      expect(() => generator.pickName('Z'), throwsArgumentError);
+      expect(() => generator.pickPerson('Z'), throwsArgumentError);
     });
   });
 }

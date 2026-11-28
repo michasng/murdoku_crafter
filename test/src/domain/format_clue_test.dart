@@ -4,12 +4,14 @@ import 'package:murdoku_maker/src/domain/index.dart';
 const _bianka = Character(
   id: 1,
   name: 'Bianka',
+  gender: Gender.woman,
   avatar: Avatar.standard,
   isVictim: false,
 );
 const _chris = Character(
   id: 2,
   name: 'Chris',
+  gender: Gender.man,
   avatar: Avatar.standard,
   isVictim: true,
 );

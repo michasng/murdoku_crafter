@@ -160,6 +160,7 @@ void main() {
       const anton = Character(
         id: 0,
         name: 'Anton',
+        gender: Gender.man,
         avatar: Avatar.standard,
         isVictim: false,
       );
@@ -225,6 +226,7 @@ void main() {
       const anton = Character(
         id: 0,
         name: 'Anton',
+        gender: Gender.man,
         avatar: .standard,
         isVictim: false,
       );
@@ -257,8 +259,20 @@ void main() {
       tester,
     ) async {
       const characters = [
-        Character(id: 0, name: 'Anton', avatar: .standard, isVictim: false),
-        Character(id: 1, name: 'Bianka', avatar: .standard, isVictim: false),
+        Character(
+          id: 0,
+          name: 'Anton',
+          gender: Gender.man,
+          avatar: .standard,
+          isVictim: false,
+        ),
+        Character(
+          id: 1,
+          name: 'Bianka',
+          gender: Gender.woman,
+          avatar: .standard,
+          isVictim: false,
+        ),
       ];
 
       await tester.pumpWidget(

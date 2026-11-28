@@ -8,18 +8,21 @@ import 'fake_condition_strategy.dart';
 const _anton = Character(
   id: 0,
   name: 'Anton',
+  gender: Gender.man,
   avatar: Avatar.standard,
   isVictim: false,
 );
 const _bianka = Character(
   id: 1,
   name: 'Bianka',
+  gender: Gender.woman,
   avatar: Avatar.standard,
   isVictim: false,
 );
 const _otto = Character(
   id: 2,
   name: 'Otto',
+  gender: Gender.man,
   avatar: Avatar.standard,
   isVictim: true,
 );
@@ -58,6 +61,7 @@ void main() {
                   character: Character(
                     id: _anton.id,
                     name: _anton.name,
+                    gender: _anton.gender,
                     avatar: _anton.avatar,
                     isVictim: false,
                     clue: clue,
@@ -714,6 +718,7 @@ void main() {
                       character: Character(
                         id: _anton.id,
                         name: _anton.name,
+                        gender: _anton.gender,
                         avatar: _anton.avatar,
                         isVictim: false,
                         clue: Clue([condition]),

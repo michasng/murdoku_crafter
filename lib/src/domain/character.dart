@@ -1,5 +1,6 @@
 import 'avatar.dart';
 import 'clue/index.dart';
+import 'gender.dart';
 
 /// A person who must be placed on the map.
 final class Character {
@@ -7,6 +8,7 @@ final class Character {
   const Character({
     required this.id,
     required this.name,
+    required this.gender,
     required this.avatar,
     required this.isVictim,
     Clue clue = Clue.none,
@@ -18,6 +20,9 @@ final class Character {
   /// The first name; its first letter is the initial.
   final String name;
 
+  /// Whether the person is a man or a woman.
+  final Gender gender;
+
   /// The picture shown for this character.
   final Avatar avatar;
 
@@ -27,10 +32,11 @@ final class Character {
   /// The clue about this character; fixed for the victim.
   final Clue clue;
 
-  /// A copy with [name] or [clue] replaced.
-  Character copyWith({String? name, Clue? clue}) => Character(
+  /// A copy with [name], [gender] or [clue] replaced.
+  Character copyWith({String? name, Gender? gender, Clue? clue}) => Character(
     id: id,
     name: name ?? this.name,
+    gender: gender ?? this.gender,
     avatar: avatar,
     isVictim: isVictim,
     clue: clue ?? this.clue,
@@ -44,10 +50,11 @@ final class Character {
       other is Character &&
       other.id == id &&
       other.name == name &&
+      other.gender == gender &&
       other.avatar == avatar &&
       other.isVictim == isVictim &&
       other.clue == clue;
 
   @override
-  int get hashCode => Object.hash(id, name, avatar, isVictim, clue);
+  int get hashCode => Object.hash(id, name, gender, avatar, isVictim, clue);
 }
