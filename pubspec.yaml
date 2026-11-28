@@ -33,6 +33,7 @@ flutter:
 
   assets:
     - assets/avatars/
+    - assets/names/
     - assets/objects/
     - assets/reveal/
     - assets/textures/
