@@ -52,8 +52,20 @@ _Avoid_: Occupied cell
 ## People
 
 **Person (German: Person)**:
-Someone who must be placed on the map; a person has exactly one clue.
+Someone who must be placed on the map; a person has exactly one clue and exactly one gender, chosen randomly when the person is created.
 _Avoid_: Character, figure, player
+
+**Gender (German: Geschlecht)**:
+Whether a person is a man or a woman; the victim has one too. Re-rolling a person flips it and picks a new name of the new gender.
+
+**Man (German: Mann)**:
+A person of the male gender, referred to by the pronoun "he (Er)".
+
+**Woman (German: Frau)**:
+A person of the female gender, referred to by the pronoun "she (Sie)".
+
+**Pronoun (German: Pronomen)**:
+"he (Er)" or "she (Sie)", stating a person's gender.
 
 **Suspect (German: Verdächtiger)**:
 Any person other than the victim.
@@ -120,7 +132,7 @@ No other person meets the same condition; written "die einzige Person ...".
 _Avoid_: Only person
 
 **Alone (German: Allein)**:
-No other person is in the person's area.
+No other person is in the person's area. Unless the person is "alone with" other persons, in which case there are no additional persons that are not mentioned.
 
 **Wall (German: Wand)**:
 Any area border, including the edge of the map.
@@ -133,6 +145,9 @@ Negates one condition, e.g. "nicht auf einem Stuhl oder einem Teppich".
 
 **A suspect (German: Ein Verdächtiger)**:
 Stands in for a named person in a clue: holds if it holds for at least one suspect other than the person themself.
+
+**A man / A woman (German: Ein Mann / Eine Frau)**:
+Stands in for a named person in a clue: holds for at least one other person of that gender, the victim included.
 
 ## Rules
 
