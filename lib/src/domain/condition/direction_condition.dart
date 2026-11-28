@@ -3,7 +3,6 @@ import 'package:collection/collection.dart';
 import '../../internal/condition/candidate_cells.dart';
 import '../../internal/condition/describe_directions.dart';
 import '../../internal/condition/describe_sentence.dart';
-import '../../internal/condition/find_character_name.dart';
 import '../../internal/condition/truth_of_cells.dart';
 import '../../internal/decode_enum.dart';
 import '../cardinal_direction.dart';
@@ -109,16 +108,11 @@ final class DirectionCondition extends Condition {
       );
     }
     final referencedIds = switch (person) {
-      NamedPerson(:final characterId) => [characterId],
-      AnySuspect() => [
-        for (final character in mapFacts.puzzle.characters)
-          if (!character.isVictim) character.id,
-      ],
-      AnyPersonOfGender(:final gender) => [
-        for (final character in mapFacts.puzzle.characters)
-          if (character.gender == gender) character.id,
-      ],
       null => const <int>[],
+      final PersonReference reference => [
+        for (final character in mapFacts.puzzle.characters)
+          if (reference.matches(character)) character.id,
+      ],
     };
     return Truth.all([
       for (final referencedId in referencedIds)
@@ -156,20 +150,8 @@ final class DirectionCondition extends Condition {
       ];
     }
     return switch (person) {
-      NamedPerson(:final characterId) => [
-        TextSegment.bold(findCharacterName(characters, characterId)),
-      ],
-      AnySuspect() => const [
-        TextSegment.plain('einem '),
-        TextSegment.bold('Verdächtigen'),
-      ],
-      AnyPersonOfGender(:final gender) => [
-        TextSegment.plain(
-          '${gender.grammaticalGender.indefiniteDativeArticle} ',
-        ),
-        TextSegment.bold(gender.germanNoun),
-      ],
       null => const [],
+      final PersonReference reference => reference.describeDative(characters),
     };
   }
 

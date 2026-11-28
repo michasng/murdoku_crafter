@@ -7,7 +7,6 @@ import '../../internal/condition/join_german_segments.dart';
 import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
-import '../gender.dart';
 import '../map_facts.dart';
 import 'condition.dart';
 import 'person_reference.dart';
@@ -46,14 +45,11 @@ final class AloneWithCondition extends Condition {
   /// The persons sharing the area with the character.
   final List<PersonReference> persons;
 
-  bool get _refersToSuspect => persons.any((person) => person is AnySuspect);
-
-  Gender? get _referencedGender {
-    for (final person in persons) {
-      if (person is AnyPersonOfGender) return person.gender;
-    }
-    return null;
-  }
+  /// The stand-alone role reference among [persons], if any; "a suspect"
+  /// takes precedence over a gender reference.
+  PersonReference? get _roleReference =>
+      persons.whereType<AnySuspect>().firstOrNull ??
+      persons.whereType<AnyPersonOfGender>().firstOrNull;
 
   @override
   String get type => typeKey;
@@ -76,24 +72,14 @@ final class AloneWithCondition extends Condition {
     final others = mapFacts.puzzle.characters.where(
       (character) => character.id != owner.id,
     );
-    if (_refersToSuspect) {
+    final roleReference = _roleReference;
+    if (roleReference != null) {
       return Truth.all([
         for (final other in others)
-          if (other.isVictim) inAreaOf(other).negated,
+          if (!roleReference.matches(other)) inAreaOf(other).negated,
         Truth.countEquals([
           for (final other in others)
-            if (!other.isVictim) inAreaOf(other),
-        ], target: _referencedCountInArea),
-      ]);
-    }
-    final referencedGender = _referencedGender;
-    if (referencedGender != null) {
-      return Truth.all([
-        for (final other in others)
-          if (other.gender != referencedGender) inAreaOf(other).negated,
-        Truth.countEquals([
-          for (final other in others)
-            if (other.gender == referencedGender) inAreaOf(other),
+            if (roleReference.matches(other)) inAreaOf(other),
         ], target: _referencedCountInArea),
       ]);
     }
@@ -122,21 +108,8 @@ final class AloneWithCondition extends Condition {
   );
 
   List<TextSegment> _describePersons(List<Character> characters) {
-    if (_refersToSuspect) {
-      return const [
-        TextSegment.plain('einem '),
-        TextSegment.bold('Verdächtigen'),
-      ];
-    }
-    final referencedGender = _referencedGender;
-    if (referencedGender != null) {
-      return [
-        TextSegment.plain(
-          '${referencedGender.grammaticalGender.indefiniteDativeArticle} ',
-        ),
-        TextSegment.bold(referencedGender.germanNoun),
-      ];
-    }
+    final roleReference = _roleReference;
+    if (roleReference != null) return roleReference.describeDative(characters);
     return joinGermanSegments([
       for (final characterId in referencedCharacterIds)
         [TextSegment.bold(findCharacterName(characters, characterId))],

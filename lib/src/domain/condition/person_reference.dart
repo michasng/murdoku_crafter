@@ -1,5 +1,8 @@
+import '../../internal/condition/find_character_name.dart';
 import '../../internal/decode_enum.dart';
+import '../character.dart';
 import '../gender.dart';
+import 'text_segment.dart';
 
 /// Who a condition refers to: a named person, "a suspect" or a person of a
 /// gender.
@@ -22,6 +25,15 @@ sealed class PersonReference {
 
   /// This reference as JSON.
   Object get json;
+
+  /// Whether [character] is one of the persons this reference stands for;
+  /// excluding the condition's owner itself is up to the condition.
+  bool matches(Character character);
+
+  /// How this reference reads as the dative object of a clue phrase, e.g.
+  /// "einem Mann", with the noun or name in bold; [characters] resolves
+  /// the name of a [NamedPerson].
+  List<TextSegment> describeDative(List<Character> characters);
 }
 
 /// The person with a given ID.
@@ -34,6 +46,14 @@ final class NamedPerson extends PersonReference {
 
   @override
   Object get json => characterId;
+
+  @override
+  bool matches(Character character) => character.id == characterId;
+
+  @override
+  List<TextSegment> describeDative(List<Character> characters) => [
+    TextSegment.bold(findCharacterName(characters, characterId)),
+  ];
 
   @override
   bool operator ==(Object other) =>
@@ -52,6 +72,15 @@ final class AnySuspect extends PersonReference {
   Object get json => PersonReference.suspectJson;
 
   @override
+  bool matches(Character character) => !character.isVictim;
+
+  @override
+  List<TextSegment> describeDative(List<Character> characters) => const [
+    TextSegment.plain('einem '),
+    TextSegment.bold('Verdächtigen'),
+  ];
+
+  @override
   bool operator ==(Object other) => other is AnySuspect;
 
   @override
@@ -68,6 +97,15 @@ final class AnyPersonOfGender extends PersonReference {
 
   @override
   Object get json => gender.name;
+
+  @override
+  bool matches(Character character) => character.gender == gender;
+
+  @override
+  List<TextSegment> describeDative(List<Character> characters) => [
+    TextSegment.plain('${gender.grammaticalGender.indefiniteDativeArticle} '),
+    TextSegment.bold(gender.germanNoun),
+  ];
 
   @override
   bool operator ==(Object other) =>
