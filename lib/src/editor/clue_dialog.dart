@@ -2,9 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../internal/clue_dialog_frame.dart';
-import '../internal/clue_kind.dart';
 import '../internal/clue_text.dart';
 import '../internal/condition_form.dart';
+import '../internal/condition_strategy/condition_strategies.dart';
+import 'condition_strategy/index.dart';
 import 'edited_clue.dart';
 
 const _screenMarginPixels = 24.0;
@@ -24,6 +25,7 @@ class ClueDialog extends StatefulWidget {
     required this.columnCount,
     required this.rowCount,
     this.areaDefinitions = const [],
+    this.strategies = conditionStrategies,
   });
 
   /// The character whose clue is edited.
@@ -41,6 +43,9 @@ class ClueDialog extends StatefulWidget {
   /// The area definitions of the map.
   final List<AreaDefinition> areaDefinitions;
 
+  /// The condition strategies offered in the condition form.
+  final List<ConditionStrategy> strategies;
+
   @override
   State<ClueDialog> createState() => _ClueDialogState();
 }
@@ -49,21 +54,6 @@ class _ClueDialogState extends State<ClueDialog> {
   late List<Condition> _conditions = [...widget.character.clue.conditions];
   bool _isEditingCondition = false;
   int? _editingIndex;
-
-  List<ClueKind> get _unusedKinds => [
-    for (final kind in ClueKind.values)
-      if (!_conditions.any((condition) => ClueKind.of(condition) == kind)) kind,
-  ];
-
-  List<ClueKind> get _editableKinds {
-    final index = _editingIndex;
-    if (index == null) return _unusedKinds;
-    final ownKind = ClueKind.of(_conditions[index]);
-    return [
-      for (final kind in ClueKind.values)
-        if (kind == ownKind || _unusedKinds.contains(kind)) kind,
-    ];
-  }
 
   void _add() => setState(() {
     _isEditingCondition = true;
@@ -104,7 +94,7 @@ class _ClueDialogState extends State<ClueDialog> {
           child: _isEditingCondition
               ? ConditionForm(
                   key: ValueKey(editingIndex),
-                  kinds: _editableKinds,
+                  strategies: widget.strategies,
                   initial: editingIndex == null
                       ? null
                       : _conditions[editingIndex],
@@ -143,7 +133,7 @@ class _ClueDialogState extends State<ClueDialog> {
                 onPressed: () => _remove(index),
               ),
             ),
-          if (_unusedKinds.isNotEmpty)
+          if (widget.strategies.isNotEmpty)
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(

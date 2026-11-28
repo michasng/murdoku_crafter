@@ -1,24 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import '../editor/condition_strategy/index.dart';
 import 'clue_chip_selection.dart';
 import 'clue_dialog_frame.dart';
 import 'clue_dropdown.dart';
-import 'clue_kind.dart';
 
 const _fieldSpacingPixels = 16.0;
 
 /// Creates or changes one condition of the clue of [character]; calls
 /// [onApply] with the [Condition] or [onCancel] when cancelled.
 class ConditionForm extends StatefulWidget {
-  /// Creates the form for [character], offering the other [characters] as
-  /// references, line numbers up to [columnCount] and [rowCount] and the
-  /// [kinds] to choose from, starting from [initial].
+  /// Creates the form for [character], offering [strategies] to choose from,
+  /// starting from [initial].
   const ConditionForm({
     super.key,
     required this.onApply,
     required this.onCancel,
-    required this.kinds,
+    required this.strategies,
     this.initial,
     required this.character,
     required this.characters,
@@ -48,8 +47,8 @@ class ConditionForm extends StatefulWidget {
   /// Called when the form is abandoned.
   final VoidCallback onCancel;
 
-  /// The kinds offered.
-  final List<ClueKind> kinds;
+  /// The condition strategies offered in the dropdown.
+  final List<ConditionStrategy> strategies;
 
   /// The condition being changed; `null` when a new one is created.
   final Condition? initial;
@@ -59,265 +58,107 @@ class ConditionForm extends StatefulWidget {
 }
 
 class _ConditionFormState extends State<ConditionForm> {
-  ClueKind? _kind;
-  Set<ObjectType> _objectTypes = {};
-  Set<CardinalDirection> _directions = {};
-  PersonReference? _person;
-  ObjectType? _referencedObjectType;
-  Set<PersonReference> _persons = {};
-  Set<int> _areaIds = {};
-  int? _lineIndex;
-  int _otherPersonCount = 0;
-  bool _isUnique = false;
-  bool _isNegated = false;
+  ConditionStrategy? _strategy;
+  ConditionFormState _state = const ConditionFormState();
+
+  ConditionFormContext get _context => ConditionFormContext(
+    character: widget.character,
+    characters: widget.characters,
+    columnCount: widget.columnCount,
+    rowCount: widget.rowCount,
+    areaDefinitions: widget.areaDefinitions,
+  );
 
   @override
   void initState() {
     super.initState();
-    switch (widget.initial) {
-      case BesideCondition(
-        :final objectTypes,
-        :final isUnique,
-        :final isNegated,
-      ):
-        _kind = .beside;
-        _objectTypes = {...objectTypes};
-        _isUnique = isUnique;
-        _isNegated = isNegated;
-      case WithObjectsCondition(
-        :final objectTypes,
-        :final isUnique,
-        :final isNegated,
-      ):
-        _kind = .withObjects;
-        _objectTypes = {...objectTypes};
-        _isUnique = isUnique;
-        _isNegated = isNegated;
-      case OnCondition(:final objectTypes, :final isUnique, :final isNegated):
-        _kind = .on;
-        _objectTypes = {...objectTypes};
-        _isUnique = isUnique;
-        _isNegated = isNegated;
-      case DirectionCondition(
-        :final directions,
-        :final person,
-        :final objectType,
-        :final isUnique,
-      ):
-        _kind = .direction;
-        _directions = {...directions};
-        _person = person;
-        _referencedObjectType = objectType;
-        _isUnique = isUnique;
-      case InRowCondition(:final row, :final isNegated):
-        _kind = .inRow;
-        _lineIndex = row;
-        _isNegated = isNegated;
-      case InColumnCondition(:final column, :final isNegated):
-        _kind = .inColumn;
-        _lineIndex = column;
-        _isNegated = isNegated;
-      case InAreaCondition(:final areas, :final isUnique, :final isNegated):
-        _kind = .inArea;
-        _areaIds = {for (final area in areas) area.id};
-        _isUnique = isUnique;
-        _isNegated = isNegated;
-      case AtWallCondition(:final isUnique, :final isNegated):
-        _kind = .atWall;
-        _isUnique = isUnique;
-        _isNegated = isNegated;
-      case InCornerCondition(:final isUnique, :final isNegated):
-        _kind = .inCorner;
-        _isUnique = isUnique;
-        _isNegated = isNegated;
-      case RowWithCondition(
-        :final objectTypes,
-        :final isUnique,
-        :final isNegated,
-      ):
-        _kind = .rowWith;
-        _objectTypes = {...objectTypes};
-        _isUnique = isUnique;
-        _isNegated = isNegated;
-      case ColumnWithCondition(
-        :final objectTypes,
-        :final isUnique,
-        :final isNegated,
-      ):
-        _kind = .columnWith;
-        _objectTypes = {...objectTypes};
-        _isUnique = isUnique;
-        _isNegated = isNegated;
-      case AloneWithCountCondition(
-        :final count,
-        :final isUnique,
-        :final isNegated,
-      ):
-        _kind = .alone;
-        _otherPersonCount = count;
-        _isUnique = isUnique;
-        _isNegated = isNegated;
-      case AloneWithCondition(:final persons, :final isNegated):
-        _kind = .aloneWith;
-        _persons = {...persons};
-        _isNegated = isNegated;
-      case _:
+    final initial = widget.initial;
+    if (initial == null) return;
+    for (final strategy in widget.strategies) {
+      if (strategy.accepts(initial)) {
+        _strategy = strategy;
+        _state = _sanitized(strategy, strategy.readFrom(initial));
         break;
+      }
     }
   }
 
-  List<ObjectType> get _objectTypeOptions => [
-    for (final objectType in ObjectType.values)
-      if (_kind != .on || objectType.isOccupiable) objectType,
-  ];
+  ConditionFormState _sanitized(
+    ConditionStrategy strategy,
+    ConditionFormState state,
+  ) {
+    var next = state;
+    final toggles = strategy.togglesFor(next);
+    final updatedToggles = {...next.toggles};
+    for (final toggle in toggles) {
+      if (toggle.options.isEmpty) continue;
+      final current = updatedToggles[toggle.id];
+      final isValid =
+          current != null &&
+          toggle.options.any((option) => option.id == current);
+      if (!isValid) {
+        updatedToggles[toggle.id] = toggle.options.first.id;
+      }
+    }
+    next = next.copyWith(toggles: updatedToggles);
 
-  List<Character> get _characterOptions => [
-    for (final character in widget.characters)
-      if (character.id != widget.character.id) character,
-  ];
+    final flags = strategy.flagsFor(next);
+    final isUnique = flags.canBeUnique && next.isUnique;
+    var isNegated = flags.canBeNegated && next.isNegated;
+    if (!flags.canBeUniqueAndNegated && isUnique && isNegated) {
+      isNegated = false;
+    }
+    next = next.copyWith(isUnique: isUnique, isNegated: isNegated);
 
-  List<int> get _lineIndexOptions => List.generate(
-    _kind == .inColumn ? widget.columnCount : widget.rowCount,
-    (index) => index,
-  );
-
-  List<int> get _otherPersonCountOptions =>
-      List.generate(_characterOptions.length + 1, (count) => count);
-
-  int get _selectedOtherPersonCount =>
-      _otherPersonCountOptions.contains(_otherPersonCount)
-      ? _otherPersonCount
-      : 0;
-
-  Set<ObjectType> get _selectedObjectTypes => {
-    for (final objectType in _objectTypes)
-      if (_objectTypeOptions.contains(objectType)) objectType,
-  };
-
-  List<PersonReference> get _personOptions => [
-    const AnySuspect(),
-    for (final character in _characterOptions) NamedPerson(character.id),
-  ];
-
-  Set<PersonReference> get _selectedPersons => {
-    for (final person in _personOptions)
-      if (_persons.contains(person)) person,
-  };
-
-  PersonReference? get _selectedPerson =>
-      _personOptions.contains(_person) ? _person : null;
+    for (final field in strategy.fieldsFor(next, _context)) {
+      switch (field) {
+        case ObjectsField(occupiableOnly: true):
+          next = next.copyWith(
+            objectTypes: {
+              for (final objectType in next.objectTypes)
+                if (objectType.isOccupiable) objectType,
+            },
+          );
+        case LineNumberField(:final lineCount):
+          final lineIndex = next.lineIndex;
+          if (lineIndex != null) {
+            next = lineCount <= 0
+                ? next.copyWith(clearLineIndex: true)
+                : next.copyWith(lineIndex: lineIndex.clamp(0, lineCount - 1));
+          }
+        case OtherPersonCountField():
+          next = next.copyWith(
+            otherPersonCount: next.otherPersonCount.clamp(
+              0,
+              _context.otherCharacters.length,
+            ),
+          );
+        case ObjectsField() ||
+            AreasField() ||
+            PersonsField() ||
+            DirectionsField() ||
+            PersonField() ||
+            ObjectField():
+          break;
+      }
+    }
+    return next;
+  }
 
   String _labelOfPerson(PersonReference person) => switch (person) {
     AnySuspect() => 'Verdächtiger',
     NamedPerson(:final characterId) =>
-      _characterOptions
+      _context.otherCharacters
           .firstWhere((character) => character.id == characterId)
           .name,
   };
 
-  Set<AreaDefinition> get _selectedAreas => {
-    for (final area in widget.areaDefinitions)
-      if (_areaIds.contains(area.id)) area,
-  };
-
-  int? get _selectedLineIndex =>
-      _lineIndexOptions.contains(_lineIndex) ? _lineIndex : null;
-
-  bool get _effectiveIsNegated => _kind?.canBeNegated == true && _isNegated;
-
-  bool get _effectiveIsUnique {
-    final kind = _kind;
-    if (kind == null || !kind.canBeUnique || !_isUnique) return false;
-    return kind.canBeUniqueAndNegated || !_effectiveIsNegated;
-  }
-
-  Condition? get _condition {
-    final objectTypes = _selectedObjectTypes;
-    final persons = _selectedPersons;
-    final areas = _selectedAreas;
-    final directions = _directions;
-    final person = _selectedPerson;
-    final lineIndex = _selectedLineIndex;
-    return switch (_kind) {
-      null => null,
-      .beside when objectTypes.isNotEmpty => BesideCondition(
-        objectTypes: objectTypes,
-        isUnique: _effectiveIsUnique,
-        isNegated: _effectiveIsNegated,
-      ),
-      .withObjects when objectTypes.isNotEmpty => WithObjectsCondition(
-        objectTypes: objectTypes,
-        isUnique: _effectiveIsUnique,
-        isNegated: _effectiveIsNegated,
-      ),
-      .on when objectTypes.isNotEmpty => OnCondition(
-        objectTypes: objectTypes,
-        isUnique: _effectiveIsUnique,
-        isNegated: _effectiveIsNegated,
-      ),
-      .inArea when areas.isNotEmpty => InAreaCondition(
-        areas: {for (final area in areas) AreaReference.of(area)},
-        isUnique: _effectiveIsUnique,
-        isNegated: _effectiveIsNegated,
-      ),
-      .direction
-          when directions.isNotEmpty &&
-              (person != null || _referencedObjectType != null) =>
-        DirectionCondition(
-          directions: directions,
-          person: person,
-          objectType: person == null ? _referencedObjectType : null,
-          isUnique: _effectiveIsUnique,
-        ),
-      .inRow when lineIndex != null => InRowCondition(
-        row: lineIndex,
-        isNegated: _effectiveIsNegated,
-      ),
-      .inColumn when lineIndex != null => InColumnCondition(
-        column: lineIndex,
-        isNegated: _effectiveIsNegated,
-      ),
-      .atWall => AtWallCondition(
-        isUnique: _effectiveIsUnique,
-        isNegated: _effectiveIsNegated,
-      ),
-      .inCorner => InCornerCondition(
-        isUnique: _effectiveIsUnique,
-        isNegated: _effectiveIsNegated,
-      ),
-      .rowWith when objectTypes.isNotEmpty => RowWithCondition(
-        objectTypes: objectTypes,
-        isUnique: _effectiveIsUnique,
-        isNegated: _effectiveIsNegated,
-      ),
-      .columnWith when objectTypes.isNotEmpty => ColumnWithCondition(
-        objectTypes: objectTypes,
-        isUnique: _effectiveIsUnique,
-        isNegated: _effectiveIsNegated,
-      ),
-      .alone => AloneWithCountCondition(
-        count: _selectedOtherPersonCount,
-        isUnique: _effectiveIsUnique,
-        isNegated: _effectiveIsNegated,
-      ),
-      .aloneWith when persons.isNotEmpty => AloneWithCondition(
-        persons: persons.toList(),
-        isNegated: _effectiveIsNegated,
-      ),
-      _ => null,
+  String _selectionHint(MultiSelectMode mode, bool isNegated) {
+    if (isNegated) return 'Keines davon';
+    return switch (mode) {
+      MultiSelectMode.all => 'Alle davon',
+      MultiSelectMode.one => 'Eines davon',
     };
-  }
-
-  bool get _canChangeUnique {
-    final kind = _kind;
-    if (kind == null || !kind.canBeUnique) return false;
-    return kind.canBeUniqueAndNegated || !_effectiveIsNegated;
-  }
-
-  bool get _canChangeNegated {
-    final kind = _kind;
-    if (kind == null || !kind.canBeNegated) return false;
-    return kind.canBeUniqueAndNegated || !_effectiveIsUnique;
   }
 
   Set<T> _toggled<T>(Set<T> selection, T option) => selection.contains(option)
@@ -334,75 +175,157 @@ class _ConditionFormState extends State<ConditionForm> {
   }
 
   Set<CardinalDirection> _toggledDirection(CardinalDirection direction) {
-    if (_directions.contains(direction)) {
-      return {..._directions}..remove(direction);
+    if (_state.directions.contains(direction)) {
+      return {..._state.directions}..remove(direction);
     }
-    return {..._directions}
+    return {..._state.directions}
       ..remove(direction.opposite)
       ..add(direction);
   }
 
-  List<ClueKind> get _kindOptions => [
-    for (final kind in widget.kinds)
-      if (!_isMergedAway(kind)) kind,
-  ];
-
-  bool _isMergedAway(ClueKind kind) {
-    final counterpart = kind.orientationCounterpart;
-    final hasCounterpart =
-        counterpart != null && widget.kinds.contains(counterpart);
-    if (!hasCounterpart) return false;
-    return _isColumnKind(kind);
-  }
-
-  List<ClueKind> get _orientationOptions {
-    final kind = _kind;
-    if (kind == null) return [];
-    final counterpart = kind.orientationCounterpart;
-    if (counterpart == null || !widget.kinds.contains(counterpart)) return [];
-    return [
-      for (final option in [kind, counterpart]..sort(_byOrientation)) option,
-    ];
-  }
-
-  int _byOrientation(ClueKind first, ClueKind second) =>
-      (_isColumnKind(first) ? 1 : 0) - (_isColumnKind(second) ? 1 : 0);
-
-  String _labelOfKind(ClueKind kind) {
-    final counterpart = kind.orientationCounterpart;
-    if (counterpart == null || widget.kinds.contains(counterpart)) {
-      return kind.germanLabel;
-    }
-    final label = _isColumnKind(kind) ? 'Spalte' : 'Zeile';
-    return kind == .rowWith || kind == .columnWith ? '$label mit' : label;
-  }
-
-  bool _isColumnKind(ClueKind kind) => kind == .inColumn || kind == .columnWith;
-
-  void _selectOrientation(ClueKind kind) => setState(() {
-    _kind = kind;
-    final lineIndex = _lineIndex;
-    if (lineIndex != null) {
-      _lineIndex = lineIndex.clamp(0, _lineIndexOptions.length - 1);
-    }
+  void _changeStrategy(ConditionStrategy strategy) => setState(() {
+    _strategy = strategy;
+    _state = _sanitized(strategy, _state);
   });
 
-  void _changeKind(ClueKind kind) => setState(() {
-    _kind = kind;
-    if (!kind.canBeUnique) _isUnique = false;
-    if (!kind.canBeNegated) _isNegated = false;
-  });
+  void _changeToggle(String toggleId, String optionId) {
+    final strategy = _strategy;
+    if (strategy == null) return;
+    setState(() {
+      _state = _sanitized(strategy, _state.withToggle(toggleId, optionId));
+    });
+  }
 
   void _apply() {
-    final condition = _condition;
+    final condition = _strategy?.build(_state, _context);
     if (condition == null) return;
     widget.onApply(condition);
   }
 
+  Widget _buildField(ConditionField field, bool isNegated) => switch (field) {
+    ObjectsField(:final label, :final selectionMode, :final occupiableOnly) =>
+      ClueChipSelection<ObjectType>(
+        label: label,
+        selectionHint: _selectionHint(selectionMode, isNegated),
+        selected: {
+          for (final objectType in _state.objectTypes)
+            if (!occupiableOnly || objectType.isOccupiable) objectType,
+        },
+        options: [
+          for (final objectType in ObjectType.values)
+            if (!occupiableOnly || objectType.isOccupiable) objectType,
+        ],
+        labelOf: (objectType) => objectType.germanNoun,
+        onToggled: (objectType) => setState(
+          () => _state = _state.copyWith(
+            objectTypes: _toggled(_state.objectTypes, objectType),
+          ),
+        ),
+      ),
+    AreasField(:final label, :final selectionMode) => ClueChipSelection<int>(
+      label: label,
+      selectionHint: _selectionHint(selectionMode, isNegated),
+      selected: {
+        for (final area in _context.areaDefinitions)
+          if (_state.areaIds.contains(area.id)) area.id,
+      },
+      options: [for (final area in _context.areaDefinitions) area.id],
+      labelOf: (areaId) =>
+          _context.areaDefinitions.firstWhere((area) => area.id == areaId).name,
+      onToggled: (areaId) => setState(
+        () =>
+            _state = _state.copyWith(areaIds: _toggled(_state.areaIds, areaId)),
+      ),
+    ),
+    PersonsField(:final label, :final selectionMode) =>
+      ClueChipSelection<PersonReference>(
+        label: label,
+        selectionHint: _selectionHint(selectionMode, isNegated),
+        selected: {
+          for (final person in _context.personOptions)
+            if (_state.persons.contains(person)) person,
+        },
+        options: _context.personOptions,
+        labelOf: _labelOfPerson,
+        onToggled: (person) => setState(
+          () => _state = _state.copyWith(
+            persons: _toggledPerson(_state.persons, person),
+          ),
+        ),
+      ),
+    DirectionsField(:final label) => ClueChipSelection<CardinalDirection>(
+      label: label,
+      selected: _state.directions,
+      options: CardinalDirection.values,
+      labelOf: (direction) => direction.germanName,
+      onToggled: (direction) => setState(
+        () =>
+            _state = _state.copyWith(directions: _toggledDirection(direction)),
+      ),
+    ),
+    PersonField(:final label) => ClueDropdown<PersonReference>(
+      label: label,
+      value: _context.personOptions.contains(_state.person)
+          ? _state.person
+          : null,
+      options: _context.personOptions,
+      labelOf: _labelOfPerson,
+      onChanged: (person) =>
+          setState(() => _state = _state.copyWith(person: person)),
+    ),
+    ObjectField(:final label) => ClueDropdown<ObjectType>(
+      label: label,
+      value: _state.referencedObjectType,
+      options: ObjectType.values,
+      labelOf: (objectType) => objectType.germanNoun,
+      onChanged: (objectType) => setState(
+        () => _state = _state.copyWith(referencedObjectType: objectType),
+      ),
+    ),
+    LineNumberField(:final label, :final lineCount) => ClueDropdown<int>(
+      label: label,
+      value: switch (_state.lineIndex) {
+        final index? when index >= 0 && index < lineCount => index,
+        _ => null,
+      },
+      options: List.generate(lineCount, (index) => index),
+      labelOf: (lineIndex) => '${lineIndex + 1}',
+      onChanged: (lineIndex) =>
+          setState(() => _state = _state.copyWith(lineIndex: lineIndex)),
+    ),
+    OtherPersonCountField(:final label) => ClueDropdown<int>(
+      label: label,
+      value: _state.otherPersonCount.clamp(0, _context.otherCharacters.length),
+      options: List.generate(
+        _context.otherCharacters.length + 1,
+        (count) => count,
+      ),
+      labelOf: (count) => '$count',
+      onChanged: (count) =>
+          setState(() => _state = _state.copyWith(otherPersonCount: count)),
+    ),
+  };
+
   @override
   Widget build(BuildContext context) {
-    final kind = _kind;
-    final isComplete = _condition != null;
+    final strategy = _strategy;
+    final toggles = strategy?.togglesFor(_state) ?? const <ConditionToggle>[];
+    final fields =
+        strategy?.fieldsFor(_state, _context) ?? const <ConditionField>[];
+    final flags = strategy?.flagsFor(_state) ?? const ConditionFlags();
+    final effectiveIsNegated = flags.canBeNegated && _state.isNegated;
+    final effectiveIsUnique =
+        flags.canBeUnique &&
+        _state.isUnique &&
+        (flags.canBeUniqueAndNegated || !effectiveIsNegated);
+    final canChangeUnique =
+        flags.canBeUnique &&
+        (flags.canBeUniqueAndNegated || !effectiveIsNegated);
+    final canChangeNegated =
+        flags.canBeNegated &&
+        (flags.canBeUniqueAndNegated || !effectiveIsUnique);
+    final isComplete = strategy?.build(_state, _context) != null;
+
     return ClueDialogFrame(
       title: 'Bedingung für ${widget.character.name}',
       body: SingleChildScrollView(
@@ -411,125 +334,49 @@ class _ConditionFormState extends State<ConditionForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: _fieldSpacingPixels,
           children: [
-            ClueDropdown(
-              label: 'Hinweis',
-              value: _kindOptions.contains(kind)
-                  ? kind
-                  : kind?.orientationCounterpart,
-              options: _kindOptions,
-              labelOf: _labelOfKind,
-              onChanged: _changeKind,
+            ClueDropdown<ConditionStrategy>(
+              label: 'Bedingung',
+              value: strategy,
+              options: widget.strategies,
+              labelOf: (entry) => entry.label,
+              onChanged: _changeStrategy,
             ),
-            if (kind != null && _orientationOptions.length > 1)
-              SegmentedButton<ClueKind>(
-                segments: [
-                  for (final option in _orientationOptions)
-                    ButtonSegment(
-                      value: option,
-                      label: Text(_isColumnKind(option) ? 'Spalte' : 'Zeile'),
-                    ),
-                ],
-                selected: {kind},
-                onSelectionChanged: (selection) =>
-                    _selectOrientation(selection.single),
-              ),
-            if (kind == .beside ||
-                kind == .on ||
-                kind == .rowWith ||
-                kind == .columnWith ||
-                kind == .withObjects)
-              ClueChipSelection(
-                label: 'Objekt',
-                selected: _selectedObjectTypes,
-                options: _objectTypeOptions,
-                labelOf: (objectType) => objectType.germanNoun,
-                onToggled: (objectType) => setState(
-                  () => _objectTypes = _toggled(_objectTypes, objectType),
+            for (final toggle in toggles)
+              if (toggle.options.length > 1)
+                SegmentedButton<String>(
+                  segments: [
+                    for (final option in toggle.options)
+                      ButtonSegment(
+                        value: option.id,
+                        label: Text(option.label),
+                      ),
+                  ],
+                  selected: {
+                    _state.toggleValue(toggle.id, toggle.options.first.id),
+                  },
+                  onSelectionChanged: (selection) =>
+                      _changeToggle(toggle.id, selection.single),
                 ),
-              ),
-            if (kind == .inArea)
-              ClueChipSelection(
-                label: 'Bereich',
-                selected: {for (final area in _selectedAreas) area.id},
-                options: [for (final area in widget.areaDefinitions) area.id],
-                labelOf: (areaId) => widget.areaDefinitions
-                    .firstWhere((area) => area.id == areaId)
-                    .name,
-                onToggled: (areaId) =>
-                    setState(() => _areaIds = _toggled(_areaIds, areaId)),
-              ),
-            if (kind == .direction)
-              ClueChipSelection(
-                label: 'Himmelsrichtung',
-                selected: _directions,
-                options: CardinalDirection.values,
-                labelOf: (direction) => direction.germanName,
-                onToggled: (direction) =>
-                    setState(() => _directions = _toggledDirection(direction)),
-              ),
-            if (kind == .alone)
-              ClueDropdown(
-                label: 'Andere Personen',
-                value: _selectedOtherPersonCount,
-                options: _otherPersonCountOptions,
-                labelOf: (count) => '$count',
-                onChanged: (count) => setState(() => _otherPersonCount = count),
-              ),
-            if (kind == .aloneWith)
-              ClueChipSelection(
-                label: 'Person',
-                selected: _selectedPersons,
-                options: _personOptions,
-                labelOf: _labelOfPerson,
-                onToggled: (person) =>
-                    setState(() => _persons = _toggledPerson(_persons, person)),
-              ),
-            if (kind == .direction)
-              ClueDropdown(
-                label: 'Person',
-                value: _selectedPerson,
-                options: _personOptions,
-                labelOf: _labelOfPerson,
-                onChanged: (person) => setState(() {
-                  _person = person;
-                  _referencedObjectType = null;
-                }),
-              ),
-            if (kind == .direction)
-              ClueDropdown(
-                label: 'Objekt',
-                value: _referencedObjectType,
-                options: ObjectType.values,
-                labelOf: (objectType) => objectType.germanNoun,
-                onChanged: (objectType) => setState(() {
-                  _referencedObjectType = objectType;
-                  _person = null;
-                }),
-              ),
-            if (kind == .inRow || kind == .inColumn)
-              ClueDropdown(
-                label: 'Nummer',
-                value: _selectedLineIndex,
-                options: _lineIndexOptions,
-                labelOf: (lineIndex) => '${lineIndex + 1}',
-                onChanged: (lineIndex) =>
-                    setState(() => _lineIndex = lineIndex),
-              ),
-            if (kind?.canBeUnique ?? false)
+            for (final field in fields) _buildField(field, effectiveIsNegated),
+            if (flags.canBeUnique)
               SwitchListTile(
                 title: const Text('Einzigartig'),
                 subtitle: const Text('Einzige Person'),
-                value: _effectiveIsUnique,
-                onChanged: _canChangeUnique
-                    ? (isUnique) => setState(() => _isUnique = isUnique)
+                value: effectiveIsUnique,
+                onChanged: canChangeUnique
+                    ? (isUnique) => setState(
+                        () => _state = _state.copyWith(isUnique: isUnique),
+                      )
                     : null,
               ),
-            if (kind?.canBeNegated ?? false)
+            if (flags.canBeNegated)
               SwitchListTile(
                 title: const Text('Nicht'),
-                value: _effectiveIsNegated,
-                onChanged: _canChangeNegated
-                    ? (isNegated) => setState(() => _isNegated = isNegated)
+                value: effectiveIsNegated,
+                onChanged: canChangeNegated
+                    ? (isNegated) => setState(
+                        () => _state = _state.copyWith(isNegated: isNegated),
+                      )
                     : null,
               ),
           ],

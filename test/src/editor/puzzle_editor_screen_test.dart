@@ -185,9 +185,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Bedingung hinzufügen'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(InputDecorator, 'Hinweis'));
+      await tester.tap(find.widgetWithText(InputDecorator, 'Bedingung'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Spalte / Zeile').last);
+      await tester.tap(find.text('Zeile / Spalte').last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Spalte'));
       await tester.pumpAndSettle();

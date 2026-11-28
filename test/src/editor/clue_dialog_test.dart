@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/editor/index.dart';
 
+import 'fake_condition_strategy.dart';
+
 const _anton = Character(
   id: 0,
   name: 'Anton',
@@ -21,11 +23,18 @@ const _otto = Character(
   avatar: Avatar.standard,
   isVictim: true,
 );
-const _aloneWithBianka = Clue([
-  AloneWithCondition(persons: [NamedPerson(1)], isNegated: false),
-]);
-const _onlyPersonLabel = 'Einzigartig';
-const _negatedLabel = 'Nicht';
+const _kitchen = AreaDefinition(
+  id: 1,
+  name: 'Küche',
+  gender: GrammaticalGender.feminine,
+  texture: AreaTexture.checkeredTiles,
+);
+const _hall = AreaDefinition(
+  id: 2,
+  name: 'Flur',
+  gender: GrammaticalGender.masculine,
+  texture: AreaTexture.woodPlanks,
+);
 
 void main() {
   group('ClueDialog', () {
@@ -33,6 +42,7 @@ void main() {
 
     Future<void> openDialog(
       WidgetTester tester, {
+      required List<ConditionStrategy> strategies,
       Clue clue = Clue.none,
     }) async {
       tester.view.physicalSize = const Size(800, 1600);
@@ -55,6 +65,8 @@ void main() {
                   characters: const [_anton, _bianka, _otto],
                   columnCount: 5,
                   rowCount: 4,
+                  areaDefinitions: const [_kitchen, _hall],
+                  strategies: strategies,
                 ),
               ),
               child: const Text('Öffnen'),
@@ -92,570 +104,643 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> chooseOrientation(WidgetTester tester, String label) async {
-      await tester.tap(find.text(label));
-      await tester.pumpAndSettle();
-    }
-
-    SwitchListTile onlyPersonSwitch(WidgetTester tester) =>
-        tester.widget(find.widgetWithText(SwitchListTile, _onlyPersonLabel));
+    SwitchListTile uniqueSwitch(WidgetTester tester) =>
+        tester.widget(find.widgetWithText(SwitchListTile, 'Einzigartig'));
 
     SwitchListTile negatedSwitch(WidgetTester tester) =>
-        tester.widget(find.widgetWithText(SwitchListTile, _negatedLabel));
+        tester.widget(find.widgetWithText(SwitchListTile, 'Nicht'));
 
-    testWidgets('when "Neben" is chosen with the toggle on, then the clue '
-        'describes the only person beside the object', (tester) async {
-      await openDialog(tester);
-      await addCondition(tester);
+    testWidgets(
+      'when the same strategy is added twice, then identical conditions are '
+      'kept and adding more stays available',
+      (tester) async {
+        final strategy = FakeConditionStrategy(
+          label: 'Alpha',
+          acceptsCondition: (condition) => condition is AtWallCondition,
+          buildCondition: (state, context) => AtWallCondition(
+            isUnique: state.isUnique,
+            isNegated: state.isNegated,
+          ),
+        );
+        await openDialog(tester, strategies: [strategy]);
 
-      await choose(tester, 'Hinweis', 'Neben');
-      await tester.tap(find.widgetWithText(FilterChip, 'Pflanze'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(_onlyPersonLabel));
-      await tester.pumpAndSettle();
-      await confirmCondition(tester);
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
+        await addCondition(tester);
+        await choose(tester, 'Bedingung', 'Alpha');
+        await confirmCondition(tester);
 
-      expect(
-        (await editedClue)?.clue,
-        const Clue([
-          BesideCondition(
+        expect(find.text('Bedingung hinzufügen'), findsOneWidget);
+        await addCondition(tester);
+        await choose(tester, 'Bedingung', 'Alpha');
+        await confirmCondition(tester);
+
+        expect(find.text('Bedingung hinzufügen'), findsOneWidget);
+        await tester.tap(find.text('Übernehmen'));
+        await tester.pumpAndSettle();
+
+        expect(
+          (await editedClue)?.clue,
+          const Clue([
+            AtWallCondition(isUnique: false, isNegated: false),
+            AtWallCondition(isUnique: false, isNegated: false),
+          ]),
+        );
+      },
+    );
+
+    testWidgets(
+      'given existing conditions, when editing one, then all strategies remain '
+      'selectable',
+      (tester) async {
+        final alpha = FakeConditionStrategy(
+          label: 'Alpha',
+          acceptsCondition: (condition) => condition is AtWallCondition,
+          readCondition: (_) => const ConditionFormState(),
+          buildCondition: (state, context) => AtWallCondition(
+            isUnique: state.isUnique,
+            isNegated: state.isNegated,
+          ),
+        );
+        final beta = FakeConditionStrategy(
+          label: 'Beta',
+          acceptsCondition: (condition) => condition is InCornerCondition,
+          readCondition: (_) => const ConditionFormState(),
+          buildCondition: (state, context) => InCornerCondition(
+            isUnique: state.isUnique,
+            isNegated: state.isNegated,
+          ),
+        );
+        await openDialog(
+          tester,
+          strategies: [alpha, beta],
+          clue: const Clue([
+            AtWallCondition(isUnique: false, isNegated: false),
+            InCornerCondition(isUnique: false, isNegated: false),
+          ]),
+        );
+
+        await tester.tap(find.byType(ListTile).first);
+        await tester.pumpAndSettle();
+        await openOptions(tester, 'Bedingung');
+
+        expect(find.text('Alpha'), findsWidgets);
+        expect(find.text('Beta'), findsWidgets);
+      },
+    );
+
+    testWidgets(
+      'when a segmented toggle switches between mutually exclusive single '
+      'selectors, then only the active selector is shown without a multi-select '
+      'hint',
+      (tester) async {
+        final strategy = FakeConditionStrategy(
+          label: 'Richtungstest',
+          toggles: (_) => const [
+            ConditionToggle(
+              id: 'target',
+              options: [
+                ConditionToggleOption(id: 'person', label: 'Person'),
+                ConditionToggleOption(id: 'object', label: 'Objekt'),
+              ],
+            ),
+          ],
+          fields: (state, _) => [
+            const DirectionsField(),
+            if (state.toggleValue('target', 'person') == 'object')
+              const ObjectField()
+            else
+              const PersonField(),
+          ],
+          buildCondition: (state, _) {
+            if (state.directions.isEmpty) return null;
+            if (state.toggleValue('target', 'person') == 'object') {
+              final objectType = state.referencedObjectType;
+              if (objectType == null) return null;
+              return DirectionCondition(
+                directions: state.directions,
+                objectType: objectType,
+                isUnique: false,
+              );
+            }
+            final person = state.person;
+            if (person == null) return null;
+            return DirectionCondition(
+              directions: state.directions,
+              person: person,
+              isUnique: false,
+            );
+          },
+        );
+        await openDialog(tester, strategies: [strategy]);
+        await addCondition(tester);
+        await choose(tester, 'Bedingung', 'Richtungstest');
+
+        expect(find.widgetWithText(InputDecorator, 'Person'), findsOneWidget);
+        expect(find.widgetWithText(InputDecorator, 'Objekt'), findsNothing);
+        expect(find.text('Alle davon'), findsNothing);
+        expect(find.text('Eines davon'), findsNothing);
+        expect(find.text('Keines davon'), findsNothing);
+
+        await tester.tap(find.text('Objekt'));
+        await tester.pumpAndSettle();
+
+        expect(find.widgetWithText(InputDecorator, 'Objekt'), findsOneWidget);
+        expect(find.widgetWithText(InputDecorator, 'Person'), findsNothing);
+
+        for (final direction in ['Norden', 'Osten', 'Süden']) {
+          await tester.tap(find.widgetWithText(FilterChip, direction));
+          await tester.pumpAndSettle();
+        }
+        await choose(tester, 'Objekt', 'Pflanze');
+        await confirmCondition(tester);
+        await tester.tap(find.text('Übernehmen'));
+        await tester.pumpAndSettle();
+
+        expect(
+          (await editedClue)?.clue,
+          const Clue([
+            DirectionCondition(
+              directions: {CardinalDirection.east, CardinalDirection.south},
+              objectType: ObjectType.plant,
+              isUnique: false,
+            ),
+          ]),
+        );
+      },
+    );
+
+    testWidgets(
+      'when switching a toggle to an occupiable-only objects field, then '
+      'non-occupiable selections are dropped and hidden',
+      (tester) async {
+        final strategy = FakeConditionStrategy(
+          label: 'Objekttest',
+          toggles: (_) => const [
+            ConditionToggle(
+              id: 'mode',
+              options: [
+                ConditionToggleOption(id: 'all', label: 'Alle'),
+                ConditionToggleOption(id: 'occupiable', label: 'Besetzbar'),
+              ],
+            ),
+          ],
+          fields: (state, _) => [
+            ObjectsField(
+              selectionMode: state.toggleValue('mode', 'all') == 'occupiable'
+                  ? MultiSelectMode.one
+                  : MultiSelectMode.all,
+              occupiableOnly: state.toggleValue('mode', 'all') == 'occupiable',
+            ),
+          ],
+          buildCondition: (state, _) {
+            if (state.objectTypes.isEmpty) return null;
+            return state.toggleValue('mode', 'all') == 'occupiable'
+                ? OnCondition(
+                    objectTypes: state.objectTypes,
+                    isUnique: false,
+                    isNegated: false,
+                  )
+                : BesideCondition(
+                    objectTypes: state.objectTypes,
+                    isUnique: false,
+                    isNegated: false,
+                  );
+          },
+        );
+        await openDialog(tester, strategies: [strategy]);
+        await addCondition(tester);
+        await choose(tester, 'Bedingung', 'Objekttest');
+
+        await tester.tap(find.widgetWithText(FilterChip, 'Pflanze'));
+        await tester.tap(find.widgetWithText(FilterChip, 'Stuhl'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Besetzbar'));
+        await tester.pumpAndSettle();
+
+        expect(find.widgetWithText(FilterChip, 'Pflanze'), findsNothing);
+        expect(find.widgetWithText(FilterChip, 'Stuhl'), findsOneWidget);
+
+        await tester.tap(find.text('Alle'));
+        await tester.pumpAndSettle();
+
+        expect(
+          tester
+              .widget<FilterChip>(find.widgetWithText(FilterChip, 'Pflanze'))
+              .selected,
+          isFalse,
+        );
+        expect(
+          tester
+              .widget<FilterChip>(find.widgetWithText(FilterChip, 'Stuhl'))
+              .selected,
+          isTrue,
+        );
+      },
+    );
+
+    testWidgets(
+      'when switching a line-number toggle to a shorter axis, then the line '
+      'number is clamped',
+      (tester) async {
+        final strategy = FakeConditionStrategy(
+          label: 'Linientest',
+          toggles: (_) => const [
+            ConditionToggle(
+              id: 'axis',
+              options: [
+                ConditionToggleOption(id: 'row', label: 'Zeile'),
+                ConditionToggleOption(id: 'column', label: 'Spalte'),
+              ],
+            ),
+          ],
+          fields: (state, context) => [
+            LineNumberField(
+              lineCount: state.toggleValue('axis', 'row') == 'column'
+                  ? context.columnCount
+                  : context.rowCount,
+            ),
+          ],
+          buildCondition: (state, _) {
+            final index = state.lineIndex;
+            if (index == null) return null;
+            return state.toggleValue('axis', 'row') == 'column'
+                ? InColumnCondition(column: index, isNegated: false)
+                : InRowCondition(row: index, isNegated: false);
+          },
+        );
+        await openDialog(tester, strategies: [strategy]);
+        await addCondition(tester);
+        await choose(tester, 'Bedingung', 'Linientest');
+
+        await tester.tap(find.text('Spalte'));
+        await tester.pumpAndSettle();
+        await choose(tester, 'Nummer', '5');
+        await tester.tap(find.text('Zeile'));
+        await tester.pumpAndSettle();
+        await confirmCondition(tester);
+        await tester.tap(find.text('Übernehmen'));
+        await tester.pumpAndSettle();
+
+        expect(
+          (await editedClue)?.clue,
+          const Clue([InRowCondition(row: 3, isNegated: false)]),
+        );
+      },
+    );
+
+    testWidgets(
+      'when multi-select fields are shown, then plural labels and live '
+      'selection-mode hints react to negation',
+      (tester) async {
+        final allStrategy = FakeConditionStrategy(
+          label: 'Alle-Modus',
+          fields: (_, _) => const [
+            ObjectsField(selectionMode: MultiSelectMode.all),
+            PersonsField(selectionMode: MultiSelectMode.all),
+          ],
+          flags: (_) => const ConditionFlags(canBeNegated: true),
+          buildCondition: (_, _) => null,
+        );
+        final oneStrategy = FakeConditionStrategy(
+          label: 'Eines-Modus',
+          fields: (_, _) => const [
+            AreasField(selectionMode: MultiSelectMode.one),
+          ],
+          flags: (_) => const ConditionFlags(canBeNegated: true),
+          buildCondition: (_, _) => null,
+        );
+        await openDialog(tester, strategies: [allStrategy, oneStrategy]);
+        await addCondition(tester);
+
+        await choose(tester, 'Bedingung', 'Alle-Modus');
+        expect(find.widgetWithText(InputDecorator, 'Objekte'), findsOneWidget);
+        expect(find.widgetWithText(InputDecorator, 'Personen'), findsOneWidget);
+        expect(find.text('Alle davon'), findsNWidgets(2));
+        expect(find.text('Keines davon'), findsNothing);
+
+        await tester.tap(find.text('Nicht'));
+        await tester.pumpAndSettle();
+        expect(find.text('Keines davon'), findsNWidgets(2));
+        expect(find.text('Alle davon'), findsNothing);
+
+        await tester.tap(find.text('Nicht'));
+        await tester.pumpAndSettle();
+        expect(find.text('Alle davon'), findsNWidgets(2));
+
+        await choose(tester, 'Bedingung', 'Eines-Modus');
+        expect(find.widgetWithText(InputDecorator, 'Bereiche'), findsOneWidget);
+        expect(find.text('Eines davon'), findsOneWidget);
+
+        await tester.tap(find.text('Nicht'));
+        await tester.pumpAndSettle();
+        expect(find.text('Keines davon'), findsOneWidget);
+        expect(find.text('Eines davon'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'when a persons multi-select field is used, then Verdächtiger replaces '
+      'named persons and the edited character is excluded',
+      (tester) async {
+        final strategy = FakeConditionStrategy(
+          label: 'Personentest',
+          fields: (_, _) => const [
+            PersonsField(selectionMode: MultiSelectMode.all),
+          ],
+          buildCondition: (state, _) => state.persons.isEmpty
+              ? null
+              : AloneWithCondition(
+                  persons: state.persons.toList(),
+                  isNegated: false,
+                ),
+        );
+        await openDialog(tester, strategies: [strategy]);
+        await addCondition(tester);
+        await choose(tester, 'Bedingung', 'Personentest');
+
+        expect(find.widgetWithText(FilterChip, 'Anton'), findsNothing);
+        await tester.tap(find.widgetWithText(FilterChip, 'Bianka'));
+        await tester.tap(find.widgetWithText(FilterChip, 'Verdächtiger'));
+        await tester.pumpAndSettle();
+
+        expect(
+          tester
+              .widget<FilterChip>(find.widgetWithText(FilterChip, 'Bianka'))
+              .selected,
+          isFalse,
+        );
+        await confirmCondition(tester);
+        await tester.tap(find.text('Übernehmen'));
+        await tester.pumpAndSettle();
+
+        expect(
+          (await editedClue)?.clue,
+          const Clue([
+            AloneWithCondition(persons: [AnySuspect()], isNegated: false),
+          ]),
+        );
+      },
+    );
+
+    testWidgets(
+      'when flags vary by toggle and forbid combining unique with negated, '
+      'then switches enforce visibility, mutual exclusion, and reset on change',
+      (tester) async {
+        final strategy = FakeConditionStrategy(
+          label: 'Flaggentest',
+          toggles: (_) => const [
+            ConditionToggle(
+              id: 'variant',
+              options: [
+                ConditionToggleOption(id: 'exclusive', label: 'Exklusiv'),
+                ConditionToggleOption(id: 'uniqueOnly', label: 'Nur einzig'),
+              ],
+            ),
+          ],
+          flags: (state) =>
+              state.toggleValue('variant', 'exclusive') == 'uniqueOnly'
+              ? const ConditionFlags(canBeUnique: true, canBeNegated: false)
+              : const ConditionFlags(
+                  canBeUnique: true,
+                  canBeNegated: true,
+                  canBeUniqueAndNegated: false,
+                ),
+          buildCondition: (_, _) => null,
+        );
+        await openDialog(tester, strategies: [strategy]);
+        await addCondition(tester);
+        await choose(tester, 'Bedingung', 'Flaggentest');
+
+        final applyButton = tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, 'Übernehmen').last,
+        );
+        expect(applyButton.onPressed, isNull);
+
+        await tester.tap(find.text('Einzigartig'));
+        await tester.pumpAndSettle();
+        expect(negatedSwitch(tester).onChanged, isNull);
+
+        await tester.tap(find.text('Einzigartig'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Nicht'));
+        await tester.pumpAndSettle();
+        expect(uniqueSwitch(tester).onChanged, isNull);
+
+        await tester.tap(find.text('Nur einzig'));
+        await tester.pumpAndSettle();
+        expect(find.text('Nicht'), findsNothing);
+
+        await tester.tap(find.text('Exklusiv'));
+        await tester.pumpAndSettle();
+        expect(negatedSwitch(tester).value, isFalse);
+      },
+    );
+
+    testWidgets(
+      'given an existing condition, when edited, then its matching strategy, '
+      'toggle state, and values are prefilled and round-trip cleanly',
+      (tester) async {
+        final strategy = FakeConditionStrategy(
+          label: 'Linien',
+          toggles: (_) => const [
+            ConditionToggle(
+              id: 'axis',
+              options: [
+                ConditionToggleOption(id: 'row', label: 'Zeile'),
+                ConditionToggleOption(id: 'column', label: 'Spalte'),
+              ],
+            ),
+          ],
+          fields: (state, context) => [
+            LineNumberField(
+              lineCount: state.toggleValue('axis', 'row') == 'column'
+                  ? context.columnCount
+                  : context.rowCount,
+            ),
+          ],
+          flags: (_) => const ConditionFlags(canBeNegated: true),
+          acceptsCondition: (condition) =>
+              condition is InRowCondition || condition is InColumnCondition,
+          readCondition: (condition) => switch (condition) {
+            InColumnCondition(:final column, :final isNegated) =>
+              ConditionFormState(
+                toggles: const {'axis': 'column'},
+                lineIndex: column,
+                isNegated: isNegated,
+              ),
+            InRowCondition(:final row, :final isNegated) => ConditionFormState(
+              toggles: const {'axis': 'row'},
+              lineIndex: row,
+              isNegated: isNegated,
+            ),
+            _ => const ConditionFormState(),
+          },
+          buildCondition: (state, _) {
+            final index = state.lineIndex;
+            if (index == null) return null;
+            return state.toggleValue('axis', 'row') == 'column'
+                ? InColumnCondition(column: index, isNegated: state.isNegated)
+                : InRowCondition(row: index, isNegated: state.isNegated);
+          },
+        );
+        await openDialog(
+          tester,
+          strategies: [strategy],
+          clue: const Clue([InColumnCondition(column: 2, isNegated: true)]),
+        );
+
+        await tester.tap(find.byType(ListTile));
+        await tester.pumpAndSettle();
+
+        expect(negatedSwitch(tester).value, isTrue);
+        await choose(tester, 'Nummer', '4');
+        await confirmCondition(tester);
+        await tester.tap(find.text('Übernehmen'));
+        await tester.pumpAndSettle();
+
+        expect(
+          (await editedClue)?.clue,
+          const Clue([InColumnCondition(column: 3, isNegated: true)]),
+        );
+      },
+    );
+
+    testWidgets(
+      'when removing, cancelling the form, or cancelling the dialog, then '
+      'dialog size is kept and changes apply only on confirm',
+      (tester) async {
+        final strategy = FakeConditionStrategy(
+          label: 'Wand',
+          acceptsCondition: (condition) => condition is AtWallCondition,
+          readCondition: (_) => const ConditionFormState(),
+          buildCondition: (_, _) =>
+              const AtWallCondition(isUnique: false, isNegated: false),
+        );
+        const initialClue = Clue([
+          AtWallCondition(isUnique: false, isNegated: false),
+        ]);
+        await openDialog(tester, strategies: [strategy], clue: initialClue);
+
+        final deleteButton = tester.widget<IconButton>(
+          find.widgetWithIcon(IconButton, Icons.delete_outline),
+        );
+        expect(
+          deleteButton.color,
+          Theme.of(tester.element(find.byType(ClueDialog))).colorScheme.error,
+        );
+
+        final clueSize = tester.getSize(find.byType(Dialog));
+        await addCondition(tester);
+        expect(tester.getSize(find.byType(Dialog)), clueSize);
+
+        await tester.tap(find.text('Abbrechen'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ListTile), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Bedingung entfernen'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ListTile), findsNothing);
+
+        await tester.tap(find.text('Abbrechen'));
+        await tester.pumpAndSettle();
+        expect(await editedClue, isNull);
+      },
+    );
+
+    testWidgets(
+      'given every editable domain condition, when opened and confirmed in '
+      'the default dialog, then each condition round-trips unchanged',
+      (tester) async {
+        final conditions = [
+          const InRowCondition(row: 1, isNegated: true),
+          const InColumnCondition(column: 2, isNegated: false),
+          const RowWithCondition(
             objectTypes: {ObjectType.plant},
             isUnique: true,
             isNegated: false,
           ),
-        ]),
-      );
-    });
-
-    testWidgets('when "Auf" is chosen, then only occupiable objects are '
-        'offered', (tester) async {
-      await openDialog(tester);
-      await addCondition(tester);
-      await choose(tester, 'Hinweis', 'Auf');
-
-      expect(find.widgetWithText(FilterChip, 'Stuhl'), findsOneWidget);
-      expect(find.widgetWithText(FilterChip, 'Pflanze'), findsNothing);
-    });
-
-    testWidgets('when "Richtung" is chosen, then other characters including '
-        'the victim are offered, but never the character itself', (
-      tester,
-    ) async {
-      await openDialog(tester);
-      await addCondition(tester);
-      await choose(tester, 'Hinweis', 'Richtung');
-      await tester.tap(find.widgetWithText(FilterChip, 'Norden'));
-      await tester.pumpAndSettle();
-
-      await openOptions(tester, 'Person');
-
-      expect(find.text('Bianka'), findsWidgets);
-      expect(find.text('Otto'), findsWidgets);
-      expect(find.text('Anton'), findsNothing);
-
-      await tester.tap(find.text('Otto').last);
-      await tester.pumpAndSettle();
-      await confirmCondition(tester);
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
-      expect(
-        (await editedClue)?.clue,
-        const Clue([
-          DirectionCondition(
-            directions: {CardinalDirection.north},
-            person: NamedPerson(2),
+          const ColumnWithCondition(
+            objectTypes: {ObjectType.chair, ObjectType.table},
             isUnique: false,
+            isNegated: true,
           ),
-        ]),
-      );
-    });
-
-    testWidgets('when "Richtung" refers to "Verdächtiger", then a suspect is '
-        'stored', (tester) async {
-      await openDialog(tester);
-      await addCondition(tester);
-
-      await choose(tester, 'Hinweis', 'Richtung');
-      await tester.tap(find.widgetWithText(FilterChip, 'Norden'));
-      await tester.pumpAndSettle();
-      await choose(tester, 'Person', 'Verdächtiger');
-      await confirmCondition(tester);
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
-
-      expect(
-        (await editedClue)?.clue,
-        const Clue([
-          DirectionCondition(
-            directions: {CardinalDirection.north},
-            person: AnySuspect(),
+          InAreaCondition(
+            areas: {AreaReference.of(_kitchen)},
+            isUnique: true,
+            isNegated: false,
+          ),
+          const WithObjectsCondition(
+            objectTypes: {ObjectType.plant},
             isUnique: false,
+            isNegated: true,
           ),
-        ]),
-      );
-    });
-
-    testWidgets('when opposite directions are chosen, then the latest wins '
-        'and an object can be referenced', (tester) async {
-      await openDialog(tester);
-      await addCondition(tester);
-
-      await choose(tester, 'Hinweis', 'Richtung');
-      for (final direction in ['Norden', 'Osten', 'Süden']) {
-        await tester.tap(find.widgetWithText(FilterChip, direction));
-        await tester.pumpAndSettle();
-      }
-      await choose(tester, 'Objekt', 'Pflanze');
-      await confirmCondition(tester);
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
-
-      expect(
-        (await editedClue)?.clue,
-        const Clue([
-          DirectionCondition(
-            directions: {CardinalDirection.east, CardinalDirection.south},
-            objectType: ObjectType.plant,
-            isUnique: false,
+          const BesideCondition(
+            objectTypes: {ObjectType.table},
+            isUnique: true,
+            isNegated: false,
           ),
-        ]),
-      );
-    });
-
-    testWidgets('when "Verdächtiger" is chosen for "Allein mit", then it '
-        'replaces names and names replace it', (tester) async {
-      await openDialog(tester);
-      await addCondition(tester);
-
-      await choose(tester, 'Hinweis', 'Allein mit');
-      await tester.tap(find.widgetWithText(FilterChip, 'Bianka'));
-      await tester.tap(find.widgetWithText(FilterChip, 'Verdächtiger'));
-      await tester.pumpAndSettle();
-
-      expect(
-        tester
-            .widget<FilterChip>(find.widgetWithText(FilterChip, 'Bianka'))
-            .selected,
-        isFalse,
-      );
-      await confirmCondition(tester);
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
-      expect(
-        (await editedClue)?.clue,
-        const Clue([
-          AloneWithCondition(persons: [AnySuspect()], isNegated: false),
-        ]),
-      );
-    });
-
-    testWidgets('when "Spalte / Zeile" is chosen, then the unique option is '
-        'absent and the row is stored from zero', (tester) async {
-      await openDialog(tester);
-      await addCondition(tester);
-
-      await choose(tester, 'Hinweis', 'Spalte / Zeile');
-      await choose(tester, 'Nummer', '4');
-
-      expect(find.text(_onlyPersonLabel), findsNothing);
-      await confirmCondition(tester);
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
-      expect(
-        (await editedClue)?.clue,
-        const Clue([InRowCondition(row: 3, isNegated: false)]),
-      );
-    });
-
-    testWidgets('when the orientation changes to an axis with fewer lines, '
-        'then the line number is clamped', (tester) async {
-      await openDialog(tester);
-      await addCondition(tester);
-
-      await choose(tester, 'Hinweis', 'Spalte / Zeile');
-      await chooseOrientation(tester, 'Spalte');
-      await choose(tester, 'Nummer', '5');
-      await chooseOrientation(tester, 'Zeile');
-      await confirmCondition(tester);
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
-
-      expect(
-        (await editedClue)?.clue,
-        const Clue([InRowCondition(row: 3, isNegated: false)]),
-      );
-    });
-
-    testWidgets('when the orientation changes to a valid line number, then '
-        'the number is kept', (tester) async {
-      await openDialog(tester);
-      await addCondition(tester);
-
-      await choose(tester, 'Hinweis', 'Spalte / Zeile');
-      await choose(tester, 'Nummer', '2');
-      await chooseOrientation(tester, 'Spalte');
-      await confirmCondition(tester);
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
-
-      expect(
-        (await editedClue)?.clue,
-        const Clue([InColumnCondition(column: 1, isNegated: false)]),
-      );
-    });
-
-    testWidgets('when only the column orientation is still available, then '
-        'the label names the column', (tester) async {
-      await openDialog(
-        tester,
-        clue: const Clue([InRowCondition(row: 1, isNegated: false)]),
-      );
-      await addCondition(tester);
-
-      await openOptions(tester, 'Hinweis');
-
-      expect(find.text('Spalte'), findsOneWidget);
-      expect(find.text('Spalte / Zeile'), findsNothing);
-    });
-
-    testWidgets('when "Allein mit" is chosen without a character, then it '
-        'cannot be applied', (tester) async {
-      await openDialog(tester);
-      await addCondition(tester);
-
-      await choose(tester, 'Hinweis', 'Allein mit');
-
-      final applyButton = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Übernehmen').last,
-      );
-      expect(applyButton.onPressed, isNull);
-    });
-
-    testWidgets('given a clue, then it is preselected', (tester) async {
-      await openDialog(tester, clue: _aloneWithBianka);
-
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
-
-      expect((await editedClue)?.clue, _aloneWithBianka);
-    });
-
-    testWidgets('given a condition, then its delete button is red', (
-      tester,
-    ) async {
-      await openDialog(tester, clue: _aloneWithBianka);
-
-      final button = tester.widget<IconButton>(
-        find.widgetWithIcon(IconButton, Icons.delete_outline),
-      );
-
-      expect(
-        button.color,
-        Theme.of(tester.element(find.byType(ClueDialog))).colorScheme.error,
-      );
-    });
-
-    testWidgets('given a clue, when its condition is removed, then no clue is '
-        'left', (tester) async {
-      await openDialog(tester, clue: _aloneWithBianka);
-
-      await tester.tap(find.byTooltip('Bedingung entfernen'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
-
-      expect((await editedClue)?.clue, Clue.none);
-    });
-
-    testWidgets('given a clue, when its condition is edited, then the change '
-        'is applied', (tester) async {
-      await openDialog(tester, clue: _aloneWithBianka);
-
-      await tester.tap(find.text('War allein mit Bianka.', findRichText: true));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilterChip, 'Bianka'));
-      await tester.tap(find.widgetWithText(FilterChip, 'Otto'));
-      await tester.pumpAndSettle();
-      await confirmCondition(tester);
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
-
-      expect(
-        (await editedClue)?.clue,
-        const Clue([
-          AloneWithCondition(persons: [NamedPerson(2)], isNegated: false),
-        ]),
-      );
-    });
-
-    testWidgets('when several objects are selected and the condition is '
-        'negated, then the clue holds all of them negated', (tester) async {
-      await openDialog(tester);
-      await addCondition(tester);
-
-      await choose(tester, 'Hinweis', 'Auf');
-      await tester.tap(find.widgetWithText(FilterChip, 'Stuhl'));
-      await tester.tap(find.widgetWithText(FilterChip, 'Teppich'));
-      await tester.tap(find.text(_negatedLabel));
-      await tester.pumpAndSettle();
-      await confirmCondition(tester);
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
-
-      expect(
-        (await editedClue)?.clue,
-        Clue([
           OnCondition(
             objectTypes: {ObjectType.chair, ObjectType.carpet},
             isUnique: false,
             isNegated: true,
           ),
-        ]),
-      );
-    });
-
-    testWidgets('when "Richtung" is chosen, then it cannot be negated', (
-      tester,
-    ) async {
-      await openDialog(tester);
-      await addCondition(tester);
-
-      await choose(tester, 'Hinweis', 'Richtung');
-
-      expect(find.text(_negatedLabel), findsNothing);
-      expect(onlyPersonSwitch(tester).onChanged, isNotNull);
-    });
-
-    testWidgets('when "Spalte / Zeile" is chosen, then it can be negated', (
-      tester,
-    ) async {
-      await openDialog(tester);
-      await addCondition(tester);
-
-      await choose(tester, 'Hinweis', 'Spalte / Zeile');
-
-      expect(negatedSwitch(tester).onChanged, isNotNull);
-    });
-
-    testWidgets('given "Allein" is unique, then it cannot also be negated', (
-      tester,
-    ) async {
-      await openDialog(tester);
-      await addCondition(tester);
-      await choose(tester, 'Hinweis', 'Allein');
-
-      await tester.tap(find.text(_onlyPersonLabel));
-      await tester.pumpAndSettle();
-
-      expect(negatedSwitch(tester).onChanged, isNull);
-    });
-
-    testWidgets('when "Allein" is chosen with two other persons, then the '
-        'clue holds that count', (tester) async {
-      await openDialog(tester);
-      await addCondition(tester);
-
-      await choose(tester, 'Hinweis', 'Allein');
-      await choose(tester, 'Andere Personen', '2');
-      await confirmCondition(tester);
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
-
-      expect(
-        (await editedClue)?.clue,
-        Clue([
-          AloneWithCountCondition(count: 2, isUnique: false, isNegated: false),
-        ]),
-      );
-    });
-
-    testWidgets('given "Allein mit" is chosen, then it cannot be unique', (
-      tester,
-    ) async {
-      await openDialog(tester);
-      await addCondition(tester);
-
-      await choose(tester, 'Hinweis', 'Allein mit');
-
-      expect(find.text(_onlyPersonLabel), findsNothing);
-      expect(negatedSwitch(tester).onChanged, isNotNull);
-    });
-
-    testWidgets('when conditions of different kinds are added, then the clue '
-        'holds them all', (tester) async {
-      await openDialog(tester);
-
-      await addCondition(tester);
-      await choose(tester, 'Hinweis', 'Spalte / Zeile');
-      await choose(tester, 'Nummer', '2');
-      await confirmCondition(tester);
-      await addCondition(tester);
-      await choose(tester, 'Hinweis', 'Spalte');
-      await choose(tester, 'Nummer', '3');
-      await confirmCondition(tester);
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
-
-      expect(
-        (await editedClue)?.clue,
-        const Clue([
-          InRowCondition(row: 1, isNegated: false),
-          InColumnCondition(column: 2, isNegated: false),
-        ]),
-      );
-    });
-
-    testWidgets('when "Spalte / Zeile mit" is chosen for a column, then the '
-        'clue holds a column-with condition', (tester) async {
-      await openDialog(tester);
-      await addCondition(tester);
-
-      await choose(tester, 'Hinweis', 'Spalte / Zeile mit');
-      await chooseOrientation(tester, 'Spalte');
-      await tester.tap(find.widgetWithText(FilterChip, 'Pflanze'));
-      await tester.pumpAndSettle();
-      await confirmCondition(tester);
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
-
-      expect(
-        (await editedClue)?.clue,
-        const Clue([
-          ColumnWithCondition(
-            objectTypes: {ObjectType.plant},
-            isUnique: false,
-            isNegated: false,
+          AloneWithCountCondition(count: 2, isUnique: true, isNegated: false),
+          const AloneWithCondition(persons: [NamedPerson(1)], isNegated: true),
+          const DirectionCondition(
+            directions: {CardinalDirection.north, CardinalDirection.east},
+            person: AnySuspect(),
+            isUnique: true,
           ),
-        ]),
-      );
-    });
+          const DirectionCondition(
+            directions: {CardinalDirection.south},
+            objectType: ObjectType.plant,
+            isUnique: false,
+          ),
+          const AtWallCondition(isUnique: true, isNegated: true),
+          const InCornerCondition(isUnique: false, isNegated: true),
+        ];
 
-    testWidgets('when the orientation is switched, then the number is kept', (
-      tester,
-    ) async {
-      await openDialog(tester);
-      await addCondition(tester);
-      await choose(tester, 'Hinweis', 'Spalte / Zeile');
-      await choose(tester, 'Nummer', '2');
+        for (final condition in conditions) {
+          tester.view.physicalSize = const Size(800, 1600);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => editedClue = showDialog<EditedClue>(
+                    context: context,
+                    builder: (context) => ClueDialog(
+                      character: Character(
+                        id: _anton.id,
+                        name: _anton.name,
+                        avatar: _anton.avatar,
+                        isVictim: false,
+                        clue: Clue([condition]),
+                      ),
+                      characters: const [_anton, _bianka, _otto],
+                      columnCount: 5,
+                      rowCount: 4,
+                      areaDefinitions: const [_kitchen, _hall],
+                    ),
+                  ),
+                  child: const Text('Öffnen'),
+                ),
+              ),
+            ),
+          );
+          await tester.tap(find.text('Öffnen'));
+          await tester.pumpAndSettle();
 
-      await chooseOrientation(tester, 'Spalte');
-      await confirmCondition(tester);
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
+          await tester.tap(find.byType(ListTile));
+          await tester.pumpAndSettle();
+          await confirmCondition(tester);
+          await tester.tap(find.text('Übernehmen'));
+          await tester.pumpAndSettle();
 
-      expect(
-        (await editedClue)?.clue,
-        const Clue([InColumnCondition(column: 1, isNegated: false)]),
-      );
-    });
-
-    testWidgets('given a column condition, when it is edited, then "Spalte" '
-        'is preselected', (tester) async {
-      await openDialog(
-        tester,
-        clue: const Clue([InColumnCondition(column: 2, isNegated: false)]),
-      );
-
-      await tester.tap(find.text('War in Spalte 3.', findRichText: true));
-      await tester.pumpAndSettle();
-      await choose(tester, 'Nummer', '4');
-      await confirmCondition(tester);
-      await tester.tap(find.text('Übernehmen'));
-      await tester.pumpAndSettle();
-
-      expect(
-        (await editedClue)?.clue,
-        const Clue([InColumnCondition(column: 3, isNegated: false)]),
-      );
-    });
-
-    testWidgets('given the negated option was on, when a kind that cannot be '
-        'negated is chosen, then the condition is not negated', (tester) async {
-      await openDialog(tester);
-      await addCondition(tester);
-      await choose(tester, 'Hinweis', 'Neben');
-      await tester.tap(find.text(_negatedLabel));
-      await tester.pumpAndSettle();
-
-      await choose(tester, 'Hinweis', 'Richtung');
-      await tester.tap(find.widgetWithText(FilterChip, 'Norden'));
-      await choose(tester, 'Objekt', 'Pflanze');
-      await choose(tester, 'Hinweis', 'Neben');
-
-      expect(negatedSwitch(tester).value, isFalse);
-    });
-
-    testWidgets('when "Mit Objekt" is chosen, then the old label is gone', (
-      tester,
-    ) async {
-      await openDialog(tester);
-      await addCondition(tester);
-
-      await openOptions(tester, 'Hinweis');
-
-      expect(find.text('Mit Objekt'), findsWidgets);
-      expect(find.text('Bereich mit'), findsNothing);
-    });
-
-    testWidgets('given a kind is already used, then it is not offered again', (
-      tester,
-    ) async {
-      await openDialog(tester, clue: _aloneWithBianka);
-
-      await addCondition(tester);
-      await openOptions(tester, 'Hinweis');
-
-      expect(find.text('Neben'), findsWidgets);
-      expect(find.text('Allein mit'), findsNothing);
-    });
-
-    testWidgets('when a condition is added, then its form replaces the clue '
-        'in the same dialog', (tester) async {
-      await openDialog(tester, clue: _aloneWithBianka);
-
-      await addCondition(tester);
-
-      expect(find.byType(Dialog), findsOneWidget);
-      expect(find.text('Bedingung für Anton'), findsOneWidget);
-      expect(find.text('Bedingung hinzufügen'), findsNothing);
-    });
-
-    testWidgets('when switching between clue and form, then the dialog keeps '
-        'its size', (tester) async {
-      await openDialog(tester, clue: _aloneWithBianka);
-      final clueSize = tester.getSize(find.byType(Dialog));
-
-      await addCondition(tester);
-
-      expect(tester.getSize(find.byType(Dialog)), clueSize);
-    });
-
-    testWidgets(
-      'when the form is cancelled, then the clue is shown unchanged',
-      (tester) async {
-        await openDialog(tester, clue: _aloneWithBianka);
-        await addCondition(tester);
-
-        await tester.tap(find.text('Abbrechen'));
-        await tester.pumpAndSettle();
-
-        expect(find.text('Bedingung hinzufügen'), findsOneWidget);
-        expect(find.byType(ListTile), findsOneWidget);
-        await tester.tap(find.text('Übernehmen'));
-        await tester.pumpAndSettle();
-        expect((await editedClue)?.clue, _aloneWithBianka);
+          expect((await editedClue)?.clue, Clue([condition]));
+        }
       },
     );
-
-    testWidgets('when cancelled, then nothing is edited', (tester) async {
-      await openDialog(tester, clue: _aloneWithBianka);
-
-      await tester.tap(find.text('Abbrechen'));
-      await tester.pumpAndSettle();
-
-      expect(await editedClue, isNull);
-    });
   });
 }

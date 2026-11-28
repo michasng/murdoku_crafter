@@ -8,6 +8,7 @@ class ClueChipSelection<T> extends StatelessWidget {
   const ClueChipSelection({
     super.key,
     required this.label,
+    this.selectionHint,
     required this.selected,
     required this.options,
     required this.labelOf,
@@ -16,6 +17,9 @@ class ClueChipSelection<T> extends StatelessWidget {
 
   /// The label above the choices.
   final String label;
+
+  /// Optional hint explaining multi-select semantics (e.g. "Alle davon").
+  final String? selectionHint;
 
   /// The chosen options.
   final Set<T> selected;
@@ -31,7 +35,7 @@ class ClueChipSelection<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InputDecorator(
-    decoration: InputDecoration(labelText: label),
+    decoration: InputDecoration(labelText: label, helperText: selectionHint),
     child: Wrap(
       spacing: _chipSpacingPixels,
       children: [
