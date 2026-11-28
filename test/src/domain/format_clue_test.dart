@@ -286,6 +286,68 @@ void main() {
       );
     });
 
+    test('given gender references, then they read "einem Mann" and "einer '
+        'Frau"', () {
+      expect(
+        format(
+          _clue(
+            const AloneWithCondition(
+              persons: [AnyPersonOfGender(Gender.man)],
+              isNegated: false,
+            ),
+          ),
+        ),
+        'Er war allein mit einem Mann.',
+      );
+      expect(
+        format(
+          _clue(
+            const AloneWithCondition(
+              persons: [AnyPersonOfGender(Gender.woman)],
+              isNegated: false,
+            ),
+          ),
+          owner: _bianka,
+        ),
+        'Sie war allein mit einer Frau.',
+      );
+      expect(
+        format(
+          _clue(
+            const AloneWithCondition(
+              persons: [AnyPersonOfGender(Gender.man)],
+              isNegated: true,
+            ),
+          ),
+        ),
+        'Er war nicht allein mit einem Mann.',
+      );
+      expect(
+        format(
+          _clue(
+            const DirectionCondition(
+              directions: {CardinalDirection.north},
+              person: AnyPersonOfGender(Gender.man),
+              isUnique: false,
+            ),
+          ),
+        ),
+        'Er war nördlich von einem Mann.',
+      );
+      expect(
+        format(
+          _clue(
+            const DirectionCondition(
+              directions: {CardinalDirection.south},
+              person: AnyPersonOfGender(Gender.woman),
+              isUnique: true,
+            ),
+          ),
+        ),
+        'Er war die einzige Person südlich von einer Frau.',
+      );
+    });
+
     test('given wall and corner conditions, then they read as in the spec', () {
       expect(
         format(_clue(const AtWallCondition(isUnique: true, isNegated: true))),

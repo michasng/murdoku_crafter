@@ -1,12 +1,19 @@
-/// Who a condition refers to: a named person or "a suspect".
+import '../../internal/decode_enum.dart';
+import '../gender.dart';
+
+/// Who a condition refers to: a named person, "a suspect" or a person of a
+/// gender.
 sealed class PersonReference {
   const PersonReference();
 
-  /// The reference stored as [json]: a character ID or [suspectJson];
-  /// throws a [FormatException] otherwise.
+  /// The reference stored as [json]: a character ID, [suspectJson] or the
+  /// name of a [Gender]; throws a [FormatException] otherwise.
   factory PersonReference.fromJson(Object? json) => switch (json) {
     final int characterId => NamedPerson(characterId),
     suspectJson => const AnySuspect(),
+    final String genderName => AnyPersonOfGender(
+      decodeEnum(Gender.values, genderName),
+    ),
     _ => throw const FormatException('Not a person reference'),
   };
 
@@ -49,4 +56,23 @@ final class AnySuspect extends PersonReference {
 
   @override
   int get hashCode => (AnySuspect).hashCode;
+}
+
+/// Any other person of [gender], the victim included.
+final class AnyPersonOfGender extends PersonReference {
+  /// Creates the reference.
+  const AnyPersonOfGender(this.gender);
+
+  /// The gender of the persons the condition refers to.
+  final Gender gender;
+
+  @override
+  Object get json => gender.name;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AnyPersonOfGender && other.gender == gender;
+
+  @override
+  int get hashCode => Object.hash(AnyPersonOfGender, gender);
 }

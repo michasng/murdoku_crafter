@@ -116,6 +116,15 @@ Clue directionToSuspectClue(CardinalDirection direction) => Clue([
   ),
 ]);
 
+/// A clue that the character is in [direction] of a person of [gender].
+Clue directionToGenderClue(CardinalDirection direction, Gender gender) => Clue([
+  DirectionCondition(
+    directions: {direction},
+    person: AnyPersonOfGender(gender),
+    isUnique: false,
+  ),
+]);
+
 /// A clue that the character is in all of [directions] of an [objectType].
 Clue objectDirectionClue(
   Set<CardinalDirection> directions,
@@ -137,6 +146,15 @@ Clue aloneClue() => Clue([
 /// A clue that the character is alone with [characterId].
 Clue aloneWithClue(int characterId) => Clue([
   AloneWithCondition(persons: [NamedPerson(characterId)], isNegated: false),
+]);
+
+/// A clue that the character is alone with a person of [gender], or not
+/// when [isNegated].
+Clue aloneWithGenderClue(Gender gender, {bool isNegated = false}) => Clue([
+  AloneWithCondition(
+    persons: [AnyPersonOfGender(gender)],
+    isNegated: isNegated,
+  ),
 ]);
 
 /// A puzzle whose map is drawn by [areaRows], one string per row: each

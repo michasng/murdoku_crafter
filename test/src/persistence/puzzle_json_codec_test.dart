@@ -310,6 +310,37 @@ void main() {
       expect(codec.decode(codec.encode(withAreas)), withAreas);
     });
 
+    test('given gender person references, when encoded and decoded, then '
+        'they are unchanged', () {
+      final withGenderReferences = puzzle.copyWith(
+        characters: [
+          Character(
+            id: 0,
+            name: 'Anton',
+            gender: Gender.man,
+            avatar: Avatar.standard,
+            isVictim: false,
+            clue: Clue([
+              AloneWithCondition(
+                persons: [const AnyPersonOfGender(Gender.woman)],
+                isNegated: false,
+              ),
+              DirectionCondition(
+                directions: {CardinalDirection.north},
+                person: const AnyPersonOfGender(Gender.man),
+                isUnique: true,
+              ),
+            ]),
+          ),
+        ],
+      );
+
+      expect(
+        codec.decode(codec.encode(withGenderReferences)),
+        withGenderReferences,
+      );
+    });
+
     test('given an area definition with a gender, when encoded and decoded, '
         'then the gender is kept', () {
       final withGender = puzzle.copyWith(

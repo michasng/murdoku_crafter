@@ -147,6 +147,7 @@ class _ConditionFormState extends State<ConditionForm> {
 
   String _labelOfPerson(PersonReference person) => switch (person) {
     AnySuspect() => 'Verdächtiger',
+    AnyPersonOfGender(:final gender) => gender.germanNoun,
     NamedPerson(:final characterId) =>
       _context.otherCharacters
           .firstWhere((character) => character.id == characterId)
@@ -165,13 +166,17 @@ class _ConditionFormState extends State<ConditionForm> {
       ? ({...selection}..remove(option))
       : {...selection, option};
 
+  /// Role references ([AnySuspect], [AnyPersonOfGender]) stand alone in the
+  /// selection; named persons replace them.
   Set<PersonReference> _toggledPerson(
     Set<PersonReference> selection,
     PersonReference person,
   ) {
     if (selection.contains(person)) return {...selection}..remove(person);
-    if (person is AnySuspect) return {person};
-    return {...selection.whereType<NamedPerson>(), person};
+    if (person is NamedPerson) {
+      return {...selection.whereType<NamedPerson>(), person};
+    }
+    return {person};
   }
 
   Set<CardinalDirection> _toggledDirection(CardinalDirection direction) {

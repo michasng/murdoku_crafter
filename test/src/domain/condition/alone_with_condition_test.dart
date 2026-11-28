@@ -298,5 +298,172 @@ void main() {
         );
       });
     });
+
+    group('given the clue names a woman', () {
+      test('given a woman and nobody else is in the area, then the '
+          'affirmative clue holds and the negated clue fails', () {
+        final options = optionsOf(biankaCells: {companionCell});
+
+        expect(
+          evaluateCondition(
+            persons: const [AnyPersonOfGender(Gender.woman)],
+            isNegated: false,
+            options: options,
+          ),
+          Truth.yes,
+        );
+        expect(
+          evaluateCondition(
+            persons: const [AnyPersonOfGender(Gender.woman)],
+            isNegated: true,
+            options: options,
+          ),
+          Truth.no,
+        );
+      });
+
+      test('given two women are in the area, then the affirmative clue '
+          'fails and the negated clue holds', () {
+        final options = optionsOf(
+          biankaCells: {companionCell},
+          carlaCells: {extraCell},
+        );
+
+        expect(
+          evaluateCondition(
+            persons: const [AnyPersonOfGender(Gender.woman)],
+            isNegated: false,
+            options: options,
+          ),
+          Truth.no,
+        );
+        expect(
+          evaluateCondition(
+            persons: const [AnyPersonOfGender(Gender.woman)],
+            isNegated: true,
+            options: options,
+          ),
+          Truth.yes,
+        );
+      });
+
+      test('given a woman and the victim are in the area, then the '
+          'affirmative clue fails and the negated clue holds', () {
+        final options = optionsOf(
+          biankaCells: {companionCell},
+          ottoCells: {extraCell},
+        );
+
+        expect(
+          evaluateCondition(
+            persons: const [AnyPersonOfGender(Gender.woman)],
+            isNegated: false,
+            options: options,
+          ),
+          Truth.no,
+        );
+        expect(
+          evaluateCondition(
+            persons: const [AnyPersonOfGender(Gender.woman)],
+            isNegated: true,
+            options: options,
+          ),
+          Truth.yes,
+        );
+      });
+
+      test('given only the victim is in the area, then the affirmative clue '
+          'fails and the negated clue holds', () {
+        final options = optionsOf(ottoCells: {companionCell});
+
+        expect(
+          evaluateCondition(
+            persons: const [AnyPersonOfGender(Gender.woman)],
+            isNegated: false,
+            options: options,
+          ),
+          Truth.no,
+        );
+        expect(
+          evaluateCondition(
+            persons: const [AnyPersonOfGender(Gender.woman)],
+            isNegated: true,
+            options: options,
+          ),
+          Truth.yes,
+        );
+      });
+
+      test('given a woman could be in or out, then the affirmative clue and '
+          'the negated clue are undecided', () {
+        final options = optionsOf(biankaCells: {companionCell, elsewhereCell});
+
+        expect(
+          evaluateCondition(
+            persons: const [AnyPersonOfGender(Gender.woman)],
+            isNegated: false,
+            options: options,
+          ),
+          Truth.unknown,
+        );
+        expect(
+          evaluateCondition(
+            persons: const [AnyPersonOfGender(Gender.woman)],
+            isNegated: true,
+            options: options,
+          ),
+          Truth.unknown,
+        );
+      });
+    });
+
+    group('given the clue names a man', () {
+      test('given the victim and nobody else is in the area, then the '
+          'affirmative clue holds and the negated clue fails', () {
+        final options = optionsOf(ottoCells: {companionCell});
+
+        expect(
+          evaluateCondition(
+            persons: const [AnyPersonOfGender(Gender.man)],
+            isNegated: false,
+            options: options,
+          ),
+          Truth.yes,
+        );
+        expect(
+          evaluateCondition(
+            persons: const [AnyPersonOfGender(Gender.man)],
+            isNegated: true,
+            options: options,
+          ),
+          Truth.no,
+        );
+      });
+
+      test('given the victim and a woman are in the area, then the '
+          'affirmative clue fails and the negated clue holds', () {
+        final options = optionsOf(
+          ottoCells: {companionCell},
+          biankaCells: {extraCell},
+        );
+
+        expect(
+          evaluateCondition(
+            persons: const [AnyPersonOfGender(Gender.man)],
+            isNegated: false,
+            options: options,
+          ),
+          Truth.no,
+        );
+        expect(
+          evaluateCondition(
+            persons: const [AnyPersonOfGender(Gender.man)],
+            isNegated: true,
+            options: options,
+          ),
+          Truth.yes,
+        );
+      });
+    });
   });
 }

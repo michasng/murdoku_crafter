@@ -84,7 +84,7 @@ final class DirectionCondition extends Condition {
   @override
   Set<int> get referencedCharacterIds => switch (person) {
     NamedPerson(:final characterId) => {characterId},
-    AnySuspect() || null => const {},
+    AnySuspect() || AnyPersonOfGender() || null => const {},
   };
 
   @override
@@ -113,6 +113,10 @@ final class DirectionCondition extends Condition {
       AnySuspect() => [
         for (final character in mapFacts.puzzle.characters)
           if (!character.isVictim) character.id,
+      ],
+      AnyPersonOfGender(:final gender) => [
+        for (final character in mapFacts.puzzle.characters)
+          if (character.gender == gender) character.id,
       ],
       null => const <int>[],
     };
@@ -158,6 +162,12 @@ final class DirectionCondition extends Condition {
       AnySuspect() => const [
         TextSegment.plain('einem '),
         TextSegment.bold('Verdächtigen'),
+      ],
+      AnyPersonOfGender(:final gender) => [
+        TextSegment.plain(
+          '${gender.grammaticalGender.indefiniteDativeArticle} ',
+        ),
+        TextSegment.bold(gender.germanNoun),
       ],
       null => const [],
     };

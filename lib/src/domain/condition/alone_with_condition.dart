@@ -7,20 +7,21 @@ import '../../internal/condition/join_german_segments.dart';
 import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
+import '../gender.dart';
 import '../map_facts.dart';
 import 'condition.dart';
 import 'person_reference.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-const _suspectCountInArea = 1;
+const _referencedCountInArea = 1;
 
 /// Alone in the area with all of the referenced persons ("allein mit");
 /// negated, the plain opposite: some referenced person is absent or an
 /// additional person is in the area.
 final class AloneWithCondition extends Condition {
-  /// Creates the condition; [persons] are either named persons or a single
-  /// [AnySuspect].
+  /// Creates the condition; [persons] are either named persons or a
+  /// single role reference: [AnySuspect] or [AnyPersonOfGender].
   const AloneWithCondition({required this.persons, required super.isNegated})
     : super(isUnique: false);
 
@@ -46,6 +47,13 @@ final class AloneWithCondition extends Condition {
   final List<PersonReference> persons;
 
   bool get _refersToSuspect => persons.any((person) => person is AnySuspect);
+
+  Gender? get _referencedGender {
+    for (final person in persons) {
+      if (person is AnyPersonOfGender) return person.gender;
+    }
+    return null;
+  }
 
   @override
   String get type => typeKey;
@@ -75,7 +83,18 @@ final class AloneWithCondition extends Condition {
         Truth.countEquals([
           for (final other in others)
             if (!other.isVictim) inAreaOf(other),
-        ], target: _suspectCountInArea),
+        ], target: _referencedCountInArea),
+      ]);
+    }
+    final referencedGender = _referencedGender;
+    if (referencedGender != null) {
+      return Truth.all([
+        for (final other in others)
+          if (other.gender != referencedGender) inAreaOf(other).negated,
+        Truth.countEquals([
+          for (final other in others)
+            if (other.gender == referencedGender) inAreaOf(other),
+        ], target: _referencedCountInArea),
       ]);
     }
     return Truth.all([
@@ -107,6 +126,15 @@ final class AloneWithCondition extends Condition {
       return const [
         TextSegment.plain('einem '),
         TextSegment.bold('Verdächtigen'),
+      ];
+    }
+    final referencedGender = _referencedGender;
+    if (referencedGender != null) {
+      return [
+        TextSegment.plain(
+          '${referencedGender.grammaticalGender.indefiniteDativeArticle} ',
+        ),
+        TextSegment.bold(referencedGender.germanNoun),
       ];
     }
     return joinGermanSegments([

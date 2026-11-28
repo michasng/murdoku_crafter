@@ -434,6 +434,58 @@ void main() {
       }
     });
 
+    group('given Anton is in a direction of a man', () {
+      test('when the victim is the only other man, then he is north of '
+          'him', () {
+        final result = _solveWithAntonOnDiagonal(
+          directionToGenderClue(CardinalDirection.north, Gender.man),
+        );
+
+        expect(result.solutions, isNotEmpty);
+        for (final solution in result.solutions) {
+          final anton = solution.positionsByCharacterId[antonId];
+          final otto = solution.positionsByCharacterId[ottoId];
+          expect(anton?.row, lessThan(otto?.row ?? 0));
+        }
+      });
+    });
+
+    group('given Anton is alone with a woman', () {
+      for (final (description, isNegated) in [('not', true), ('', false)]) {
+        test('when $description alone with her, then exactly one woman '
+            '${isNegated ? 'does not share' : 'shares'} his area', () {
+          final result = solvePuzzle(
+            buildTestPuzzle(
+              areaRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
+              characters: [
+                anton(aloneWithGenderClue(Gender.woman, isNegated: isNegated)),
+                bianka(),
+                carla(),
+                otto,
+              ],
+            ),
+          );
+
+          String quadrantOf(Solution solution, int characterId) {
+            final cell = solution.positionsByCharacterId[characterId];
+            return '${(cell?.row ?? 0) ~/ 2}${(cell?.column ?? 0) ~/ 2}';
+          }
+
+          expect(result.solutions, isNotEmpty);
+          for (final solution in result.solutions) {
+            final sharers = [
+              for (final id in [biankaId, carlaId, ottoId])
+                if (quadrantOf(solution, id) == quadrantOf(solution, antonId))
+                  id,
+            ];
+            final sharesAreaWithExactlyOneWoman =
+                sharers.length == 1 && sharers.single != ottoId;
+            expect(sharesAreaWithExactlyOneWoman, isNegated ? isFalse : isTrue);
+          }
+        });
+      }
+    });
+
     group('given Anton is in a combined direction of Otto', () {
       test('then both axes must hold', () {
         final result = _solveWithAntonOnDiagonal(
@@ -1151,6 +1203,39 @@ void main() {
         );
 
         expectSolvedWithoutGuessBy(result, 'Hinweis von');
+        expect(result.solutions, [
+          Solution({
+            antonId: const CellPosition(column: 1, row: 2),
+            biankaId: _bottomLeft,
+            carlaId: const CellPosition(column: 2, row: 0),
+          }),
+        ]);
+      });
+      test('given Anton is alone with a woman, then the clue rule solves '
+          'it with the gendered clue text', () {
+        final result = solvePuzzle(
+          buildTestPuzzle(
+            areaRows: ['aab', 'aab', 'aab'],
+            objects: {
+              _bottomLeft: ObjectType.chair,
+              const CellPosition(column: 2, row: 1): ObjectType.table,
+              const CellPosition(column: 2, row: 2): ObjectType.table,
+            },
+            characters: [
+              anton(aloneWithGenderClue(Gender.woman)),
+              bianka(onObjectClue(ObjectType.chair)),
+              carla(inRowClue(0)),
+            ],
+          ),
+        );
+
+        expectSolvedWithoutGuessBy(result, 'Hinweis von');
+        expect(
+          result.steps
+              .where((step) => step.kind == SolverStepKind.deduction)
+              .map((step) => segmentsAsText(step.title)),
+          contains(contains('allein mit einer Frau')),
+        );
         expect(result.solutions, [
           Solution({
             antonId: const CellPosition(column: 1, row: 2),

@@ -487,6 +487,97 @@ void main() {
     );
 
     testWidgets(
+      'when a gender chip is selected, then it stands alone beside named '
+      'persons',
+      (tester) async {
+        final strategy = FakeConditionStrategy(
+          label: 'Personentest',
+          fields: (_, _) => const [
+            PersonsField(selectionMode: MultiSelectMode.all),
+          ],
+          buildCondition: (state, _) => state.persons.isEmpty
+              ? null
+              : AloneWithCondition(
+                  persons: state.persons.toList(),
+                  isNegated: false,
+                ),
+        );
+        await openDialog(tester, strategies: [strategy]);
+        await addCondition(tester);
+        await choose(tester, 'Bedingung', 'Personentest');
+
+        expect(find.widgetWithText(FilterChip, 'Mann'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, 'Frau'), findsOneWidget);
+
+        await tester.tap(find.widgetWithText(FilterChip, 'Bianka'));
+        await tester.tap(find.widgetWithText(FilterChip, 'Frau'));
+        await tester.pumpAndSettle();
+
+        expect(
+          tester
+              .widget<FilterChip>(find.widgetWithText(FilterChip, 'Bianka'))
+              .selected,
+          isFalse,
+        );
+        await confirmCondition(tester);
+        await tester.tap(find.text('Übernehmen'));
+        await tester.pumpAndSettle();
+
+        expect(
+          (await editedClue)?.clue,
+          const Clue([
+            AloneWithCondition(
+              persons: [AnyPersonOfGender(Gender.woman)],
+              isNegated: false,
+            ),
+          ]),
+        );
+      },
+    );
+
+    testWidgets(
+      'when a named person is selected, then it replaces a gender chip',
+      (tester) async {
+        final strategy = FakeConditionStrategy(
+          label: 'Personentest',
+          fields: (_, _) => const [
+            PersonsField(selectionMode: MultiSelectMode.all),
+          ],
+          buildCondition: (state, _) => state.persons.isEmpty
+              ? null
+              : AloneWithCondition(
+                  persons: state.persons.toList(),
+                  isNegated: false,
+                ),
+        );
+        await openDialog(tester, strategies: [strategy]);
+        await addCondition(tester);
+        await choose(tester, 'Bedingung', 'Personentest');
+
+        await tester.tap(find.widgetWithText(FilterChip, 'Mann'));
+        await tester.tap(find.widgetWithText(FilterChip, 'Bianka'));
+        await tester.pumpAndSettle();
+
+        expect(
+          tester
+              .widget<FilterChip>(find.widgetWithText(FilterChip, 'Mann'))
+              .selected,
+          isFalse,
+        );
+        await confirmCondition(tester);
+        await tester.tap(find.text('Übernehmen'));
+        await tester.pumpAndSettle();
+
+        expect(
+          (await editedClue)?.clue,
+          const Clue([
+            AloneWithCondition(persons: [NamedPerson(1)], isNegated: false),
+          ]),
+        );
+      },
+    );
+
+    testWidgets(
       'when flags vary by toggle and forbid combining unique with negated, '
       'then switches enforce visibility, mutual exclusion, and reset on change',
       (tester) async {
@@ -690,10 +781,19 @@ void main() {
           ),
           AloneWithCountCondition(count: 2, isUnique: true, isNegated: false),
           const AloneWithCondition(persons: [NamedPerson(1)], isNegated: true),
+          const AloneWithCondition(
+            persons: [AnyPersonOfGender(Gender.woman)],
+            isNegated: false,
+          ),
           const DirectionCondition(
             directions: {CardinalDirection.north, CardinalDirection.east},
             person: AnySuspect(),
             isUnique: true,
+          ),
+          const DirectionCondition(
+            directions: {CardinalDirection.north},
+            person: AnyPersonOfGender(Gender.man),
+            isUnique: false,
           ),
           const DirectionCondition(
             directions: {CardinalDirection.south},
