@@ -92,6 +92,13 @@ _Avoid_: Answer
 **Submission (German: Abgabe)**:
 Handing in the map with every person placed for checking; a wrong one reports incorrect placements.
 
+**Solution path (German: Lösungsweg)**:
+The ordered solution steps that lead from the empty map to the solution, containing only steps that a later step relies on.
+
+**Solution step (German: Lösungsschritt)**:
+One deduction, placement or assumption in the solution path.
+_Avoid_: Move
+
 **Reveal (German: Auflösung)**:
 Showing the murderer once a submission is correct.
 
