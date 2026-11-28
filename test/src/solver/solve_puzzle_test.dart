@@ -1476,6 +1476,65 @@ void main() {
           isNot(contains(SolverStepKind.hypothesis)),
         );
       });
+
+      test('given a shared-blocking deduction reads a person with an unneeded '
+          'prior deduction, then that unneeded premise is omitted while '
+          'required transitive steps remain', () {
+        final puzzle = buildTestPuzzle(
+          areaRows: ['aaa', 'bbb', 'bbb'],
+          characters: [
+            anton(
+              const Clue([
+                InRowCondition(row: 0, isNegated: false),
+                InColumnCondition(column: 2, isNegated: true),
+              ]),
+            ),
+            bianka(
+              const Clue([
+                InColumnCondition(column: 1, isNegated: false),
+                InRowCondition(row: 2, isNegated: true),
+              ]),
+            ),
+            otto,
+          ],
+        );
+
+        final result = solvePuzzle(puzzle);
+
+        expect(result.status, SolverStatus.unique);
+        final antonRowStep = result.steps.singleWhere(
+          (step) =>
+              step.characterId == antonId &&
+              step.kind == SolverStepKind.deduction &&
+              segmentsAsText(step.title).contains('Zeile 1'),
+        );
+        final antonNotColumn3Step = result.steps.singleWhere(
+          (step) =>
+              step.characterId == antonId &&
+              step.kind == SolverStepKind.deduction &&
+              segmentsAsText(step.title).contains('Spalte 3'),
+        );
+        final sharedBlockingBianka = result.steps.singleWhere(
+          (step) =>
+              step.characterId == biankaId &&
+              segmentsAsText(step.title) == 'Ausgeschlossen durch Anton',
+        );
+        final biankaPlacement = result.steps.singleWhere(
+          (step) =>
+              step.characterId == biankaId &&
+              step.kind == SolverStepKind.placement,
+        );
+        expect(sharedBlockingBianka.premises, [antonRowStep]);
+        expect(
+          sharedBlockingBianka.premises,
+          isNot(contains(antonNotColumn3Step)),
+        );
+        expect(biankaPlacement.premises, contains(sharedBlockingBianka));
+        expect(
+          result.difficulty,
+          result.steps.fold<int>(0, (sum, step) => sum + step.difficultyWeight),
+        );
+      });
     });
 
     test(
