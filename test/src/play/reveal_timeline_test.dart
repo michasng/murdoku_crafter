@@ -100,6 +100,52 @@ void main() {
     });
 
     test('given a wrong submission, '
+        'then the screen splash never covers the reveal', () {
+      const timeline = RevealTimeline(
+        verdictCount: 2,
+        includesMurderScene: false,
+      );
+      final elapsed = const Duration(minutes: 1);
+      expect(timeline.screenSplashOpacity(elapsed), 0);
+      expect(timeline.screenSplashFadeProgress(elapsed), 0);
+    });
+
+    test('given a correct submission, '
+        'then the screen splash covers the reveal from the impact '
+        'and fades out while the victim falls', () {
+      const timeline = RevealTimeline(
+        verdictCount: 2,
+        includesMurderScene: true,
+      );
+      expect(timeline.screenSplashOpacity(verdictDuration * 2), 0);
+      expect(timeline.screenSplashOpacity(timeline.knifeImpactElapsed), 1);
+      expect(
+        timeline.screenSplashOpacity(
+          timeline.knifeImpactElapsed + screenSplashFadeDuration ~/ 2,
+        ),
+        closeTo(0.5, 0.001),
+      );
+      expect(
+        timeline.screenSplashOpacity(timeline.screenSplashFadeEndElapsed),
+        0,
+      );
+    });
+
+    test('given a correct submission, '
+        'then the reveal ends after the screen splash has faded '
+        'and the victim has fallen', () {
+      const timeline = RevealTimeline(
+        verdictCount: 2,
+        includesMurderScene: true,
+      );
+      expect(
+        timeline.screenSplashFadeEndElapsed,
+        lessThanOrEqualTo(timeline.totalDuration),
+      );
+      expect(timeline.screenSplashOpacity(timeline.totalDuration), 0);
+    });
+
+    test('given a wrong submission, '
         'then the knife never swings and the victim never falls', () {
       const timeline = RevealTimeline(
         verdictCount: 2,

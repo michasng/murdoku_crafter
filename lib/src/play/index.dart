@@ -10,6 +10,7 @@ export 'play_tool_panel.dart';
 export 'play_tool_visual.dart';
 export 'resolve_play_tool_visual.dart';
 export 'reveal_timeline.dart';
+export 'screen_splash.dart';
 export 'submission_board.dart';
 export 'submission_result.dart';
 export 'submission_result_banner.dart';

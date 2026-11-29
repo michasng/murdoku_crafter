@@ -9,6 +9,7 @@ import 'murderer_to_victim_turns.dart';
 import 'play_preview_badge.dart';
 import 'play_session_controller.dart';
 import 'reveal_timeline.dart';
+import 'screen_splash.dart';
 import 'submission_result.dart';
 import 'submission_result_banner.dart';
 import 'victim_fall_turns.dart';
@@ -184,6 +185,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     builder: (context, _) {
       final controller = widget.controller;
       final result = controller.submissionResult;
+      final screenSplashOpacity = _reveal.screenSplashOpacity(_elapsed);
       return Column(
         crossAxisAlignment: .stretch,
         children: [
@@ -222,6 +224,12 @@ class _SubmissionBoardState extends State<SubmissionBoard>
                     right: 0,
                     child: PlayPreviewBadge(controller: controller),
                   ),
+                  if (screenSplashOpacity > 0)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: ScreenSplash(opacity: screenSplashOpacity),
+                      ),
+                    ),
                 ],
               ),
             ),
