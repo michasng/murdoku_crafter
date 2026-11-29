@@ -4,6 +4,7 @@ import '../domain/index.dart';
 import '../internal/verdict_marker.dart';
 import '../map/index.dart';
 import '../view/index.dart';
+import 'blood_splash_cells.dart';
 import 'knife_swing.dart';
 import 'murderer_to_victim_turns.dart';
 import 'play_preview_badge.dart';
@@ -52,6 +53,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
   );
   double? _knifeAimTurns;
   double _victimFallTurns = 0;
+  Set<CellPosition> _bloodSplashCells = const {};
 
   @override
   void initState() {
@@ -82,6 +84,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     if (result == null) {
       _knifeAimTurns = null;
       _victimFallTurns = 0;
+      _bloodSplashCells = const {};
       _timeline.reset();
       return;
     }
@@ -97,6 +100,17 @@ class _SubmissionBoardState extends State<SubmissionBoard>
         : victimFallTurns(
             murdererCell: scene.murdererCell,
             victimCell: scene.victimCell,
+          );
+    final puzzle = widget.controller.puzzle;
+    _bloodSplashCells = scene == null
+        ? const {}
+        : bloodSplashCells(
+            // The puzzle's id seeds the pattern so that every game
+            // splashes a little differently, yet always the same.
+            seed: puzzle.id.hashCode,
+            victimCell: scene.victimCell,
+            columnCount: puzzle.columnCount,
+            rowCount: puzzle.rowCount,
           );
     _reveal = RevealTimeline(
       verdictCount: result.verdicts.length,
@@ -212,6 +226,9 @@ class _SubmissionBoardState extends State<SubmissionBoard>
                       candidateMarks: controller.candidateMarks,
                       blockedCells: controller.blockedCells,
                       exclusionMarks: controller.exclusionMarks,
+                      bloodSplashCells: _elapsed >= _reveal.knifeImpactElapsed
+                          ? _bloodSplashCells
+                          : const {},
                       onCellTapped: controller.tapCell,
                       onCellHeld: controller.holdCell,
                       decoratePlacedCharacter: _decorate,

@@ -502,6 +502,58 @@ void main() {
           expect(knifeTurns(tester), closeTo(-0.125, 0.001));
         });
 
+        testWidgets('when the knife hits, then blood splashes across the '
+            "victim's cell and cells beside it, and it stays", (tester) async {
+          await showPlayScreen(tester, size: wideSize);
+          await submit(tester);
+          await revealAllVerdicts(tester);
+
+          await tester.pump(knifeWindupDuration ~/ 2);
+          expect(find.byType(BloodSplashPicture), findsNothing);
+
+          await tester.pump(knifeWindupDuration ~/ 2);
+          await tester.pump(knifeSweepDuration);
+          expect(find.byType(BloodSplashPicture), findsWidgets);
+
+          final mapRect = mapRectOf(tester);
+          final cellSizePixels = mapRect.width / solvedTestPuzzle.columnCount;
+          // Otto stands mid-map, so the victim's cell plus the picked
+          // adjacent cells are always splashed, whatever the seed.
+          expect(
+            find.byType(BloodSplashPicture),
+            findsNWidgets(1 + bloodSplashAdjacentCellCount),
+          );
+          final splashAt = find.byWidgetPredicate(
+            (widget) =>
+                widget is Positioned &&
+                widget.left == cellSizePixels * (ottoSolvedCell.column + 1) &&
+                widget.top == cellSizePixels * (ottoSolvedCell.row + 1),
+          );
+          expect(
+            find.descendant(
+              of: splashAt,
+              matching: find.byType(BloodSplashPicture),
+            ),
+            findsOneWidget,
+          );
+
+          await tester.pump(victimFallDuration);
+          expect(find.byType(BloodSplashPicture), findsWidgets);
+        });
+
+        testWidgets('when the player starts over, then the map is clean of '
+            'blood', (tester) async {
+          await showPlayScreen(tester, size: wideSize);
+          await submit(tester);
+          await revealMurderScene(tester);
+          expect(find.byType(BloodSplashPicture), findsWidgets);
+
+          controller.startOver();
+          await tester.pump();
+
+          expect(find.byType(BloodSplashPicture), findsNothing);
+        });
+
         testWidgets('when the map is panned, then the result banner stays '
             'fixed', (tester) async {
           await showPlayScreen(tester, size: wideSize);
@@ -609,6 +661,7 @@ void main() {
 
           expect(victimTurns(tester), 0);
           expect(find.byType(KnifePicture), findsNothing);
+          expect(find.byType(BloodSplashPicture), findsNothing);
         });
 
         testWidgets('when the player keeps trying, then the markers are gone '
