@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:murdoku_maker/src/connected_textures/index.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/view/index.dart';
@@ -376,6 +378,221 @@ void main() {
         );
 
         expect(previewTopLeft, tester.getTopLeft(find.text('B')));
+      });
+    });
+
+    group('given a hovered cell with an object place preview', () {
+      /// A one-bedroom puzzle drawn from [rows]: `1` a bedroom floor
+      /// cell, `T` a table, `C` a carpet, `S` a chair.
+      Puzzle puzzleFromRows(List<String> rows) => Puzzle(
+        id: 'id',
+        name: 'Villa',
+        columnCount: rows.first.length,
+        rowCount: rows.length,
+        cells: [
+          for (final row in rows)
+            for (final symbol in row.split(''))
+              switch (symbol) {
+                'T' => Cell(
+                  areaDefinitionId: _bedroom.id,
+                  objectType: ObjectType.table,
+                ),
+                'C' => Cell(
+                  areaDefinitionId: _bedroom.id,
+                  objectType: ObjectType.carpet,
+                ),
+                'S' => Cell(
+                  areaDefinitionId: _bedroom.id,
+                  objectType: ObjectType.chair,
+                ),
+                _ => Cell(areaDefinitionId: _bedroom.id),
+              },
+        ],
+        areaDefinitions: const [_bedroom],
+        characters: const [],
+        status: PuzzleStatus.unchecked,
+      );
+
+      Future<void> showMap(
+        WidgetTester tester, {
+        required Puzzle puzzle,
+        required CellPosition hoveredCell,
+        required CursorPreview cursorPreview,
+      }) => tester.pumpWidget(
+        MaterialApp(
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 500,
+              height: 300,
+              child: MapView(
+                puzzle: puzzle,
+                hoveredCell: hoveredCell,
+                cursorPreview: cursorPreview,
+                objectTexture: const ConnectedObjectTexture(),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      Iterable<BytesLoader> assetLoaders(WidgetTester tester) => tester
+          .widgetList<SvgPicture>(find.byType(SvgPicture))
+          .map((picture) => picture.bytesLoader);
+
+      const hovered = CellPosition(column: 1, row: 1);
+      const placeTablePreview = PlaceCursorPreview(
+        ObjectPictureVisual(ObjectType.table),
+      );
+
+      testWidgets('given a table west of the hovered cell, then the '
+          'preview shows the west variant while the placed table stays '
+          'standalone', (tester) async {
+        await showMap(
+          tester,
+          puzzle: puzzleFromRows(['111', 'T11', '111']),
+          hoveredCell: hovered,
+          cursorPreview: placeTablePreview,
+        );
+
+        expect(
+          assetLoaders(tester),
+          unorderedEquals([
+            const SvgAssetLoader('assets/objects/table/0000.svg'),
+            const SvgAssetLoader('assets/objects/table/0001.svg'),
+          ]),
+        );
+      });
+
+      testWidgets('given a carpet west of the hovered cell, then the '
+          'preview shows the west variant of the carpet', (tester) async {
+        await showMap(
+          tester,
+          puzzle: puzzleFromRows(['111', 'C11', '111']),
+          hoveredCell: hovered,
+          cursorPreview: const PlaceCursorPreview(
+            ObjectPictureVisual(ObjectType.carpet),
+          ),
+        );
+
+        expect(
+          assetLoaders(tester),
+          unorderedEquals([
+            const SvgAssetLoader('assets/objects/carpet/0000.svg'),
+            const SvgAssetLoader('assets/objects/carpet/0001.svg'),
+          ]),
+        );
+      });
+
+      testWidgets('given a chair at the hovered cell, then the preview '
+          'shows the table variant that would replace it', (tester) async {
+        await showMap(
+          tester,
+          puzzle: puzzleFromRows(['111', 'TS1', '111']),
+          hoveredCell: hovered,
+          cursorPreview: placeTablePreview,
+        );
+
+        expect(
+          assetLoaders(tester),
+          unorderedEquals([
+            const SvgAssetLoader('assets/objects/table/0000.svg'),
+            const SvgAssetLoader('assets/objects/chair.svg'),
+            const SvgAssetLoader('assets/objects/table/0001.svg'),
+          ]),
+        );
+      });
+
+      testWidgets('given an erase preview, then the removed table shows '
+          'its plain picture while its neighbor keeps its variant', (
+        tester,
+      ) async {
+        await showMap(
+          tester,
+          puzzle: puzzleFromRows(['111', 'TT1', '111']),
+          hoveredCell: hovered,
+          cursorPreview: EraseCursorPreview({
+            ObjectPictureVisual(ObjectType.table),
+          }),
+        );
+
+        expect(
+          tester
+              .widgetList<ObjectPicture>(find.byType(ObjectPicture))
+              .map((picture) => picture.objectType),
+          [ObjectType.table],
+        );
+        expect(
+          assetLoaders(tester),
+          unorderedEquals([
+            const SvgAssetLoader('assets/objects/table/0100.svg'),
+            const SvgAssetLoader('assets/objects/table/0000.svg'),
+          ]),
+        );
+      });
+
+      testWidgets('when the cursor moves to another cell, then the '
+          'preview shows that cell\'s variant', (tester) async {
+        CellPosition? hoveredCell;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 500,
+                height: 300,
+                child: StatefulBuilder(
+                  builder: (context, setState) => MapView(
+                    puzzle: puzzleFromRows(['111', 'T11', '111']),
+                    hoveredCell: hoveredCell,
+                    cursorPreview: placeTablePreview,
+                    objectTexture: const ConnectedObjectTexture(),
+                    onHoveredCell: (cell) => setState(() => hoveredCell = cell),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer();
+        addTearDown(mouse.removePointer);
+
+        Offset centerOf(CellPosition position) {
+          final mapRect = tester.getRect(
+            find.descendant(
+              of: find.byType(MapView),
+              matching: find.byType(CustomPaint),
+            ),
+          );
+          return mapRect.topLeft +
+              Offset(
+                (position.column + 0.5) * mapRect.width / 3,
+                (position.row + 0.5) * mapRect.height / 3,
+              );
+        }
+
+        await mouse.moveTo(centerOf(hovered));
+        await tester.pump();
+
+        expect(
+          assetLoaders(tester),
+          unorderedEquals([
+            const SvgAssetLoader('assets/objects/table/0000.svg'),
+            const SvgAssetLoader('assets/objects/table/0001.svg'),
+          ]),
+        );
+
+        await mouse.moveTo(centerOf(const CellPosition(column: 0, row: 2)));
+        await tester.pump();
+
+        expect(
+          assetLoaders(tester),
+          unorderedEquals([
+            const SvgAssetLoader('assets/objects/table/0000.svg'),
+            const SvgAssetLoader('assets/objects/table/1000.svg'),
+          ]),
+        );
       });
     });
 
