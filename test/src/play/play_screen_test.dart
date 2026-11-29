@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/play/index.dart';
+import 'package:murdoku_maker/src/view/index.dart';
 
 import '../solver/build_test_puzzle.dart';
 import 'solved_test_puzzle.dart';
@@ -57,8 +58,15 @@ void main() {
           'the map', (tester) async {
         await showPlayScreen(tester, size: wideSize);
 
-        expect(find.text('Anton'), findsOneWidget);
-        expect(find.text('Bianka (Sie)'), findsOneWidget);
+        final toolPanel = find.byType(PlayToolPanel);
+        expect(
+          find.descendant(of: toolPanel, matching: find.text('Anton')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: toolPanel, matching: find.text('Bianka (Sie)')),
+          findsOneWidget,
+        );
         expect(
           find.text('Er war in Zeile 2.', findRichText: true),
           findsOneWidget,
@@ -69,7 +77,11 @@ void main() {
         );
         expect(find.byType(DraggableScrollableSheet), findsNothing);
         expect(
-          tester.getCenter(find.text('Anton')).dx,
+          tester
+              .getCenter(
+                find.descendant(of: toolPanel, matching: find.text('Anton')),
+              )
+              .dx,
           lessThan(tester.getTopLeft(find.byType(MapView)).dx),
         );
       });
@@ -243,6 +255,81 @@ void main() {
       });
     });
 
+    group('selection preview', () {
+      const wideSize = Size(1200, 800);
+
+      Rect mapRect(WidgetTester tester) => tester.getRect(
+        find.descendant(
+          of: find.byType(MapView),
+          matching: find.byType(CustomPaint),
+        ),
+      );
+
+      testWidgets('then the preview sits at the top-right of the map '
+          'viewport', (tester) async {
+        await showPlayScreen(tester, size: wideSize);
+
+        expect(
+          tester.getTopRight(find.byType(PlayPreviewBadge)),
+          tester.getTopRight(find.byType(TransformableView)),
+        );
+      });
+
+      testWidgets('given a narrow window with the tools in a sheet, then the '
+          'preview sits at the top-right of the map viewport', (tester) async {
+        await showPlayScreen(tester, size: const Size(400, 800));
+
+        expect(
+          find.descendant(
+            of: find.byType(DraggableScrollableSheet),
+            matching: find.text('Anton'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          tester.getTopRight(find.byType(PlayPreviewBadge)),
+          tester.getTopRight(find.byType(TransformableView)),
+        );
+      });
+
+      testWidgets('when the map is panned and zoomed, then the preview stays '
+          'fixed', (tester) async {
+        await showPlayScreen(tester, size: wideSize);
+        final fixedTopRight = tester.getTopRight(find.byType(PlayPreviewBadge));
+        final rectBefore = mapRect(tester);
+
+        final pan = await tester.startGesture(
+          mapRect(tester).topLeft,
+          kind: PointerDeviceKind.mouse,
+          buttons: kSecondaryButton,
+        );
+        await pan.moveBy(const Offset(-100, 0));
+        await pan.up();
+        await tester.pump();
+
+        expect(mapRect(tester).left, closeTo(rectBefore.left - 100, 0.01));
+        expect(
+          tester.getTopRight(find.byType(PlayPreviewBadge)),
+          fixedTopRight,
+        );
+
+        final rectAfterPan = mapRect(tester);
+        await tester.sendEventToBinding(
+          PointerScrollEvent(
+            position: mapRect(tester).center,
+            scrollDelta: const Offset(0, -100),
+          ),
+        );
+        await tester.pump();
+
+        expect(mapRect(tester), isNot(rectAfterPan));
+        expect(
+          tester.getTopRight(find.byType(PlayPreviewBadge)),
+          fixedTopRight,
+        );
+      });
+    });
+
     testWidgets('given a narrow window, then the characters are in a '
         'draggable bottom sheet', (tester) async {
       await showPlayScreen(tester, size: const Size(400, 800));
@@ -369,6 +456,24 @@ void main() {
           expect(
             tester.getRect(find.byType(SubmissionResultBanner)),
             bannerBefore,
+          );
+        });
+
+        testWidgets('given the result banner, then the preview stays over '
+            'the map', (tester) async {
+          await showPlayScreen(tester, size: wideSize);
+          await tester.tap(find.text('Radierer'));
+          await tester.pump();
+
+          await submit(tester);
+          await revealAllVerdicts(tester);
+          await tester.pump(victimFallDuration);
+
+          expect(find.byType(SubmissionResultBanner), findsOneWidget);
+          expect(find.bySemanticsLabel('Ausgewählt: Radierer'), findsOneWidget);
+          expect(
+            tester.getTopRight(find.byType(PlayPreviewBadge)),
+            tester.getTopRight(find.byType(TransformableView)),
           );
         });
 

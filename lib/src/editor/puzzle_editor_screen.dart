@@ -5,6 +5,7 @@ import '../map/index.dart';
 import '../view/index.dart';
 import '../visualization/index.dart';
 import 'editor_action_button.dart';
+import 'editor_preview_badge.dart';
 import 'editor_tool_panel.dart';
 import 'puzzle_editor_controller.dart';
 import 'rename_puzzle_dialog.dart';
@@ -138,22 +139,31 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
       body: ResponsiveMapLayout(
         map: Padding(
           padding: const EdgeInsets.all(_mapPaddingPixels),
-          child: ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) => TransformableView(
-              controller: _viewTransformController,
-              contentSizeFor: (slotSize) => mapViewContentSize(
-                slotSize,
-                columnCount: controller.puzzle.columnCount,
-                rowCount: controller.puzzle.rowCount,
+          child: Stack(
+            children: [
+              ListenableBuilder(
+                listenable: controller,
+                builder: (context, _) => TransformableView(
+                  controller: _viewTransformController,
+                  contentSizeFor: (slotSize) => mapViewContentSize(
+                    slotSize,
+                    columnCount: controller.puzzle.columnCount,
+                    rowCount: controller.puzzle.rowCount,
+                  ),
+                  child: MapView(
+                    puzzle: controller.puzzle,
+                    placements: controller.draftPlacements,
+                    exclusionMarks: controller.exclusionMarks,
+                    onCellPointed: controller.applySelectedToolAt,
+                  ),
+                ),
               ),
-              child: MapView(
-                puzzle: controller.puzzle,
-                placements: controller.draftPlacements,
-                exclusionMarks: controller.exclusionMarks,
-                onCellPointed: controller.applySelectedToolAt,
+              Positioned(
+                top: 0,
+                right: 0,
+                child: EditorPreviewBadge(controller: controller),
               ),
-            ),
+            ],
           ),
         ),
         menuBuilder: (context, scrollController, header) => EditorToolPanel(

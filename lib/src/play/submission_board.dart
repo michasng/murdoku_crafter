@@ -4,6 +4,7 @@ import '../domain/index.dart';
 import '../internal/verdict_marker.dart';
 import '../map/index.dart';
 import '../view/index.dart';
+import 'play_preview_badge.dart';
 import 'play_session_controller.dart';
 import 'submission_result.dart';
 import 'submission_result_banner.dart';
@@ -172,23 +173,32 @@ class _SubmissionBoardState extends State<SubmissionBoard>
           Expanded(
             child: Padding(
               padding: const EdgeInsets.all(_mapPaddingPixels),
-              child: TransformableView(
-                controller: widget.viewTransformController,
-                contentSizeFor: (slotSize) => mapViewContentSize(
-                  slotSize,
-                  columnCount: controller.puzzle.columnCount,
-                  rowCount: controller.puzzle.rowCount,
-                ),
-                child: MapView(
-                  puzzle: controller.puzzle,
-                  placements: controller.placements,
-                  candidateMarks: controller.candidateMarks,
-                  blockedCells: controller.blockedCells,
-                  exclusionMarks: controller.exclusionMarks,
-                  onCellTapped: controller.tapCell,
-                  onCellHeld: controller.holdCell,
-                  decoratePlacedCharacter: _decorate,
-                ),
+              child: Stack(
+                children: [
+                  TransformableView(
+                    controller: widget.viewTransformController,
+                    contentSizeFor: (slotSize) => mapViewContentSize(
+                      slotSize,
+                      columnCount: controller.puzzle.columnCount,
+                      rowCount: controller.puzzle.rowCount,
+                    ),
+                    child: MapView(
+                      puzzle: controller.puzzle,
+                      placements: controller.placements,
+                      candidateMarks: controller.candidateMarks,
+                      blockedCells: controller.blockedCells,
+                      exclusionMarks: controller.exclusionMarks,
+                      onCellTapped: controller.tapCell,
+                      onCellHeld: controller.holdCell,
+                      decoratePlacedCharacter: _decorate,
+                    ),
+                  ),
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    child: PlayPreviewBadge(controller: controller),
+                  ),
+                ],
               ),
             ),
           ),

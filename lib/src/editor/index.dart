@@ -7,6 +7,7 @@ export 'editor_area_definition_tools.dart';
 export 'editor_cast_tools.dart';
 export 'editor_icon_tools.dart';
 export 'editor_object_type_tools.dart';
+export 'editor_preview_badge.dart';
 export 'editor_tool_panel.dart';
 export 'editor_tool_visual.dart';
 export 'new_area_definition_settings.dart';

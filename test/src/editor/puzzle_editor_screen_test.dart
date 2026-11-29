@@ -5,6 +5,7 @@ import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/editor/index.dart';
 import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/solver/index.dart';
+import 'package:murdoku_maker/src/view/index.dart';
 import 'package:murdoku_maker/src/visualization/index.dart';
 
 import '../create_test_puzzle.dart';
@@ -475,6 +476,81 @@ void main() {
         await openEditor();
 
         expect(mapRect(tester), rectBefore);
+      });
+    });
+
+    group('selection preview', () {
+      Rect mapRect(WidgetTester tester) => tester.getRect(
+        find.descendant(
+          of: find.byType(MapView),
+          matching: find.byType(CustomPaint),
+        ),
+      );
+
+      testWidgets('then the preview sits at the top-right of the map '
+          'viewport', (tester) async {
+        await showEditor(tester);
+
+        expect(
+          tester.getTopRight(find.byType(EditorPreviewBadge)),
+          tester.getTopRight(find.byType(TransformableView)),
+        );
+      });
+
+      testWidgets('given a narrow window with the tools in a sheet, then the '
+          'preview sits at the top-right of the map viewport', (tester) async {
+        await showEditor(tester, size: const Size(500, 900));
+
+        expect(
+          find.descendant(
+            of: find.byType(DraggableScrollableSheet),
+            matching: find.text('Neuer Bereich'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          tester.getTopRight(find.byType(EditorPreviewBadge)),
+          tester.getTopRight(find.byType(TransformableView)),
+        );
+      });
+
+      testWidgets('when the map is panned and zoomed, then the preview stays '
+          'fixed', (tester) async {
+        await showEditor(tester);
+        final fixedTopRight = tester.getTopRight(
+          find.byType(EditorPreviewBadge),
+        );
+        final rectBefore = mapRect(tester);
+
+        final pan = await tester.startGesture(
+          mapRect(tester).topLeft,
+          kind: PointerDeviceKind.mouse,
+          buttons: kSecondaryButton,
+        );
+        await pan.moveBy(const Offset(-120, 0));
+        await pan.up();
+        await tester.pump();
+
+        expect(mapRect(tester).left, closeTo(rectBefore.left - 120, 0.01));
+        expect(
+          tester.getTopRight(find.byType(EditorPreviewBadge)),
+          fixedTopRight,
+        );
+
+        final rectAfterPan = mapRect(tester);
+        await tester.sendEventToBinding(
+          PointerScrollEvent(
+            position: mapRect(tester).center,
+            scrollDelta: const Offset(0, -100),
+          ),
+        );
+        await tester.pump();
+
+        expect(mapRect(tester), isNot(rectAfterPan));
+        expect(
+          tester.getTopRight(find.byType(EditorPreviewBadge)),
+          fixedTopRight,
+        );
       });
     });
 
