@@ -10,12 +10,12 @@ enum ObjectType {
     hasConnectedTextures: false,
   ),
 
-  /// A carpet (occupiable).
+  /// A carpet (occupiable, with connected textures).
   carpet(
     germanNoun: 'Teppich',
     gender: .masculine,
     isOccupiable: true,
-    hasConnectedTextures: false,
+    hasConnectedTextures: true,
   ),
 
   /// A table (non-occupiable, with connected textures).

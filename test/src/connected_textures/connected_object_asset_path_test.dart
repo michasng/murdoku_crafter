@@ -64,27 +64,31 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('connectedObjectAssetPath', () {
-    test('given any combination of connected sides, then each combination '
-        'maps to its own variant path, named by a four-bit mask in north, '
-        'east, south, west bit order', () {
-      final assetPaths = [
-        for (final (:sides, mask: _) in _masksBySides)
-          connectedObjectAssetPath(ObjectType.table, sides),
-      ];
+    for (final objectType in ObjectType.values.where(
+      (type) => type.hasConnectedTextures,
+    )) {
+      test('given any combination of connected sides of ${objectType.name}s, '
+          'then each combination maps to its own variant path, named by a '
+          'four-bit mask in north, east, south, west bit order', () {
+        final assetPaths = [
+          for (final (:sides, mask: _) in _masksBySides)
+            connectedObjectAssetPath(objectType, sides),
+        ];
 
-      expect(assetPaths, [
-        for (final (sides: _, :mask) in _masksBySides)
-          'assets/objects/table/$mask.svg',
-      ]);
-    });
+        expect(assetPaths, [
+          for (final (sides: _, :mask) in _masksBySides)
+            'assets/objects/${objectType.name}/$mask.svg',
+        ]);
+      });
 
-    test('given any combination of connected sides, then the mapped '
-        'variant file is bundled', () async {
-      for (final (:sides, mask: _) in _masksBySides) {
-        final assetPath = connectedObjectAssetPath(ObjectType.table, sides);
+      test('given any combination of connected sides of ${objectType.name}s, '
+          'then the mapped variant file is bundled', () async {
+        for (final (:sides, mask: _) in _masksBySides) {
+          final assetPath = connectedObjectAssetPath(objectType, sides);
 
-        await rootBundle.load(assetPath);
-      }
-    });
+          await rootBundle.load(assetPath);
+        }
+      });
+    }
   });
 }
