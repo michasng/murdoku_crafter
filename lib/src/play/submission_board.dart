@@ -4,6 +4,7 @@ import '../domain/index.dart';
 import '../internal/verdict_marker.dart';
 import '../map/index.dart';
 import '../view/index.dart';
+import 'murderer_to_victim_turns.dart';
 import 'play_preview_badge.dart';
 import 'play_session_controller.dart';
 import 'reveal_timeline.dart';
@@ -12,7 +13,6 @@ import 'submission_result_banner.dart';
 
 const _mapPaddingPixels = 16.0;
 const _victimFallenTurns = 0.25;
-const _knifeSizeCellFraction = 0.5;
 
 /// The map of a game: reports taps and holds to the controller, highlights
 /// each character's verdict one after another after a submission, and
@@ -49,6 +49,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     verdictCount: 0,
     includesVictimFall: false,
   );
+  double? _knifeAimTurns;
 
   @override
   void initState() {
@@ -77,9 +78,11 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     if (identical(result, _animatedResult)) return;
     _animatedResult = result;
     if (result == null) {
+      _knifeAimTurns = null;
       _timeline.reset();
       return;
     }
+    _knifeAimTurns = _aimKnifeToVictim(result);
     _reveal = RevealTimeline(
       verdictCount: result.verdicts.length,
       includesVictimFall: result.isCorrect,
@@ -92,6 +95,23 @@ class _SubmissionBoardState extends State<SubmissionBoard>
   Duration get _elapsed =>
       (_timeline.duration ?? Duration.zero) * _timeline.value;
 
+  double? _aimKnifeToVictim(SubmissionResult result) {
+    final murderer = result.murderer;
+    if (!result.isCorrect || murderer == null) return null;
+    final placements = widget.controller.placements;
+    CellPosition? murdererCell;
+    CellPosition? victimCell;
+    for (final entry in placements.entries) {
+      if (entry.value.id == murderer.id) murdererCell = entry.key;
+      if (entry.value.isVictim) victimCell = entry.key;
+    }
+    if (murdererCell == null || victimCell == null) return null;
+    return murdererToVictimTurns(
+      murdererCell: murdererCell,
+      victimCell: victimCell,
+    );
+  }
+
   Widget _decorate(Character character, double cellSizePixels, Widget token) {
     final result = widget.controller.submissionResult;
     if (result == null) return token;
@@ -102,7 +122,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     final elapsed = _elapsed;
     final verdictProgress = _reveal.verdictProgress(verdictIndex, elapsed);
     final fallProgress = _reveal.victimFallProgress(elapsed);
-    final knifeSizePixels = cellSizePixels * _knifeSizeCellFraction;
+    final knifeAimTurns = _knifeAimTurns;
     return SizedBox.square(
       dimension: cellSizePixels,
       child: Stack(
@@ -126,13 +146,14 @@ class _SubmissionBoardState extends State<SubmissionBoard>
                 ),
               ),
             ),
-          if (result.murderer == character && fallProgress > 0)
-            Positioned(
-              left: 0,
-              bottom: 0,
-              child: Opacity(
-                opacity: fallProgress,
-                child: KnifePicture(sizePixels: knifeSizePixels),
+          if (result.murderer == character &&
+              fallProgress > 0 &&
+              knifeAimTurns != null)
+            Opacity(
+              opacity: fallProgress,
+              child: RotationTransition(
+                turns: AlwaysStoppedAnimation(knifeAimTurns),
+                child: KnifePicture(sizePixels: cellSizePixels),
               ),
             ),
         ],

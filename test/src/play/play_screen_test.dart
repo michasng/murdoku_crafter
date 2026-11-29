@@ -330,8 +330,8 @@ void main() {
 
       double victimTurns(WidgetTester tester) => tester
           .widget<RotationTransition>(
-            find.descendant(
-              of: find.byType(MapView),
+            find.ancestor(
+              of: find.byType(AvatarPicture),
               matching: find.byType(RotationTransition),
             ),
           )
@@ -385,6 +385,42 @@ void main() {
           expect(victimTurns(tester), 0.25);
           expect(find.byType(KnifePicture), findsOneWidget);
           expect(find.text('Der Mörder ist Anton'), findsOneWidget);
+        });
+
+        testWidgets('when the victim falls, then the murderer holds a '
+            'cell-sized knife aimed at the victim', (tester) async {
+          await showPlayScreen(tester, size: wideSize);
+          await submit(tester);
+          await revealAllVerdicts(tester);
+          await tester.pump(victimFallDuration ~/ 2);
+
+          final cellSizePixels =
+              mapRectOf(tester).width / solvedTestPuzzle.columnCount;
+          final knife = find.byType(KnifePicture);
+          expect(
+            tester.widget<KnifePicture>(knife).sizePixels,
+            closeTo(cellSizePixels, 0.01),
+          );
+          expect(
+            tester.getCenter(knife),
+            offsetMoreOrLessEquals(
+              mapRectOf(tester).topLeft +
+                  const Offset(1.5, 1.5) * cellSizePixels,
+              epsilon: 0.01,
+            ),
+          );
+          expect(
+            tester
+                .widget<RotationTransition>(
+                  find.ancestor(
+                    of: knife,
+                    matching: find.byType(RotationTransition),
+                  ),
+                )
+                .turns
+                .value,
+            closeTo(-0.125, 0.01),
+          );
         });
 
         testWidgets('when the map is panned, then the result banner stays '
