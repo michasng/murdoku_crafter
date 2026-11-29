@@ -1,4 +1,8 @@
 import '../domain/index.dart';
+import '../internal/object_pictures_directory.dart';
+
+part 'mask_bit_order.dart';
+part 'mask_of.dart';
 
 /// The asset path of the connected-texture variant of [objectType] for the
 /// given [connectedSides], named by a four-bit mask in north, east, south,
@@ -6,17 +10,6 @@ import '../domain/index.dart';
 String connectedObjectAssetPath(
   ObjectType objectType,
   Set<CardinalDirection> connectedSides,
-) => 'assets/objects/${objectType.name}/${_maskOf(connectedSides)}.svg';
-
-String _maskOf(Set<CardinalDirection> connectedSides) => [
-  for (final side in _maskBitOrder) connectedSides.contains(side) ? '1' : '0',
-].join();
-
-/// The sides in the bit order of the variant mask, which differs from
-/// [CardinalDirection]'s declaration order.
-const _maskBitOrder = [
-  CardinalDirection.north,
-  CardinalDirection.east,
-  CardinalDirection.south,
-  CardinalDirection.west,
-];
+) =>
+    '$objectPicturesDirectory/${objectType.name}/${_maskOf(connectedSides)}'
+    '$objectPictureFileExtension';
