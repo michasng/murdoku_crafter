@@ -5,6 +5,7 @@ import '../domain/index.dart';
 import '../solver/find_correct_character_ids.dart';
 import 'character_verdict.dart';
 import 'submission_result.dart';
+import 'tap/index.dart';
 import 'tool/index.dart';
 
 /// Holds the progress of one game: the selected tool, candidate marks,
@@ -86,17 +87,18 @@ final class PlaySessionController extends ChangeNotifier {
   /// Applies the selected tool to the cell at [position]: toggles a
   /// candidate mark or an exclusion mark, or erases.
   void tapCell(CellPosition position) {
-    if (_submissionResult != null) return;
-    if (puzzle.cellAt(position).isEmpty) return;
-    if (_findBlockedCells().contains(position)) return;
-    switch (_selectedTool) {
-      case PlayCharacterTool(:final characterId):
-        _toggleCandidateMark(characterId, position);
-      case ExclusionTool():
-        _toggleExclusionMark(position);
-      case PlayEraserTool():
-        _erase(position);
-    }
+    final effects = decidePlayTap(
+      tool: _selectedTool,
+      position: position,
+      puzzle: puzzle,
+      positionsByCharacterId: _positionsByCharacterId,
+      candidateCharacterIdsByPosition: _candidateCharacterIdsByPosition,
+      manualExclusionMarks: _manualExclusionMarks,
+      isSubmitted: _submissionResult != null,
+    );
+    if (effects.isEmpty) return;
+    _applyTapEffects(effects, position);
+    notifyListeners();
   }
 
   /// Places the selected character on the cell at [position], moving it
@@ -150,34 +152,28 @@ final class PlaySessionController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _toggleCandidateMark(int characterId, CellPosition position) {
-    if (!_isStandable(position)) return;
-    if (_positionsByCharacterId.containsValue(position)) return;
-    final characterIds = _candidateCharacterIdsByPosition.putIfAbsent(
-      position,
-      () => {},
-    );
-    if (!characterIds.remove(characterId)) characterIds.add(characterId);
-    if (characterIds.isEmpty) {
-      _candidateCharacterIdsByPosition.remove(position);
+  void _applyTapEffects(List<PlayTapEffect> effects, CellPosition position) {
+    for (final effect in effects) {
+      switch (effect) {
+        case AddCandidateMark(:final characterId):
+          _candidateCharacterIdsByPosition
+              .putIfAbsent(position, () => {})
+              .add(characterId);
+        case RemoveCandidateMark(:final characterId):
+          final characterIds = _candidateCharacterIdsByPosition[position];
+          if (characterIds == null) continue;
+          characterIds.remove(characterId);
+          if (characterIds.isEmpty) {
+            _candidateCharacterIdsByPosition.remove(position);
+          }
+        case AddExclusionMark():
+          _manualExclusionMarks.add(position);
+        case RemoveExclusionMark():
+          _manualExclusionMarks.remove(position);
+        case RemovePlacement(:final characterId):
+          _positionsByCharacterId.remove(characterId);
+      }
     }
-    notifyListeners();
-  }
-
-  void _toggleExclusionMark(CellPosition position) {
-    if (_positionsByCharacterId.containsValue(position)) return;
-    if (!_manualExclusionMarks.remove(position)) {
-      _manualExclusionMarks.add(position);
-    }
-    notifyListeners();
-  }
-
-  void _erase(CellPosition position) {
-    final hadPlacement = _positionsByCharacterId.containsValue(position);
-    _positionsByCharacterId.removeWhere((_, placed) => placed == position);
-    final hadExclusionMark = _manualExclusionMarks.remove(position);
-    if (!hadPlacement && !hadExclusionMark) return;
-    notifyListeners();
   }
 
   void _place(int characterId, CellPosition position) {
