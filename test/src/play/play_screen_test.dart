@@ -392,8 +392,10 @@ void main() {
           expect(find.bySemanticsLabel('Falsch'), findsNothing);
         });
 
-        testWidgets('when every verdict is shown, then the victim falls over, '
-            'the murderer gets a knife and is named', (tester) async {
+        testWidgets('when every verdict is shown, then the victim topples '
+            'away from the murderer, the murderer gets a knife and is named', (
+          tester,
+        ) async {
           await showPlayScreen(tester, size: wideSize);
           await submit(tester);
           await revealAllVerdicts(tester);
@@ -404,10 +406,12 @@ void main() {
           expect(find.byType(KnifePicture), findsOneWidget);
 
           await tester.pump(victimFallDuration ~/ 2);
-          expect(victimTurns(tester), closeTo(0.125, 0.01));
+          expect(victimTurns(tester), closeTo(-0.0625, 0.01));
 
+          // Anton stands down-right of Otto, so Otto topples up-left: an
+          // eighth of a turn counter-clockwise, not the fixed quarter turn.
           await tester.pump(victimFallDuration ~/ 2);
-          expect(victimTurns(tester), 0.25);
+          expect(victimTurns(tester), closeTo(-0.125, 0.01));
           expect(find.byType(KnifePicture), findsOneWidget);
           expect(find.text('Der Mörder ist Anton'), findsOneWidget);
         });

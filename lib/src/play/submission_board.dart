@@ -11,9 +11,9 @@ import 'play_session_controller.dart';
 import 'reveal_timeline.dart';
 import 'submission_result.dart';
 import 'submission_result_banner.dart';
+import 'victim_fall_turns.dart';
 
 const _mapPaddingPixels = 16.0;
-const _victimFallenTurns = 0.25;
 
 /// The map of a game: reports taps and holds to the controller, highlights
 /// each character's verdict one after another after a submission, and
@@ -51,6 +51,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     includesMurderScene: false,
   );
   double? _knifeAimTurns;
+  double _victimFallTurns = 0;
 
   @override
   void initState() {
@@ -80,10 +81,23 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     _animatedResult = result;
     if (result == null) {
       _knifeAimTurns = null;
+      _victimFallTurns = 0;
       _timeline.reset();
       return;
     }
-    _knifeAimTurns = _aimKnifeToVictim(result);
+    final scene = _findMurderScene(result);
+    _knifeAimTurns = scene == null
+        ? null
+        : murdererToVictimTurns(
+            murdererCell: scene.murdererCell,
+            victimCell: scene.victimCell,
+          );
+    _victimFallTurns = scene == null
+        ? 0
+        : victimFallTurns(
+            murdererCell: scene.murdererCell,
+            victimCell: scene.victimCell,
+          );
     _reveal = RevealTimeline(
       verdictCount: result.verdicts.length,
       includesMurderScene: result.isCorrect,
@@ -96,7 +110,9 @@ class _SubmissionBoardState extends State<SubmissionBoard>
   Duration get _elapsed =>
       (_timeline.duration ?? Duration.zero) * _timeline.value;
 
-  double? _aimKnifeToVictim(SubmissionResult result) {
+  ({CellPosition murdererCell, CellPosition victimCell})? _findMurderScene(
+    SubmissionResult result,
+  ) {
     final murderer = result.murderer;
     if (!result.isCorrect || murderer == null) return null;
     final placements = widget.controller.placements;
@@ -107,10 +123,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
       if (entry.value.isVictim) victimCell = entry.key;
     }
     if (murdererCell == null || victimCell == null) return null;
-    return murdererToVictimTurns(
-      murdererCell: murdererCell,
-      victimCell: victimCell,
-    );
+    return (murdererCell: murdererCell, victimCell: victimCell);
   }
 
   Widget _decorate(Character character, double cellSizePixels, Widget token) {
@@ -133,7 +146,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
         children: [
           if (character.isVictim)
             RotationTransition(
-              turns: AlwaysStoppedAnimation(fallProgress * _victimFallenTurns),
+              turns: AlwaysStoppedAnimation(fallProgress * _victimFallTurns),
               child: token,
             )
           else
