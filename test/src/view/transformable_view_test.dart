@@ -48,18 +48,24 @@ void main() {
   group('TransformableView', () {
     late List<Offset> pointedAt;
     late List<bool> isTransforming;
+    late List<Offset> tappedAt;
 
     setUp(() {
       pointedAt = [];
       isTransforming = [];
+      tappedAt = [];
     });
 
     Widget buildChild() => Stack(
       children: [
-        Listener(
+        GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onPointerDown: (event) => pointedAt.add(event.localPosition),
-          child: const SizedBox.expand(),
+          onTapUp: (details) => tappedAt.add(details.localPosition),
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: (event) => pointedAt.add(event.localPosition),
+            child: const SizedBox.expand(),
+          ),
         ),
         _TransformingProbe(isTransforming.add),
       ],
@@ -282,6 +288,43 @@ void main() {
       await tester.tapAt(const Offset(100, 150));
       await tester.pump();
       expect(pointedAt.last, const Offset(100, 150));
+    });
+
+    testWidgets('when the mouse is clicked with slight drift, then the '
+        'child tap fires anyway', (tester) async {
+      await showView(tester);
+
+      final mouse = await tester.startGesture(
+        const Offset(100, 150),
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.moveBy(const Offset(3, 3));
+      await mouse.up();
+      await tester.pump();
+
+      expect(tappedAt, [const Offset(103, 153)]);
+      expect(isTransforming, [false]);
+    });
+
+    testWidgets('given a drifting mouse click, when a second pointer lands, '
+        'then both child taps are rejected', (tester) async {
+      await showView(tester);
+
+      final mouse = await tester.startGesture(
+        const Offset(100, 150),
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.moveBy(const Offset(3, 3));
+      final finger = await tester.startGesture(const Offset(300, 150));
+      await tester.pump();
+      expect(isTransforming.last, true);
+
+      await mouse.up();
+      await finger.up();
+      await tester.pump();
+
+      expect(tappedAt, isEmpty);
+      expect(isTransforming.last, false);
     });
 
     testWidgets('given two fingers, when they pinch, then the content scales '
