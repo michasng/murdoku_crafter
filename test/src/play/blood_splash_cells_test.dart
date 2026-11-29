@@ -5,30 +5,100 @@ import 'package:murdoku_maker/src/play/index.dart';
 void main() {
   group('bloodSplashCells', () {
     const victimCell = CellPosition(column: 2, row: 2);
+    const area = Cell(areaDefinitionId: 0);
+    const shelfCell = Cell(areaDefinitionId: 0, objectType: ObjectType.shelf);
+    const emptyCell = Cell();
+
+    Puzzle puzzleOf(List<List<Cell>> rows) => Puzzle(
+      id: 'splash',
+      name: 'Splash',
+      columnCount: rows.first.length,
+      rowCount: rows.length,
+      cells: [for (final row in rows) ...row],
+      areaDefinitions: const [
+        AreaDefinition(id: 0, name: 'Wohnzimmer', texture: AreaTexture.grass),
+      ],
+      characters: const [],
+      status: PuzzleStatus.unchecked,
+    );
+
+    // A 5 by 5 map of plain area cells around the victim.
+    final plainPuzzle = puzzleOf([
+      for (var row = 0; row < 5; row++)
+        [for (var column = 0; column < 5; column++) area],
+    ]);
 
     Set<CellPosition> splashOf(
       int seed, {
       CellPosition victim = victimCell,
-      int columnCount = 5,
-      int rowCount = 5,
+      Puzzle? puzzle,
     }) => bloodSplashCells(
       seed: seed,
+      puzzle: puzzle ?? plainPuzzle,
       victimCell: victim,
-      columnCount: columnCount,
-      rowCount: rowCount,
     );
 
-    test("given any seed, then the victim's cell is always splashed", () {
+    test("given a victim on a plain map, then the victim's cell is always "
+        'splashed', () {
       for (var seed = 0; seed < 100; seed++) {
         expect(splashOf(seed), contains(victimCell));
       }
     });
 
-    test('given any seed, then only cells beside the victim are splashed', () {
+    test('given a plain map, then the victim plus the picked adjacent cells '
+        'are splashed', () {
       for (var seed = 0; seed < 100; seed++) {
-        for (final cell in splashOf(seed)) {
+        final splashedCells = splashOf(seed);
+        expect(splashedCells.length, 1 + bloodSplashAdjacentCellCount);
+        for (final cell in splashedCells) {
           expect((cell.column - victimCell.column).abs(), lessThanOrEqualTo(1));
           expect((cell.row - victimCell.row).abs(), lessThanOrEqualTo(1));
+        }
+      }
+    });
+
+    test("given a victim's cell that holds an object, then it is not "
+        'splashed', () {
+      final puzzle = puzzleOf([
+        for (var row = 0; row < 5; row++)
+          [
+            for (var column = 0; column < 5; column++)
+              if (row == 2 && column == 2) shelfCell else area,
+          ],
+      ]);
+
+      for (var seed = 0; seed < 100; seed++) {
+        expect(splashOf(seed, puzzle: puzzle), isNot(contains(victimCell)));
+      }
+    });
+
+    test('given cells beside the victim that hold objects or no area, then '
+        'they are not splashed', () {
+      // The cells beside the victim hold a shelf, a carpet and no area.
+      final puzzle = puzzleOf([
+        for (var row = 0; row < 5; row++)
+          [
+            for (var column = 0; column < 5; column++)
+              switch (row * 5 + column) {
+                16 => shelfCell,
+                18 => const Cell(
+                  areaDefinitionId: 0,
+                  objectType: ObjectType.carpet,
+                ),
+                11 => emptyCell,
+                _ => area,
+              },
+          ],
+      ]);
+
+      const forbiddenCells = [
+        CellPosition(column: 1, row: 3),
+        CellPosition(column: 3, row: 3),
+        CellPosition(column: 1, row: 2),
+      ];
+      for (var seed = 0; seed < 100; seed++) {
+        for (final cell in splashOf(seed, puzzle: puzzle)) {
+          expect(forbiddenCells, isNot(contains(cell)));
         }
       }
     });
@@ -38,15 +108,27 @@ void main() {
       const cornerCell = CellPosition(column: 0, row: 0);
 
       for (var seed = 0; seed < 100; seed++) {
-        for (final cell in splashOf(
-          seed,
-          victim: cornerCell,
-          columnCount: 4,
-          rowCount: 4,
-        )) {
-          expect(cell.column, inInclusiveRange(0, 3));
-          expect(cell.row, inInclusiveRange(0, 3));
+        for (final cell in splashOf(seed, victim: cornerCell)) {
+          expect(cell.column, inInclusiveRange(0, 4));
+          expect(cell.row, inInclusiveRange(0, 4));
         }
+      }
+    });
+
+    test('given every cell around the victim holds an object, then the blood '
+        'occupies only the victim cell, best effort', () {
+      // Every cell beside the victim holds a shelf; the victim's own cell
+      // stays plain.
+      final puzzle = puzzleOf([
+        for (var row = 0; row < 5; row++)
+          [
+            for (var column = 0; column < 5; column++)
+              if (column != 2 || row != 2) shelfCell else area,
+          ],
+      ]);
+
+      for (var seed = 0; seed < 100; seed++) {
+        expect(splashOf(seed, puzzle: puzzle), equals({victimCell}));
       }
     });
 

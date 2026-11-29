@@ -590,6 +590,25 @@ void main() {
             ),
             findsOneWidget,
           );
+          // The blood is map furniture: it is painted beneath the
+          // character tokens, never over them.
+          final mapWidgetOrder = tester
+              .widgetList(
+                find.descendant(
+                  of: find.byType(MapView),
+                  matching: find.byWidgetPredicate(
+                    (widget) =>
+                        widget is BloodSplashPicture || widget is AvatarPicture,
+                  ),
+                ),
+              )
+              .toList();
+          expect(
+            mapWidgetOrder.indexWhere((widget) => widget is BloodSplashPicture),
+            lessThan(
+              mapWidgetOrder.indexWhere((widget) => widget is AvatarPicture),
+            ),
+          );
 
           await tester.pump(victimFallDuration);
           expect(find.byType(BloodSplashPicture), findsWidgets);

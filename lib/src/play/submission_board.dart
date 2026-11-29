@@ -109,9 +109,8 @@ class _SubmissionBoardState extends State<SubmissionBoard>
             // The puzzle's id seeds the pattern so that every game
             // splashes a little differently, yet always the same.
             seed: puzzle.id.hashCode,
+            puzzle: puzzle,
             victimCell: scene.victimCell,
-            columnCount: puzzle.columnCount,
-            rowCount: puzzle.rowCount,
           );
     _reveal = RevealTimeline(
       verdictCount: result.verdicts.length,

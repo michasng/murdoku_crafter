@@ -8,34 +8,32 @@ const bloodSplashAdjacentCellCount = 3;
 /// How many cells out from the victim's cell the splashed cells reach.
 const bloodSplashAdjacentCellReach = 1;
 
-/// Returns the cells the blood splashes across when the knife hits: the
-/// [victimCell] plus a few cells beside it, picked from the cells inside
-/// the [columnCount] × [rowCount] map by [seed].
+/// Returns the cells the blood occupies when the knife hits: the cells
+/// around [victimCell] — its own cell included — that carry an area and no
+/// other object, picked from [puzzle] by [seed]. Occupies fewer cells when
+/// fewer of them are valid.
 Set<CellPosition> bloodSplashCells({
   required int seed,
+  required Puzzle puzzle,
   required CellPosition victimCell,
-  required int columnCount,
-  required int rowCount,
 }) {
+  final splashedCells = <CellPosition>{
+    if (_isVacant(puzzle, victimCell)) victimCell,
+  };
   final adjacentCells = [
     for (
-      var row = max(0, victimCell.row - bloodSplashAdjacentCellReach);
-      row <= min(rowCount - 1, victimCell.row + bloodSplashAdjacentCellReach);
+      var row = victimCell.row - bloodSplashAdjacentCellReach;
+      row <= victimCell.row + bloodSplashAdjacentCellReach;
       row++
     )
       for (
-        var column = max(0, victimCell.column - bloodSplashAdjacentCellReach);
-        column <=
-            min(
-              columnCount - 1,
-              victimCell.column + bloodSplashAdjacentCellReach,
-            );
+        var column = victimCell.column - bloodSplashAdjacentCellReach;
+        column <= victimCell.column + bloodSplashAdjacentCellReach;
         column++
       )
         if (column != victimCell.column || row != victimCell.row)
           CellPosition(column: column, row: row),
-  ];
-  final splashedCells = {victimCell};
+  ].where((position) => _isVacant(puzzle, position)).toList();
   final random = Random(seed);
   for (
     var count = 0;
@@ -47,4 +45,15 @@ Set<CellPosition> bloodSplashCells({
     );
   }
   return splashedCells;
+}
+
+bool _isVacant(Puzzle puzzle, CellPosition position) {
+  if (position.column < 0 ||
+      position.column >= puzzle.columnCount ||
+      position.row < 0 ||
+      position.row >= puzzle.rowCount) {
+    return false;
+  }
+  final cell = puzzle.cellAt(position);
+  return cell.areaDefinitionId != null && cell.objectType == null;
 }

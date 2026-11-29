@@ -132,6 +132,12 @@ class MapView extends StatelessWidget {
                     cellSize,
                     ObjectPicture(objectType: objectType, sizePixels: cellSize),
                   ),
+              for (final position in bloodSplashCells)
+                _buildCellPositioned(
+                  position,
+                  cellSize,
+                  BloodSplashPicture(sizePixels: cellSize),
+                ),
               for (var column = 0; column < puzzle.columnCount; column++)
                 Positioned(
                   left: cellSize * (column + _numberBandCount),
@@ -234,12 +240,6 @@ class MapView extends StatelessWidget {
                       cellSizePixels: cellSize,
                     ),
                   ),
-                ),
-              for (final position in bloodSplashCells)
-                _buildCellPositioned(
-                  position,
-                  cellSize,
-                  BloodSplashPicture(sizePixels: cellSize),
                 ),
               if (onCellPointed case final onCellPointed?)
                 Positioned(
