@@ -154,10 +154,10 @@ Stands in for a named person in a clue: holds for at least one other person of t
 
 ## App
 
-**Preview (German: Vorschau)**:
+**Selection Preview (German: Auswahl-Vorschau)**:
 The badge over the map in the editor and play screens showing the image and name of the selected tool — an area, an object, a person or the eraser.
 
-**Cursor preview (German: Cursor Vorschau)**:
+**Cursor preview (German: Cursor-Vorschau)**:
 The semi-transparent image on the map at the hovered cell, showing exactly what a click would add or remove — the selected area, object, person or mark, or whatever the eraser would erase. Never shown when a click would change nothing.
 _Avoid_: Ghost, hover preview
 
