@@ -149,6 +149,11 @@ Stands in for a named person in a clue: holds if it holds for at least one suspe
 **A man / A woman (German: Ein Mann / Eine Frau)**:
 Stands in for a named person in a clue: holds for at least one other person of that gender, the victim included.
 
+## App
+
+**Preview (German: Vorschau)**:
+The badge over the map in the editor and play screens showing the image and name of the selected tool — an area, an object, a person or the eraser.
+
 ## Rules
 
 - Each row and each column holds at most one person, the victim included.
