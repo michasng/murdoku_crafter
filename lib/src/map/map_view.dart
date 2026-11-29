@@ -28,6 +28,15 @@ const _blockedCellShadeOpacity = 0.25;
 const _highlightedCellOpacity = 0.4;
 const _previewOpacity = 0.5;
 
+// The interactive layers need stable keys: the cursor preview comes and
+// goes as children of the same stack, and without keys a preview change
+// re-diffs the keyless children so that the layers' elements — and with
+// them the recognizers of a running tap or hold and the hover listener's
+// press bookkeeping — are destroyed and recreated.
+const _pointedCellsLayerKey = ValueKey('pointed cells layer');
+const _tappedCellsLayerKey = ValueKey('tapped cells layer');
+const _hoveredCellLayerKey = ValueKey('hovered cell layer');
+
 /// Draws a puzzle's map with square cells, area textures and borders,
 /// objects, row and column numbers, area labels, placed characters,
 /// candidate marks, blocked cells and exclusion marks, as large as the
@@ -331,6 +340,7 @@ class MapView extends StatelessWidget {
                     ),
               if (onCellPointed case final onCellPointed?)
                 Positioned(
+                  key: _pointedCellsLayerKey,
                   left: cellSize,
                   top: cellSize,
                   width: cellSize * puzzle.columnCount,
@@ -344,6 +354,7 @@ class MapView extends StatelessWidget {
                 ),
               if (onCellTapped != null || onCellHeld != null)
                 Positioned(
+                  key: _tappedCellsLayerKey,
                   left: cellSize,
                   top: cellSize,
                   width: cellSize * puzzle.columnCount,
@@ -358,6 +369,7 @@ class MapView extends StatelessWidget {
                 ),
               if (onHoveredCell case final onHoveredCell?)
                 Positioned(
+                  key: _hoveredCellLayerKey,
                   left: cellSize,
                   top: cellSize,
                   width: cellSize * puzzle.columnCount,

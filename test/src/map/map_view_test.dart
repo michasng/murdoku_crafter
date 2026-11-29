@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/map/index.dart';
+import 'package:murdoku_maker/src/view/index.dart';
 
 const _bedroom = AreaDefinition(
   id: 1,
@@ -571,6 +572,109 @@ void main() {
           expect(pointedCells, isEmpty);
         });
       }
+    });
+
+    group('given a hover preview over tappable cells', () {
+      const anton = Character(
+        id: 0,
+        name: 'Anton',
+        gender: Gender.man,
+        avatar: Avatar.standard,
+        isVictim: false,
+      );
+      final puzzle = _puzzle.copyWith(characters: [anton]);
+      late List<CellPosition> tappedCells;
+      late List<CellPosition> heldCells;
+
+      setUp(() {
+        tappedCells = [];
+        heldCells = [];
+      });
+
+      Future<Offset> showHoverableMap(WidgetTester tester) async {
+        CellPosition? hoveredCell;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 500,
+                height: 300,
+                child: TransformableView(
+                  child: StatefulBuilder(
+                    builder: (context, setState) => MapView(
+                      puzzle: puzzle,
+                      hoveredCell: hoveredCell,
+                      cursorPreview: hoveredCell == null
+                          ? const NoCursorPreview()
+                          : PlaceCursorPreview(
+                              CandidateInitialVisual(anton.id),
+                            ),
+                      onCellTapped: tappedCells.add,
+                      onCellHeld: heldCells.add,
+                      onHoveredCell: (cell) =>
+                          setState(() => hoveredCell = cell),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        return tester.getTopLeft(
+              find.descendant(
+                of: find.byType(MapView),
+                matching: find.byType(CustomPaint),
+              ),
+            ) +
+            const Offset(187.5, 112.5);
+      }
+
+      Future<TestGesture> hoverMouse(WidgetTester tester, Offset at) async {
+        final gesture = await tester.createGesture(
+          kind: PointerDeviceKind.mouse,
+        );
+        await gesture.addPointer();
+        addTearDown(gesture.removePointer);
+        await gesture.moveTo(at);
+        await tester.pump();
+        return gesture;
+      }
+
+      testWidgets('when the mouse clicks the hovered cell, then the tap is '
+          'reported', (tester) async {
+        final center = await showHoverableMap(tester);
+        final mouse = await hoverMouse(tester, center);
+        await mouse.moveTo(center - const Offset(75, 0));
+        await tester.pump();
+        await mouse.moveTo(center);
+        await tester.pump();
+
+        await mouse.down(center);
+        await tester.pump();
+        await mouse.up();
+        await tester.pump();
+
+        expect(tappedCells, [_secondRowThirdColumn]);
+      });
+
+      testWidgets('when the mouse holds the hovered cell, then the hold is '
+          'reported', (tester) async {
+        final center = await showHoverableMap(tester);
+        final mouse = await hoverMouse(tester, center);
+        await mouse.moveTo(center - const Offset(75, 0));
+        await tester.pump();
+        await mouse.moveTo(center);
+        await tester.pump();
+
+        await mouse.down(center);
+        await tester.pump();
+        await tester.pump(kLongPressTimeout);
+        await mouse.up();
+        await tester.pump();
+
+        expect(heldCells, [_secondRowThirdColumn]);
+      });
     });
   });
 }
