@@ -328,10 +328,31 @@ void main() {
         }
       }
 
+      Future<void> swingKnife(WidgetTester tester) async {
+        await tester.pump(knifeWindupDuration);
+        await tester.pump(knifeSweepDuration);
+      }
+
+      Future<void> revealMurderScene(WidgetTester tester) async {
+        await revealAllVerdicts(tester);
+        await swingKnife(tester);
+        await tester.pump(victimFallDuration);
+      }
+
       double victimTurns(WidgetTester tester) => tester
           .widget<RotationTransition>(
             find.ancestor(
               of: find.byType(AvatarPicture),
+              matching: find.byType(RotationTransition),
+            ),
+          )
+          .turns
+          .value;
+
+      double knifeTurns(WidgetTester tester) => tester
+          .widget<RotationTransition>(
+            find.ancestor(
+              of: find.byType(KnifePicture),
               matching: find.byType(RotationTransition),
             ),
           )
@@ -377,6 +398,10 @@ void main() {
           await submit(tester);
           await revealAllVerdicts(tester);
           expect(find.textContaining('Der Mörder ist'), findsNothing);
+          expect(find.byType(KnifePicture), findsNothing);
+
+          await swingKnife(tester);
+          expect(find.byType(KnifePicture), findsOneWidget);
 
           await tester.pump(victimFallDuration ~/ 2);
           expect(victimTurns(tester), closeTo(0.125, 0.01));
@@ -387,11 +412,72 @@ void main() {
           expect(find.text('Der Mörder ist Anton'), findsOneWidget);
         });
 
-        testWidgets('when the victim falls, then the murderer holds a '
-            'cell-sized knife aimed at the victim', (tester) async {
+        testWidgets('when the knife winds up, then it appears rotated back '
+            'from the victim axis and the victim still stands', (tester) async {
           await showPlayScreen(tester, size: wideSize);
           await submit(tester);
           await revealAllVerdicts(tester);
+
+          await tester.pump(knifeWindupDuration ~/ 2);
+
+          expect(find.byType(KnifePicture), findsOneWidget);
+          expect(knifeTurns(tester), lessThan(-0.125));
+          expect(victimTurns(tester), 0);
+        });
+
+        testWidgets('when the knife sweeps, then it strikes onto the victim '
+            'axis and holds it', (tester) async {
+          await showPlayScreen(tester, size: wideSize);
+          await submit(tester);
+          await revealAllVerdicts(tester);
+
+          await tester.pump(knifeWindupDuration);
+          expect(knifeTurns(tester), closeTo(-0.375, 0.001));
+
+          await tester.pump(knifeSweepDuration);
+          expect(knifeTurns(tester), closeTo(-0.125, 0.001));
+
+          await tester.pump(victimFallDuration);
+          expect(knifeTurns(tester), closeTo(-0.125, 0.001));
+          expect(find.byType(KnifePicture), findsOneWidget);
+        });
+
+        testWidgets('when the knife swings, then only the victim\'s token '
+            'rotates', (tester) async {
+          await showPlayScreen(tester, size: wideSize);
+          await submit(tester);
+          await revealMurderScene(tester);
+
+          expect(
+            find.ancestor(
+              of: find.byType(AvatarPicture),
+              matching: find.byType(RotationTransition),
+            ),
+            findsOneWidget,
+          );
+        });
+
+        testWidgets('when the murder scene is done, then the result banner '
+            'appears', (tester) async {
+          await showPlayScreen(tester, size: wideSize);
+          await submit(tester);
+          await revealAllVerdicts(tester);
+          await swingKnife(tester);
+          expect(find.byType(SubmissionResultBanner), findsNothing);
+
+          await tester.pump(victimFallDuration ~/ 2);
+          expect(find.byType(SubmissionResultBanner), findsNothing);
+
+          await tester.pump(victimFallDuration ~/ 2);
+          expect(find.byType(SubmissionResultBanner), findsOneWidget);
+        });
+
+        testWidgets('when the murderer holds the knife, then it is cell-sized '
+            'and aimed at the victim', (tester) async {
+          await showPlayScreen(tester, size: wideSize);
+          await submit(tester);
+          await revealAllVerdicts(tester);
+          await swingKnife(tester);
           await tester.pump(victimFallDuration ~/ 2);
 
           final cellSizePixels =
@@ -409,26 +495,14 @@ void main() {
               epsilon: 0.01,
             ),
           );
-          expect(
-            tester
-                .widget<RotationTransition>(
-                  find.ancestor(
-                    of: knife,
-                    matching: find.byType(RotationTransition),
-                  ),
-                )
-                .turns
-                .value,
-            closeTo(-0.125, 0.01),
-          );
+          expect(knifeTurns(tester), closeTo(-0.125, 0.001));
         });
 
         testWidgets('when the map is panned, then the result banner stays '
             'fixed', (tester) async {
           await showPlayScreen(tester, size: wideSize);
           await submit(tester);
-          await revealAllVerdicts(tester);
-          await tester.pump(victimFallDuration);
+          await revealMurderScene(tester);
           final bannerBefore = tester.getRect(
             find.byType(SubmissionResultBanner),
           );
@@ -455,8 +529,7 @@ void main() {
           await tester.pump();
 
           await submit(tester);
-          await revealAllVerdicts(tester);
-          await tester.pump(victimFallDuration);
+          await revealMurderScene(tester);
 
           expect(find.byType(SubmissionResultBanner), findsOneWidget);
           expect(find.bySemanticsLabel('Ausgewählt: Radierer'), findsOneWidget);
@@ -485,8 +558,7 @@ void main() {
           await tester.tap(find.text('Spielen'));
           await tester.pumpAndSettle();
           await submit(tester);
-          await revealAllVerdicts(tester);
-          await tester.pump(victimFallDuration);
+          await revealMurderScene(tester);
 
           await tester.tap(find.text('Zum Menü'));
           await tester.pumpAndSettle();
@@ -512,6 +584,8 @@ void main() {
         testWidgets('then misplaced characters are marked incorrect and the '
             'murderer stays hidden', (tester) async {
           await submitAndRevealVerdicts(tester);
+          await tester.pump(knifeWindupDuration);
+          await tester.pump(knifeSweepDuration);
           await tester.pump(victimFallDuration);
 
           expect(find.bySemanticsLabel('Falsch'), findsNWidgets(2));
@@ -521,11 +595,16 @@ void main() {
           expect(find.text('Zum Menü'), findsOneWidget);
         });
 
-        testWidgets('then the victim stays upright', (tester) async {
+        testWidgets('then the victim stays upright and no knife appears', (
+          tester,
+        ) async {
           await submitAndRevealVerdicts(tester);
+          await tester.pump(knifeWindupDuration);
+          await tester.pump(knifeSweepDuration);
           await tester.pump(victimFallDuration);
 
           expect(victimTurns(tester), 0);
+          expect(find.byType(KnifePicture), findsNothing);
         });
 
         testWidgets('when the player keeps trying, then the markers are gone '

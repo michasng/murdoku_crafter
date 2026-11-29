@@ -3,20 +3,23 @@ import 'package:murdoku_maker/src/play/index.dart';
 
 void main() {
   group('RevealTimeline', () {
-    test('given a correct submission, '
-        'then the total duration spans all verdicts plus the fall', () {
-      const timeline = RevealTimeline(
-        verdictCount: 3,
-        includesVictimFall: true,
-      );
-      expect(timeline.totalDuration, const Duration(milliseconds: 1800));
-    });
+    test(
+      'given a correct submission, '
+      'then the total duration spans all verdicts, the swing and the fall',
+      () {
+        const timeline = RevealTimeline(
+          verdictCount: 3,
+          includesMurderScene: true,
+        );
+        expect(timeline.totalDuration, const Duration(milliseconds: 2500));
+      },
+    );
 
     test('given a wrong submission, '
         'then the total duration ends with the verdicts', () {
       const timeline = RevealTimeline(
         verdictCount: 3,
-        includesVictimFall: false,
+        includesMurderScene: false,
       );
       expect(timeline.totalDuration, const Duration(milliseconds: 1200));
     });
@@ -25,7 +28,7 @@ void main() {
         'then its progress is the linear fraction of that slot', () {
       const timeline = RevealTimeline(
         verdictCount: 2,
-        includesVictimFall: true,
+        includesMurderScene: true,
       );
       expect(
         timeline.verdictProgress(1, const Duration(milliseconds: 600)),
@@ -37,7 +40,7 @@ void main() {
         'then the earlier verdict is done and the later one untouched', () {
       const timeline = RevealTimeline(
         verdictCount: 2,
-        includesVictimFall: true,
+        includesMurderScene: true,
       );
       final elapsed = verdictDuration;
       expect(timeline.verdictProgress(0, elapsed), 1);
@@ -48,39 +51,64 @@ void main() {
         'then every verdict is fully revealed', () {
       const timeline = RevealTimeline(
         verdictCount: 2,
-        includesVictimFall: true,
+        includesMurderScene: true,
       );
       final elapsed = verdictDuration * 2;
       expect(timeline.verdictProgress(0, elapsed), 1);
       expect(timeline.verdictProgress(1, elapsed), 1);
     });
 
-    test(
-      'given a correct submission, '
-      'then the fall starts after the verdicts and ends at the total duration',
-      () {
-        const timeline = RevealTimeline(
-          verdictCount: 2,
-          includesVictimFall: true,
-        );
-        expect(timeline.victimFallProgress(verdictDuration * 2), 0);
-        expect(
-          timeline.victimFallProgress(
-            verdictDuration * 2 + victimFallDuration ~/ 2,
-          ),
-          0.5,
-        );
-        expect(timeline.victimFallProgress(timeline.totalDuration), 1);
-      },
-    );
-
-    test('given a wrong submission, '
-        'then the victim never falls', () {
+    test('given a correct submission, '
+        'then the knife winds up after the verdicts '
+        'and the sweep ends at the impact moment', () {
       const timeline = RevealTimeline(
         verdictCount: 2,
-        includesVictimFall: false,
+        includesMurderScene: true,
       );
-      expect(timeline.victimFallProgress(const Duration(minutes: 1)), 0);
+      final verdictsDone = verdictDuration * 2;
+      expect(timeline.knifeWindupProgress(verdictsDone), 0);
+      expect(
+        timeline.knifeWindupProgress(verdictsDone + knifeWindupDuration ~/ 2),
+        0.5,
+      );
+      expect(timeline.knifeWindupProgress(timeline.knifeImpactElapsed), 1);
+
+      final sweepStart = verdictsDone + knifeWindupDuration;
+      expect(timeline.knifeSweepProgress(sweepStart), 0);
+      expect(
+        timeline.knifeSweepProgress(sweepStart + knifeSweepDuration ~/ 2),
+        0.5,
+      );
+      expect(timeline.knifeImpactElapsed, sweepStart + knifeSweepDuration);
+    });
+
+    test('given a correct submission, '
+        'then the fall starts at the impact moment '
+        'and ends at the total duration', () {
+      const timeline = RevealTimeline(
+        verdictCount: 2,
+        includesMurderScene: true,
+      );
+      expect(timeline.victimFallProgress(timeline.knifeImpactElapsed), 0);
+      expect(
+        timeline.victimFallProgress(
+          timeline.knifeImpactElapsed + victimFallDuration ~/ 2,
+        ),
+        0.5,
+      );
+      expect(timeline.victimFallProgress(timeline.totalDuration), 1);
+    });
+
+    test('given a wrong submission, '
+        'then the knife never swings and the victim never falls', () {
+      const timeline = RevealTimeline(
+        verdictCount: 2,
+        includesMurderScene: false,
+      );
+      final elapsed = const Duration(minutes: 1);
+      expect(timeline.knifeWindupProgress(elapsed), 0);
+      expect(timeline.knifeSweepProgress(elapsed), 0);
+      expect(timeline.victimFallProgress(elapsed), 0);
     });
   });
 }

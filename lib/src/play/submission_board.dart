@@ -4,6 +4,7 @@ import '../domain/index.dart';
 import '../internal/verdict_marker.dart';
 import '../map/index.dart';
 import '../view/index.dart';
+import 'knife_swing.dart';
 import 'murderer_to_victim_turns.dart';
 import 'play_preview_badge.dart';
 import 'play_session_controller.dart';
@@ -47,7 +48,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
   SubmissionResult? _animatedResult;
   RevealTimeline _reveal = const RevealTimeline(
     verdictCount: 0,
-    includesVictimFall: false,
+    includesMurderScene: false,
   );
   double? _knifeAimTurns;
 
@@ -85,7 +86,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     _knifeAimTurns = _aimKnifeToVictim(result);
     _reveal = RevealTimeline(
       verdictCount: result.verdicts.length,
-      includesVictimFall: result.isCorrect,
+      includesMurderScene: result.isCorrect,
     );
     _timeline
       ..duration = _reveal.totalDuration
@@ -123,6 +124,8 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     final verdictProgress = _reveal.verdictProgress(verdictIndex, elapsed);
     final fallProgress = _reveal.victimFallProgress(elapsed);
     final knifeAimTurns = _knifeAimTurns;
+    final knifeVisible =
+        knifeAimTurns != null && _reveal.knifeWindupProgress(elapsed) > 0;
     return SizedBox.square(
       dimension: cellSizePixels,
       child: Stack(
@@ -146,15 +149,16 @@ class _SubmissionBoardState extends State<SubmissionBoard>
                 ),
               ),
             ),
-          if (result.murderer == character &&
-              fallProgress > 0 &&
-              knifeAimTurns != null)
-            Opacity(
-              opacity: fallProgress,
-              child: RotationTransition(
-                turns: AlwaysStoppedAnimation(knifeAimTurns),
-                child: KnifePicture(sizePixels: cellSizePixels),
+          if (result.murderer == character && knifeVisible)
+            RotationTransition(
+              turns: AlwaysStoppedAnimation(
+                knifeSwingTurns(
+                  windupProgress: _reveal.knifeWindupProgress(elapsed),
+                  sweepProgress: _reveal.knifeSweepProgress(elapsed),
+                  aimTurns: knifeAimTurns,
+                ),
               ),
+              child: KnifePicture(sizePixels: cellSizePixels),
             ),
         ],
       ),

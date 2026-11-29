@@ -4,27 +4,42 @@ const verdictDuration = Duration(milliseconds: 400);
 /// How long the victim takes to fall over in the reveal.
 const victimFallDuration = Duration(milliseconds: 600);
 
+/// How long the murderer takes to wind the knife up in the reveal.
+const knifeWindupDuration = Duration(milliseconds: 500);
+
+/// How long the knife takes to sweep onto the victim in the reveal.
+const knifeSweepDuration = Duration(milliseconds: 200);
+
 /// Maps the reveal's elapsed time to the progress of each phase: the
-/// verdicts appear one after another, and a correct submission ends with
-/// the victim's fall.
+/// verdicts appear one after another, then a correct submission swings
+/// the knife — windup, then sweep — and ends with the victim's fall.
 final class RevealTimeline {
   /// Creates the timeline of a reveal with [verdictCount] verdicts that
-  /// includes the victim's fall only when the submission is correct.
+  /// includes the knife swing and the victim's fall only when the
+  /// submission is correct.
   const RevealTimeline({
     required this.verdictCount,
-    required this.includesVictimFall,
+    required this.includesMurderScene,
   });
 
   /// How many verdicts appear, one after another.
   final int verdictCount;
 
-  /// Whether the reveal ends with the victim's fall.
-  final bool includesVictimFall;
+  /// Whether the reveal continues with the knife swing and the victim's
+  /// fall after the verdicts.
+  final bool includesMurderScene;
+
+  /// The elapsed reveal time at which the knife starts winding up.
+  Duration get knifeSwingStartElapsed => verdictDuration * verdictCount;
+
+  /// The elapsed reveal time at which the sweep ends and the knife hits.
+  Duration get knifeImpactElapsed =>
+      knifeSwingStartElapsed + knifeWindupDuration + knifeSweepDuration;
 
   /// How long the whole reveal takes.
-  Duration get totalDuration =>
-      verdictDuration * verdictCount +
-      (includesVictimFall ? victimFallDuration : Duration.zero);
+  Duration get totalDuration => includesMurderScene
+      ? knifeImpactElapsed + victimFallDuration
+      : knifeSwingStartElapsed;
 
   /// Returns the verdict's progress between 0 and 1 at [elapsed] reveal
   /// time; the verdict at [verdictIndex] starts once its predecessor is
@@ -35,13 +50,35 @@ final class RevealTimeline {
     duration: verdictDuration,
   );
 
-  /// Returns the victim's fall progress between 0 and 1 at [elapsed]
-  /// reveal time; the fall starts once every verdict is done and is always
-  /// 0 when the submission is wrong.
-  double victimFallProgress(Duration elapsed) => includesVictimFall
+  /// Returns the knife's windup progress between 0 and 1 at [elapsed]
+  /// reveal time; the windup starts once every verdict is done and is
+  /// always 0 when the submission is wrong.
+  double knifeWindupProgress(Duration elapsed) => includesMurderScene
       ? _progressOf(
           elapsed,
-          start: verdictDuration * verdictCount,
+          start: knifeSwingStartElapsed,
+          duration: knifeWindupDuration,
+        )
+      : 0.0;
+
+  /// Returns the knife's sweep progress between 0 and 1 at [elapsed]
+  /// reveal time; the sweep starts once the windup is done and is always
+  /// 0 when the submission is wrong.
+  double knifeSweepProgress(Duration elapsed) => includesMurderScene
+      ? _progressOf(
+          elapsed,
+          start: knifeSwingStartElapsed + knifeWindupDuration,
+          duration: knifeSweepDuration,
+        )
+      : 0.0;
+
+  /// Returns the victim's fall progress between 0 and 1 at [elapsed]
+  /// reveal time; the fall starts once the knife hits and is always 0
+  /// when the submission is wrong.
+  double victimFallProgress(Duration elapsed) => includesMurderScene
+      ? _progressOf(
+          elapsed,
+          start: knifeImpactElapsed,
           duration: victimFallDuration,
         )
       : 0.0;

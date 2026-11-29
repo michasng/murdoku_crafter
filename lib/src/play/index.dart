@@ -1,4 +1,5 @@
 export 'character_verdict.dart';
+export 'knife_swing.dart';
 export 'murderer_to_victim_turns.dart';
 export 'play_cast_tools.dart';
 export 'play_icon_tools.dart';
