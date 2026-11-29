@@ -156,6 +156,9 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     return SizedBox.square(
       dimension: cellSizePixels,
       child: Stack(
+        // The swinging blade reaches beyond the murderer's cell, and
+        // the toppling victim leans over its cell's edge.
+        clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
           if (character.isVictim)
@@ -177,15 +180,13 @@ class _SubmissionBoardState extends State<SubmissionBoard>
               ),
             ),
           if (result.murderer == character && knifeVisible)
-            RotationTransition(
-              turns: AlwaysStoppedAnimation(
-                knifeSwingTurns(
-                  windupProgress: _reveal.knifeWindupProgress(elapsed),
-                  sweepProgress: _reveal.knifeSweepProgress(elapsed),
-                  aimTurns: knifeAimTurns,
-                ),
+            KnifeSwingPicture(
+              sizePixels: cellSizePixels,
+              turns: knifeSwingTurns(
+                windupProgress: _reveal.knifeWindupProgress(elapsed),
+                sweepProgress: _reveal.knifeSweepProgress(elapsed),
+                aimTurns: knifeAimTurns,
               ),
-              child: KnifePicture(sizePixels: cellSizePixels),
             ),
         ],
       ),

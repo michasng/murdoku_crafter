@@ -531,7 +531,7 @@ void main() {
         });
 
         testWidgets('when the murderer holds the knife, then it is cell-sized '
-            'and aimed at the victim', (tester) async {
+            'and pivots on the murderer', (tester) async {
           await showPlayScreen(tester, size: wideSize);
           await submit(tester);
           await revealAllVerdicts(tester);
@@ -540,19 +540,40 @@ void main() {
 
           final cellSizePixels =
               mapRectOf(tester).width / solvedTestPuzzle.columnCount;
+          final murdererCellCenter =
+              mapRectOf(tester).topLeft +
+              const Offset(1.5, 1.5) * cellSizePixels;
           final knife = find.byType(KnifePicture);
           expect(
             tester.widget<KnifePicture>(knife).sizePixels,
             closeTo(cellSizePixels, 0.01),
           );
-          expect(
-            tester.getCenter(knife),
-            offsetMoreOrLessEquals(
-              mapRectOf(tester).topLeft +
-                  const Offset(1.5, 1.5) * cellSizePixels,
-              epsilon: 0.01,
-            ),
+          // The pommel — the tip of the handle — is planted on the
+          // murderer's cell center and stays there through the swing.
+          final pivot = find.descendant(
+            of: find.byType(KnifeSwingPicture),
+            matching: find.byWidgetPredicate((widget) {
+              if (widget is! SizedBox) return false;
+              final width = widget.width;
+              final height = widget.height;
+              return width != null && height != null && height > width;
+            }),
           );
+          expect(
+            tester.getCenter(pivot),
+            offsetMoreOrLessEquals(murdererCellCenter, epsilon: 0.01),
+          );
+          // The blade extends from the murderer toward Otto, up-left.
+          // The paint transform carries the swing's rotation, so the
+          // knife's painted center comes from its render object.
+          final knifeObject = tester.renderObject<RenderBox>(
+            find.byType(KnifePicture),
+          );
+          final knifeCenter = knifeObject.localToGlobal(
+            knifeObject.size.center(Offset.zero),
+          );
+          expect(knifeCenter.dx, lessThan(murdererCellCenter.dx));
+          expect(knifeCenter.dy, lessThan(murdererCellCenter.dy));
           expect(knifeTurns(tester), closeTo(-0.125, 0.001));
         });
 

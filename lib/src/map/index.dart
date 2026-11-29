@@ -4,6 +4,7 @@ export 'avatar_picture.dart';
 export 'blood_splash_picture.dart';
 export 'decorate_placed_character.dart';
 export 'knife_picture.dart';
+export 'knife_swing_picture.dart';
 export 'load_area_texture_images.dart';
 export 'map_view.dart';
 export 'map_view_layout.dart';
