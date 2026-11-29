@@ -614,6 +614,22 @@ void main() {
         });
       });
 
+      test('when the last suspect is removed while selected, then the eraser is selected', () {
+        controller.selectTool(const CharacterTool(2));
+
+        controller.removeLastSuspect();
+
+        expect(controller.selectedTool, const EraserTool());
+      });
+
+      test('when the last suspect is removed while another person is selected, then the selection stays', () {
+        controller.selectTool(const CharacterTool(0));
+
+        controller.removeLastSuspect();
+
+        expect(controller.selectedTool, const CharacterTool(0));
+      });
+
       test('when a person is added, then the puzzle is unverified', () async {
         controller.removeLastSuspect();
         await controller.verifyPuzzle();

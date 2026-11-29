@@ -156,10 +156,14 @@ final class PuzzleEditorController extends ChangeNotifier {
   }
 
   /// Removes the [lastSuspect] and its draft placement unless
-  /// [lastSuspectRemovalBlockReason] forbids it.
+  /// [lastSuspectRemovalBlockReason] forbids it; selects the eraser if they
+  /// were the selected tool.
   void removeLastSuspect() {
     final suspect = lastSuspect;
     if (suspect == null || lastSuspectRemovalBlockReason != null) return;
+    if (_selectedTool == CharacterTool(suspect.id)) {
+      _selectedTool = const EraserTool();
+    }
     _applyEdit(
       _puzzle.copyWith(
         characters: [
