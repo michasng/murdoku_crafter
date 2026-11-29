@@ -45,6 +45,9 @@ An object that makes its cell unusable for any person, such as a plant, table or
 **Border object (German: Grenzobjekt)**:
 An object that sits on an area border instead of a cell, such as a door or window; it cannot be occupied.
 
+**Connected textures (German: Verbundene Texturen)**:
+A purely visual behavior of some object types: the texture shown on a cell is chosen by how its direct neighbors of the same object type sit, so that within an area the cells appear as one continuous surface; walls (area borders) interrupt it. Never part of the puzzle logic.
+
 **Blocked cell (German: Gesperrtes Feld)**:
 A cell in a row or column where another person is already placed, so no further person can be placed there.
 _Avoid_: Occupied cell
