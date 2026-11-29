@@ -6,14 +6,9 @@ import '../map/index.dart';
 import '../view/index.dart';
 import 'play_preview_badge.dart';
 import 'play_session_controller.dart';
+import 'reveal_timeline.dart';
 import 'submission_result.dart';
 import 'submission_result_banner.dart';
-
-/// How long each character's verdict takes to appear.
-const verdictDuration = Duration(milliseconds: 400);
-
-/// How long the victim takes to fall over in the reveal.
-const victimFallDuration = Duration(milliseconds: 600);
 
 const _mapPaddingPixels = 16.0;
 const _victimFallenTurns = 0.25;
@@ -50,6 +45,10 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     with SingleTickerProviderStateMixin {
   late final _timeline = AnimationController(vsync: this);
   SubmissionResult? _animatedResult;
+  RevealTimeline _reveal = const RevealTimeline(
+    verdictCount: 0,
+    includesVictimFall: false,
+  );
 
   @override
   void initState() {
@@ -81,23 +80,17 @@ class _SubmissionBoardState extends State<SubmissionBoard>
       _timeline.reset();
       return;
     }
-    final verdictsDuration = verdictDuration * result.verdicts.length;
+    _reveal = RevealTimeline(
+      verdictCount: result.verdicts.length,
+      includesVictimFall: result.isCorrect,
+    );
     _timeline
-      ..duration = result.isCorrect
-          ? verdictsDuration + victimFallDuration
-          : verdictsDuration
+      ..duration = _reveal.totalDuration
       ..forward(from: 0);
   }
 
   Duration get _elapsed =>
       (_timeline.duration ?? Duration.zero) * _timeline.value;
-
-  double _progressOf({required Duration start, required Duration duration}) {
-    return ((_elapsed - start).inMicroseconds / duration.inMicroseconds).clamp(
-      0.0,
-      1.0,
-    );
-  }
 
   Widget _decorate(Character character, double cellSizePixels, Widget token) {
     final result = widget.controller.submissionResult;
@@ -106,16 +99,9 @@ class _SubmissionBoardState extends State<SubmissionBoard>
       (verdict) => verdict.character.id == character.id,
     );
     if (verdictIndex < 0) return token;
-    final verdictProgress = _progressOf(
-      start: verdictDuration * verdictIndex,
-      duration: verdictDuration,
-    );
-    final fallProgress = result.isCorrect
-        ? _progressOf(
-            start: verdictDuration * result.verdicts.length,
-            duration: victimFallDuration,
-          )
-        : 0.0;
+    final elapsed = _elapsed;
+    final verdictProgress = _reveal.verdictProgress(verdictIndex, elapsed);
+    final fallProgress = _reveal.victimFallProgress(elapsed);
     final knifeSizePixels = cellSizePixels * _knifeSizeCellFraction;
     return SizedBox.square(
       dimension: cellSizePixels,
