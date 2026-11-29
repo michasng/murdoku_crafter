@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
@@ -12,13 +13,15 @@ const _gridLineOpacity = 0.15;
 /// Paints a map's area textures, faint grid lines and bold area borders.
 class MapPainter extends CustomPainter {
   /// Creates a painter for [areas] of [puzzle], filling each area with its
-  /// image from [textureImages] or, if missing, with [fallbackFillColor].
+  /// image from [textureImages] or, if missing, with [fallbackFillColor],
+  /// omitting the fill of [omittedAreaFillCells].
   const MapPainter({
     required this.puzzle,
     required this.areas,
     required this.textureImages,
     required this.fallbackFillColor,
     required this.lineColor,
+    this.omittedAreaFillCells = const {},
   });
 
   /// The puzzle whose map is painted.
@@ -36,6 +39,10 @@ class MapPainter extends CustomPainter {
   /// The color of grid lines and area borders.
   final Color lineColor;
 
+  /// The cells whose area fill is omitted, replaced by whatever the
+  /// preview draws over them.
+  final Set<CellPosition> omittedAreaFillCells;
+
   @override
   void paint(Canvas canvas, Size size) {
     final cellSize = size.width / puzzle.columnCount;
@@ -48,6 +55,7 @@ class MapPainter extends CustomPainter {
     for (final area in areas) {
       final path = Path();
       for (final cell in area.cells) {
+        if (omittedAreaFillCells.contains(cell)) continue;
         path.addRect(_cellRect(cell, cellSize));
       }
       canvas.drawPath(path, _texturePaint(area.definition.texture, cellSize));
@@ -101,5 +109,9 @@ class MapPainter extends CustomPainter {
       oldDelegate.puzzle != puzzle ||
       oldDelegate.textureImages != textureImages ||
       oldDelegate.fallbackFillColor != fallbackFillColor ||
-      oldDelegate.lineColor != lineColor;
+      oldDelegate.lineColor != lineColor ||
+      !const SetEquality<CellPosition>().equals(
+        oldDelegate.omittedAreaFillCells,
+        omittedAreaFillCells,
+      );
 }

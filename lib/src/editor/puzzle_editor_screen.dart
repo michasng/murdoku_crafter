@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/index.dart';
 import '../layout/index.dart';
 import '../map/index.dart';
 import '../view/index.dart';
@@ -39,6 +40,9 @@ class PuzzleEditorScreen extends StatefulWidget {
 
 class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
   final _viewTransformController = ViewTransformController();
+  CellPosition? _hoveredCell;
+
+  void _hoverCell(CellPosition? cell) => setState(() => _hoveredCell = cell);
 
   @override
   void dispose() {
@@ -119,6 +123,11 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
         ),
       );
 
+  CursorPreview _cursorPreview() => switch (_hoveredCell) {
+    null => const NoCursorPreview(),
+    final hoveredCell => controller.cursorPreviewAt(hoveredCell),
+  };
+
   @override
   Widget build(BuildContext context) {
     final widthPixels = MediaQuery.sizeOf(context).width;
@@ -154,7 +163,10 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
                     puzzle: controller.puzzle,
                     placements: controller.draftPlacements,
                     exclusionMarks: controller.exclusionMarks,
+                    hoveredCell: _hoveredCell,
+                    cursorPreview: _cursorPreview(),
                     onCellPointed: controller.applySelectedToolAt,
+                    onHoveredCell: _hoverCell,
                   ),
                 ),
               ),

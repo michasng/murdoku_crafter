@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/editor/index.dart';
+import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/solver/index.dart';
 
 import '../create_test_puzzle.dart';
@@ -85,10 +86,39 @@ void main() {
           ]);
         },
       );
+
+      test(
+        'when a cell of another area is hovered, then the area\'s texture is '
+        'previewed',
+        () {
+          expect(
+            controller.cursorPreviewAt(_topLeft),
+            const PlaceCursorPreview(AreaTextureVisual(1)),
+          );
+        },
+      );
+
+      test('when a cell of the selected area is hovered, then nothing is '
+          'previewed', () {
+        controller.applySelectedToolAt(_topLeft);
+
+        expect(controller.cursorPreviewAt(_topLeft), const NoCursorPreview());
+      });
     });
 
     group('when the eraser is selected', () {
       setUp(() => controller.selectTool(const EraserTool()));
+
+      void givenTopLeftCell(Cell cell) {
+        final cells = [...controller.puzzle.cells];
+        cells[0] = cell;
+        controller = PuzzleEditorController(
+          repository: repository,
+          solver: solver.solve,
+          nameGenerator: controller.nameGenerator,
+          puzzle: controller.puzzle.copyWith(cells: cells),
+        )..selectTool(const EraserTool());
+      }
 
       test('when a cell is erased, then it is empty', () {
         controller.applySelectedToolAt(_topLeft);
@@ -99,18 +129,13 @@ void main() {
       test(
         'given a furnished cell, when erased, then each tap removes one layer',
         () {
-          final cells = [...controller.puzzle.cells];
-          cells[0] = const Cell(
-            areaDefinitionId: 0,
-            objectType: ObjectType.chair,
-            draftCharacterId: 0,
+          givenTopLeftCell(
+            const Cell(
+              areaDefinitionId: 0,
+              objectType: ObjectType.chair,
+              draftCharacterId: 0,
+            ),
           );
-          controller = PuzzleEditorController(
-            repository: repository,
-            solver: solver.solve,
-            nameGenerator: controller.nameGenerator,
-            puzzle: controller.puzzle.copyWith(cells: cells),
-          )..selectTool(const EraserTool());
 
           final erasedCells = [
             for (var tapCount = 0; tapCount < 3; tapCount++)
@@ -136,6 +161,54 @@ void main() {
 
         expect(notificationCount, 0);
       });
+
+      test('given a cell with a draft person, when it is hovered, then the '
+          'person\'s token is previewed for removal', () {
+        givenTopLeftCell(
+          const Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.chair,
+            draftCharacterId: 0,
+          ),
+        );
+
+        expect(
+          controller.cursorPreviewAt(_topLeft),
+          EraseCursorPreview({const PersonTokenVisual(0)}),
+        );
+      });
+
+      test(
+        'given a cell with an object, when it is hovered, then the object\'s '
+        'picture is previewed for removal',
+        () {
+          givenTopLeftCell(
+            const Cell(areaDefinitionId: 0, objectType: ObjectType.chair),
+          );
+
+          expect(
+            controller.cursorPreviewAt(_topLeft),
+            EraseCursorPreview({const ObjectPictureVisual(ObjectType.chair)}),
+          );
+        },
+      );
+
+      test('given a bare cell, when it is hovered, then its area fill is '
+          'previewed for removal', () {
+        expect(
+          controller.cursorPreviewAt(_topLeft),
+          EraseCursorPreview({const AreaTextureVisual(0)}),
+        );
+      });
+
+      test(
+        'given an empty cell, when it is hovered, then nothing is previewed',
+        () {
+          controller.applySelectedToolAt(_topLeft);
+
+          expect(controller.cursorPreviewAt(_topLeft), const NoCursorPreview());
+        },
+      );
     });
 
     group('when an object tool is selected', () {
@@ -195,6 +268,43 @@ void main() {
           ),
         );
       });
+
+      test('given a free cell, when it is hovered, then the object\'s picture '
+          'is previewed', () {
+        expect(
+          controller.cursorPreviewAt(_topLeft),
+          const PlaceCursorPreview(ObjectPictureVisual(ObjectType.plant)),
+        );
+      });
+
+      test('given another object, when the cell is hovered, then the object\'s '
+          'picture is previewed', () {
+        controller
+          ..selectTool(const ObjectTool(ObjectType.chair))
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const ObjectTool(ObjectType.plant));
+
+        expect(
+          controller.cursorPreviewAt(_topLeft),
+          const PlaceCursorPreview(ObjectPictureVisual(ObjectType.plant)),
+        );
+      });
+
+      test('given the same object, when its cell is hovered, then nothing is '
+          'previewed', () {
+        controller.applySelectedToolAt(_topLeft);
+
+        expect(controller.cursorPreviewAt(_topLeft), const NoCursorPreview());
+      });
+
+      test('given a draft person, when it is hovered, then nothing is '
+          'previewed', () {
+        controller
+          ..selectTool(const CharacterTool(0))
+          ..applySelectedToolAt(_topLeft);
+
+        expect(controller.cursorPreviewAt(_topLeft), const NoCursorPreview());
+      });
     });
 
     group('when a character tool is selected', () {
@@ -236,6 +346,35 @@ void main() {
         expect(controller.draftPlacements, isEmpty);
       });
 
+      test('given a free cell, when it is hovered, then the person\'s token is '
+          'previewed', () {
+        expect(
+          controller.cursorPreviewAt(_topRight),
+          const PlaceCursorPreview(PersonTokenVisual(0)),
+        );
+      });
+
+      test(
+        'given their own cell, when it is hovered, then nothing is previewed',
+        () {
+          controller.applySelectedToolAt(_topLeft);
+
+          expect(controller.cursorPreviewAt(_topLeft), const NoCursorPreview());
+        },
+      );
+
+      test(
+        'given a plant, when its cell is hovered, then nothing is previewed',
+        () {
+          controller
+            ..selectTool(const ObjectTool(ObjectType.plant))
+            ..applySelectedToolAt(_topLeft)
+            ..selectTool(const CharacterTool(0));
+
+          expect(controller.cursorPreviewAt(_topLeft), const NoCursorPreview());
+        },
+      );
+
       group('given another character is placed', () {
         setUp(() {
           controller
@@ -253,6 +392,13 @@ void main() {
 
             expect(controller.draftPlacements.keys, [_topLeft]);
           });
+
+          test('when $scenario is hovered, then nothing is previewed', () {
+            expect(
+              controller.cursorPreviewAt(position),
+              const NoCursorPreview(),
+            );
+          });
         }
 
         test('when tapped elsewhere, then both are placed', () {
@@ -263,6 +409,16 @@ void main() {
             _secondRowSecondColumn,
           });
         });
+
+        test(
+          'when a cell elsewhere is hovered, then the token is previewed',
+          () {
+            expect(
+              controller.cursorPreviewAt(_secondRowSecondColumn),
+              const PlaceCursorPreview(PersonTokenVisual(1)),
+            );
+          },
+        );
       });
     });
 

@@ -4,8 +4,10 @@ import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/index.dart';
+import '../map/index.dart';
 import '../persistence/index.dart';
 import '../solver/index.dart';
+import 'compute_cursor_preview.dart';
 import 'compute_would_be_edit.dart';
 import 'tool/index.dart';
 import 'verification_report.dart';
@@ -296,6 +298,12 @@ final class PuzzleEditorController extends ChangeNotifier {
       ),
     );
   }
+
+  /// What a click at [position] with the selected tool would add or
+  /// remove, for the cursor preview; [NoCursorPreview] when the click
+  /// would change nothing.
+  CursorPreview cursorPreviewAt(CellPosition position) =>
+      computeCursorPreview(_puzzle, _selectedTool, position);
 
   /// The characters placed as a draft solution, by their cell.
   Map<CellPosition, Character> get draftPlacements => {

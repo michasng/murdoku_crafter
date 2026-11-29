@@ -1,13 +1,19 @@
+import 'dart:ui' as ui;
+
+import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../internal/area_label.dart';
 import '../internal/cell_gesture_detector.dart';
+import '../internal/cell_hover_listener.dart';
 import '../internal/cell_pointer_listener.dart';
 import '../internal/character_token.dart';
 import '../internal/map_painter.dart';
 import 'area_texture_scope.dart';
 import 'blood_splash_picture.dart';
+import 'cursor_preview.dart';
+import 'cursor_preview_visual.dart';
 import 'decorate_placed_character.dart';
 import 'map_view_layout.dart';
 import 'object_picture.dart';
@@ -20,6 +26,7 @@ const _candidateMarkFontSizeCellFraction = 0.2;
 const _candidateMarkPaddingCellFraction = 0.05;
 const _blockedCellShadeOpacity = 0.25;
 const _highlightedCellOpacity = 0.4;
+const _previewOpacity = 0.5;
 
 /// Draws a puzzle's map with square cells, area textures and borders,
 /// objects, row and column numbers, area labels, placed characters,
@@ -29,8 +36,10 @@ class MapView extends StatelessWidget {
   /// Creates a view of [puzzle]'s map showing [placements],
   /// [candidateMarks], [blockedCells], [highlightedCells],
   /// [exclusionMarks] and [bloodSplashCells] that reports
-  /// cells tapped or dragged over to [onCellPointed], and cells tapped or
-  /// held to [onCellTapped] and [onCellHeld], if given; placed characters
+  /// cells tapped or dragged over to [onCellPointed], cells tapped or
+  /// held to [onCellTapped] and [onCellHeld] and the hovered cell to
+  /// [onHoveredCell], if given, and draws [cursorPreview] at
+  /// [hoveredCell], if given; placed characters
   /// are wrapped by [decoratePlacedCharacter], if given; the map sits at
   /// [alignment] in surplus space.
   const MapView({
@@ -42,9 +51,12 @@ class MapView extends StatelessWidget {
     this.exclusionMarks = const {},
     this.highlightedCells = const {},
     this.bloodSplashCells = const {},
+    this.hoveredCell,
+    this.cursorPreview = const NoCursorPreview(),
     this.onCellPointed,
     this.onCellTapped,
     this.onCellHeld,
+    this.onHoveredCell,
     this.decoratePlacedCharacter,
     this.alignment = Alignment.center,
   });
@@ -70,6 +82,14 @@ class MapView extends StatelessWidget {
   /// The cells splashed with blood, painted over the placed characters.
   final Set<CellPosition> bloodSplashCells;
 
+  /// The cell the cursor hovers, where the cursor preview is drawn;
+  /// `null` when the pointer is off the map or pressed.
+  final CellPosition? hoveredCell;
+
+  /// What a click at [hoveredCell] would add or remove, drawn there at
+  /// half opacity with the solid rendering of removed visuals omitted.
+  final CursorPreview cursorPreview;
+
   /// Called with each cell a pressed pointer enters; `null` for a map that
   /// does not react to pointers.
   final ValueChanged<CellPosition>? onCellPointed;
@@ -80,6 +100,11 @@ class MapView extends StatelessWidget {
   /// Called with each cell long pressed or clicked secondarily; `null` to
   /// ignore holds.
   final ValueChanged<CellPosition>? onCellHeld;
+
+  /// Called with the hovered cell while no pointer button presses it and
+  /// with `null` when the pointer leaves the map or a button is pressed;
+  /// `null` to not track hovering.
+  final ValueChanged<CellPosition?>? onHoveredCell;
 
   /// Wraps each placed character's token; `null` to show tokens as they
   /// are.
@@ -100,6 +125,28 @@ class MapView extends StatelessWidget {
       );
       final colorScheme = Theme.of(context).colorScheme;
       final areas = computeAreas(puzzle);
+      final textureImages = AreaTextureScope.imagesOf(context);
+      final fallbackFillColor = colorScheme.surfaceContainerHighest;
+      final hoveredCell = this.hoveredCell;
+      final previewVisuals = hoveredCell == null
+          ? const <CursorPreviewVisual>{}
+          : switch (cursorPreview) {
+              NoCursorPreview() => const <CursorPreviewVisual>{},
+              PlaceCursorPreview(:final visual) => <CursorPreviewVisual>{
+                visual,
+              },
+              EraseCursorPreview(:final visuals) => visuals,
+            };
+      final suppressedVisuals = cursorPreview is EraseCursorPreview
+          ? previewVisuals
+          : const <CursorPreviewVisual>{};
+      bool isSuppressed(CellPosition position, CursorPreviewVisual visual) =>
+          position == hoveredCell && suppressedVisuals.contains(visual);
+      final omittedAreaFillCells =
+          hoveredCell != null &&
+              suppressedVisuals.any((visual) => visual is AreaTextureVisual)
+          ? {hoveredCell}
+          : const <CellPosition>{};
       return Align(
         alignment: alignment,
         child: SizedBox.fromSize(
@@ -119,19 +166,24 @@ class MapView extends StatelessWidget {
                   painter: MapPainter(
                     puzzle: puzzle,
                     areas: areas,
-                    textureImages: AreaTextureScope.imagesOf(context),
-                    fallbackFillColor: colorScheme.surfaceContainerHighest,
+                    textureImages: textureImages,
+                    fallbackFillColor: fallbackFillColor,
                     lineColor: colorScheme.onSurface,
+                    omittedAreaFillCells: omittedAreaFillCells,
                   ),
                 ),
               ),
               for (final position in puzzle.positions)
                 if (puzzle.cellAt(position).objectType case final objectType?)
-                  _buildCellPositioned(
-                    position,
-                    cellSize,
-                    ObjectPicture(objectType: objectType, sizePixels: cellSize),
-                  ),
+                  if (!isSuppressed(position, ObjectPictureVisual(objectType)))
+                    _buildCellPositioned(
+                      position,
+                      cellSize,
+                      ObjectPicture(
+                        objectType: objectType,
+                        sizePixels: cellSize,
+                      ),
+                    ),
               for (final position in bloodSplashCells)
                 _buildCellPositioned(
                   position,
@@ -229,18 +281,31 @@ class MapView extends StatelessWidget {
                 ),
               for (final MapEntry(key: position, value: character)
                   in placements.entries)
-                _buildCellPositioned(
-                  position,
-                  cellSize,
-                  _decorate(
-                    character,
+                if (!isSuppressed(position, PersonTokenVisual(character.id)))
+                  _buildCellPositioned(
+                    position,
                     cellSize,
-                    CharacterToken(
-                      character: character,
-                      cellSizePixels: cellSize,
+                    _decorate(
+                      character,
+                      cellSize,
+                      CharacterToken(
+                        character: character,
+                        cellSizePixels: cellSize,
+                      ),
                     ),
                   ),
-                ),
+              if (hoveredCell case final hovered?)
+                for (final visual in previewVisuals)
+                  _buildCellPositioned(
+                    hovered,
+                    cellSize,
+                    _buildPreviewVisual(
+                      visual,
+                      cellSize,
+                      textureImages: textureImages,
+                      fallbackFillColor: fallbackFillColor,
+                    ),
+                  ),
               if (onCellPointed case final onCellPointed?)
                 Positioned(
                   left: cellSize,
@@ -268,6 +333,19 @@ class MapView extends StatelessWidget {
                     onCellHeld: onCellHeld,
                   ),
                 ),
+              if (onHoveredCell case final onHoveredCell?)
+                Positioned(
+                  left: cellSize,
+                  top: cellSize,
+                  width: cellSize * puzzle.columnCount,
+                  height: cellSize * puzzle.rowCount,
+                  child: CellHoverListener(
+                    columnCount: puzzle.columnCount,
+                    rowCount: puzzle.rowCount,
+                    cellSizePixels: cellSize,
+                    onHoveredCell: onHoveredCell,
+                  ),
+                ),
             ],
           ),
         ),
@@ -277,6 +355,54 @@ class MapView extends StatelessWidget {
 
   Widget _decorate(Character character, double cellSize, Widget token) =>
       decoratePlacedCharacter?.call(character, cellSize, token) ?? token;
+
+  Widget _buildPreviewVisual(
+    CursorPreviewVisual visual,
+    double cellSize, {
+    required Map<AreaTexture, ui.Image> textureImages,
+    required Color fallbackFillColor,
+  }) => Opacity(
+    opacity: _previewOpacity,
+    child: switch (visual) {
+      AreaTextureVisual(:final areaDefinitionId) => _buildAreaTextureFill(
+        areaDefinitionId,
+        cellSize,
+        textureImages: textureImages,
+        fallbackFillColor: fallbackFillColor,
+      ),
+      ObjectPictureVisual(:final objectType) => ObjectPicture(
+        objectType: objectType,
+        sizePixels: cellSize,
+      ),
+      PersonTokenVisual(:final characterId) => switch (puzzle.characters
+          .firstWhereOrNull((character) => character.id == characterId)) {
+        null => const SizedBox.shrink(),
+        final character => CharacterToken(
+          character: character,
+          cellSizePixels: cellSize,
+        ),
+      },
+    },
+  );
+
+  Widget _buildAreaTextureFill(
+    int areaDefinitionId,
+    double cellSize, {
+    required Map<AreaTexture, ui.Image> textureImages,
+    required Color fallbackFillColor,
+  }) {
+    final texture = puzzle.areaDefinitions
+        .firstWhereOrNull((definition) => definition.id == areaDefinitionId)
+        ?.texture;
+    if (texture == null) return const SizedBox.shrink();
+    final image = textureImages[texture];
+    return SizedBox.square(
+      dimension: cellSize,
+      child: image == null
+          ? ColoredBox(color: fallbackFillColor, child: const SizedBox.expand())
+          : RawImage(image: image, fit: BoxFit.fill),
+    );
+  }
 
   Widget _buildCellPositioned(
     CellPosition position,
