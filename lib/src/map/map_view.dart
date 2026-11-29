@@ -156,6 +156,18 @@ class MapView extends StatelessWidget {
             : mark;
       }
 
+      final previewCandidateVisual = previewVisuals
+          .whereType<CandidateInitialVisual>()
+          .firstWhereOrNull((visual) => !suppressedVisuals.contains(visual));
+      Widget previewCandidateMark(CandidateInitialVisual visual) =>
+          _buildPreviewVisual(
+            visual,
+            cellSize,
+            textureImages: textureImages,
+            fallbackFillColor: fallbackFillColor,
+            colorScheme: colorScheme,
+          );
+
       final omittedAreaFillCells =
           hoveredCell != null &&
               suppressedVisuals.any((visual) => visual is AreaTextureVisual)
@@ -258,23 +270,25 @@ class MapView extends StatelessWidget {
                 ),
               for (final MapEntry(key: position, value: characters)
                   in candidateMarks.entries)
-                Positioned(
-                  left: cellSize * (position.column + _numberBandCount),
-                  top: cellSize * (position.row + _numberBandCount),
-                  width: cellSize,
-                  height: cellSize,
-                  child: Padding(
-                    padding: EdgeInsets.all(
-                      cellSize * _candidateMarkPaddingCellFraction,
-                    ),
-                    child: Wrap(
-                      children: [
-                        for (final character in characters)
-                          candidateMark(position, character),
-                      ],
-                    ),
-                  ),
+                _buildCandidateMarksCell(
+                  position,
+                  cellSize,
+                  marks: [
+                    for (final character in characters)
+                      candidateMark(position, character),
+                    if (previewCandidateVisual case final previewVisual?
+                        when position == hoveredCell)
+                      previewCandidateMark(previewVisual),
+                  ],
                 ),
+              if (hoveredCell case final hovered?)
+                if (previewCandidateVisual case final previewVisual?
+                    when !candidateMarks.containsKey(hovered))
+                  _buildCandidateMarksCell(
+                    hovered,
+                    cellSize,
+                    marks: [previewCandidateMark(previewVisual)],
+                  ),
               for (final position in exclusionMarks)
                 if (!isSuppressed(position, const ExclusionIconVisual()))
                   _buildCellPositioned(
@@ -303,8 +317,7 @@ class MapView extends StatelessWidget {
                   ),
               if (hoveredCell case final hovered?)
                 for (final visual in previewVisuals)
-                  if (visual is! CandidateInitialVisual ||
-                      !suppressedVisuals.contains(visual))
+                  if (visual is! CandidateInitialVisual)
                     _buildCellPositioned(
                       hovered,
                       cellSize,
@@ -365,6 +378,21 @@ class MapView extends StatelessWidget {
 
   Widget _decorate(Character character, double cellSize, Widget token) =>
       decoratePlacedCharacter?.call(character, cellSize, token) ?? token;
+
+  Widget _buildCandidateMarksCell(
+    CellPosition position,
+    double cellSize, {
+    required List<Widget> marks,
+  }) => Positioned(
+    left: cellSize * (position.column + _numberBandCount),
+    top: cellSize * (position.row + _numberBandCount),
+    width: cellSize,
+    height: cellSize,
+    child: Padding(
+      padding: EdgeInsets.all(cellSize * _candidateMarkPaddingCellFraction),
+      child: Wrap(children: marks),
+    ),
+  );
 
   Widget _buildPreviewVisual(
     CursorPreviewVisual visual,

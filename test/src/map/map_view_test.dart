@@ -293,6 +293,91 @@ void main() {
       expect(find.byType(AvatarPicture), findsNothing);
     });
 
+    group('given a candidate mark place preview', () {
+      const anton = Character(
+        id: 0,
+        name: 'Anton',
+        gender: Gender.man,
+        avatar: Avatar.standard,
+        isVictim: false,
+      );
+      const bianka = Character(
+        id: 1,
+        name: 'Bianka',
+        gender: Gender.woman,
+        avatar: Avatar.standard,
+        isVictim: false,
+      );
+      final puzzle = _puzzle.copyWith(characters: [anton, bianka]);
+
+      Future<void> showMap(
+        WidgetTester tester, {
+        Map<CellPosition, List<Character>> candidateMarks = const {},
+        CellPosition? hoveredCell,
+        CursorPreview cursorPreview = const NoCursorPreview(),
+      }) => tester.pumpWidget(
+        MaterialApp(
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 500,
+              height: 300,
+              child: MapView(
+                puzzle: puzzle,
+                candidateMarks: candidateMarks,
+                hoveredCell: hoveredCell,
+                cursorPreview: cursorPreview,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      testWidgets('then the preview shows exactly where the note would land', (
+        tester,
+      ) async {
+        await showMap(
+          tester,
+          hoveredCell: _secondRowThirdColumn,
+          cursorPreview: const PlaceCursorPreview(CandidateInitialVisual(1)),
+        );
+        final previewTopLeft = tester.getTopLeft(find.text('B'));
+        final previewSize = tester.getSize(find.text('B'));
+
+        await showMap(
+          tester,
+          candidateMarks: {
+            _secondRowThirdColumn: [bianka],
+          },
+        );
+
+        expect(previewTopLeft, tester.getTopLeft(find.text('B')));
+        expect(previewSize, tester.getSize(find.text('B')));
+      });
+
+      testWidgets('given other persons\' solid marks beneath, then the '
+          'preview takes the next slot', (tester) async {
+        await showMap(
+          tester,
+          candidateMarks: {
+            _secondRowThirdColumn: [anton],
+          },
+          hoveredCell: _secondRowThirdColumn,
+          cursorPreview: const PlaceCursorPreview(CandidateInitialVisual(1)),
+        );
+        final previewTopLeft = tester.getTopLeft(find.text('B'));
+
+        await showMap(
+          tester,
+          candidateMarks: {
+            _secondRowThirdColumn: [anton, bianka],
+          },
+        );
+
+        expect(previewTopLeft, tester.getTopLeft(find.text('B')));
+      });
+    });
+
     group('given cells can be tapped and held', () {
       late List<CellPosition> tappedCells;
       late List<CellPosition> heldCells;
