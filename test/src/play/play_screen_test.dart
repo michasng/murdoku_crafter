@@ -461,6 +461,45 @@ void main() {
           );
         });
 
+        testWidgets('when the knife hits, then the screen splashes over the '
+            'map and hide the banner until they have faded', (tester) async {
+          await showPlayScreen(tester, size: wideSize);
+          await submit(tester);
+          await revealAllVerdicts(tester);
+          await swingKnife(tester);
+
+          expect(find.byType(ScreenSplash), findsOneWidget);
+          expect(find.byType(SubmissionResultBanner), findsNothing);
+
+          await tester.pump(screenSplashFadeDuration ~/ 2);
+          expect(
+            tester.widget<ScreenSplash>(find.byType(ScreenSplash)).opacity,
+            closeTo(0.5, 0.01),
+          );
+
+          await tester.pump(screenSplashFadeDuration ~/ 2);
+          expect(find.byType(ScreenSplash), findsNothing);
+          expect(find.byType(SubmissionResultBanner), findsNothing);
+
+          await tester.pump(victimFallDuration - screenSplashFadeDuration);
+          expect(find.byType(ScreenSplash), findsNothing);
+          expect(find.byType(SubmissionResultBanner), findsOneWidget);
+        });
+
+        testWidgets('when the player starts over mid-reveal, then the screen '
+            'splashes are gone', (tester) async {
+          await showPlayScreen(tester, size: wideSize);
+          await submit(tester);
+          await revealAllVerdicts(tester);
+          await swingKnife(tester);
+          expect(find.byType(ScreenSplash), findsOneWidget);
+
+          controller.startOver();
+          await tester.pump();
+
+          expect(find.byType(ScreenSplash), findsNothing);
+        });
+
         testWidgets('when the murder scene is done, then the result banner '
             'appears', (tester) async {
           await showPlayScreen(tester, size: wideSize);
@@ -662,6 +701,15 @@ void main() {
           expect(victimTurns(tester), 0);
           expect(find.byType(KnifePicture), findsNothing);
           expect(find.byType(BloodSplashPicture), findsNothing);
+        });
+
+        testWidgets('then the screen never splashes', (tester) async {
+          await submitAndRevealVerdicts(tester);
+          await tester.pump(knifeWindupDuration);
+          await tester.pump(knifeSweepDuration);
+          await tester.pump(victimFallDuration);
+
+          expect(find.byType(ScreenSplash), findsNothing);
         });
 
         testWidgets('when the player keeps trying, then the markers are gone '

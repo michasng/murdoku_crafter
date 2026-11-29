@@ -10,9 +10,14 @@ const knifeWindupDuration = Duration(milliseconds: 500);
 /// How long the knife takes to sweep onto the victim in the reveal.
 const knifeSweepDuration = Duration(milliseconds: 200);
 
+/// How long the blood splashes over the screen take to fade out after
+/// the knife hits.
+const screenSplashFadeDuration = Duration(milliseconds: 400);
+
 /// Maps the reveal's elapsed time to the progress of each phase: the
 /// verdicts appear one after another, then a correct submission swings
-/// the knife — windup, then sweep — and ends with the victim's fall.
+/// the knife — windup, then sweep — and ends with the victim's fall
+/// under blood splashes that briefly cover the screen and fade out.
 final class RevealTimeline {
   /// Creates the timeline of a reveal with [verdictCount] verdicts that
   /// includes the knife swing and the victim's fall only when the
@@ -36,7 +41,12 @@ final class RevealTimeline {
   Duration get knifeImpactElapsed =>
       knifeSwingStartElapsed + knifeWindupDuration + knifeSweepDuration;
 
-  /// How long the whole reveal takes.
+  /// The elapsed reveal time at which the screen splashes are gone.
+  Duration get screenSplashFadeEndElapsed =>
+      knifeImpactElapsed + screenSplashFadeDuration;
+
+  /// How long the whole reveal takes; the screen splash fade ends within
+  /// the victim's fall, so the reveal is over once both are done.
   Duration get totalDuration => includesMurderScene
       ? knifeImpactElapsed + victimFallDuration
       : knifeSwingStartElapsed;
@@ -82,6 +92,25 @@ final class RevealTimeline {
           duration: victimFallDuration,
         )
       : 0.0;
+
+  /// Returns the screen splash's fade progress between 0 and 1 at
+  /// [elapsed] reveal time; the fade starts once the knife hits and is
+  /// always 0 when the submission is wrong.
+  double screenSplashFadeProgress(Duration elapsed) => includesMurderScene
+      ? _progressOf(
+          elapsed,
+          start: knifeImpactElapsed,
+          duration: screenSplashFadeDuration,
+        )
+      : 0.0;
+
+  /// Returns how opaque the screen splashes are between 0 and 1 at
+  /// [elapsed] reveal time: they cover the reveal from the impact on
+  /// and fade out while the victim falls.
+  double screenSplashOpacity(Duration elapsed) {
+    if (!includesMurderScene || elapsed < knifeImpactElapsed) return 0;
+    return 1 - screenSplashFadeProgress(elapsed);
+  }
 
   double _progressOf(
     Duration elapsed, {
