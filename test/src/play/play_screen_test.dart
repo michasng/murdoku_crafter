@@ -84,10 +84,9 @@ void main() {
         expect(controller.placements, {_topLeft: anton(inRowClue(1))});
       });
 
-      testWidgets('when a cell is clicked secondarily, then the selected '
-          'character is placed', (tester) async {
+      testWidgets('when a cell is clicked secondarily, then nothing is '
+          'placed', (tester) async {
         await showPlayScreen(tester, size: wideSize);
-        await tester.tap(find.text('Bianka (Sie)'));
 
         await tester.tapAt(
           centerOf(tester, _topLeft),
@@ -95,8 +94,7 @@ void main() {
         );
         await tester.pump();
 
-        expect(controller.placements, {_topLeft: bianka()});
-        expect(find.byType(AvatarPicture), findsNWidgets(4));
+        expect(controller.placements, isEmpty);
       });
 
       testWidgets(
@@ -112,6 +110,137 @@ void main() {
           expect(controller.exclusionMarks, {_topLeft});
         },
       );
+    });
+
+    group('view transform', () {
+      const wideSize = Size(1200, 800);
+      const shiftedRight = CellPosition(column: 1, row: 0);
+
+      Rect mapRect(WidgetTester tester) => tester.getRect(
+        find.descendant(
+          of: find.byType(MapView),
+          matching: find.byType(CustomPaint),
+        ),
+      );
+
+      Future<void> panWithRightButton(
+        WidgetTester tester,
+        Offset movement,
+      ) async {
+        final gesture = await tester.startGesture(
+          mapRect(tester).topLeft,
+          kind: PointerDeviceKind.mouse,
+          buttons: kSecondaryButton,
+        );
+        await gesture.moveBy(movement);
+        await gesture.up();
+        await tester.pump();
+      }
+
+      testWidgets('when the wheel zooms toward a cell, then long pressing '
+          'places under the cursor', (tester) async {
+        await showPlayScreen(tester, size: wideSize);
+        final center = centerOf(tester, _topLeft);
+
+        await tester.sendEventToBinding(
+          PointerScrollEvent(
+            position: center,
+            scrollDelta: const Offset(0, -100),
+          ),
+        );
+        await tester.pump();
+        await tester.longPressAt(center);
+        await tester.pump();
+
+        expect(controller.placements, {_topLeft: anton(inRowClue(1))});
+      });
+
+      testWidgets('when the map is panned, then taps hit the shifted cell', (
+        tester,
+      ) async {
+        await showPlayScreen(tester, size: wideSize);
+        final topLeftCenter = centerOf(tester, _topLeft);
+        final cellWidth = mapRect(tester).width / _puzzle.columnCount;
+
+        await panWithRightButton(tester, Offset(-cellWidth, 0));
+
+        await tester.tapAt(topLeftCenter);
+        await tester.pump();
+
+        expect(controller.candidateMarks.keys, {shiftedRight});
+      });
+
+      testWidgets('given a running view transform, when a cell is tapped, '
+          'then it is not reported', (tester) async {
+        await showPlayScreen(tester, size: wideSize);
+        final tappedCenter = centerOf(
+          tester,
+          const CellPosition(column: 2, row: 2),
+        );
+
+        final pan = await tester.startGesture(
+          centerOf(tester, _topLeft),
+          kind: PointerDeviceKind.mouse,
+          buttons: kSecondaryButton,
+        );
+        await pan.moveBy(const Offset(20, 0));
+        final tap = await tester.startGesture(
+          tappedCenter,
+          kind: PointerDeviceKind.mouse,
+        );
+        await tap.up();
+        await tester.pump();
+        expect(controller.candidateMarks, isEmpty);
+
+        await pan.up();
+        await tester.pump();
+
+        await tester.tapAt(tappedCenter);
+        await tester.pump();
+        expect(controller.candidateMarks.keys, {
+          const CellPosition(column: 2, row: 2),
+        });
+      });
+
+      testWidgets('given a second finger, when the first is held long, '
+          'then nothing is placed', (tester) async {
+        await showPlayScreen(tester, size: wideSize);
+
+        final first = await tester.startGesture(
+          centerOf(tester, _topLeft),
+          kind: PointerDeviceKind.touch,
+        );
+        final second = await tester.startGesture(
+          centerOf(tester, const CellPosition(column: 3, row: 3)),
+          kind: PointerDeviceKind.touch,
+        );
+        await tester.pump(kLongPressTimeout);
+        await first.up();
+        await second.up();
+        await tester.pump();
+
+        expect(controller.placements, isEmpty);
+      });
+
+      testWidgets('given a quick two-finger tap, then no cell is marked', (
+        tester,
+      ) async {
+        await showPlayScreen(tester, size: wideSize);
+
+        final first = await tester.startGesture(
+          centerOf(tester, _topLeft),
+          kind: PointerDeviceKind.touch,
+        );
+        final second = await tester.startGesture(
+          centerOf(tester, const CellPosition(column: 3, row: 3)),
+          kind: PointerDeviceKind.touch,
+        );
+        await first.up();
+        await second.up();
+        await tester.pump();
+
+        expect(controller.candidateMarks, isEmpty);
+      });
     });
 
     testWidgets('given a narrow window, then the characters are in a '
@@ -216,6 +345,31 @@ void main() {
           expect(victimTurns(tester), 0.25);
           expect(find.byType(KnifePicture), findsOneWidget);
           expect(find.text('Der Mörder ist Anton'), findsOneWidget);
+        });
+
+        testWidgets('when the map is panned, then the result banner stays '
+            'fixed', (tester) async {
+          await showPlayScreen(tester, size: wideSize);
+          await submit(tester);
+          await revealAllVerdicts(tester);
+          await tester.pump(victimFallDuration);
+          final bannerBefore = tester.getRect(
+            find.byType(SubmissionResultBanner),
+          );
+
+          final gesture = await tester.startGesture(
+            tester.getCenter(find.byType(MapView)),
+            kind: PointerDeviceKind.mouse,
+            buttons: kSecondaryButton,
+          );
+          await gesture.moveBy(const Offset(50, 20));
+          await gesture.up();
+          await tester.pump();
+
+          expect(
+            tester.getRect(find.byType(SubmissionResultBanner)),
+            bannerBefore,
+          );
         });
 
         testWidgets('when the player returns to the menu, then the game is '

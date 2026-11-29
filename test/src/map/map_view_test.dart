@@ -350,14 +350,14 @@ void main() {
         expect(tappedCells, isEmpty);
       });
 
-      testWidgets('when a cell is clicked secondarily, then it is reported '
-          'as held', (tester) async {
+      testWidgets('when a cell is clicked secondarily, then it is not '
+          'reported', (tester) async {
         final center = await showTappableMap(tester);
 
         await tester.tapAt(center, buttons: kSecondaryButton);
 
-        expect(heldCells, [_secondRowThirdColumn]);
         expect(tappedCells, isEmpty);
+        expect(heldCells, isEmpty);
       });
     });
 
@@ -464,6 +464,28 @@ void main() {
 
         expect(pointedCells, [_firstCell]);
       });
+
+      for (final (:buttons, :name) in [
+        (buttons: kSecondaryButton, name: 'right'),
+        (buttons: kMiddleMouseButton, name: 'middle'),
+      ]) {
+        testWidgets('when dragged with the $name mouse button, then nothing is '
+            'reported', (tester) async {
+          await showPointableMap(tester);
+          final gesture = await tester.startGesture(
+            centerOf(tester, _firstCell),
+            kind: PointerDeviceKind.mouse,
+            buttons: buttons,
+          );
+
+          for (var step = 1; step <= 8; step++) {
+            await gesture.moveBy(const Offset(25, 0));
+          }
+          await gesture.up();
+
+          expect(pointedCells, isEmpty);
+        });
+      }
     });
   });
 }

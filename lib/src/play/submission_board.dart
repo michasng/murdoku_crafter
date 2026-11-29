@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import '../internal/verdict_marker.dart';
 import '../map/index.dart';
+import '../view/index.dart';
 import 'play_session_controller.dart';
 import 'submission_result.dart';
 import 'submission_result_banner.dart';
@@ -21,16 +22,21 @@ const _knifeSizeCellFraction = 0.5;
 /// each character's verdict one after another after a submission, and
 /// reveals the murderer once it is correct.
 class SubmissionBoard extends StatefulWidget {
-  /// Creates the board backed by [controller] that calls [onLeave] to
+  /// Creates the board backed by [controller], panning and zooming the
+  /// map through [viewTransformController], that calls [onLeave] to
   /// return to the menu.
   const SubmissionBoard({
     super.key,
     required this.controller,
+    required this.viewTransformController,
     required this.onLeave,
   });
 
   /// Holds the game's progress and the submission result.
   final PlaySessionController controller;
+
+  /// Drives the map's view transform.
+  final ViewTransformController viewTransformController;
 
   /// Returns to the menu.
   final VoidCallback onLeave;
@@ -166,15 +172,23 @@ class _SubmissionBoardState extends State<SubmissionBoard>
           Expanded(
             child: Padding(
               padding: const EdgeInsets.all(_mapPaddingPixels),
-              child: MapView(
-                puzzle: controller.puzzle,
-                placements: controller.placements,
-                candidateMarks: controller.candidateMarks,
-                blockedCells: controller.blockedCells,
-                exclusionMarks: controller.exclusionMarks,
-                onCellTapped: controller.tapCell,
-                onCellHeld: controller.holdCell,
-                decoratePlacedCharacter: _decorate,
+              child: TransformableView(
+                controller: widget.viewTransformController,
+                contentSizeFor: (slotSize) => mapViewContentSize(
+                  slotSize,
+                  columnCount: controller.puzzle.columnCount,
+                  rowCount: controller.puzzle.rowCount,
+                ),
+                child: MapView(
+                  puzzle: controller.puzzle,
+                  placements: controller.placements,
+                  candidateMarks: controller.candidateMarks,
+                  blockedCells: controller.blockedCells,
+                  exclusionMarks: controller.exclusionMarks,
+                  onCellTapped: controller.tapCell,
+                  onCellHeld: controller.holdCell,
+                  decoratePlacedCharacter: _decorate,
+                ),
               ),
             ),
           ),

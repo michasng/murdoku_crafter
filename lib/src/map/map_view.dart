@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
@@ -10,12 +8,12 @@ import '../internal/character_token.dart';
 import '../internal/map_painter.dart';
 import 'area_texture_scope.dart';
 import 'decorate_placed_character.dart';
+import 'map_view_layout.dart';
 import 'object_picture.dart';
 
 const _numberFontSizeCellFraction = 0.4;
 const _labelFontSizeCellFraction = 0.25;
 const _numberBandCount = 1;
-const _surroundingBandCount = 2;
 const _exclusionMarkSizeCellFraction = 0.6;
 const _candidateMarkFontSizeCellFraction = 0.2;
 const _candidateMarkPaddingCellFraction = 0.05;
@@ -89,17 +87,22 @@ class MapView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final cellSize = min(
-        constraints.maxWidth / (puzzle.columnCount + _surroundingBandCount),
-        constraints.maxHeight / (puzzle.rowCount + _surroundingBandCount),
+      final available = constraints.biggest;
+      final cellSize = mapViewCellSize(
+        available,
+        columnCount: puzzle.columnCount,
+        rowCount: puzzle.rowCount,
       );
       final colorScheme = Theme.of(context).colorScheme;
       final areas = computeAreas(puzzle);
       return Align(
         alignment: alignment,
-        child: SizedBox(
-          width: cellSize * (puzzle.columnCount + _surroundingBandCount),
-          height: cellSize * (puzzle.rowCount + _surroundingBandCount),
+        child: SizedBox.fromSize(
+          size: mapViewContentSize(
+            available,
+            columnCount: puzzle.columnCount,
+            rowCount: puzzle.rowCount,
+          ),
           child: Stack(
             children: [
               Positioned(

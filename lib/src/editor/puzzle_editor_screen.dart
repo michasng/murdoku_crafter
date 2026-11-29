@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../layout/index.dart';
 import '../map/index.dart';
+import '../view/index.dart';
 import '../visualization/index.dart';
 import 'editor_action_button.dart';
 import 'editor_tool_panel.dart';
@@ -16,7 +17,7 @@ const _appBarActionBarPadding = EdgeInsets.only(right: 8);
 
 /// Edits a puzzle: renames it, paints areas, objects and draft placements
 /// with the selected tool, toggles exclusion marks, verifies and saves it.
-class PuzzleEditorScreen extends StatelessWidget {
+class PuzzleEditorScreen extends StatefulWidget {
   /// Creates the editor backed by [controller] that replays the solver's
   /// steps with controllers from [createReplayController].
   const PuzzleEditorScreen({
@@ -30,6 +31,21 @@ class PuzzleEditorScreen extends StatelessWidget {
 
   /// Creates the controller for replaying the solver's steps.
   final CreateSolverReplayController createReplayController;
+
+  @override
+  State<PuzzleEditorScreen> createState() => _PuzzleEditorScreenState();
+}
+
+class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
+  final _viewTransformController = ViewTransformController();
+
+  @override
+  void dispose() {
+    _viewTransformController.dispose();
+    super.dispose();
+  }
+
+  PuzzleEditorController get controller => widget.controller;
 
   Future<void> _renamePuzzle(BuildContext context) async {
     final name = await showDialog<String>(
@@ -56,7 +72,7 @@ class PuzzleEditorScreen extends StatelessWidget {
       builder: (context) => VerificationResultDialog(
         puzzle: controller.puzzle,
         report: report,
-        createReplayController: createReplayController,
+        createReplayController: widget.createReplayController,
         onSave: () => _savePuzzle(context),
       ),
     );
@@ -124,11 +140,19 @@ class PuzzleEditorScreen extends StatelessWidget {
           padding: const EdgeInsets.all(_mapPaddingPixels),
           child: ListenableBuilder(
             listenable: controller,
-            builder: (context, _) => MapView(
-              puzzle: controller.puzzle,
-              placements: controller.draftPlacements,
-              exclusionMarks: controller.exclusionMarks,
-              onCellPointed: controller.applySelectedToolAt,
+            builder: (context, _) => TransformableView(
+              controller: _viewTransformController,
+              contentSizeFor: (slotSize) => mapViewContentSize(
+                slotSize,
+                columnCount: controller.puzzle.columnCount,
+                rowCount: controller.puzzle.rowCount,
+              ),
+              child: MapView(
+                puzzle: controller.puzzle,
+                placements: controller.draftPlacements,
+                exclusionMarks: controller.exclusionMarks,
+                onCellPointed: controller.applySelectedToolAt,
+              ),
             ),
           ),
         ),

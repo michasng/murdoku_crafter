@@ -5,4 +5,5 @@ export 'decorate_placed_character.dart';
 export 'knife_picture.dart';
 export 'load_area_texture_images.dart';
 export 'map_view.dart';
+export 'map_view_layout.dart';
 export 'object_picture.dart';

@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
@@ -320,6 +321,161 @@ void main() {
 
       expect(repository.puzzlesById['1'], controller.puzzle);
       expect(find.text('Gespeichert'), findsOneWidget);
+    });
+
+    group('view transform', () {
+      Rect mapRect(WidgetTester tester) => tester.getRect(
+        find.descendant(
+          of: find.byType(MapView),
+          matching: find.byType(CustomPaint),
+        ),
+      );
+
+      double cellWidth(WidgetTester tester) =>
+          mapRect(tester).width / controller.puzzle.columnCount;
+
+      Future<void> panWithRightButton(
+        WidgetTester tester,
+        Offset movement,
+      ) async {
+        final gesture = await tester.startGesture(
+          mapRect(tester).topLeft,
+          kind: PointerDeviceKind.mouse,
+          buttons: kSecondaryButton,
+        );
+        await gesture.moveBy(movement);
+        await gesture.up();
+        await tester.pump();
+      }
+
+      testWidgets('when the wheel zooms toward a cell, then painting hits '
+          'the cell under the cursor', (tester) async {
+        await showEditor(tester);
+        await createArea(tester, 'Küche');
+        final kitchenId = controller.puzzle.areaDefinitions.last.id;
+        final center = centerOf(tester, _topLeft);
+        final unzoomedCellWidth = cellWidth(tester);
+
+        await tester.sendEventToBinding(
+          PointerScrollEvent(
+            position: center,
+            scrollDelta: const Offset(0, -100),
+          ),
+        );
+        await tester.pump();
+        await tester.tapAt(center + Offset(unzoomedCellWidth * 0.55, 0));
+        await tester.pumpAndSettle();
+
+        expect(controller.puzzle.cells.first.areaDefinitionId, kitchenId);
+        expect(controller.puzzle.cells[1].areaDefinitionId, isNot(kitchenId));
+      });
+
+      testWidgets('when dragged with the right button, then the map pans '
+          'and nothing is painted', (tester) async {
+        await showEditor(tester);
+        await createArea(tester, 'Küche');
+        final kitchenId = controller.puzzle.areaDefinitions.last.id;
+        final topLeftCenter = centerOf(tester, _topLeft);
+        final rectBefore = mapRect(tester);
+
+        await panWithRightButton(tester, Offset(-cellWidth(tester), 0));
+
+        expect(mapRect(tester).left, rectBefore.left - cellWidth(tester));
+        expect(
+          controller.puzzle.cells.map((cell) => cell.areaDefinitionId),
+          everyElement(isNot(kitchenId)),
+        );
+
+        await tester.tapAt(topLeftCenter);
+        await tester.pumpAndSettle();
+
+        expect(
+          controller.puzzle.cells.first.areaDefinitionId,
+          isNot(kitchenId),
+        );
+        expect(controller.puzzle.cells[1].areaDefinitionId, kitchenId);
+      });
+
+      testWidgets('given a paint stroke, when a second finger lands, then '
+          'the stroke is cancelled and the view transforms', (tester) async {
+        await showEditor(tester);
+        await tester.tap(find.text('Radierer'));
+        await tester.pumpAndSettle();
+        final rectBefore = mapRect(tester);
+
+        final first = await tester.startGesture(
+          centerOf(tester, _topLeft),
+          kind: PointerDeviceKind.touch,
+        );
+        await tester.pump();
+        expect(controller.puzzle.cells.first, Cell.empty);
+
+        final second = await tester.startGesture(
+          centerOf(tester, const CellPosition(column: 3, row: 3)),
+          kind: PointerDeviceKind.touch,
+        );
+        await first.moveBy(const Offset(-40, 0));
+        await second.moveBy(const Offset(40, 0));
+        await tester.pump();
+
+        await first.moveBy(const Offset(500, 0));
+        await tester.pump();
+        await first.up();
+        await second.up();
+        await tester.pumpAndSettle();
+
+        expect(controller.puzzle.cells.first, Cell.empty);
+        expect(
+          controller.puzzle.cells.skip(1),
+          everyElement(isNot(Cell.empty)),
+        );
+        expect(mapRect(tester), isNot(rectBefore));
+      });
+
+      testWidgets('when the editor is reopened, then the view starts at the '
+          'default view transform', (tester) async {
+        tester.view
+          ..physicalSize = const Size(1200, 1600)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        Future<void> openEditor() async {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => PuzzleEditorScreen(
+                        controller: controller,
+                        createReplayController: (puzzle, result) =>
+                            SolverReplayController(
+                              puzzle: puzzle,
+                              result: result,
+                            ),
+                      ),
+                    ),
+                  ),
+                  child: const Text('Editieren'),
+                ),
+              ),
+            ),
+          );
+          await tester.tap(find.text('Editieren'));
+          await tester.pumpAndSettle();
+        }
+
+        await openEditor();
+        final rectBefore = mapRect(tester);
+
+        await panWithRightButton(tester, const Offset(-120, 0));
+        expect(mapRect(tester).left, rectBefore.left - 120);
+
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        await openEditor();
+
+        expect(mapRect(tester), rectBefore);
+      });
     });
 
     group('when persons are added and removed', () {
