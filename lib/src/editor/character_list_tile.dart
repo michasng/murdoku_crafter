@@ -2,17 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../internal/clue_text.dart';
-import '../internal/tile_leading.dart';
-import '../map/index.dart';
+import 'editor_tool_visual.dart';
 
 /// A character of the cast with avatar, name and clue; offers re-rolling the
 /// person and, for suspects, editing the clue.
 class CharacterListTile extends StatelessWidget {
-  /// Creates the tile of [character], highlighted when [isSelected].
+  /// Creates the tile of [character] with its [visual], highlighted when
+  /// [isSelected].
   const CharacterListTile({
     super.key,
     required this.character,
     required this.characters,
+    required this.visual,
     required this.isSelected,
     required this.onSelected,
     required this.onRerolled,
@@ -26,6 +27,9 @@ class CharacterListTile extends StatelessWidget {
 
   /// The whole cast, naming characters referenced by the clue.
   final List<Character> characters;
+
+  /// The character tool's image and label.
+  final EditorToolVisual visual;
 
   /// Whether the character is the selected tool.
   final bool isSelected;
@@ -89,11 +93,8 @@ class CharacterListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: AvatarPicture(
-      avatar: character.avatar,
-      sizePixels: tileLeadingSizePixels,
-    ),
-    title: Text(formatCharacterName(character)),
+    leading: visual.tileLeading,
+    title: Text(visual.label),
     subtitle: _buildClue(),
     selected: isSelected,
     onTap: onSelected,
