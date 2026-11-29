@@ -9,8 +9,36 @@ void main() {
     double fallTurnsFrom(CellPosition murdererCell) =>
         victimFallTurns(murdererCell: murdererCell, victimCell: victimCell);
 
-    test('given the murderer is below, then the victim topples up', () {
-      expect(fallTurnsFrom(const CellPosition(column: 3, row: 4)), 0);
+    test('given the murderer is straight below, then the victim buckles '
+        'into the established clockwise quarter turn', () {
+      // A push straight up the token's upright axis cannot tip it any
+      // further up in the drawing plane, so the victim still topples.
+      expect(fallTurnsFrom(const CellPosition(column: 3, row: 4)), 0.25);
+    });
+
+    test('given the murderer in any of the eight surrounding cells, then '
+        'the victim always topples visibly', () {
+      const surroundingOffsets = [
+        (column: -1, row: -1),
+        (column: 0, row: -1),
+        (column: 1, row: -1),
+        (column: 1, row: 0),
+        (column: 1, row: 1),
+        (column: 0, row: 1),
+        (column: -1, row: 1),
+        (column: -1, row: 0),
+      ];
+      for (final offset in surroundingOffsets) {
+        expect(
+          fallTurnsFrom(
+            CellPosition(
+              column: victimCell.column + offset.column,
+              row: victimCell.row + offset.row,
+            ),
+          ),
+          isNot(0),
+        );
+      }
     });
 
     test('given the murderer is below and to the right, then the victim '

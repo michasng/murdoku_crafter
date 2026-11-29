@@ -228,7 +228,8 @@ class _SubmissionBoardState extends State<SubmissionBoard>
                       candidateMarks: controller.candidateMarks,
                       blockedCells: controller.blockedCells,
                       exclusionMarks: controller.exclusionMarks,
-                      bloodSplashCells: _elapsed >= _reveal.knifeImpactElapsed
+                      bloodSplashCells:
+                          _reveal.knifeImpactProgress(_elapsed) > 0
                           ? _bloodSplashCells
                           : const {},
                       onCellTapped: controller.tapCell,

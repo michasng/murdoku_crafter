@@ -83,6 +83,32 @@ void main() {
     });
 
     test('given a correct submission, '
+        'then the impact is a distinct phase that begins when the sweep '
+        'ends', () {
+      const timeline = RevealTimeline(
+        verdictCount: 2,
+        includesMurderScene: true,
+      );
+      expect(
+        timeline.knifeImpactProgress(
+          timeline.knifeImpactElapsed - const Duration(milliseconds: 1),
+        ),
+        0,
+      );
+      expect(timeline.knifeImpactProgress(timeline.knifeImpactElapsed), 1);
+      expect(timeline.knifeImpactProgress(timeline.totalDuration), 1);
+    });
+
+    test('given a wrong submission, '
+        'then the knife never hits', () {
+      const timeline = RevealTimeline(
+        verdictCount: 2,
+        includesMurderScene: false,
+      );
+      expect(timeline.knifeImpactProgress(const Duration(minutes: 1)), 0);
+    });
+
+    test('given a correct submission, '
         'then the fall starts at the impact moment '
         'and ends at the total duration', () {
       const timeline = RevealTimeline(

@@ -6,6 +6,11 @@ import 'package:material_ui/material_ui.dart';
 /// flat fills.
 const _splashColor = Color(0xFFB03A3A);
 
+/// Where the splatter's blob center sits within the canvas, as fractions
+/// of its width and height.
+const _blobCenterWidthFraction = 0.52;
+const _blobCenterHeightFraction = 0.46;
+
 /// The splatter's blob radii, as a fraction of the canvas's shortest
 /// side, sweeping once around the blob's center.
 const _blobRadiiFractions = [
@@ -23,20 +28,32 @@ const _blobRadiiFractions = [
   0.29,
 ];
 
+/// A full turn in radians, sweeping once around the blob's center.
+const _fullTurnRadians = 2 * math.pi;
+
 /// The splatter's droplets: where they sit within the canvas, as
-/// fractions of its width and height, and how wide they are as a
-/// fraction of its shortest side.
+/// fractions of its width and height, and how wide their radius is as a
+/// fraction of its shortest side. Together they span the whole screen,
+/// edges included.
 const _droplets = [
-  (dx: 0.62, dy: 0.42, width: 0.020),
-  (dx: 0.48, dy: 0.60, width: 0.014),
-  (dx: 0.70, dy: 0.58, width: 0.018),
-  (dx: 0.35, dy: 0.36, width: 0.012),
-  (dx: 0.58, dy: 0.72, width: 0.016),
-  (dx: 0.42, dy: 0.28, width: 0.010),
-  (dx: 0.78, dy: 0.34, width: 0.012),
-  (dx: 0.30, dy: 0.68, width: 0.014),
-  (dx: 0.66, dy: 0.80, width: 0.010),
-  (dx: 0.24, dy: 0.50, width: 0.008),
+  (dx: 0.02, dy: 0.50, radius: 0.030),
+  (dx: 0.98, dy: 0.55, radius: 0.026),
+  (dx: 0.50, dy: 0.03, radius: 0.028),
+  (dx: 0.46, dy: 0.97, radius: 0.024),
+  (dx: 0.03, dy: 0.06, radius: 0.024),
+  (dx: 0.95, dy: 0.05, radius: 0.020),
+  (dx: 0.05, dy: 0.93, radius: 0.022),
+  (dx: 0.94, dy: 0.95, radius: 0.018),
+  (dx: 0.24, dy: 0.26, radius: 0.016),
+  (dx: 0.74, dy: 0.22, radius: 0.014),
+  (dx: 0.22, dy: 0.76, radius: 0.012),
+  (dx: 0.76, dy: 0.74, radius: 0.018),
+  (dx: 0.62, dy: 0.42, radius: 0.020),
+  (dx: 0.40, dy: 0.62, radius: 0.014),
+  (dx: 0.72, dy: 0.64, radius: 0.016),
+  (dx: 0.34, dy: 0.34, radius: 0.010),
+  (dx: 0.86, dy: 0.40, radius: 0.012),
+  (dx: 0.16, dy: 0.60, radius: 0.010),
 ];
 
 /// Paints the flat vector splatter that briefly covers the whole
@@ -52,7 +69,7 @@ final class ScreenSplashPainter extends CustomPainter {
     for (final droplet in _droplets) {
       canvas.drawCircle(
         Offset(droplet.dx * size.width, droplet.dy * size.height),
-        droplet.width * size.shortestSide,
+        droplet.radius * size.shortestSide,
         splashPaint,
       );
     }
@@ -63,13 +80,20 @@ final class ScreenSplashPainter extends CustomPainter {
 
   Path _blobPath(Size size) {
     final scale = size.shortestSide;
-    final center = Offset(0.52 * size.width, 0.46 * size.height);
+    final center = Offset(
+      _blobCenterWidthFraction * size.width,
+      _blobCenterHeightFraction * size.height,
+    );
     final points = [
       for (var index = 0; index < _blobRadiiFractions.length; index++)
         center +
             Offset(
-                  math.cos(index * 2 * math.pi / _blobRadiiFractions.length),
-                  math.sin(index * 2 * math.pi / _blobRadiiFractions.length),
+                  math.cos(
+                    index * _fullTurnRadians / _blobRadiiFractions.length,
+                  ),
+                  math.sin(
+                    index * _fullTurnRadians / _blobRadiiFractions.length,
+                  ),
                 ) *
                 (_blobRadiiFractions[index] * scale),
     ];

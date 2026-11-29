@@ -82,6 +82,13 @@ final class RevealTimeline {
         )
       : 0.0;
 
+  /// Returns the impact's progress between 0 and 1 at [elapsed] reveal
+  /// time: the impact is the distinct phase that begins when the sweep
+  /// ends, so the progress jumps from 0 to 1 at that moment and stays
+  /// there; it is always 0 when the submission is wrong.
+  double knifeImpactProgress(Duration elapsed) =>
+      includesMurderScene && elapsed >= knifeImpactElapsed ? 1 : 0;
+
   /// Returns the victim's fall progress between 0 and 1 at [elapsed]
   /// reveal time; the fall starts once the knife hits and is always 0
   /// when the submission is wrong.
@@ -108,7 +115,7 @@ final class RevealTimeline {
   /// [elapsed] reveal time: they cover the reveal from the impact on
   /// and fade out while the victim falls.
   double screenSplashOpacity(Duration elapsed) {
-    if (!includesMurderScene || elapsed < knifeImpactElapsed) return 0;
+    if (knifeImpactProgress(elapsed) == 0) return 0;
     return 1 - screenSplashFadeProgress(elapsed);
   }
 
