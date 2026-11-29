@@ -2,8 +2,10 @@ import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/index.dart';
+import '../map/index.dart';
 import '../solver/find_correct_character_ids.dart';
 import 'character_verdict.dart';
+import 'compute_play_cursor_preview.dart';
 import 'submission_result.dart';
 import 'tap/index.dart';
 import 'tool/index.dart';
@@ -109,6 +111,20 @@ final class PlaySessionController extends ChangeNotifier {
       _place(characterId, position);
     }
   }
+
+  /// What a short tap at [position] with the selected tool would add or
+  /// remove, for the cursor preview; [NoCursorPreview] when the tap
+  /// would change nothing.
+  CursorPreview cursorPreviewAt(CellPosition position) =>
+      computePlayCursorPreview(
+        tool: _selectedTool,
+        position: position,
+        puzzle: puzzle,
+        positionsByCharacterId: _positionsByCharacterId,
+        candidateCharacterIdsByPosition: _candidateCharacterIdsByPosition,
+        manualExclusionMarks: _manualExclusionMarks,
+        isSubmitted: _submissionResult != null,
+      );
 
   /// Checks every placement against the conditions the solver uses; ignored
   /// unless [canSubmit].

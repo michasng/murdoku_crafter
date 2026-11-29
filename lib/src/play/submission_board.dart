@@ -17,9 +17,10 @@ import 'victim_fall_turns.dart';
 
 const _mapPaddingPixels = 16.0;
 
-/// The map of a game: reports taps and holds to the controller, highlights
-/// each character's verdict one after another after a submission, and
-/// reveals the murderer once it is correct.
+/// The map of a game: reports taps, holds and the hovered cell to the
+/// controller, shows the cursor preview of the selected tool at the
+/// hovered cell, highlights each character's verdict one after another
+/// after a submission, and reveals the murderer once it is correct.
 class SubmissionBoard extends StatefulWidget {
   /// Creates the board backed by [controller], panning and zooming the
   /// map through [viewTransformController], that calls [onLeave] to
@@ -55,6 +56,14 @@ class _SubmissionBoardState extends State<SubmissionBoard>
   double? _knifeAimTurns;
   double _victimFallTurns = 0;
   Set<CellPosition> _bloodSplashCells = const {};
+  CellPosition? _hoveredCell;
+
+  void _hoverCell(CellPosition? cell) => setState(() => _hoveredCell = cell);
+
+  CursorPreview _cursorPreview() => switch (_hoveredCell) {
+    null => const NoCursorPreview(),
+    final hoveredCell => widget.controller.cursorPreviewAt(hoveredCell),
+  };
 
   @override
   void initState() {
@@ -232,8 +241,11 @@ class _SubmissionBoardState extends State<SubmissionBoard>
                           _reveal.knifeImpactProgress(_elapsed) > 0
                           ? _bloodSplashCells
                           : const {},
+                      hoveredCell: _hoveredCell,
+                      cursorPreview: _cursorPreview(),
                       onCellTapped: controller.tapCell,
                       onCellHeld: controller.holdCell,
+                      onHoveredCell: _hoverCell,
                       decoratePlacedCharacter: _decorate,
                     ),
                   ),

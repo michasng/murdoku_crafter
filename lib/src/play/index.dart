@@ -1,5 +1,6 @@
 export 'blood_splash_cells.dart';
 export 'character_verdict.dart';
+export 'compute_play_cursor_preview.dart';
 export 'knife_swing.dart';
 export 'murderer_to_victim_turns.dart';
 export 'play_cast_tools.dart';

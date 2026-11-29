@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
+import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/play/index.dart';
 
 import '../solver/build_test_puzzle.dart';
@@ -249,6 +250,149 @@ void main() {
       });
     });
 
+    group('cursor preview', () {
+      group('given a character is selected', () {
+        test('when a markable cell is hovered, then their candidate mark is '
+            'previewed, never their placement', () {
+          expect(
+            controller.cursorPreviewAt(_middle),
+            const PlaceCursorPreview(CandidateInitialVisual(antonId)),
+          );
+        });
+
+        test('when a cell already holding their candidate mark is hovered, '
+            'then taking it back is previewed', () {
+          controller.tapCell(_middle);
+
+          expect(
+            controller.cursorPreviewAt(_middle),
+            EraseCursorPreview({const CandidateInitialVisual(antonId)}),
+          );
+        });
+
+        test('when a non-occupiable cell is hovered, then nothing is '
+            'previewed', () {
+          expect(controller.cursorPreviewAt(_table), const NoCursorPreview());
+        });
+
+        test('when an empty cell is hovered, then nothing is previewed', () {
+          expect(
+            controller.cursorPreviewAt(_emptyCell),
+            const NoCursorPreview(),
+          );
+        });
+      });
+
+      group('given a character is placed', () {
+        setUp(() => placeAt(antonId, _topLeft));
+
+        test('when their own cell is hovered, then nothing is previewed', () {
+          expect(controller.cursorPreviewAt(_topLeft), const NoCursorPreview());
+        });
+
+        test('when a blocked cell is hovered, then nothing is previewed', () {
+          expect(
+            controller.cursorPreviewAt(_topRight),
+            const NoCursorPreview(),
+          );
+        });
+      });
+      group('given the exclusion tool is selected', () {
+        setUp(() => controller.selectTool(const ExclusionTool()));
+
+        test('when a free cell is hovered, then the exclusion mark is '
+            'previewed', () {
+          expect(
+            controller.cursorPreviewAt(_topRight),
+            const PlaceCursorPreview(ExclusionIconVisual()),
+          );
+        });
+
+        test('when a cell already holding an exclusion mark is hovered, '
+            'then taking it back is previewed', () {
+          controller.tapCell(_topRight);
+
+          expect(
+            controller.cursorPreviewAt(_topRight),
+            EraseCursorPreview({const ExclusionIconVisual()}),
+          );
+        });
+
+        test('when a cell with a placed person is hovered, then nothing is '
+            'previewed', () {
+          placeAt(antonId, _topLeft);
+
+          expect(controller.cursorPreviewAt(_topLeft), const NoCursorPreview());
+        });
+      });
+
+      group('given the eraser is selected', () {
+        setUp(() => controller.selectTool(const PlayEraserTool()));
+
+        test('when a cell with a placed person is hovered, then their removal '
+            'is previewed', () {
+          placeAt(antonId, _topLeft);
+          controller.selectTool(const PlayEraserTool());
+
+          expect(
+            controller.cursorPreviewAt(_topLeft),
+            EraseCursorPreview({const PersonTokenVisual(antonId)}),
+          );
+        });
+
+        test('when a cell with an exclusion mark is hovered, then its '
+            'removal is previewed', () {
+          controller
+            ..selectTool(const ExclusionTool())
+            ..tapCell(_topRight)
+            ..selectTool(const PlayEraserTool());
+
+          expect(
+            controller.cursorPreviewAt(_topRight),
+            EraseCursorPreview({const ExclusionIconVisual()}),
+          );
+        });
+
+        test('when a cell with a placed person and an exclusion mark is '
+            'hovered, then both removals are previewed', () {
+          controller
+            ..selectTool(const ExclusionTool())
+            ..tapCell(_middle)
+            ..selectTool(const PlayCharacterTool(antonId))
+            ..holdCell(_middle)
+            ..selectTool(const PlayEraserTool());
+
+          expect(
+            controller.cursorPreviewAt(_middle),
+            EraseCursorPreview({
+              const PersonTokenVisual(antonId),
+              const ExclusionIconVisual(),
+            }),
+          );
+        });
+
+        test('when a cell holding only candidate marks is hovered, then '
+            'nothing is previewed', () {
+          controller
+            ..selectTool(const PlayCharacterTool(biankaId))
+            ..tapCell(_middle)
+            ..selectTool(const PlayEraserTool());
+
+          expect(controller.cursorPreviewAt(_middle), const NoCursorPreview());
+        });
+
+        test('when a blocked cell is hovered, then nothing is previewed', () {
+          placeAt(antonId, _topLeft);
+          controller.selectTool(const PlayEraserTool());
+
+          expect(
+            controller.cursorPreviewAt(_topRight),
+            const NoCursorPreview(),
+          );
+        });
+      });
+    });
+
     group('given a valid puzzle', () {
       setUp(() {
         controller = PlaySessionController(puzzle: solvedTestPuzzle);
@@ -353,6 +497,15 @@ void main() {
           placeAt(antonId, const CellPosition(column: 2, row: 0));
 
           expect(controller.placements, hasLength(3));
+        });
+
+        test('then no cell is previewed', () {
+          controller.selectTool(const PlayEraserTool());
+
+          expect(
+            controller.cursorPreviewAt(ottoSolvedCell),
+            const NoCursorPreview(),
+          );
         });
 
         test('when the player keeps trying, then the result is gone and '

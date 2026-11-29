@@ -142,6 +142,20 @@ class MapView extends StatelessWidget {
           : const <CursorPreviewVisual>{};
       bool isSuppressed(CellPosition position, CursorPreviewVisual visual) =>
           position == hoveredCell && suppressedVisuals.contains(visual);
+      Widget candidateMark(CellPosition position, Character character) {
+        final mark = Text(
+          character.initial,
+          style: TextStyle(
+            fontSize: cellSize * _candidateMarkFontSizeCellFraction,
+            fontWeight: FontWeight.bold,
+            color: colorScheme.onSurface,
+          ),
+        );
+        return isSuppressed(position, CandidateInitialVisual(character.id))
+            ? Opacity(opacity: _previewOpacity, child: mark)
+            : mark;
+      }
+
       final omittedAreaFillCells =
           hoveredCell != null &&
               suppressedVisuals.any((visual) => visual is AreaTextureVisual)
@@ -256,29 +270,22 @@ class MapView extends StatelessWidget {
                     child: Wrap(
                       children: [
                         for (final character in characters)
-                          Text(
-                            character.initial,
-                            style: TextStyle(
-                              fontSize:
-                                  cellSize * _candidateMarkFontSizeCellFraction,
-                              fontWeight: FontWeight.bold,
-                              color: colorScheme.onSurface,
-                            ),
-                          ),
+                          candidateMark(position, character),
                       ],
                     ),
                   ),
                 ),
               for (final position in exclusionMarks)
-                _buildCellPositioned(
-                  position,
-                  cellSize,
-                  Icon(
-                    Icons.close,
-                    size: cellSize * _exclusionMarkSizeCellFraction,
-                    color: colorScheme.error,
+                if (!isSuppressed(position, const ExclusionIconVisual()))
+                  _buildCellPositioned(
+                    position,
+                    cellSize,
+                    Icon(
+                      Icons.close,
+                      size: cellSize * _exclusionMarkSizeCellFraction,
+                      color: colorScheme.error,
+                    ),
                   ),
-                ),
               for (final MapEntry(key: position, value: character)
                   in placements.entries)
                 if (!isSuppressed(position, PersonTokenVisual(character.id)))
@@ -296,16 +303,19 @@ class MapView extends StatelessWidget {
                   ),
               if (hoveredCell case final hovered?)
                 for (final visual in previewVisuals)
-                  _buildCellPositioned(
-                    hovered,
-                    cellSize,
-                    _buildPreviewVisual(
-                      visual,
+                  if (visual is! CandidateInitialVisual ||
+                      !suppressedVisuals.contains(visual))
+                    _buildCellPositioned(
+                      hovered,
                       cellSize,
-                      textureImages: textureImages,
-                      fallbackFillColor: fallbackFillColor,
+                      _buildPreviewVisual(
+                        visual,
+                        cellSize,
+                        textureImages: textureImages,
+                        fallbackFillColor: fallbackFillColor,
+                        colorScheme: colorScheme,
+                      ),
                     ),
-                  ),
               if (onCellPointed case final onCellPointed?)
                 Positioned(
                   left: cellSize,
@@ -361,6 +371,7 @@ class MapView extends StatelessWidget {
     double cellSize, {
     required Map<AreaTexture, ui.Image> textureImages,
     required Color fallbackFillColor,
+    required ColorScheme colorScheme,
   }) => Opacity(
     opacity: _previewOpacity,
     child: switch (visual) {
@@ -382,6 +393,23 @@ class MapView extends StatelessWidget {
           cellSizePixels: cellSize,
         ),
       },
+      CandidateInitialVisual(:final characterId) => switch (puzzle.characters
+          .firstWhereOrNull((character) => character.id == characterId)) {
+        null => const SizedBox.shrink(),
+        final character => Text(
+          character.initial,
+          style: TextStyle(
+            fontSize: cellSize * _candidateMarkFontSizeCellFraction,
+            fontWeight: FontWeight.bold,
+            color: colorScheme.onSurface,
+          ),
+        ),
+      },
+      ExclusionIconVisual() => Icon(
+        Icons.close,
+        size: cellSize * _exclusionMarkSizeCellFraction,
+        color: colorScheme.error,
+      ),
     },
   );
 
