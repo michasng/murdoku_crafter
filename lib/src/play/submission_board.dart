@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../connected_textures/index.dart';
 import '../domain/index.dart';
 import '../internal/verdict_marker.dart';
 import '../map/index.dart';
@@ -247,6 +248,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
                       onCellHeld: controller.holdCell,
                       onHoveredCell: _hoverCell,
                       decoratePlacedCharacter: _decorate,
+                      objectTexture: const ConnectedObjectTexture(),
                     ),
                   ),
                   Positioned(

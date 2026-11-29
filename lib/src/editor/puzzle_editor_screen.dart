@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../connected_textures/index.dart';
 import '../domain/index.dart';
 import '../layout/index.dart';
 import '../map/index.dart';
@@ -167,6 +168,7 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
                     cursorPreview: _cursorPreview(),
                     onCellPointed: controller.applySelectedToolAt,
                     onHoveredCell: _hoverCell,
+                    objectTexture: const ConnectedObjectTexture(),
                   ),
                 ),
               ),

@@ -3,24 +3,50 @@ import 'grammatical_gender.dart';
 /// A kind of object that takes exactly one cell on the map.
 enum ObjectType {
   /// A chair (occupiable).
-  chair(germanNoun: 'Stuhl', gender: .masculine, isOccupiable: true),
+  chair(
+    germanNoun: 'Stuhl',
+    gender: .masculine,
+    isOccupiable: true,
+    hasConnectedTextures: false,
+  ),
 
   /// A carpet (occupiable).
-  carpet(germanNoun: 'Teppich', gender: .masculine, isOccupiable: true),
+  carpet(
+    germanNoun: 'Teppich',
+    gender: .masculine,
+    isOccupiable: true,
+    hasConnectedTextures: false,
+  ),
 
-  /// A table (non-occupiable).
-  table(germanNoun: 'Tisch', gender: .masculine, isOccupiable: false),
+  /// A table (non-occupiable, with connected textures).
+  table(
+    germanNoun: 'Tisch',
+    gender: .masculine,
+    isOccupiable: false,
+    hasConnectedTextures: true,
+  ),
 
   /// A plant (non-occupiable).
-  plant(germanNoun: 'Pflanze', gender: .feminine, isOccupiable: false),
+  plant(
+    germanNoun: 'Pflanze',
+    gender: .feminine,
+    isOccupiable: false,
+    hasConnectedTextures: false,
+  ),
 
   /// A shelf (non-occupiable).
-  shelf(germanNoun: 'Regal', gender: .neuter, isOccupiable: false);
+  shelf(
+    germanNoun: 'Regal',
+    gender: .neuter,
+    isOccupiable: false,
+    hasConnectedTextures: false,
+  );
 
   const ObjectType({
     required this.germanNoun,
     required this.gender,
     required this.isOccupiable,
+    required this.hasConnectedTextures,
   });
 
   /// The German noun shown in the app, e.g. "Stuhl".
@@ -31,4 +57,8 @@ enum ObjectType {
 
   /// Whether a character may stand on a cell holding this object.
   final bool isOccupiable;
+
+  /// Whether neighboring cells holding this object type are drawn as one
+  /// continuous surface.
+  final bool hasConnectedTextures;
 }

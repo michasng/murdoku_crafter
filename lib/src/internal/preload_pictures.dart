@@ -1,5 +1,6 @@
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../connected_textures/index.dart';
 import '../domain/index.dart';
 import 'avatar_asset_path.dart';
 import 'object_asset_path.dart';
@@ -8,7 +9,11 @@ import 'object_asset_path.dart';
 Future<void> preloadPictures() async {
   final assetPaths = [
     for (final avatar in Avatar.values) avatarAssetPath(avatar),
-    for (final objectType in ObjectType.values) objectAssetPath(objectType),
+    for (final objectType in ObjectType.values) ...[
+      objectAssetPath(objectType),
+      if (objectType.hasConnectedTextures)
+        ...connectedObjectAssetPaths(objectType),
+    ],
   ];
   for (final assetPath in assetPaths) {
     final pictureInfo = await vg.loadPicture(SvgAssetLoader(assetPath), null);

@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../connected_textures/index.dart';
 import '../domain/index.dart';
 import '../internal/area_label.dart';
 import '../internal/cell_gesture_detector.dart';
@@ -48,7 +49,8 @@ class MapView extends StatelessWidget {
   /// cells tapped or dragged over to [onCellPointed], cells tapped or
   /// held to [onCellTapped] and [onCellHeld] and the hovered cell to
   /// [onHoveredCell], if given, and draws [cursorPreview] at
-  /// [hoveredCell], if given; placed characters
+  /// [hoveredCell], if given; placed objects are drawn by
+  /// [objectTexture]; placed characters
   /// are wrapped by [decoratePlacedCharacter], if given; the map sits at
   /// [alignment] in surplus space.
   const MapView({
@@ -67,6 +69,7 @@ class MapView extends StatelessWidget {
     this.onCellHeld,
     this.onHoveredCell,
     this.decoratePlacedCharacter,
+    this.objectTexture = const PlainObjectTexture(),
     this.alignment = Alignment.center,
   });
 
@@ -118,6 +121,10 @@ class MapView extends StatelessWidget {
   /// Wraps each placed character's token; `null` to show tokens as they
   /// are.
   final DecoratePlacedCharacter? decoratePlacedCharacter;
+
+  /// Decides the picture shown for each placed object; plain standalone
+  /// pictures by default.
+  final ObjectTexture objectTexture;
 
   /// Where the map sits in a space larger than the map; centered by
   /// default.
@@ -214,8 +221,10 @@ class MapView extends StatelessWidget {
                     _buildCellPositioned(
                       position,
                       cellSize,
-                      ObjectPicture(
+                      objectTexture.pictureOf(
+                        puzzle: puzzle,
                         objectType: objectType,
+                        position: position,
                         sizePixels: cellSize,
                       ),
                     ),
