@@ -55,6 +55,9 @@ _Avoid_: Occupied cell
 Someone who must be placed on the map; a person has exactly one clue and exactly one gender, chosen randomly when the person is created.
 _Avoid_: Character, figure, player
 
+**Avatar (German: Avatar)**:
+The picture representing a person.
+
 **Gender (German: Geschlecht)**:
 Whether a person is a man or a woman; the victim has one too. Re-rolling a person flips it and picks a new name of the new gender.
 
@@ -153,6 +156,10 @@ Stands in for a named person in a clue: holds for at least one other person of t
 
 **Preview (German: Vorschau)**:
 The badge over the map in the editor and play screens showing the image and name of the selected tool — an area, an object, a person or the eraser.
+
+**Cursor preview (German: Cursor Vorschau)**:
+The semi-transparent image on the map at the hovered cell, showing exactly what a click would add or remove — the selected area, object, person or mark, or whatever the eraser would erase. Never shown when a click would change nothing.
+_Avoid_: Ghost, hover preview
 
 ## Rules
 
