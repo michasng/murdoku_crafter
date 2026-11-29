@@ -3,17 +3,24 @@ import 'package:murdoku_maker/src/play/index.dart';
 
 void main() {
   group('RevealTimeline', () {
-    test(
-      'given a correct submission, '
-      'then the total duration spans all verdicts, the swing and the fall',
-      () {
-        const timeline = RevealTimeline(
-          verdictCount: 3,
-          includesMurderScene: true,
-        );
-        expect(timeline.totalDuration, const Duration(milliseconds: 2500));
-      },
-    );
+    test('given a correct submission, '
+        'then the total duration spans all verdicts, the swing and the '
+        'later of the fall and the screen splash fade', () {
+      const timeline = RevealTimeline(
+        verdictCount: 3,
+        includesMurderScene: true,
+      );
+      final fallOrFade = victimFallDuration > screenSplashFadeDuration
+          ? victimFallDuration
+          : screenSplashFadeDuration;
+      expect(
+        timeline.totalDuration,
+        verdictDuration * 3 +
+            knifeWindupDuration +
+            knifeSweepDuration +
+            fallOrFade,
+      );
+    });
 
     test('given a wrong submission, '
         'then the total duration ends with the verdicts', () {
@@ -169,6 +176,20 @@ void main() {
         lessThanOrEqualTo(timeline.totalDuration),
       );
       expect(timeline.screenSplashOpacity(timeline.totalDuration), 0);
+    });
+
+    test('given a correct submission, '
+        'then the total duration spans the later of the victim\'s fall '
+        'and the screen splash fade', () {
+      const timeline = RevealTimeline(
+        verdictCount: 2,
+        includesMurderScene: true,
+      );
+      final fallEnd = timeline.knifeImpactElapsed + victimFallDuration;
+      final laterEnd = fallEnd > timeline.screenSplashFadeEndElapsed
+          ? fallEnd
+          : timeline.screenSplashFadeEndElapsed;
+      expect(timeline.totalDuration, laterEnd);
     });
 
     test('given a wrong submission, '

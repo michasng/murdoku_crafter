@@ -12,7 +12,7 @@ const knifeSweepDuration = Duration(milliseconds: 200);
 
 /// How long the blood splashes over the screen take to fade out after
 /// the knife hits.
-const screenSplashFadeDuration = Duration(milliseconds: 400);
+const screenSplashFadeDuration = Duration(milliseconds: 1000);
 
 /// Maps the reveal's elapsed time to the progress of each phase: the
 /// verdicts appear one after another, then a correct submission swings
@@ -45,11 +45,19 @@ final class RevealTimeline {
   Duration get screenSplashFadeEndElapsed =>
       knifeImpactElapsed + screenSplashFadeDuration;
 
-  /// How long the whole reveal takes; the screen splash fade ends within
-  /// the victim's fall, so the reveal is over once both are done.
+  /// How long the whole reveal takes; the victim's fall and the screen
+  /// splash fade both start at the impact, so the reveal is over once
+  /// the later of the two is done.
   Duration get totalDuration => includesMurderScene
-      ? knifeImpactElapsed + victimFallDuration
+      ? knifeImpactElapsed + _murderSceneDurationAfterImpact
       : knifeSwingStartElapsed;
+
+  /// How long the murder scene runs after the impact: until the victim's
+  /// fall and the screen splash fade are both done, whichever ends later.
+  Duration get _murderSceneDurationAfterImpact =>
+      victimFallDuration > screenSplashFadeDuration
+      ? victimFallDuration
+      : screenSplashFadeDuration;
 
   /// Returns the verdict's progress between 0 and 1 at [elapsed] reveal
   /// time; the verdict at [verdictIndex] starts once its predecessor is

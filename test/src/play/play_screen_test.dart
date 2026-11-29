@@ -333,10 +333,17 @@ void main() {
         await tester.pump(knifeSweepDuration);
       }
 
+      /// How long the murder scene takes after the impact: the victim's
+      /// fall and the screen splash fade both start then, so the later
+      /// of the two decides when the scene is done.
+      final murderSceneDuration = victimFallDuration > screenSplashFadeDuration
+          ? victimFallDuration
+          : screenSplashFadeDuration;
+
       Future<void> revealMurderScene(WidgetTester tester) async {
         await revealAllVerdicts(tester);
         await swingKnife(tester);
-        await tester.pump(victimFallDuration);
+        await tester.pump(murderSceneDuration);
       }
 
       double victimTurns(WidgetTester tester) => tester
@@ -413,6 +420,7 @@ void main() {
           await tester.pump(victimFallDuration ~/ 2);
           expect(victimTurns(tester), closeTo(-0.125, 0.01));
           expect(find.byType(KnifePicture), findsOneWidget);
+          await tester.pump(murderSceneDuration - victimFallDuration);
           expect(find.text('Der Mörder ist Anton'), findsOneWidget);
         });
 
@@ -479,9 +487,15 @@ void main() {
 
           await tester.pump(screenSplashFadeDuration ~/ 2);
           expect(find.byType(ScreenSplash), findsNothing);
-          expect(find.byType(SubmissionResultBanner), findsNothing);
 
-          await tester.pump(victimFallDuration - screenSplashFadeDuration);
+          // The banner waits until the later of the fade and the fall
+          // is done.
+          final sceneRemainder = murderSceneDuration - screenSplashFadeDuration;
+          if (sceneRemainder > Duration.zero) {
+            await tester.pump(sceneRemainder - const Duration(milliseconds: 1));
+            expect(find.byType(SubmissionResultBanner), findsNothing);
+            await tester.pump(const Duration(milliseconds: 1));
+          }
           expect(find.byType(ScreenSplash), findsNothing);
           expect(find.byType(SubmissionResultBanner), findsOneWidget);
         });
@@ -512,6 +526,7 @@ void main() {
           expect(find.byType(SubmissionResultBanner), findsNothing);
 
           await tester.pump(victimFallDuration ~/ 2);
+          await tester.pump(murderSceneDuration - victimFallDuration);
           expect(find.byType(SubmissionResultBanner), findsOneWidget);
         });
 
