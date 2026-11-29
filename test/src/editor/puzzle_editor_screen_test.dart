@@ -10,6 +10,8 @@ import 'package:murdoku_maker/src/visualization/index.dart';
 
 import '../create_test_puzzle.dart';
 import '../domain/name_source_fake.dart';
+import '../map_rect_of.dart';
+import '../pan_and_zoom_map.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../random_stub.dart';
 import '../solver/puzzle_solver_stub.dart';
@@ -71,12 +73,7 @@ void main() {
     });
 
     Offset centerOf(WidgetTester tester, CellPosition position) {
-      final mapRect = tester.getRect(
-        find.descendant(
-          of: find.byType(MapView),
-          matching: find.byType(CustomPaint),
-        ),
-      );
+      final mapRect = mapRectOf(tester);
       final cellSizePixels = mapRect.width / controller.puzzle.columnCount;
       return mapRect.topLeft +
           Offset(
@@ -325,22 +322,15 @@ void main() {
     });
 
     group('view transform', () {
-      Rect mapRect(WidgetTester tester) => tester.getRect(
-        find.descendant(
-          of: find.byType(MapView),
-          matching: find.byType(CustomPaint),
-        ),
-      );
-
       double cellWidth(WidgetTester tester) =>
-          mapRect(tester).width / controller.puzzle.columnCount;
+          mapRectOf(tester).width / controller.puzzle.columnCount;
 
       Future<void> panWithRightButton(
         WidgetTester tester,
         Offset movement,
       ) async {
         final gesture = await tester.startGesture(
-          mapRect(tester).topLeft,
+          mapRectOf(tester).topLeft,
           kind: PointerDeviceKind.mouse,
           buttons: kSecondaryButton,
         );
@@ -377,11 +367,11 @@ void main() {
         await createArea(tester, 'Küche');
         final kitchenId = controller.puzzle.areaDefinitions.last.id;
         final topLeftCenter = centerOf(tester, _topLeft);
-        final rectBefore = mapRect(tester);
+        final rectBefore = mapRectOf(tester);
 
         await panWithRightButton(tester, Offset(-cellWidth(tester), 0));
 
-        expect(mapRect(tester).left, rectBefore.left - cellWidth(tester));
+        expect(mapRectOf(tester).left, rectBefore.left - cellWidth(tester));
         expect(
           controller.puzzle.cells.map((cell) => cell.areaDefinitionId),
           everyElement(isNot(kitchenId)),
@@ -402,7 +392,7 @@ void main() {
         await showEditor(tester);
         await tester.tap(find.text('Radierer'));
         await tester.pumpAndSettle();
-        final rectBefore = mapRect(tester);
+        final rectBefore = mapRectOf(tester);
 
         final first = await tester.startGesture(
           centerOf(tester, _topLeft),
@@ -430,7 +420,7 @@ void main() {
           controller.puzzle.cells.skip(1),
           everyElement(isNot(Cell.empty)),
         );
-        expect(mapRect(tester), isNot(rectBefore));
+        expect(mapRectOf(tester), isNot(rectBefore));
       });
 
       testWidgets('when the editor is reopened, then the view starts at the '
@@ -466,27 +456,20 @@ void main() {
         }
 
         await openEditor();
-        final rectBefore = mapRect(tester);
+        final rectBefore = mapRectOf(tester);
 
         await panWithRightButton(tester, const Offset(-120, 0));
-        expect(mapRect(tester).left, rectBefore.left - 120);
+        expect(mapRectOf(tester).left, rectBefore.left - 120);
 
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
         await openEditor();
 
-        expect(mapRect(tester), rectBefore);
+        expect(mapRectOf(tester), rectBefore);
       });
     });
 
     group('selection preview', () {
-      Rect mapRect(WidgetTester tester) => tester.getRect(
-        find.descendant(
-          of: find.byType(MapView),
-          matching: find.byType(CustomPaint),
-        ),
-      );
-
       testWidgets('then the preview sits at the top-right of the map '
           'viewport', (tester) async {
         await showEditor(tester);
@@ -517,40 +500,8 @@ void main() {
       testWidgets('when the map is panned and zoomed, then the preview stays '
           'fixed', (tester) async {
         await showEditor(tester);
-        final fixedTopRight = tester.getTopRight(
-          find.byType(EditorPreviewBadge),
-        );
-        final rectBefore = mapRect(tester);
 
-        final pan = await tester.startGesture(
-          mapRect(tester).topLeft,
-          kind: PointerDeviceKind.mouse,
-          buttons: kSecondaryButton,
-        );
-        await pan.moveBy(const Offset(-120, 0));
-        await pan.up();
-        await tester.pump();
-
-        expect(mapRect(tester).left, closeTo(rectBefore.left - 120, 0.01));
-        expect(
-          tester.getTopRight(find.byType(EditorPreviewBadge)),
-          fixedTopRight,
-        );
-
-        final rectAfterPan = mapRect(tester);
-        await tester.sendEventToBinding(
-          PointerScrollEvent(
-            position: mapRect(tester).center,
-            scrollDelta: const Offset(0, -100),
-          ),
-        );
-        await tester.pump();
-
-        expect(mapRect(tester), isNot(rectAfterPan));
-        expect(
-          tester.getTopRight(find.byType(EditorPreviewBadge)),
-          fixedTopRight,
-        );
+        await panAndZoomMap(tester, find.byType(EditorPreviewBadge));
       });
     });
 

@@ -6,6 +6,8 @@ import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/play/index.dart';
 import 'package:murdoku_maker/src/view/index.dart';
 
+import '../map_rect_of.dart';
+import '../pan_and_zoom_map.dart';
 import '../solver/build_test_puzzle.dart';
 import 'solved_test_puzzle.dart';
 
@@ -37,12 +39,7 @@ void main() {
     }
 
     Offset centerOf(WidgetTester tester, CellPosition position) {
-      final mapRect = tester.getRect(
-        find.descendant(
-          of: find.byType(MapView),
-          matching: find.byType(CustomPaint),
-        ),
-      );
+      final mapRect = mapRectOf(tester);
       final cellSizePixels = mapRect.width / _puzzle.columnCount;
       return mapRect.topLeft +
           Offset(
@@ -128,19 +125,12 @@ void main() {
       const wideSize = Size(1200, 800);
       const shiftedRight = CellPosition(column: 1, row: 0);
 
-      Rect mapRect(WidgetTester tester) => tester.getRect(
-        find.descendant(
-          of: find.byType(MapView),
-          matching: find.byType(CustomPaint),
-        ),
-      );
-
       Future<void> panWithRightButton(
         WidgetTester tester,
         Offset movement,
       ) async {
         final gesture = await tester.startGesture(
-          mapRect(tester).topLeft,
+          mapRectOf(tester).topLeft,
           kind: PointerDeviceKind.mouse,
           buttons: kSecondaryButton,
         );
@@ -172,7 +162,7 @@ void main() {
       ) async {
         await showPlayScreen(tester, size: wideSize);
         final topLeftCenter = centerOf(tester, _topLeft);
-        final cellWidth = mapRect(tester).width / _puzzle.columnCount;
+        final cellWidth = mapRectOf(tester).width / _puzzle.columnCount;
 
         await panWithRightButton(tester, Offset(-cellWidth, 0));
 
@@ -258,13 +248,6 @@ void main() {
     group('selection preview', () {
       const wideSize = Size(1200, 800);
 
-      Rect mapRect(WidgetTester tester) => tester.getRect(
-        find.descendant(
-          of: find.byType(MapView),
-          matching: find.byType(CustomPaint),
-        ),
-      );
-
       testWidgets('then the preview sits at the top-right of the map '
           'viewport', (tester) async {
         await showPlayScreen(tester, size: wideSize);
@@ -295,38 +278,8 @@ void main() {
       testWidgets('when the map is panned and zoomed, then the preview stays '
           'fixed', (tester) async {
         await showPlayScreen(tester, size: wideSize);
-        final fixedTopRight = tester.getTopRight(find.byType(PlayPreviewBadge));
-        final rectBefore = mapRect(tester);
 
-        final pan = await tester.startGesture(
-          mapRect(tester).topLeft,
-          kind: PointerDeviceKind.mouse,
-          buttons: kSecondaryButton,
-        );
-        await pan.moveBy(const Offset(-100, 0));
-        await pan.up();
-        await tester.pump();
-
-        expect(mapRect(tester).left, closeTo(rectBefore.left - 100, 0.01));
-        expect(
-          tester.getTopRight(find.byType(PlayPreviewBadge)),
-          fixedTopRight,
-        );
-
-        final rectAfterPan = mapRect(tester);
-        await tester.sendEventToBinding(
-          PointerScrollEvent(
-            position: mapRect(tester).center,
-            scrollDelta: const Offset(0, -100),
-          ),
-        );
-        await tester.pump();
-
-        expect(mapRect(tester), isNot(rectAfterPan));
-        expect(
-          tester.getTopRight(find.byType(PlayPreviewBadge)),
-          fixedTopRight,
-        );
+        await panAndZoomMap(tester, find.byType(PlayPreviewBadge));
       });
     });
 

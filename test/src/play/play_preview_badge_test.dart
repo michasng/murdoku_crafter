@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/play/index.dart';
 
+import '../show_preview_badge.dart';
 import '../solver/build_test_puzzle.dart';
 
 final _puzzle = buildTestPuzzle(
@@ -16,14 +17,8 @@ void main() {
 
     setUp(() => controller = PlaySessionController(puzzle: _puzzle));
 
-    Future<void> showBadge(WidgetTester tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Center(child: PlayPreviewBadge(controller: controller)),
-        ),
-      );
-      await tester.pump();
-    }
+    Future<void> showBadge(WidgetTester tester) =>
+        showPreviewBadge(tester, PlayPreviewBadge(controller: controller));
 
     testWidgets('given the selected person, then the name and avatar are '
         'shown', (tester) async {
@@ -73,6 +68,18 @@ void main() {
 
       expect(find.bySemanticsLabel('Ausgewählt: Bianka (Sie)'), findsOneWidget);
       expect(find.bySemanticsLabel('Bianka (Sie)'), findsNothing);
+    });
+
+    testWidgets('when the selection changes, then only the new selection is '
+        'announced', (tester) async {
+      await showBadge(tester);
+
+      controller.selectTool(const PlayEraserTool());
+      await tester.pump();
+
+      expect(find.bySemanticsLabel(RegExp('Ausgewählt: .*')), findsOneWidget);
+      expect(find.bySemanticsLabel('Ausgewählt: Radierer'), findsOneWidget);
+      expect(find.bySemanticsLabel('Ausgewählt: Anton'), findsNothing);
     });
 
     testWidgets('when the badge is tapped, then the tap reaches the widget '

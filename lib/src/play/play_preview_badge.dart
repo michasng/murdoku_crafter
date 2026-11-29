@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../internal/preview_badge_card.dart';
+import '../internal/preview_semantics.dart';
 import 'play_session_controller.dart';
-import 'play_tool_visual.dart';
 import 'resolve_play_tool_visual.dart';
 
 /// The preview badge over the play map: the image and name of the selected
@@ -22,17 +22,12 @@ class PlayPreviewBadge extends StatelessWidget {
         controller.selectedTool,
         controller.puzzle,
       );
-      return PreviewBadgeCard(
-        image: switch (visual) {
-          PlayToolPictureVisual() => visual.picture(
-            previewBadgeImageSizePixels,
-          ),
-          PlayToolIconVisual() => Icon(
-            visual.icon,
-            size: previewBadgeImageSizePixels,
-          ),
-        },
+      return PreviewSemantics(
         label: visual.label,
+        child: PreviewBadgeCard(
+          image: visual.image(previewBadgeImageSizePixels),
+          label: visual.label,
+        ),
       );
     },
   );

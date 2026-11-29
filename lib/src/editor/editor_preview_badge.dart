@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../internal/preview_badge_card.dart';
-import 'editor_tool_visual.dart';
+import '../internal/preview_semantics.dart';
 import 'puzzle_editor_controller.dart';
 import 'resolve_editor_tool_visual.dart';
 
@@ -22,17 +22,12 @@ class EditorPreviewBadge extends StatelessWidget {
         controller.selectedTool,
         controller.puzzle,
       );
-      return PreviewBadgeCard(
-        image: switch (visual) {
-          EditorToolPictureVisual() => visual.picture(
-            previewBadgeImageSizePixels,
-          ),
-          EditorToolIconVisual() => Icon(
-            visual.icon,
-            size: previewBadgeImageSizePixels,
-          ),
-        },
+      return PreviewSemantics(
         label: visual.label,
+        child: PreviewBadgeCard(
+          image: visual.image(previewBadgeImageSizePixels),
+          label: visual.label,
+        ),
       );
     },
   );

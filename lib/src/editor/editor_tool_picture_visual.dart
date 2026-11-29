@@ -13,5 +13,8 @@ final class EditorToolPictureVisual extends EditorToolVisual {
   final String label;
 
   @override
-  Widget get tileLeading => picture(tileLeadingSizePixels);
+  Widget get tileLeading => image(tileLeadingSizePixels);
+
+  @override
+  Widget image(double sizePixels) => picture(sizePixels);
 }

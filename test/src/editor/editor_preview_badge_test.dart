@@ -8,6 +8,7 @@ import '../create_test_puzzle.dart';
 import '../domain/name_source_fake.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../random_stub.dart';
+import '../show_preview_badge.dart';
 import '../solver/puzzle_solver_stub.dart';
 
 void main() {
@@ -26,14 +27,8 @@ void main() {
       );
     });
 
-    Future<void> showBadge(WidgetTester tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Center(child: EditorPreviewBadge(controller: controller)),
-        ),
-      );
-      await tester.pump();
-    }
+    Future<void> showBadge(WidgetTester tester) =>
+        showPreviewBadge(tester, EditorPreviewBadge(controller: controller));
 
     testWidgets('given the selected area, then its name and texture are '
         'shown', (tester) async {
@@ -82,6 +77,19 @@ void main() {
       expect(find.text('Raum'), findsNothing);
     });
 
+    testWidgets('when the selected person is re-rolled, then the new name '
+        'is shown', (tester) async {
+      controller.selectTool(const CharacterTool(0));
+      await showBadge(tester);
+      expect(find.text('Anton (Er)'), findsOneWidget);
+
+      controller.rerollCharacter(0);
+      await tester.pump();
+
+      expect(find.text('Anton (Er)'), findsNothing);
+      expect(find.text('Anna (Sie)'), findsOneWidget);
+    });
+
     testWidgets('when a new area is created, then its name is shown', (
       tester,
     ) async {
@@ -121,6 +129,18 @@ void main() {
 
       expect(find.bySemanticsLabel('Ausgewählt: Anton (Er)'), findsOneWidget);
       expect(find.bySemanticsLabel('Anton (Er)'), findsNothing);
+    });
+
+    testWidgets('when the selection changes, then only the new selection is '
+        'announced', (tester) async {
+      await showBadge(tester);
+
+      controller.selectTool(const EraserTool());
+      await tester.pump();
+
+      expect(find.bySemanticsLabel(RegExp('Ausgewählt: .*')), findsOneWidget);
+      expect(find.bySemanticsLabel('Ausgewählt: Radierer'), findsOneWidget);
+      expect(find.bySemanticsLabel('Ausgewählt: Raum'), findsNothing);
     });
 
     testWidgets('when the badge is tapped, then the tap reaches the widget '

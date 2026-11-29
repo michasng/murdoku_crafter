@@ -15,4 +15,7 @@ sealed class PlayToolVisual {
 
   /// The tool's image as the leading of a tool-panel tile.
   Widget get tileLeading;
+
+  /// The tool's image, square with the given side length in pixels.
+  Widget image(double sizePixels);
 }

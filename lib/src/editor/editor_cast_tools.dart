@@ -33,28 +33,30 @@ class EditorCastTools extends StatelessWidget {
     controller.changeClue(character.id, editedClue.clue);
   }
 
+  Widget _buildTile(BuildContext context, Character character) {
+    final tool = CharacterTool(character.id);
+    return CharacterListTile(
+      key: ValueKey(tool),
+      character: character,
+      characters: controller.puzzle.characters,
+      visual: resolveEditorToolVisual(tool, controller.puzzle),
+      isSelected: controller.selectedTool == tool,
+      onSelected: () => controller.selectTool(tool),
+      onRerolled: () => controller.rerollCharacter(character.id),
+      onClueTapped: () => _editClue(context, character),
+      onRemoved: character == controller.lastSuspect
+          ? controller.removeLastSuspect
+          : null,
+      removalBlockReason: controller.lastSuspectRemovalBlockReason,
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
       for (final character in controller.puzzle.characters)
-        CharacterListTile(
-          key: ValueKey(CharacterTool(character.id)),
-          character: character,
-          characters: controller.puzzle.characters,
-          visual: resolveEditorToolVisual(
-            CharacterTool(character.id),
-            controller.puzzle,
-          ),
-          isSelected: controller.selectedTool == CharacterTool(character.id),
-          onSelected: () => controller.selectTool(CharacterTool(character.id)),
-          onRerolled: () => controller.rerollCharacter(character.id),
-          onClueTapped: () => _editClue(context, character),
-          onRemoved: character == controller.lastSuspect
-              ? controller.removeLastSuspect
-              : null,
-          removalBlockReason: controller.lastSuspectRemovalBlockReason,
-        ),
+        _buildTile(context, character),
       if (controller.canAddCharacter)
         IconButton(
           tooltip: 'Person hinzufügen',

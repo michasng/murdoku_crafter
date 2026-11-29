@@ -13,4 +13,7 @@ final class PlayToolIconVisual extends PlayToolVisual {
 
   @override
   Widget get tileLeading => TileLeading(child: Icon(icon));
+
+  @override
+  Widget image(double sizePixels) => Icon(icon, size: sizePixels);
 }
