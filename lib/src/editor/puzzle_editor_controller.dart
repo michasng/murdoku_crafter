@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../domain/index.dart';
 import '../persistence/index.dart';
 import '../solver/index.dart';
+import 'compute_would_be_edit.dart';
 import 'tool/index.dart';
 import 'verification_report.dart';
 
@@ -284,25 +285,16 @@ final class PuzzleEditorController extends ChangeNotifier {
   /// characters are only placed on cells of the map, and characters only
   /// where no other character is in the same row or column.
   void applySelectedToolAt(CellPosition position) {
-    final cell = _puzzle.cellAt(position);
-    final editedCells = switch (_selectedTool) {
-      AreaTool(:final areaDefinitionId) => _replaceCell(
-        position,
-        Cell(
-          areaDefinitionId: areaDefinitionId,
-          objectType: cell.objectType,
-          draftCharacterId: cell.draftCharacterId,
-        ),
+    final wouldBeEdit = computeWouldBeEdit(_puzzle, _selectedTool, position);
+    if (wouldBeEdit.isEmpty) return;
+    _applyEdit(
+      _puzzle.copyWith(
+        cells: [
+          for (final (cellPosition, cell) in _positionedCells)
+            wouldBeEdit[cellPosition] ?? cell,
+        ],
       ),
-      ObjectTool(:final objectType) => _placeObject(objectType, position),
-      CharacterTool(:final characterId) => _placeCharacter(
-        characterId,
-        position,
-      ),
-      EraserTool() => _replaceCell(position, _eraseTopLayerOf(cell)),
-    };
-    if (const ListEquality<Cell>().equals(editedCells, _puzzle.cells)) return;
-    _applyEdit(_puzzle.copyWith(cells: editedCells));
+    );
   }
 
   /// The characters placed as a draft solution, by their cell.
@@ -331,77 +323,6 @@ final class PuzzleEditorController extends ChangeNotifier {
 
   Character? _characterWithId(int? id) =>
       _puzzle.characters.firstWhereOrNull((character) => character.id == id);
-
-  List<Cell> _replaceCell(CellPosition position, Cell cell) => [
-    for (final (cellPosition, existingCell) in _positionedCells)
-      cellPosition == position ? cell : existingCell,
-  ];
-
-  List<Cell> _placeObject(ObjectType objectType, CellPosition position) {
-    final cell = _puzzle.cellAt(position);
-    final isRefused =
-        cell.isEmpty ||
-        (cell.draftCharacterId != null && !objectType.isOccupiable);
-    if (isRefused) return _puzzle.cells;
-    return _replaceCell(
-      position,
-      Cell(
-        areaDefinitionId: cell.areaDefinitionId,
-        objectType: objectType,
-        draftCharacterId: cell.draftCharacterId,
-      ),
-    );
-  }
-
-  List<Cell> _placeCharacter(int characterId, CellPosition position) {
-    final cell = _puzzle.cellAt(position);
-    final isOnUnusableCell =
-        cell.isEmpty || cell.objectType?.isOccupiable == false;
-    final sharesLineWithOtherCharacter = draftPlacements.entries.any(
-      (placement) =>
-          placement.value.id != characterId &&
-          (placement.key.row == position.row ||
-              placement.key.column == position.column),
-    );
-    if (isOnUnusableCell || sharesLineWithOtherCharacter) return _puzzle.cells;
-    return [
-      for (final (cellPosition, existingCell) in _positionedCells)
-        Cell(
-          areaDefinitionId: existingCell.areaDefinitionId,
-          objectType: existingCell.objectType,
-          draftCharacterId: _draftCharacterIdAfterPlacing(
-            characterId,
-            position,
-            cellPosition,
-            existingCell,
-          ),
-        ),
-    ];
-  }
-
-  int? _draftCharacterIdAfterPlacing(
-    int characterId,
-    CellPosition placedPosition,
-    CellPosition cellPosition,
-    Cell cell,
-  ) {
-    if (cellPosition == placedPosition) return characterId;
-    if (cell.draftCharacterId == characterId) return null;
-    return cell.draftCharacterId;
-  }
-
-  Cell _eraseTopLayerOf(Cell cell) {
-    if (cell.draftCharacterId != null) {
-      return Cell(
-        areaDefinitionId: cell.areaDefinitionId,
-        objectType: cell.objectType,
-      );
-    }
-    if (cell.objectType != null) {
-      return Cell(areaDefinitionId: cell.areaDefinitionId);
-    }
-    return Cell.empty;
-  }
 
   void _applyEdit(Puzzle editedPuzzle) {
     _puzzle = editedPuzzle.copyWith(

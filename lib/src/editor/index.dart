@@ -1,5 +1,6 @@
 export 'character_list_tile.dart';
 export 'clue_dialog.dart';
+export 'compute_would_be_edit.dart';
 export 'condition_strategy/index.dart';
 export 'create_area_definition_dialog.dart';
 export 'edited_clue.dart';
