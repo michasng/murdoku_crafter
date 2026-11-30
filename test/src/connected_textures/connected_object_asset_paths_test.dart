@@ -16,7 +16,7 @@ void main() {
           'exactly the valid variant combinations', () {
         final assetPaths = connectedObjectAssetPaths(objectType);
 
-        expect(assetPaths, hasLength(47));
+        expect(assetPaths, hasLength(connectedTextureVariantCount));
         expect(assetPaths.toSet(), {
           for (final (sides: _, corners: _, :mask) in masksByVariants)
             'assets/objects/${objectType.name}/$mask.svg',

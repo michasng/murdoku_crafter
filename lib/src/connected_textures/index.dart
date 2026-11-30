@@ -6,3 +6,4 @@ export 'connected_object_texture.dart';
 export 'object_texture.dart';
 export 'plain_object_texture.dart';
 export 'pocket_corners_of.dart';
+export 'variant_combinations.dart';

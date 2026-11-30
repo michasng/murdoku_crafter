@@ -8,6 +8,11 @@
 
 import 'dart:io';
 
+// The connected-texture units are imported from their files, not the folder
+// index: the index also exports the Flutter-based texture widgets, which
+// plain `dart run` cannot load.
+import 'package:murdoku_maker/src/connected_textures/connected_object_asset_path.dart';
+import 'package:murdoku_maker/src/connected_textures/variant_combinations.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/internal/object_pictures_directory.dart';
 
@@ -32,41 +37,21 @@ const _clockwiseArcSweep = 1;
 /// The sweep flag of an arc bulging towards the pocket's inner vertex.
 const _counterClockwiseArcSweep = 0;
 
-/// The sides in the bit order of the variant mask, as documented in
-/// `lib/src/connected_textures/mask_bit_order.dart`.
-const _sideBitOrder = [
-  CardinalDirection.north,
-  CardinalDirection.east,
-  CardinalDirection.south,
-  CardinalDirection.west,
-];
-
-/// The cell corners in the bit order of the variant mask, clockwise.
-const _cornerBitOrder = [
-  _CellCorner.northEast,
-  _CellCorner.southEast,
-  _CellCorner.southWest,
-  _CellCorner.northWest,
-];
-
-/// One of the four diagonal cell corners, in clockwise order.
-enum _CellCorner { northEast, southEast, southWest, northWest }
-
-extension _CellCornerSides on _CellCorner {
+extension _CellCornerSides on CellCorner {
   /// The side whose line runs horizontally into this corner.
   CardinalDirection get horizontalSide => switch (this) {
-    _CellCorner.northEast => CardinalDirection.north,
-    _CellCorner.southEast => CardinalDirection.south,
-    _CellCorner.southWest => CardinalDirection.south,
-    _CellCorner.northWest => CardinalDirection.north,
+    CellCorner.northEast => CardinalDirection.north,
+    CellCorner.southEast => CardinalDirection.south,
+    CellCorner.southWest => CardinalDirection.south,
+    CellCorner.northWest => CardinalDirection.north,
   };
 
   /// The side whose line runs vertically into this corner.
   CardinalDirection get verticalSide => switch (this) {
-    _CellCorner.northEast => CardinalDirection.east,
-    _CellCorner.southEast => CardinalDirection.east,
-    _CellCorner.southWest => CardinalDirection.west,
-    _CellCorner.northWest => CardinalDirection.west,
+    CellCorner.northEast => CardinalDirection.east,
+    CellCorner.southEast => CardinalDirection.east,
+    CellCorner.southWest => CardinalDirection.west,
+    CellCorner.northWest => CardinalDirection.west,
   };
 }
 
@@ -96,14 +81,6 @@ final class _WalkSegment {
   final bool isSeam;
 
   bool get isDegenerate => start == end;
-}
-
-/// The connected sides and corner pockets of one texture variant.
-final class _VariantMask {
-  const _VariantMask(this.sides, this.pockets);
-
-  final Set<CardinalDirection> sides;
-  final Set<_CellCorner> pockets;
 }
 
 /// The outline layout of one layer of an object type's textures: how far the
@@ -137,26 +114,26 @@ final class _LayerWalk {
   const _LayerWalk(this.geometry, this.mask);
 
   final _LayerGeometry geometry;
-  final _VariantMask mask;
+  final VariantCombination mask;
 
-  _Point vertexOf(_CellCorner corner) => switch (corner) {
-    _CellCorner.northEast => (x: geometry.eastX, y: geometry.northY),
-    _CellCorner.southEast => (x: geometry.eastX, y: geometry.southY),
-    _CellCorner.southWest => (x: geometry.westX, y: geometry.southY),
-    _CellCorner.northWest => (x: geometry.westX, y: geometry.northY),
+  _Point vertexOf(CellCorner corner) => switch (corner) {
+    CellCorner.northEast => (x: geometry.eastX, y: geometry.northY),
+    CellCorner.southEast => (x: geometry.eastX, y: geometry.southY),
+    CellCorner.southWest => (x: geometry.westX, y: geometry.southY),
+    CellCorner.northWest => (x: geometry.westX, y: geometry.northY),
   };
 
-  _Point cellCornerOf(_CellCorner corner) => switch (corner) {
-    _CellCorner.northEast => (x: _textureSize, y: 0),
-    _CellCorner.southEast => (x: _textureSize, y: _textureSize),
-    _CellCorner.southWest => (x: 0, y: _textureSize),
-    _CellCorner.northWest => (x: 0, y: 0),
+  _Point cellCornerOf(CellCorner corner) => switch (corner) {
+    CellCorner.northEast => (x: _textureSize, y: 0),
+    CellCorner.southEast => (x: _textureSize, y: _textureSize),
+    CellCorner.southWest => (x: 0, y: _textureSize),
+    CellCorner.northWest => (x: 0, y: 0),
   };
 
   /// The x coordinate where the corner's horizontal line ends.
-  int horizontalEndX(_CellCorner corner) {
+  int horizontalEndX(CellCorner corner) {
     final vertex = vertexOf(corner);
-    if (mask.pockets.contains(corner)) return vertex.x;
+    if (mask.corners.contains(corner)) return vertex.x;
     if (isConvex(corner)) {
       final cell = cellCornerOf(corner);
       return vertex.x + _sign(vertex.x - cell.x) * geometry.convexCornerRadius;
@@ -168,9 +145,9 @@ final class _LayerWalk {
   }
 
   /// The y coordinate where the corner's vertical line ends.
-  int verticalEndY(_CellCorner corner) {
+  int verticalEndY(CellCorner corner) {
     final vertex = vertexOf(corner);
-    if (mask.pockets.contains(corner)) return vertex.y;
+    if (mask.corners.contains(corner)) return vertex.y;
     if (isConvex(corner)) {
       final cell = cellCornerOf(corner);
       return vertex.y + _sign(vertex.y - cell.y) * geometry.convexCornerRadius;
@@ -181,8 +158,8 @@ final class _LayerWalk {
     return vertex.y;
   }
 
-  bool isConvex(_CellCorner corner) =>
-      !mask.pockets.contains(corner) &&
+  bool isConvex(CellCorner corner) =>
+      !mask.corners.contains(corner) &&
       !mask.sides.contains(corner.horizontalSide) &&
       !mask.sides.contains(corner.verticalSide);
 
@@ -190,8 +167,8 @@ final class _LayerWalk {
     final connected = mask.sides.contains(CardinalDirection.north);
     final y = connected ? 0 : geometry.northY;
     return _line(
-      (x: horizontalEndX(_CellCorner.northWest), y: y),
-      (x: horizontalEndX(_CellCorner.northEast), y: y),
+      (x: horizontalEndX(CellCorner.northWest), y: y),
+      (x: horizontalEndX(CellCorner.northEast), y: y),
       isSeam: connected,
     );
   }
@@ -200,8 +177,8 @@ final class _LayerWalk {
     final connected = mask.sides.contains(CardinalDirection.east);
     final x = connected ? _textureSize : geometry.eastX;
     return _line(
-      (x: x, y: verticalEndY(_CellCorner.northEast)),
-      (x: x, y: verticalEndY(_CellCorner.southEast)),
+      (x: x, y: verticalEndY(CellCorner.northEast)),
+      (x: x, y: verticalEndY(CellCorner.southEast)),
       isSeam: connected,
     );
   }
@@ -210,8 +187,8 @@ final class _LayerWalk {
     final connected = mask.sides.contains(CardinalDirection.south);
     final y = connected ? _textureSize : geometry.southY;
     return _line(
-      (x: horizontalEndX(_CellCorner.southEast), y: y),
-      (x: horizontalEndX(_CellCorner.southWest), y: y),
+      (x: horizontalEndX(CellCorner.southEast), y: y),
+      (x: horizontalEndX(CellCorner.southWest), y: y),
       isSeam: connected,
     );
   }
@@ -220,8 +197,8 @@ final class _LayerWalk {
     final connected = mask.sides.contains(CardinalDirection.west);
     final x = connected ? 0 : geometry.westX;
     return _line(
-      (x: x, y: verticalEndY(_CellCorner.southWest)),
-      (x: x, y: verticalEndY(_CellCorner.northWest)),
+      (x: x, y: verticalEndY(CellCorner.southWest)),
+      (x: x, y: verticalEndY(CellCorner.northWest)),
       isSeam: connected,
     );
   }
@@ -230,23 +207,23 @@ final class _LayerWalk {
   /// north line.
   List<_WalkSegment> segments() => [
     northLine,
-    ...cornerSegments(_CellCorner.northEast),
+    ...cornerSegments(CellCorner.northEast),
     eastLine,
-    ...cornerSegments(_CellCorner.southEast),
+    ...cornerSegments(CellCorner.southEast),
     southLine,
-    ...cornerSegments(_CellCorner.southWest),
+    ...cornerSegments(CellCorner.southWest),
     westLine,
-    ...cornerSegments(_CellCorner.northWest),
+    ...cornerSegments(CellCorner.northWest),
   ].where((segment) => !segment.isDegenerate).toList();
 
   /// The corner's fill and stroke segments, clockwise; empty for a sharp
   /// corner.
-  List<_WalkSegment> cornerSegments(_CellCorner corner) {
+  List<_WalkSegment> cornerSegments(CellCorner corner) {
     final vertex = vertexOf(corner);
     final cell = cellCornerOf(corner);
     final arrivesHorizontally =
-        corner == _CellCorner.northEast || corner == _CellCorner.southWest;
-    if (mask.pockets.contains(corner)) {
+        corner == CellCorner.northEast || corner == CellCorner.southWest;
+    if (mask.corners.contains(corner)) {
       final radius = geometry.pocketArcRadius;
       final arcCenter = (
         x: vertex.x - _sign(vertex.x - cell.x) * radius,
@@ -460,45 +437,16 @@ _TextureProfile _profileOf(ObjectType objectType) => switch (objectType) {
   ),
 };
 
-/// All variants with at least one corner pocket: every non-empty set of
-/// connected sides combined with every non-empty set of corners pocketed
-/// between two connected flanking sides.
-List<_VariantMask> _pocketVariantMasks() => [
-  for (final sides in _nonEmptySubsets(_sideBitOrder))
-    for (final pockets in _nonEmptySubsets(_pocketableCorners(sides)))
-      _VariantMask(sides, pockets),
+/// The variants to generate: every valid variant with at least one corner
+/// pocket. The zero-pocket variants are not written: they are the already
+/// committed original variants.
+List<VariantCombination> _pocketVariants() => [
+  for (final variant in variantCombinations)
+    if (variant.corners.isNotEmpty) variant,
 ];
-
-List<_CellCorner> _pocketableCorners(Set<CardinalDirection> sides) => [
-  for (final corner in _cornerBitOrder)
-    if (sides.contains(corner.horizontalSide) &&
-        sides.contains(corner.verticalSide))
-      corner,
-];
-
-/// All non-empty subsets of [items], ordered like counting up over the item
-/// positions.
-List<Set<T>> _nonEmptySubsets<T>(List<T> items) => [
-  for (var combination = 1; combination < 1 << items.length; combination++)
-    {
-      for (var position = 0; position < items.length; position++)
-        if ((combination >> position & 1) == 1) items[position],
-    },
-];
-
-/// The variant's file name: the side bits then the corner bits of its mask.
-String _maskFileName(_VariantMask mask) {
-  final bits = [
-    for (final side in _sideBitOrder) _bit(mask.sides.contains(side)),
-    for (final corner in _cornerBitOrder) _bit(mask.pockets.contains(corner)),
-  ].join();
-  return '$bits$objectPictureFileExtension';
-}
-
-String _bit(bool set) => set ? '1' : '0';
 
 /// The closed path filling the whole walked outline.
-String _fillPathD(List<_WalkSegment> segments) {
+String _fillPathData(List<_WalkSegment> segments) {
   final buffer = StringBuffer(
     'M${segments.first.start.x} ${segments.first.start.y}',
   );
@@ -512,7 +460,7 @@ String _fillPathD(List<_WalkSegment> segments) {
 /// The path of every stroked run of the walk: seams covered by connected
 /// neighbors are skipped, everything else is stroked seam-to-seam, split
 /// into one path per maximal run.
-List<String> _strokeRunDs(List<_WalkSegment> segments) {
+List<String> _strokeRunPathData(List<_WalkSegment> segments) {
   final runStarts = <int>[];
   for (var index = 0; index < segments.length; index++) {
     final previous = segments[(index + segments.length - 1) % segments.length];
@@ -521,10 +469,12 @@ List<String> _strokeRunDs(List<_WalkSegment> segments) {
   if (runStarts.isEmpty && segments.any((segment) => !segment.isSeam)) {
     runStarts.add(0);
   }
-  return [for (final startIndex in runStarts) _runD(segments, startIndex)];
+  return [
+    for (final startIndex in runStarts) _runPathData(segments, startIndex),
+  ];
 }
 
-String _runD(List<_WalkSegment> segments, int startIndex) {
+String _runPathData(List<_WalkSegment> segments, int startIndex) {
   final buffer = StringBuffer(
     'M${segments[startIndex].start.x} ${segments[startIndex].start.y}',
   );
@@ -537,79 +487,116 @@ String _runD(List<_WalkSegment> segments, int startIndex) {
   return buffer.toString();
 }
 
-/// The complete SVG of one variant, byte-identical on re-generation.
-String _variantSvg(_TextureProfile profile, _VariantMask mask) {
-  final bodyWalk = _LayerWalk(profile.body, mask);
-  final bodySegments = bodyWalk.segments();
-  final buffer = StringBuffer('$_svgOpening\n')
-    ..writeln(
-      '  <g stroke="${profile.outlineColor}" stroke-width='
-      '"${profile.outlineWidth}" stroke-linejoin="round">',
-    );
+/// The complete SVG of one variant, byte-identical on re-generation: the
+/// layers of the profile in profile order.
+String _variantSvg(_TextureProfile profile, VariantCombination variant) {
+  final buffer = StringBuffer('$_svgOpening\n');
+  _writeBodyLayer(buffer, profile, variant);
+  _writeFrameLayer(buffer, profile, variant);
+  _writeFringeLayer(buffer, profile, variant);
+  _writeHighlightLayer(buffer, profile, variant);
+  buffer.writeln('</svg>');
+  return buffer.toString();
+}
+
+/// The body layer: the legs, the filled outline and the stroked runs.
+void _writeBodyLayer(
+  StringBuffer buffer,
+  _TextureProfile profile,
+  VariantCombination variant,
+) {
+  final bodySegments = _LayerWalk(profile.body, variant).segments();
+  buffer.writeln(
+    '  <g stroke="${profile.outlineColor}" stroke-width='
+    '"${profile.outlineWidth}" stroke-linejoin="round">',
+  );
   final legs = profile.legs;
   if (legs != null) {
-    final southConnected = mask.sides.contains(CardinalDirection.south);
-    if (!mask.sides.contains(CardinalDirection.west) && !southConnected) {
+    final southConnected = variant.sides.contains(CardinalDirection.south);
+    if (!variant.sides.contains(CardinalDirection.west) && !southConnected) {
       buffer.writeln(_legSvg(legs, legs.westX));
     }
-    if (!mask.sides.contains(CardinalDirection.east) && !southConnected) {
+    if (!variant.sides.contains(CardinalDirection.east) && !southConnected) {
       buffer.writeln(_legSvg(legs, legs.eastX));
     }
   }
   buffer.writeln(
-    '    <path d="${_fillPathD(bodySegments)}" fill="${profile.bodyFill}"'
+    '    <path d="${_fillPathData(bodySegments)}" fill="${profile.bodyFill}"'
     ' stroke="none"/>',
   );
-  for (final runD in _strokeRunDs(bodySegments)) {
-    buffer.writeln('    <path d="$runD" fill="none"/>');
+  for (final runPathData in _strokeRunPathData(bodySegments)) {
+    buffer.writeln('    <path d="$runPathData" fill="none"/>');
   }
   buffer.writeln('  </g>');
+}
+
+/// The frame layer of a profile with a frame: the frame's stroked runs.
+void _writeFrameLayer(
+  StringBuffer buffer,
+  _TextureProfile profile,
+  VariantCombination variant,
+) {
   final frame = profile.frame;
-  if (frame != null) {
-    final frameRunDs = _strokeRunDs(
-      _LayerWalk(frame.geometry, mask).segments(),
-    );
-    if (frameRunDs.isNotEmpty) {
-      buffer.writeln(
-        '  <g stroke="${frame.color}" stroke-width="${frame.width}"'
-        ' stroke-linejoin="round">',
-      );
-      for (final runD in frameRunDs) {
-        buffer.writeln('    <path d="$runD" fill="none"/>');
-      }
-      buffer.writeln('  </g>');
-    }
+  if (frame == null) return;
+  final frameRunPathData = _strokeRunPathData(
+    _LayerWalk(frame.geometry, variant).segments(),
+  );
+  if (frameRunPathData.isEmpty) return;
+  buffer.writeln(
+    '  <g stroke="${frame.color}" stroke-width="${frame.width}"'
+    ' stroke-linejoin="round">',
+  );
+  for (final runPathData in frameRunPathData) {
+    buffer.writeln('    <path d="$runPathData" fill="none"/>');
   }
+  buffer.writeln('  </g>');
+}
+
+/// The fringe layer of a profile with fringes: one path per open body end.
+void _writeFringeLayer(
+  StringBuffer buffer,
+  _TextureProfile profile,
+  VariantCombination variant,
+) {
   final fringe = profile.fringe;
-  if (fringe != null) {
-    final strandPathDs = _fringePathDs(fringe, bodyWalk, mask);
-    if (strandPathDs.isNotEmpty) {
-      buffer.writeln(
-        '  <g stroke="${fringe.color}" stroke-width="${fringe.width}"'
-        ' stroke-linecap="round">',
-      );
-      for (final strandPathD in strandPathDs) {
-        buffer.writeln('    <path d="$strandPathD"/>');
-      }
-      buffer.writeln('  </g>');
-    }
+  if (fringe == null) return;
+  final strandPathData = _fringePathData(
+    fringe,
+    _LayerWalk(profile.body, variant),
+    variant,
+  );
+  if (strandPathData.isEmpty) return;
+  buffer.writeln(
+    '  <g stroke="${fringe.color}" stroke-width="${fringe.width}"'
+    ' stroke-linecap="round">',
+  );
+  for (final pathData in strandPathData) {
+    buffer.writeln('    <path d="$pathData"/>');
   }
+  buffer.writeln('  </g>');
+}
+
+/// The highlight layer of a profile with a highlight, on open north ends.
+void _writeHighlightLayer(
+  StringBuffer buffer,
+  _TextureProfile profile,
+  VariantCombination variant,
+) {
   final highlight = profile.highlight;
-  if (highlight != null && !mask.sides.contains(CardinalDirection.north)) {
-    final westEndX = mask.sides.contains(CardinalDirection.west)
-        ? 0
-        : profile.body.westInset + highlight.endMargin;
-    final eastEndX = mask.sides.contains(CardinalDirection.east)
-        ? _textureSize
-        : _textureSize - profile.body.eastInset - highlight.endMargin;
-    buffer.writeln(
-      '  <path d="M$westEndX ${highlight.y}H$eastEndX"'
-      ' stroke="${highlight.color}" stroke-width="${highlight.width}"'
-      ' stroke-linecap="round"/>',
-    );
+  if (highlight == null || variant.sides.contains(CardinalDirection.north)) {
+    return;
   }
-  buffer.writeln('</svg>');
-  return buffer.toString();
+  final westEndX = variant.sides.contains(CardinalDirection.west)
+      ? 0
+      : profile.body.westInset + highlight.endMargin;
+  final eastEndX = variant.sides.contains(CardinalDirection.east)
+      ? _textureSize
+      : _textureSize - profile.body.eastInset - highlight.endMargin;
+  buffer.writeln(
+    '  <path d="M$westEndX ${highlight.y}H$eastEndX"'
+    ' stroke="${highlight.color}" stroke-width="${highlight.width}"'
+    ' stroke-linecap="round"/>',
+  );
 }
 
 String _legSvg(_LegsProfile legs, int x) =>
@@ -618,16 +605,16 @@ String _legSvg(_LegsProfile legs, int x) =>
 
 /// One fringe path per open body end: the strands between the end's line
 /// endpoints.
-List<String> _fringePathDs(
+List<String> _fringePathData(
   _FringeProfile fringe,
   _LayerWalk bodyWalk,
-  _VariantMask mask,
+  VariantCombination variant,
 ) {
-  final pathDs = <String>[];
-  if (!mask.sides.contains(CardinalDirection.north)) {
+  final pathData = <String>[];
+  if (!variant.sides.contains(CardinalDirection.north)) {
     final northLine = bodyWalk.northLine;
-    pathDs.add(
-      _strandPathD(
+    pathData.add(
+      _strandPathData(
         fringe,
         lineY: northLine.start.y,
         strandTipY: northLine.start.y - fringe.strandLength,
@@ -636,10 +623,10 @@ List<String> _fringePathDs(
       ),
     );
   }
-  if (!mask.sides.contains(CardinalDirection.south)) {
+  if (!variant.sides.contains(CardinalDirection.south)) {
     final southLine = bodyWalk.southLine;
-    pathDs.add(
-      _strandPathD(
+    pathData.add(
+      _strandPathData(
         fringe,
         lineY: southLine.start.y,
         strandTipY: southLine.start.y + fringe.strandLength,
@@ -648,10 +635,10 @@ List<String> _fringePathDs(
       ),
     );
   }
-  return pathDs;
+  return pathData;
 }
 
-String _strandPathD(
+String _strandPathData(
   _FringeProfile fringe, {
   required int lineY,
   required int strandTipY,
@@ -711,11 +698,15 @@ void main(List<String> arguments) {
     return;
   }
   final profile = _profileOf(objectType);
-  final directory = Directory('$objectPicturesDirectory/${objectType.name}');
-  directory.createSync(recursive: true);
-  for (final mask in _pocketVariantMasks()) {
-    final file = File('${directory.path}/${_maskFileName(mask)}');
-    file.writeAsStringSync(_variantSvg(profile, mask));
+  Directory('$objectPicturesDirectory/${objectType.name}')
+      .createSync(recursive: true);
+  for (final variant in _pocketVariants()) {
+    // The domain's own variant naming writes the file, so the generator's
+    // mask semantics cannot diverge from the game's.
+    final file = File(
+      connectedObjectAssetPath(objectType, variant.sides, variant.corners),
+    );
+    file.writeAsStringSync(_variantSvg(profile, variant));
     stdout.writeln(file.path);
   }
 }
