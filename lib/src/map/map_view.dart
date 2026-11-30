@@ -99,8 +99,7 @@ class MapView extends StatelessWidget {
   final CellPosition? hoveredCell;
 
   /// What a click at [hoveredCell] would add or remove, drawn there at
-  /// half opacity with the solid rendering of removed visuals omitted;
-  /// an added object is drawn as [objectTexture] shows it once placed.
+  /// half opacity with the solid rendering of removed visuals omitted.
   final CursorPreview cursorPreview;
 
   /// Called with each cell a pressed pointer enters; `null` for a map that
@@ -123,8 +122,8 @@ class MapView extends StatelessWidget {
   /// are.
   final DecoratePlacedCharacter? decoratePlacedCharacter;
 
-  /// Decides the picture shown for each placed object and for each
-  /// object a place preview adds; plain standalone pictures by default.
+  /// Decides the picture shown for each placed object; plain standalone
+  /// pictures by default.
   final ObjectTexture objectTexture;
 
   /// Where the map sits in a space larger than the map; centered by
@@ -176,17 +175,14 @@ class MapView extends StatelessWidget {
       final previewCandidateVisual = previewVisuals
           .whereType<CandidateInitialVisual>()
           .firstWhereOrNull((visual) => !suppressedVisuals.contains(visual));
-      Widget previewCandidateMark(
-        CellPosition hovered,
-        CandidateInitialVisual visual,
-      ) => _buildPreviewVisual(
-        visual,
-        cellSize,
-        hovered,
-        textureImages: textureImages,
-        fallbackFillColor: fallbackFillColor,
-        colorScheme: colorScheme,
-      );
+      Widget previewCandidateMark(CandidateInitialVisual visual) =>
+          _buildPreviewVisual(
+            visual,
+            cellSize,
+            textureImages: textureImages,
+            fallbackFillColor: fallbackFillColor,
+            colorScheme: colorScheme,
+          );
 
       final omittedAreaFillCells =
           hoveredCell != null &&
@@ -300,7 +296,7 @@ class MapView extends StatelessWidget {
                       candidateMark(position, character),
                     if (previewCandidateVisual case final previewVisual?
                         when position == hoveredCell)
-                      previewCandidateMark(position, previewVisual),
+                      previewCandidateMark(previewVisual),
                   ],
                 ),
               if (hoveredCell case final hovered?)
@@ -309,7 +305,7 @@ class MapView extends StatelessWidget {
                   _buildCandidateMarksCell(
                     hovered,
                     cellSize,
-                    marks: [previewCandidateMark(hovered, previewVisual)],
+                    marks: [previewCandidateMark(previewVisual)],
                   ),
               for (final position in exclusionMarks)
                 if (!isSuppressed(position, const ExclusionIconVisual()))
@@ -346,7 +342,6 @@ class MapView extends StatelessWidget {
                       _buildPreviewVisual(
                         visual,
                         cellSize,
-                        hovered,
                         textureImages: textureImages,
                         fallbackFillColor: fallbackFillColor,
                         colorScheme: colorScheme,
@@ -422,8 +417,7 @@ class MapView extends StatelessWidget {
 
   Widget _buildPreviewVisual(
     CursorPreviewVisual visual,
-    double cellSize,
-    CellPosition position, {
+    double cellSize, {
     required Map<AreaTexture, ui.Image> textureImages,
     required Color fallbackFillColor,
     required ColorScheme colorScheme,
@@ -436,18 +430,10 @@ class MapView extends StatelessWidget {
         textureImages: textureImages,
         fallbackFillColor: fallbackFillColor,
       ),
-      // An object the click would add joins its neighbors as it would
-      // after the placement; an object it would remove keeps today's
-      // plain picture.
-      ObjectPictureVisual(:final objectType) => switch (cursorPreview) {
-        PlaceCursorPreview() => objectTexture.pictureOf(
-          puzzle: _puzzleAfterPlacing(objectType, position),
-          objectType: objectType,
-          position: position,
-          sizePixels: cellSize,
-        ),
-        _ => ObjectPicture(objectType: objectType, sizePixels: cellSize),
-      },
+      ObjectPictureVisual(:final objectType) => ObjectPicture(
+        objectType: objectType,
+        sizePixels: cellSize,
+      ),
       PersonTokenVisual(:final characterId) => switch (puzzle.characters
           .firstWhereOrNull((character) => character.id == characterId)) {
         null => const SizedBox.shrink(),
@@ -475,22 +461,6 @@ class MapView extends StatelessWidget {
       ),
     },
   );
-
-  Puzzle _puzzleAfterPlacing(ObjectType objectType, CellPosition position) {
-    final cell = puzzle.cellAt(position);
-    return puzzle.copyWith(
-      cells: [
-        for (final otherPosition in puzzle.positions)
-          otherPosition == position
-              ? Cell(
-                  areaDefinitionId: cell.areaDefinitionId,
-                  objectType: objectType,
-                  draftCharacterId: cell.draftCharacterId,
-                )
-              : puzzle.cellAt(otherPosition),
-      ],
-    );
-  }
 
   Widget _buildAreaTextureFill(
     int areaDefinitionId,
