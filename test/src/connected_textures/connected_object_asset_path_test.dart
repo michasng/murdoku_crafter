@@ -406,8 +406,8 @@ void main() {
             connectedObjectAssetPath(objectType, sides, corners),
         ];
 
-        expect(assetPaths, hasLength(47));
-        expect(assetPaths.toSet(), hasLength(47));
+        expect(assetPaths, hasLength(connectedTextureVariantCount));
+        expect(assetPaths.toSet(), hasLength(connectedTextureVariantCount));
         expect(assetPaths, [
           for (final (sides: _, corners: _, :mask) in masksByVariants)
             'assets/objects/${objectType.name}/$mask.svg',
