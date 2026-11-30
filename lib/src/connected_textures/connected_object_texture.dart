@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import 'connected_object_asset_path.dart';
+import 'connected_object_corners.dart';
 import 'connected_object_sides.dart';
 import 'object_texture.dart';
 import 'plain_object_texture.dart';
@@ -36,6 +37,7 @@ final class ConnectedObjectTexture extends ObjectTexture {
       connectedObjectAssetPath(
         objectType,
         connectedObjectSides(puzzle, position),
+        connectedObjectCorners(puzzle, position),
       ),
       width: sizePixels,
       height: sizePixels,

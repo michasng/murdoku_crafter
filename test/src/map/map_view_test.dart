@@ -457,8 +457,8 @@ void main() {
         expect(
           assetLoaders(tester),
           unorderedEquals([
-            const SvgAssetLoader('assets/objects/table/0100.svg'),
-            const SvgAssetLoader('assets/objects/table/0001.svg'),
+            const SvgAssetLoader('assets/objects/table/01000000.svg'),
+            const SvgAssetLoader('assets/objects/table/00010000.svg'),
           ]),
         );
       });
@@ -477,8 +477,8 @@ void main() {
         expect(
           assetLoaders(tester),
           unorderedEquals([
-            const SvgAssetLoader('assets/objects/carpet/0100.svg'),
-            const SvgAssetLoader('assets/objects/carpet/0001.svg'),
+            const SvgAssetLoader('assets/objects/carpet/01000000.svg'),
+            const SvgAssetLoader('assets/objects/carpet/00010000.svg'),
           ]),
         );
       });
@@ -517,9 +517,9 @@ void main() {
         expect(
           assetLoaders(tester),
           unorderedEquals([
-            const SvgAssetLoader('assets/objects/table/0000.svg'),
+            const SvgAssetLoader('assets/objects/table/00000000.svg'),
             const SvgAssetLoader('assets/objects/chair.svg'),
-            const SvgAssetLoader('assets/objects/table/0000.svg'),
+            const SvgAssetLoader('assets/objects/table/00000000.svg'),
           ]),
         );
       });
@@ -587,7 +587,7 @@ void main() {
 
         expect(
           previewLoaderAt(hovered),
-          const SvgAssetLoader('assets/objects/table/0001.svg'),
+          const SvgAssetLoader('assets/objects/table/00010000.svg'),
         );
 
         await mouse.moveTo(centerOf(const CellPosition(column: 0, row: 1)));
@@ -595,7 +595,7 @@ void main() {
 
         expect(
           previewLoaderAt(const CellPosition(column: 0, row: 1)),
-          const SvgAssetLoader('assets/objects/table/0100.svg'),
+          const SvgAssetLoader('assets/objects/table/01000000.svg'),
         );
       });
     });
