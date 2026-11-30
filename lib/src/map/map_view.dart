@@ -99,7 +99,9 @@ class MapView extends StatelessWidget {
   final CellPosition? hoveredCell;
 
   /// What a click at [hoveredCell] would add or remove, drawn there at
-  /// half opacity with the solid rendering of removed visuals omitted.
+  /// half opacity with the solid rendering of removed visuals omitted;
+  /// a removed object is drawn as [objectTexture] shows it on the
+  /// current map.
   final CursorPreview cursorPreview;
 
   /// Called with each cell a pressed pointer enters; `null` for a map that
@@ -122,8 +124,9 @@ class MapView extends StatelessWidget {
   /// are.
   final DecoratePlacedCharacter? decoratePlacedCharacter;
 
-  /// Decides the picture shown for each placed object; plain standalone
-  /// pictures by default.
+  /// Decides the picture shown for each placed object and for each
+  /// object an erase preview removes; plain standalone pictures by
+  /// default.
   final ObjectTexture objectTexture;
 
   /// Where the map sits in a space larger than the map; centered by
@@ -175,14 +178,17 @@ class MapView extends StatelessWidget {
       final previewCandidateVisual = previewVisuals
           .whereType<CandidateInitialVisual>()
           .firstWhereOrNull((visual) => !suppressedVisuals.contains(visual));
-      Widget previewCandidateMark(CandidateInitialVisual visual) =>
-          _buildPreviewVisual(
-            visual,
-            cellSize,
-            textureImages: textureImages,
-            fallbackFillColor: fallbackFillColor,
-            colorScheme: colorScheme,
-          );
+      Widget previewCandidateMark(
+        CellPosition hovered,
+        CandidateInitialVisual visual,
+      ) => _buildPreviewVisual(
+        visual,
+        cellSize,
+        hovered,
+        textureImages: textureImages,
+        fallbackFillColor: fallbackFillColor,
+        colorScheme: colorScheme,
+      );
 
       final omittedAreaFillCells =
           hoveredCell != null &&
@@ -296,7 +302,7 @@ class MapView extends StatelessWidget {
                       candidateMark(position, character),
                     if (previewCandidateVisual case final previewVisual?
                         when position == hoveredCell)
-                      previewCandidateMark(previewVisual),
+                      previewCandidateMark(position, previewVisual),
                   ],
                 ),
               if (hoveredCell case final hovered?)
@@ -305,7 +311,7 @@ class MapView extends StatelessWidget {
                   _buildCandidateMarksCell(
                     hovered,
                     cellSize,
-                    marks: [previewCandidateMark(previewVisual)],
+                    marks: [previewCandidateMark(hovered, previewVisual)],
                   ),
               for (final position in exclusionMarks)
                 if (!isSuppressed(position, const ExclusionIconVisual()))
@@ -342,6 +348,7 @@ class MapView extends StatelessWidget {
                       _buildPreviewVisual(
                         visual,
                         cellSize,
+                        hovered,
                         textureImages: textureImages,
                         fallbackFillColor: fallbackFillColor,
                         colorScheme: colorScheme,
@@ -417,7 +424,8 @@ class MapView extends StatelessWidget {
 
   Widget _buildPreviewVisual(
     CursorPreviewVisual visual,
-    double cellSize, {
+    double cellSize,
+    CellPosition position, {
     required Map<AreaTexture, ui.Image> textureImages,
     required Color fallbackFillColor,
     required ColorScheme colorScheme,
@@ -430,10 +438,18 @@ class MapView extends StatelessWidget {
         textureImages: textureImages,
         fallbackFillColor: fallbackFillColor,
       ),
-      ObjectPictureVisual(:final objectType) => ObjectPicture(
-        objectType: objectType,
-        sizePixels: cellSize,
-      ),
+      // An object the click would remove is shown as [objectTexture]
+      // draws it on the current map; an object it would add keeps the
+      // plain per-type picture.
+      ObjectPictureVisual(:final objectType) => switch (cursorPreview) {
+        EraseCursorPreview() => objectTexture.pictureOf(
+          puzzle: puzzle,
+          objectType: objectType,
+          position: position,
+          sizePixels: cellSize,
+        ),
+        _ => ObjectPicture(objectType: objectType, sizePixels: cellSize),
+      },
       PersonTokenVisual(:final characterId) => switch (puzzle.characters
           .firstWhereOrNull((character) => character.id == characterId)) {
         null => const SizedBox.shrink(),
