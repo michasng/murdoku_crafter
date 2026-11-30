@@ -4,6 +4,7 @@ export 'area_texture.dart';
 export 'avatar.dart';
 export 'cardinal_direction.dart';
 export 'cell.dart';
+export 'cell_corner.dart';
 export 'cell_position.dart';
 export 'character.dart';
 export 'character_name_generator.dart';
