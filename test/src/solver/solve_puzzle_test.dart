@@ -1790,5 +1790,102 @@ void main() {
         );
       });
     });
+
+    group('given a bed on the map', () {
+      Puzzle puzzleWithBed({
+        required Map<CellPosition, Cell> cellOverrides,
+        required List<Character> characters,
+      }) {
+        final base = buildTestPuzzle(
+          areaRows: ['aa', 'aa'],
+          characters: characters,
+        );
+        return base.copyWith(
+          cells: [
+            for (final position in base.positions)
+              cellOverrides[position] ?? base.cellAt(position),
+          ],
+        );
+      }
+
+      Cell bedPart(int partIndex) => Cell(
+        areaDefinitionId: 0,
+        objectType: ObjectType.bed,
+        objectOrientation: CardinalDirection.south,
+        objectPartIndex: partIndex,
+      );
+
+      test('on a bed allows either half', () {
+        final result = solvePuzzle(
+          puzzleWithBed(
+            cellOverrides: {_topLeft: bedPart(0), _bottomLeft: bedPart(1)},
+            characters: [anton(onObjectClue(ObjectType.bed)), otto],
+          ),
+        );
+
+        expect(result.solutions.toSet(), {
+          _solution(anton: _topLeft, otto: _bottomRight),
+          _solution(anton: _bottomLeft, otto: _topRight),
+        });
+      });
+
+      test('beside a bed excludes standing on that same bed', () {
+        final result = solvePuzzle(
+          puzzleWithBed(
+            cellOverrides: {_topLeft: bedPart(0), _bottomLeft: bedPart(1)},
+            characters: [
+              anton(
+                Clue([
+                  BesideCondition(
+                    objectTypes: const {ObjectType.bed},
+                    isUnique: false,
+                    isNegated: false,
+                  ),
+                  const InRowCondition(row: 0, isNegated: false),
+                ]),
+              ),
+              otto,
+            ],
+          ),
+        );
+
+        expect(result.solutions, [
+          _solution(anton: _topRight, otto: _bottomLeft),
+        ]);
+      });
+
+      test('north of a bed excludes standing on that same bed', () {
+        final result = solvePuzzle(
+          puzzleWithBed(
+            cellOverrides: {_topLeft: bedPart(0), _bottomLeft: bedPart(1)},
+            characters: [
+              anton(
+                objectDirectionClue(const {
+                  CardinalDirection.north,
+                }, ObjectType.bed),
+              ),
+              otto,
+            ],
+          ),
+        );
+
+        expect(result.solutions, [
+          _solution(anton: _topRight, otto: _bottomLeft),
+        ]);
+      });
+
+      test('an incomplete bed is solved without error', () {
+        final result = solvePuzzle(
+          puzzleWithBed(
+            cellOverrides: {_topLeft: bedPart(0)},
+            characters: [anton(onObjectClue(ObjectType.bed)), otto],
+          ),
+        );
+
+        expect(result.solutions, [
+          _solution(anton: _topLeft, otto: _bottomRight),
+        ]);
+      });
+    });
   });
 }

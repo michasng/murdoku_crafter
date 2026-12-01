@@ -13,24 +13,39 @@ const _kitchen = AreaDefinition(
 );
 
 /// A puzzle drawn from [rows]: `B` is the bedroom, `K` the kitchen and `.` an
-/// empty cell.
-Puzzle _puzzleFromRows(List<String> rows) => Puzzle(
+/// empty cell. Optional [cellOverrides] replace individual cells.
+Puzzle _puzzleFromRows(
+  List<String> rows, {
+  Map<CellPosition, Cell> cellOverrides = const {},
+}) => Puzzle(
   id: 'id',
   name: 'Villa',
   columnCount: rows.first.length,
   rowCount: rows.length,
   cells: [
-    for (final row in rows)
-      for (final symbol in row.split(''))
-        switch (symbol) {
-          'B' => Cell(areaDefinitionId: _bedroom.id),
-          'K' => Cell(areaDefinitionId: _kitchen.id),
-          _ => Cell.empty,
-        },
+    for (final (rowIndex, row) in rows.indexed)
+      for (final (columnIndex, symbol) in row.split('').indexed)
+        cellOverrides[CellPosition(column: columnIndex, row: rowIndex)] ??
+            switch (symbol) {
+              'B' => Cell(areaDefinitionId: _bedroom.id),
+              'K' => Cell(areaDefinitionId: _kitchen.id),
+              _ => Cell.empty,
+            },
   ],
   areaDefinitions: const [_bedroom, _kitchen],
   characters: const [],
   status: PuzzleStatus.unchecked,
+);
+
+Cell _bedPart(
+  int partIndex, {
+  CardinalDirection orientation = CardinalDirection.south,
+  int areaDefinitionId = 1,
+}) => Cell(
+  areaDefinitionId: areaDefinitionId,
+  objectType: ObjectType.bed,
+  objectOrientation: orientation,
+  objectPartIndex: partIndex,
 );
 
 CellPosition _at(int column, int row) => CellPosition(column: column, row: row);
@@ -110,6 +125,139 @@ void main() {
           CardinalDirection.east,
           CardinalDirection.south,
         });
+      });
+    });
+
+    group('given a room with a bed', () {
+      test('both halves of the bed are occupiable', () {
+        final facts = MapFacts(
+          _puzzleFromRows(
+            ['BB', 'BB'],
+            cellOverrides: {_at(0, 0): _bedPart(0), _at(0, 1): _bedPart(1)},
+          ),
+        );
+
+        expect(facts.occupiableCells, containsAll([_at(0, 0), _at(0, 1)]));
+      });
+
+      test(
+        'standing on either half of the bed is not beside that same bed',
+        () {
+          final facts = MapFacts(
+            _puzzleFromRows(
+              ['BB', 'BB'],
+              cellOverrides: {_at(0, 0): _bedPart(0), _at(0, 1): _bedPart(1)},
+            ),
+          );
+
+          expect(facts.isBesideObject(_at(0, 0), ObjectType.bed), isFalse);
+          expect(facts.isBesideObject(_at(0, 1), ObjectType.bed), isFalse);
+        },
+      );
+
+      test('standing off the bed beside either half is beside the bed', () {
+        final facts = MapFacts(
+          _puzzleFromRows(
+            ['BBB', 'BBB'],
+            cellOverrides: {_at(0, 0): _bedPart(0), _at(0, 1): _bedPart(1)},
+          ),
+        );
+
+        expect(facts.isBesideObject(_at(1, 0), ObjectType.bed), isTrue);
+        expect(facts.isBesideObject(_at(1, 1), ObjectType.bed), isTrue);
+        expect(facts.isBesideObject(_at(2, 0), ObjectType.bed), isFalse);
+      });
+
+      test('standing on one bed is beside a different adjacent bed in the same '
+          'area', () {
+        final sideBySide = MapFacts(
+          _puzzleFromRows(
+            ['BB', 'BB'],
+            cellOverrides: {
+              _at(0, 0): _bedPart(0),
+              _at(0, 1): _bedPart(1),
+              _at(1, 0): _bedPart(0),
+              _at(1, 1): _bedPart(1),
+            },
+          ),
+        );
+        final endToEnd = MapFacts(
+          _puzzleFromRows(
+            ['B', 'B', 'B', 'B'],
+            cellOverrides: {
+              _at(0, 0): _bedPart(0),
+              _at(0, 1): _bedPart(1),
+              _at(0, 2): _bedPart(0),
+              _at(0, 3): _bedPart(1),
+            },
+          ),
+        );
+
+        expect(sideBySide.isBesideObject(_at(0, 0), ObjectType.bed), isTrue);
+        expect(sideBySide.isBesideObject(_at(0, 1), ObjectType.bed), isTrue);
+        expect(endToEnd.isBesideObject(_at(0, 0), ObjectType.bed), isFalse);
+        expect(endToEnd.isBesideObject(_at(0, 1), ObjectType.bed), isTrue);
+        expect(endToEnd.isBesideObject(_at(0, 2), ObjectType.bed), isTrue);
+        expect(endToEnd.isBesideObject(_at(0, 3), ObjectType.bed), isFalse);
+      });
+
+      test(
+        'standing on a bed is not beside an adjacent bed in another area',
+        () {
+          final facts = MapFacts(
+            _puzzleFromRows(
+              ['BK', 'BK'],
+              cellOverrides: {
+                _at(0, 0): _bedPart(0, areaDefinitionId: _bedroom.id),
+                _at(0, 1): _bedPart(1, areaDefinitionId: _bedroom.id),
+                _at(1, 0): _bedPart(0, areaDefinitionId: _kitchen.id),
+                _at(1, 1): _bedPart(1, areaDefinitionId: _kitchen.id),
+              },
+            ),
+          );
+
+          expect(facts.isBesideObject(_at(0, 0), ObjectType.bed), isFalse);
+          expect(facts.isBesideObject(_at(0, 1), ObjectType.bed), isFalse);
+        },
+      );
+
+      test('an incomplete bed is tolerated without error', () {
+        final missingPartner = MapFacts(
+          _puzzleFromRows(
+            ['BB', 'BB'],
+            cellOverrides: {_at(0, 0): _bedPart(0)},
+          ),
+        );
+        final missingMetadata = MapFacts(
+          _puzzleFromRows(
+            ['BB', 'BB'],
+            cellOverrides: {
+              _at(0, 0): Cell(
+                areaDefinitionId: _bedroom.id,
+                objectType: ObjectType.bed,
+              ),
+            },
+          ),
+        );
+
+        expect(missingPartner.occupiableCells, contains(_at(0, 0)));
+        expect(
+          missingPartner.isBesideObject(_at(0, 0), ObjectType.bed),
+          isFalse,
+        );
+        expect(
+          missingPartner.isBesideObject(_at(0, 1), ObjectType.bed),
+          isTrue,
+        );
+        expect(missingMetadata.occupiableCells, contains(_at(0, 0)));
+        expect(
+          missingMetadata.isBesideObject(_at(0, 0), ObjectType.bed),
+          isFalse,
+        );
+        expect(
+          missingMetadata.isBesideObject(_at(1, 0), ObjectType.bed),
+          isTrue,
+        );
       });
     });
   });

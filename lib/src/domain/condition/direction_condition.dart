@@ -10,6 +10,7 @@ import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
 import '../map_facts.dart';
+import '../object_instance_positions.dart';
 import '../object_type.dart';
 import 'condition.dart';
 import 'person_reference.dart';
@@ -103,8 +104,14 @@ final class DirectionCondition extends Condition {
     );
     final referencedObjectType = objectType;
     if (referencedObjectType != null) {
+      final sameInstance = objectInstancePositions(mapFacts.puzzle, cell);
       return Truth.of(
-        mapFacts.positionsOfObject(referencedObjectType).any(holdsFrom),
+        mapFacts
+            .positionsOfObject(referencedObjectType)
+            .any(
+              (position) =>
+                  !sameInstance.contains(position) && holdsFrom(position),
+            ),
       );
     }
     final referencedIds = switch (person) {
