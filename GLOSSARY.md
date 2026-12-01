@@ -20,10 +20,10 @@ One position on the map that can hold at most one person.
 _Avoid_: Square, tile
 
 **Row (German: Zeile)**:
-A horizontal line of cells on the map.
+A horizontal line of cells on the map; a vertical border object belongs to the row it spans, while a horizontal border object belongs to no row.
 
 **Column (German: Spalte)**:
-A vertical line of cells on the map.
+A vertical line of cells on the map; a horizontal border object belongs to the column it spans, while a vertical border object belongs to no column.
 
 **Area (German: Bereich)**:
 A named region of the map, such as a room, that groups cells and shows a colored texture.
@@ -133,7 +133,7 @@ _Avoid_: Next to, diagonal
 Used with a border object: on any cell touching it (two cells, or one at the edge of the map).
 
 **Direction (German: Himmelsrichtung)**:
-The cardinal directions north, south, east and west, alone or combined (e.g. northeast), relative to one referenced person, suspect or object. Each one is strict (north is above, east is to the right) and leaves the other axis free unless combined. A person on a multi-cell object is not in any direction of that same object.
+The cardinal directions north, south, east and west, alone or combined (e.g. northeast), relative to one referenced person, suspect or object. Each one is strict (north is above, east is to the right) and leaves the other axis free unless combined. A person on a multi-cell object is not in any direction of that same object. Because a border object sits on a wall rather than inside a cell, every cell on one side of that wall is strictly in that direction from it (including cells directly in front of it).
 _Avoid_: Directly above, directly below
 
 **Unique (German: Einzigartig)**:
