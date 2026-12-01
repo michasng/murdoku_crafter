@@ -2,6 +2,7 @@ import 'cardinal_direction.dart';
 import 'cell.dart';
 import 'cell_position.dart';
 import 'compute_areas.dart';
+import 'object_instance_positions.dart';
 import 'object_type.dart';
 import 'puzzle.dart';
 
@@ -41,17 +42,20 @@ final class MapFacts {
       _areaIndexByCell[first] == _areaIndexByCell[second];
 
   /// Whether [position] is directly beside an object of [objectType] in the
-  /// same area.
-  bool isBesideObject(CellPosition position, ObjectType objectType) =>
-      [
-        for (final direction in CardinalDirection.values)
-          _neighborOf(position, direction),
-      ].any(
-        (neighbor) =>
-            _areaIndexByCell.containsKey(neighbor) &&
-            areInSameArea(position, neighbor) &&
-            puzzle.cellAt(neighbor).objectType == objectType,
-      );
+  /// same area, excluding the object instance at [position].
+  bool isBesideObject(CellPosition position, ObjectType objectType) {
+    final sameInstance = objectInstancePositions(puzzle, position);
+    return [
+      for (final direction in CardinalDirection.values)
+        _neighborOf(position, direction),
+    ].any(
+      (neighbor) =>
+          !sameInstance.contains(neighbor) &&
+          _areaIndexByCell.containsKey(neighbor) &&
+          areInSameArea(position, neighbor) &&
+          puzzle.cellAt(neighbor).objectType == objectType,
+    );
+  }
 
   /// Whether the row of [position] holds an object of [objectType].
   bool rowContainsObject(CellPosition position, ObjectType objectType) =>
