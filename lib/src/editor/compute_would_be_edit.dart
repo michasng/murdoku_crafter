@@ -59,6 +59,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
   ObjectType objectType,
   CardinalDirection orientation,
 ) {
+  if (objectType.isBorderObject) return const {};
   if (!objectType.isMultiCell) {
     final cell = puzzle.cellAt(position);
     final isRefused =

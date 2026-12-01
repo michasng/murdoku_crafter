@@ -1008,5 +1008,128 @@ void main() {
         expect(resetPicture.orientation, CardinalDirection.south);
       });
     });
+
+    group('when placing border objects', () {
+      Offset pointOnMap(
+        WidgetTester tester, {
+        required double columnOffset,
+        required double rowOffset,
+      }) {
+        final mapRect = mapRectOf(tester);
+        final cellSize = mapRect.width / controller.puzzle.columnCount;
+        return mapRect.topLeft +
+            Offset(columnOffset * cellSize, rowOffset * cellSize);
+      }
+
+      testWidgets('then window and door appear in the palette, hovering near '
+          'an outer wall from outside shows a preview, and clicking places and '
+          'replaces them', (tester) async {
+        const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+        await showEditor(tester);
+
+        final windowTile = find.widgetWithText(ListTile, 'Fenster');
+        final doorTile = find.widgetWithText(ListTile, 'Tür');
+        expect(windowTile, findsOneWidget);
+        expect(doorTile, findsOneWidget);
+        expect(
+          tester
+              .widget<SvgPicture>(
+                find.descendant(
+                  of: windowTile,
+                  matching: find.byType(SvgPicture),
+                ),
+              )
+              .bytesLoader,
+          const SvgAssetLoader('assets/objects/window.svg'),
+        );
+        expect(
+          tester
+              .widget<SvgPicture>(
+                find.descendant(
+                  of: doorTile,
+                  matching: find.byType(SvgPicture),
+                ),
+              )
+              .bytesLoader,
+          const SvgAssetLoader('assets/objects/door.svg'),
+        );
+
+        await tester.tap(windowTile);
+        await tester.pumpAndSettle();
+
+        expect(find.byIcon(Icons.rotate_left_rounded), findsNothing);
+        expect(find.byIcon(Icons.rotate_right_rounded), findsNothing);
+
+        final outsideTopWall = pointOnMap(
+          tester,
+          columnOffset: 0.5,
+          rowOffset: -0.15,
+        );
+        final hover = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await hover.addPointer(location: Offset.zero);
+        addTearDown(hover.removePointer);
+        await hover.moveTo(outsideTopWall);
+        await tester.pumpAndSettle();
+
+        expect(
+          find.descendant(
+            of: find.descendant(
+              of: find.byType(MapView),
+              matching: find.byWidgetPredicate(
+                (widget) => widget is Opacity && widget.opacity == 0.5,
+              ),
+            ),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is SvgPicture &&
+                  widget.bytesLoader ==
+                      const SvgAssetLoader('assets/objects/window.svg'),
+            ),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tapAt(outsideTopWall);
+        await tester.pumpAndSettle();
+
+        expect(controller.puzzle.borderObjects, {topWall: ObjectType.window});
+
+        await tester.tap(doorTile);
+        await tester.pumpAndSettle();
+        await tester.tapAt(outsideTopWall);
+        await tester.pumpAndSettle();
+
+        expect(controller.puzzle.borderObjects, {topWall: ObjectType.door});
+      });
+
+      testWidgets('when dragging across multiple walls with a border object '
+          'tool, then only the initially clicked wall gets the border object', (
+        tester,
+      ) async {
+        const firstTopWall = BorderEdge.horizontal(
+          columnIndex: 0,
+          nextRowIndex: 0,
+        );
+        await showEditor(tester);
+        await tester.tap(find.widgetWithText(ListTile, 'Fenster'));
+        await tester.pumpAndSettle();
+
+        final gesture = await tester.startGesture(
+          pointOnMap(tester, columnOffset: 0.5, rowOffset: 0.05),
+        );
+        await gesture.moveTo(
+          pointOnMap(tester, columnOffset: 1.5, rowOffset: 0.05),
+        );
+        await gesture.moveTo(
+          pointOnMap(tester, columnOffset: 2.5, rowOffset: 0.05),
+        );
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        expect(controller.puzzle.borderObjects, {
+          firstTopWall: ObjectType.window,
+        });
+      });
+    });
   });
 }

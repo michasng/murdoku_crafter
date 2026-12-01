@@ -1,0 +1,107 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:murdoku_maker/src/domain/index.dart';
+import 'package:murdoku_maker/src/internal/locate_border_edge.dart';
+
+const _areaA = AreaDefinition(
+  id: 1,
+  name: 'Raum A',
+  texture: AreaTexture.woodPlanks,
+);
+const _areaB = AreaDefinition(id: 2, name: 'Raum B', texture: AreaTexture.sand);
+
+/// A 3 by 2 puzzle:
+/// Row 0: A B B
+/// Row 1: A B .
+final _puzzle = Puzzle(
+  id: 'id',
+  name: 'Villa',
+  columnCount: 3,
+  rowCount: 2,
+  cells: const [
+    Cell(areaDefinitionId: 1),
+    Cell(areaDefinitionId: 2),
+    Cell(areaDefinitionId: 2),
+    Cell(areaDefinitionId: 1),
+    Cell(areaDefinitionId: 2),
+    Cell.empty,
+  ],
+  areaDefinitions: const [_areaA, _areaB],
+  characters: const [],
+  status: PuzzleStatus.unchecked,
+);
+
+void main() {
+  group('locateBorderEdge', () {
+    BorderEdge? locate(Offset localPosition) =>
+        locateBorderEdge(localPosition, puzzle: _puzzle, cellSizePixels: 100);
+
+    test('given a point near an inner vertical wall, then that edge is '
+        'found', () {
+      expect(
+        locate(const Offset(90, 50)),
+        const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0),
+      );
+    });
+
+    test('given a point near a horizontal wall next to an empty cell, then '
+        'that edge is found', () {
+      expect(
+        locate(const Offset(250, 90)),
+        const BorderEdge.horizontal(columnIndex: 2, nextRowIndex: 1),
+      );
+    });
+
+    test('given a point just outside an outer wall on any side, then that '
+        'outer wall edge is found', () {
+      expect(
+        locate(const Offset(50, -15)),
+        const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0),
+      );
+      expect(
+        locate(const Offset(-15, 50)),
+        const BorderEdge.vertical(nextColumnIndex: 0, rowIndex: 0),
+      );
+      expect(
+        locate(const Offset(315, 50)),
+        const BorderEdge.vertical(nextColumnIndex: 3, rowIndex: 0),
+      );
+      expect(
+        locate(const Offset(50, 215)),
+        const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 2),
+      );
+    });
+
+    test('given a point near a corner of two walls, then the closer wall is '
+        'found', () {
+      expect(
+        locate(const Offset(10, 20)),
+        const BorderEdge.vertical(nextColumnIndex: 0, rowIndex: 0),
+      );
+      expect(
+        locate(const Offset(20, 10)),
+        const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0),
+      );
+    });
+
+    test('given a point at the center of a cell away from walls, then no edge '
+        'is found', () {
+      expect(locate(const Offset(50, 50)), isNull);
+    });
+
+    test('given a point on a shared edge between cells of the same area, then '
+        'no edge is found', () {
+      expect(locate(const Offset(50, 100)), isNull);
+    });
+
+    test('given a point on the outer edge of an empty cell, then no edge is '
+        'found', () {
+      expect(locate(const Offset(300, 150)), isNull);
+      expect(locate(const Offset(250, 200)), isNull);
+    });
+
+    test('given a point far outside the map, then no edge is found', () {
+      expect(locate(const Offset(50, -50)), isNull);
+      expect(locate(const Offset(-50, 50)), isNull);
+    });
+  });
+}

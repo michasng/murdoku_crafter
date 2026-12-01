@@ -217,6 +217,8 @@ void main() {
     for (final (label, tool) in [
       ('an area', const AreaTool(0)),
       ('a single-cell object', const ObjectTool(ObjectType.plant)),
+      ('a window', const ObjectTool(ObjectType.window)),
+      ('a door', const ObjectTool(ObjectType.door)),
       ('a person', const CharacterTool(0)),
       ('the eraser', const EraserTool()),
     ]) {
@@ -235,6 +237,26 @@ void main() {
 
         expect(find.byIcon(Icons.rotate_left_rounded), findsNothing);
         expect(find.byIcon(Icons.rotate_right_rounded), findsNothing);
+      });
+    }
+
+    for (final (objectType, expectedLabel, expectedAsset) in [
+      (ObjectType.window, 'Fenster', 'assets/objects/window.svg'),
+      (ObjectType.door, 'Tür', 'assets/objects/door.svg'),
+    ]) {
+      testWidgets('given ${objectType.name}, then its noun and horizontal SVG '
+          'are shown without rotation', (tester) async {
+        controller.selectTool(ObjectTool(objectType));
+        await showBadge(tester);
+
+        expect(find.text(expectedLabel), findsOneWidget);
+        expect(
+          find.bySemanticsLabel('Ausgewählt: $expectedLabel'),
+          findsOneWidget,
+        );
+        final svg = tester.widget<SvgPicture>(find.byType(SvgPicture));
+        expect(svg.bytesLoader, SvgAssetLoader(expectedAsset));
+        expect(find.byType(RotatedBox), findsNothing);
       });
     }
   });

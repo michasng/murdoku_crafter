@@ -1543,6 +1543,119 @@ void main() {
       });
     });
 
+    group('when a border object is selected', () {
+      const outerWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+      const innerEdge = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
+
+      setUp(() => controller.selectTool(const ObjectTool(ObjectType.window)));
+
+      test('when hovering an outer wall, then placing the border object is '
+          'previewed', () {
+        expect(
+          controller.cursorPreviewAtEdge(outerWall),
+          CursorPreview(
+            const {},
+            borderEdges: {
+              outerWall: const BorderEdgeCursorPreview(
+                placed: ObjectType.window,
+              ),
+            },
+          ),
+        );
+      });
+
+      test(
+        'when applied on an outer wall, then the border object is placed',
+        () {
+          controller.applySelectedToolAtEdge(outerWall);
+
+          expect(controller.puzzle.borderObjects, {
+            outerWall: ObjectType.window,
+          });
+        },
+      );
+
+      test('when applied on an inner wall between different areas, then the '
+          'border object is placed', () {
+        controller
+          ..createAreaDefinition(name: 'Flur', texture: AreaTexture.sand)
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const ObjectTool(ObjectType.door))
+          ..applySelectedToolAtEdge(innerEdge);
+
+        expect(controller.puzzle.borderObjects, {innerEdge: ObjectType.door});
+      });
+
+      test('when the same border object is already on the wall, then hovering '
+          'previews nothing and clicking is a no-op', () {
+        controller.applySelectedToolAtEdge(outerWall);
+        final before = controller.puzzle;
+
+        expect(controller.cursorPreviewAtEdge(outerWall), CursorPreview.none);
+        controller.applySelectedToolAtEdge(outerWall);
+        expect(controller.puzzle, before);
+      });
+
+      test('when a different border object is on the wall, then hovering '
+          'previews replacing it and clicking replaces it', () {
+        controller
+          ..applySelectedToolAtEdge(outerWall)
+          ..selectTool(const ObjectTool(ObjectType.door));
+
+        expect(
+          controller.cursorPreviewAtEdge(outerWall),
+          CursorPreview(
+            const {},
+            borderEdges: {
+              outerWall: const BorderEdgeCursorPreview(
+                placed: ObjectType.door,
+                erased: ObjectType.window,
+              ),
+            },
+          ),
+        );
+
+        controller.applySelectedToolAtEdge(outerWall);
+
+        expect(controller.puzzle.borderObjects, {outerWall: ObjectType.door});
+      });
+
+      test('when hovering or clicking a non-wall edge, then nothing is '
+          'previewed and clicking is a no-op', () {
+        final before = controller.puzzle;
+
+        expect(controller.cursorPreviewAtEdge(innerEdge), CursorPreview.none);
+        controller.applySelectedToolAtEdge(innerEdge);
+        expect(controller.puzzle, before);
+      });
+
+      test('when applied to a cell instead of an edge, then nothing is '
+          'previewed and clicking is a no-op', () {
+        final before = controller.puzzle;
+
+        expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
+        controller.applySelectedToolAt(_topLeft);
+        expect(controller.puzzle, before);
+      });
+
+      test('when a border object is placed on a verified puzzle, then the '
+          'puzzle becomes unverified', () async {
+        solver.result = const SolverResult(
+          status: SolverStatus.unique,
+          solutions: [Solution({})],
+          steps: [],
+          difficulty: _difficulty,
+        );
+        await controller.verifyPuzzle();
+        expect(controller.puzzle.status, PuzzleStatus.valid);
+
+        controller.applySelectedToolAtEdge(outerWall);
+
+        expect(controller.puzzle.status, PuzzleStatus.unchecked);
+        expect(controller.verificationReport, isNull);
+      });
+    });
+
     test('when saved, then the edited puzzle is stored', () async {
       controller.renamePuzzle('Schloss');
 
