@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../connected_textures/index.dart';
@@ -43,8 +44,28 @@ class PuzzleEditorScreen extends StatefulWidget {
 class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
   final _viewTransformController = ViewTransformController();
   CellPosition? _hoveredCell;
+  CardinalDirection _objectOrientation = ObjectType.defaultOrientation;
 
   void _hoverCell(CellPosition? cell) => setState(() => _hoveredCell = cell);
+
+  void _rotateSelectedObject(
+    CardinalDirection Function(CardinalDirection) rotate,
+  ) {
+    if (controller.selectedTool case ObjectTool(:final objectType)
+        when objectType.isMultiCell) {
+      final nextOrientation = rotate(_objectOrientation);
+      setState(() => _objectOrientation = nextOrientation);
+      controller.selectTool(
+        ObjectTool(objectType, orientation: nextOrientation),
+      );
+    }
+  }
+
+  void _rotateSelectedObjectClockwise() =>
+      _rotateSelectedObject((direction) => direction.rotatedClockwise);
+
+  void _rotateSelectedObjectCounterClockwise() =>
+      _rotateSelectedObject((direction) => direction.rotatedCounterClockwise);
 
   @override
   void dispose() {
@@ -139,57 +160,74 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
   Widget build(BuildContext context) {
     final widthPixels = MediaQuery.sizeOf(context).width;
     final hasCompactActions = widthPixels < _labeledActionsMinimumWidthPixels;
-    return Scaffold(
-      appBar: AppBar(
-        title: ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) => Text(controller.puzzle.name),
-        ),
-        actions: [
-          Padding(
-            padding: _appBarActionBarPadding,
-            child: _buildActionBar(context, isCompact: hasCompactActions),
-          ),
-        ],
-      ),
-      body: ResponsiveMapLayout(
-        map: Padding(
-          padding: const EdgeInsets.all(_mapPaddingPixels),
-          child: Stack(
-            children: [
-              ListenableBuilder(
-                listenable: controller,
-                builder: (context, _) => TransformableView(
-                  controller: _viewTransformController,
-                  contentSizeFor: (slotSize) => mapViewContentSize(
-                    slotSize,
-                    columnCount: controller.puzzle.columnCount,
-                    rowCount: controller.puzzle.rowCount,
-                  ),
-                  child: MapView(
-                    puzzle: controller.puzzle,
-                    placements: controller.draftPlacements,
-                    exclusionMarks: controller.exclusionMarks,
-                    cursorPreview: _cursorPreview(),
-                    onCellPointed: controller.applySelectedToolAt,
-                    allowsPointedDrag: !_isMultiCellObjectTool,
-                    onHoveredCell: _hoverCell,
-                    objectTexture: const ConnectedObjectTexture(),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 0,
-                right: 0,
-                child: EditorPreviewBadge(controller: controller),
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyR):
+            _rotateSelectedObjectClockwise,
+        const SingleActivator(LogicalKeyboardKey.keyR, shift: true):
+            _rotateSelectedObjectCounterClockwise,
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          appBar: AppBar(
+            title: ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) => Text(controller.puzzle.name),
+            ),
+            actions: [
+              Padding(
+                padding: _appBarActionBarPadding,
+                child: _buildActionBar(context, isCompact: hasCompactActions),
               ),
             ],
           ),
-        ),
-        menuBuilder: (context, scrollController, header) => EditorToolPanel(
-          controller: controller,
-          scrollController: scrollController,
-          header: header,
+          body: ResponsiveMapLayout(
+            map: Padding(
+              padding: const EdgeInsets.all(_mapPaddingPixels),
+              child: Stack(
+                children: [
+                  ListenableBuilder(
+                    listenable: controller,
+                    builder: (context, _) => TransformableView(
+                      controller: _viewTransformController,
+                      contentSizeFor: (slotSize) => mapViewContentSize(
+                        slotSize,
+                        columnCount: controller.puzzle.columnCount,
+                        rowCount: controller.puzzle.rowCount,
+                      ),
+                      child: MapView(
+                        puzzle: controller.puzzle,
+                        placements: controller.draftPlacements,
+                        exclusionMarks: controller.exclusionMarks,
+                        cursorPreview: _cursorPreview(),
+                        onCellPointed: controller.applySelectedToolAt,
+                        allowsPointedDrag: !_isMultiCellObjectTool,
+                        onHoveredCell: _hoverCell,
+                        objectTexture: const ConnectedObjectTexture(),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    child: EditorPreviewBadge(
+                      controller: controller,
+                      onRotateCounterClockwise:
+                          _rotateSelectedObjectCounterClockwise,
+                      onRotateClockwise: _rotateSelectedObjectClockwise,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            menuBuilder: (context, scrollController, header) => EditorToolPanel(
+              controller: controller,
+              objectOrientation: _objectOrientation,
+              scrollController: scrollController,
+              header: header,
+            ),
+          ),
         ),
       ),
     );

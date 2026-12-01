@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -817,6 +818,194 @@ void main() {
               .objectType,
           isNull,
         );
+      });
+
+      testWidgets('when rotated via the selection preview buttons, then '
+          'selection preview, cursor preview, and placement use the active '
+          'orientation', (tester) async {
+        const anchor = CellPosition(column: 1, row: 1);
+        const westFoot = CellPosition(column: 0, row: 1);
+        await showEditor(tester);
+        await tester.tap(find.widgetWithText(ListTile, 'Bett'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byIcon(Icons.rotate_right_rounded));
+        await tester.pumpAndSettle();
+
+        final badgePicture = tester.widget<ObjectPicture>(
+          find.descendant(
+            of: find.byType(EditorPreviewBadge),
+            matching: find.byType(ObjectPicture),
+          ),
+        );
+        expect(badgePicture.orientation, CardinalDirection.west);
+
+        final hover = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await hover.addPointer(location: Offset.zero);
+        addTearDown(hover.removePointer);
+        await hover.moveTo(centerOf(tester, anchor));
+        await tester.pumpAndSettle();
+
+        final previewParts = tester
+            .widgetList<ObjectPartPicture>(
+              find.descendant(
+                of: find.byType(MapView),
+                matching: find.byType(ObjectPartPicture),
+              ),
+            )
+            .toList();
+        expect(previewParts, hasLength(2));
+        expect(
+          previewParts.map((part) => (part.orientation, part.partIndex)),
+          unorderedEquals([
+            (CardinalDirection.west, 0),
+            (CardinalDirection.west, 1),
+          ]),
+        );
+
+        await tester.tapAt(centerOf(tester, anchor));
+        await tester.pumpAndSettle();
+
+        expect(
+          controller.puzzle.cellAt(anchor),
+          const Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.bed,
+            objectOrientation: CardinalDirection.west,
+            objectPartIndex: 0,
+          ),
+        );
+        expect(
+          controller.puzzle.cellAt(westFoot),
+          const Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.bed,
+            objectOrientation: CardinalDirection.west,
+            objectPartIndex: 1,
+          ),
+        );
+
+        await tester.tap(find.byIcon(Icons.rotate_left_rounded));
+        await tester.pumpAndSettle();
+
+        final backToSouth = tester.widget<ObjectPicture>(
+          find.descendant(
+            of: find.byType(EditorPreviewBadge),
+            matching: find.byType(ObjectPicture),
+          ),
+        );
+        expect(backToSouth.orientation, CardinalDirection.south);
+      });
+
+      testWidgets('when pressing R and Shift+R, then the bed rotates '
+          'clockwise and counter-clockwise and places in all four '
+          'orientations', (tester) async {
+        const anchor = CellPosition(column: 1, row: 1);
+        await showEditor(tester);
+        await tester.tap(find.widgetWithText(ListTile, 'Bett'));
+        await tester.pumpAndSettle();
+
+        for (final (expectedOrientation, expectedFoot) in [
+          (CardinalDirection.west, const CellPosition(column: 0, row: 1)),
+          (CardinalDirection.north, const CellPosition(column: 1, row: 0)),
+          (CardinalDirection.east, const CellPosition(column: 2, row: 1)),
+          (CardinalDirection.south, const CellPosition(column: 1, row: 2)),
+        ]) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.keyR);
+          await tester.pumpAndSettle();
+
+          await tester.tapAt(centerOf(tester, anchor));
+          await tester.pumpAndSettle();
+
+          expect(
+            controller.puzzle.cellAt(anchor),
+            Cell(
+              areaDefinitionId: 0,
+              objectType: ObjectType.bed,
+              objectOrientation: expectedOrientation,
+              objectPartIndex: 0,
+            ),
+          );
+          expect(
+            controller.puzzle.cellAt(expectedFoot),
+            Cell(
+              areaDefinitionId: 0,
+              objectType: ObjectType.bed,
+              objectOrientation: expectedOrientation,
+              objectPartIndex: 1,
+            ),
+          );
+        }
+
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyR);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.pumpAndSettle();
+
+        final badgePicture = tester.widget<ObjectPicture>(
+          find.descendant(
+            of: find.byType(EditorPreviewBadge),
+            matching: find.byType(ObjectPicture),
+          ),
+        );
+        expect(badgePicture.orientation, CardinalDirection.east);
+      });
+
+      testWidgets('when switching tools and back, then the chosen orientation '
+          'persists, and leaving and reopening the editor resets it to south', (
+        tester,
+      ) async {
+        await showEditor(tester);
+        await tester.tap(find.widgetWithText(ListTile, 'Bett'));
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyR);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.widgetWithText(ListTile, 'Radierer'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(ListTile, 'Bett'));
+        await tester.pumpAndSettle();
+
+        final persistedPicture = tester.widget<ObjectPicture>(
+          find.descendant(
+            of: find.byType(EditorPreviewBadge),
+            matching: find.byType(ObjectPicture),
+          ),
+        );
+        expect(persistedPicture.orientation, CardinalDirection.west);
+
+        // Leave and reopen the editor with a fresh controller and screen.
+        controller = PuzzleEditorController(
+          repository: repository,
+          solver: solver.solve,
+          nameGenerator: CharacterNameGenerator(
+            random: RandomStub(0),
+            nameSource: const NameSourceFake(),
+          ),
+          puzzle: createTestPuzzle(id: '1', name: 'Villa'),
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: PuzzleEditorScreen(
+              key: const ValueKey('reopened'),
+              controller: controller,
+              createReplayController: (puzzle, result) =>
+                  SolverReplayController(puzzle: puzzle, result: result),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.widgetWithText(ListTile, 'Bett'));
+        await tester.pumpAndSettle();
+
+        final resetPicture = tester.widget<ObjectPicture>(
+          find.descendant(
+            of: find.byType(EditorPreviewBadge),
+            matching: find.byType(ObjectPicture),
+          ),
+        );
+        expect(resetPicture.orientation, CardinalDirection.south);
       });
     });
   });

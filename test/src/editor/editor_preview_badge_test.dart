@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
@@ -171,5 +172,70 @@ void main() {
 
       expect(tapsBeneath, 1);
     });
+
+    testWidgets('given a multi-cell object, then the composed object in its '
+        'current orientation and both rotation buttons are shown', (
+      tester,
+    ) async {
+      var counterClockwiseTaps = 0;
+      var clockwiseTaps = 0;
+      controller.selectTool(
+        const ObjectTool(ObjectType.bed, orientation: CardinalDirection.west),
+      );
+      await showPreviewBadge(
+        tester,
+        EditorPreviewBadge(
+          controller: controller,
+          onRotateCounterClockwise: () => counterClockwiseTaps += 1,
+          onRotateClockwise: () => clockwiseTaps += 1,
+        ),
+      );
+
+      expect(find.text('Bett'), findsOneWidget);
+      expect(find.bySemanticsLabel('Ausgewählt: Bett'), findsOneWidget);
+      final picture = tester.widget<ObjectPicture>(find.byType(ObjectPicture));
+      expect(picture.orientation, CardinalDirection.west);
+      final loaders = tester
+          .widgetList<SvgPicture>(find.byType(SvgPicture))
+          .map((svg) => svg.bytesLoader);
+      expect(
+        loaders,
+        unorderedEquals([
+          const SvgAssetLoader('assets/objects/bed/east_0.svg'),
+          const SvgAssetLoader('assets/objects/bed/east_1.svg'),
+        ]),
+      );
+
+      await tester.tap(find.byIcon(Icons.rotate_left_rounded));
+      await tester.tap(find.byIcon(Icons.rotate_right_rounded));
+      await tester.pump();
+
+      expect(counterClockwiseTaps, 1);
+      expect(clockwiseTaps, 1);
+    });
+
+    for (final (label, tool) in [
+      ('an area', const AreaTool(0)),
+      ('a single-cell object', const ObjectTool(ObjectType.plant)),
+      ('a person', const CharacterTool(0)),
+      ('the eraser', const EraserTool()),
+    ]) {
+      testWidgets('given $label, then no rotation buttons are shown', (
+        tester,
+      ) async {
+        controller.selectTool(tool);
+        await showPreviewBadge(
+          tester,
+          EditorPreviewBadge(
+            controller: controller,
+            onRotateCounterClockwise: () {},
+            onRotateClockwise: () {},
+          ),
+        );
+
+        expect(find.byIcon(Icons.rotate_left_rounded), findsNothing);
+        expect(find.byIcon(Icons.rotate_right_rounded), findsNothing);
+      });
+    }
   });
 }
