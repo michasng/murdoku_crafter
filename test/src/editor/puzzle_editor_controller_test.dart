@@ -1351,58 +1351,23 @@ void main() {
         expect(controller.puzzle.cellAt(row3), const Cell(areaDefinitionId: 0));
       });
 
-      test('when a different area hovers a bed cell, then the area change and '
-          'removal of both bed halves are previewed', () {
-        controller.createAreaDefinition(
-          name: 'Flur',
-          texture: AreaTexture.sand,
-        );
-        final hallId = controller.puzzle.areaDefinitions.last.id;
+      for (final (label, cellPosition) in [
+        ('head', _topLeft),
+        ('foot', belowTopLeft),
+      ]) {
+        test('when a different area is painted onto the $label, then it is '
+            'refused and the bed stays intact', () {
+          controller.createAreaDefinition(
+            name: 'Flur',
+            texture: AreaTexture.sand,
+          );
+          final before = controller.puzzle;
 
-        expect(
-          controller.cursorPreviewAt(_topLeft),
-          CursorPreview({
-            _topLeft: CellCursorPreview(
-              placed: {AreaTextureVisual(hallId)},
-              erased: {
-                const ObjectPictureVisual(
-                  ObjectType.bed,
-                  orientation: CardinalDirection.south,
-                  partIndex: 0,
-                ),
-              },
-            ),
-            belowTopLeft: CellCursorPreview(
-              erased: {
-                const ObjectPictureVisual(
-                  ObjectType.bed,
-                  orientation: CardinalDirection.south,
-                  partIndex: 1,
-                ),
-              },
-            ),
-          }),
-        );
-      });
-
-      test('when a different area is painted onto a bed cell, then the whole '
-          'bed is removed while the area changes', () {
-        controller
-          ..selectTool(const CharacterTool(0))
-          ..applySelectedToolAt(belowTopLeft)
-          ..createAreaDefinition(name: 'Flur', texture: AreaTexture.sand)
-          ..applySelectedToolAt(_topLeft);
-        final hallId = controller.puzzle.areaDefinitions.last.id;
-
-        expect(
-          controller.puzzle.cellAt(_topLeft),
-          Cell(areaDefinitionId: hallId),
-        );
-        expect(
-          controller.puzzle.cellAt(belowTopLeft),
-          const Cell(areaDefinitionId: 0, draftCharacterId: 0),
-        );
-      });
+          expect(controller.cursorPreviewAt(cellPosition), CursorPreview.none);
+          controller.applySelectedToolAt(cellPosition);
+          expect(controller.puzzle, before);
+        });
+      }
 
       test('when the same area is painted onto a bed cell, then hovering '
           'previews nothing and the bed stays intact', () {
@@ -1536,6 +1501,43 @@ void main() {
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 1,
+          ),
+        );
+      });
+
+      test('when a different area is painted onto the broken bed, then the '
+          'area changes without removing the broken bed', () {
+        controller.createAreaDefinition(
+          name: 'Flur',
+          texture: AreaTexture.sand,
+        );
+        final hallId = controller.puzzle.areaDefinitions.last.id;
+
+        expect(
+          controller.cursorPreviewAt(_topLeft),
+          CursorPreview({
+            _topLeft: CellCursorPreview(placed: {AreaTextureVisual(hallId)}),
+          }),
+        );
+
+        controller.applySelectedToolAt(_topLeft);
+
+        expect(
+          controller.puzzle.cellAt(_topLeft),
+          Cell(
+            areaDefinitionId: hallId,
+            objectType: ObjectType.bed,
+            objectOrientation: CardinalDirection.south,
+            objectPartIndex: 0,
+          ),
+        );
+        expect(
+          controller.puzzle.cellAt(belowTopLeft),
+          const Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.bed,
+            objectOrientation: CardinalDirection.south,
+            objectPartIndex: 0,
           ),
         );
       });

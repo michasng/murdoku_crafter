@@ -41,15 +41,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPaintingArea(
 ) {
   final cell = puzzle.cellAt(position);
   if (cell.areaDefinitionId == areaDefinitionId) return const {};
-  if (cell.objectType?.isMultiCell ?? false) {
-    return {
-      ..._clearedMultiCellObjectsAt(puzzle, [position]),
-      position: Cell(
-        areaDefinitionId: areaDefinitionId,
-        draftCharacterId: cell.draftCharacterId,
-      ),
-    };
-  }
+  if (objectInstancePositions(puzzle, position).length > 1) return const {};
   return {
     position: Cell(
       areaDefinitionId: areaDefinitionId,
