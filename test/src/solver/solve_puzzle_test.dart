@@ -643,6 +643,42 @@ void main() {
       });
     });
 
+    group('given Anton is in front of a border object', () {
+      test(
+        'as the only person in front of a door, then nobody else is in front '
+        'of a door',
+        () {
+          final puzzle =
+              buildTestPuzzle(
+                areaRows: ['aa', 'ba'],
+                characters: [
+                  anton(
+                    Clue([
+                      InFrontOfCondition(
+                        objectTypes: const {ObjectType.door},
+                        isUnique: true,
+                        isNegated: false,
+                      ),
+                    ]),
+                  ),
+                  otto,
+                ],
+              ).copyWith(
+                borderObjects: {
+                  const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 1):
+                      ObjectType.door,
+                },
+              );
+
+          final result = solvePuzzle(puzzle);
+
+          expect(result.solutions, [
+            _solution(anton: _topLeft, otto: _bottomRight),
+          ]);
+        },
+      );
+    });
+
     group('given conditions with flags and several selections', () {
       const rows = ['aa', 'aa'];
       final chairAndCarpet = {

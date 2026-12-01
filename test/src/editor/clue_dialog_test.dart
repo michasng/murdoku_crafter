@@ -292,7 +292,9 @@ void main() {
               selectionMode: state.toggleValue('mode', 'all') == 'occupiable'
                   ? MultiSelectMode.one
                   : MultiSelectMode.all,
-              occupiableOnly: state.toggleValue('mode', 'all') == 'occupiable',
+              filter: state.toggleValue('mode', 'all') == 'occupiable'
+                  ? ObjectTypeFilter.occupiableOnly
+                  : ObjectTypeFilter.all,
             ),
           ],
           buildCondition: (state, _) {
@@ -779,6 +781,11 @@ void main() {
             isUnique: false,
             isNegated: true,
           ),
+          InFrontOfCondition(
+            objectTypes: const {ObjectType.window, ObjectType.door},
+            isUnique: true,
+            isNegated: false,
+          ),
           AloneWithCountCondition(count: 2, isUnique: true, isNegated: false),
           const AloneWithCondition(persons: [NamedPerson(1)], isNegated: true),
           const AloneWithCondition(
@@ -845,6 +852,93 @@ void main() {
 
           expect((await editedClue)?.clue, Clue([condition]));
         }
+      },
+    );
+
+    testWidgets(
+      'given the default Mit Objekten strategy, when switching relations, '
+      'then Vor shows only border objects and Neben and Auf exclude them',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1600);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => editedClue = showDialog<EditedClue>(
+                  context: context,
+                  builder: (context) => ClueDialog(
+                    character: _anton,
+                    characters: const [_anton, _bianka, _otto],
+                    columnCount: 5,
+                    rowCount: 4,
+                    areaDefinitions: const [_kitchen, _hall],
+                  ),
+                ),
+                child: const Text('Öffnen'),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Öffnen'));
+        await tester.pumpAndSettle();
+
+        await addCondition(tester);
+        await choose(tester, 'Bedingung', 'Mit Objekten');
+
+        // Im gleichen Bereich: includes cell objects and border objects.
+        expect(find.widgetWithText(FilterChip, 'Stuhl'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, 'Tisch'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, 'Fenster'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, 'Tür'), findsOneWidget);
+
+        // Neben: excludes border objects.
+        await tester.tap(find.text('Neben'));
+        await tester.pumpAndSettle();
+        expect(find.widgetWithText(FilterChip, 'Stuhl'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, 'Tisch'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, 'Fenster'), findsNothing);
+        expect(find.widgetWithText(FilterChip, 'Tür'), findsNothing);
+
+        // Auf: occupiable only (excludes non-occupiable and border objects).
+        await tester.tap(find.text('Auf'));
+        await tester.pumpAndSettle();
+        expect(find.widgetWithText(FilterChip, 'Stuhl'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, 'Tisch'), findsNothing);
+        expect(find.widgetWithText(FilterChip, 'Fenster'), findsNothing);
+        expect(find.widgetWithText(FilterChip, 'Tür'), findsNothing);
+
+        // Vor: border objects only, with "Alle davon" / "Keines davon".
+        await tester.tap(find.text('Vor'));
+        await tester.pumpAndSettle();
+        expect(find.widgetWithText(FilterChip, 'Fenster'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, 'Tür'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, 'Stuhl'), findsNothing);
+        expect(find.widgetWithText(FilterChip, 'Tisch'), findsNothing);
+        expect(find.text('Alle davon'), findsOneWidget);
+
+        await tester.tap(find.widgetWithText(FilterChip, 'Fenster'));
+        await tester.tap(find.widgetWithText(FilterChip, 'Tür'));
+        await tester.tap(find.text('Einzigartig'));
+        await tester.tap(find.text('Nicht'));
+        await tester.pumpAndSettle();
+        expect(find.text('Keines davon'), findsOneWidget);
+
+        await confirmCondition(tester);
+        await tester.tap(find.text('Übernehmen'));
+        await tester.pumpAndSettle();
+
+        expect(
+          (await editedClue)?.clue,
+          Clue([
+            InFrontOfCondition(
+              objectTypes: const {ObjectType.window, ObjectType.door},
+              isUnique: true,
+              isNegated: true,
+            ),
+          ]),
+        );
       },
     );
 

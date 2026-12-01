@@ -152,6 +152,11 @@ void main() {
           clue: Clue([
             AtWallCondition(isUnique: true, isNegated: false),
             InCornerCondition(isUnique: false, isNegated: true),
+            InFrontOfCondition(
+              objectTypes: const {ObjectType.window, ObjectType.door},
+              isUnique: true,
+              isNegated: false,
+            ),
           ]),
         ),
         Character(

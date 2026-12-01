@@ -5,9 +5,10 @@ const _relationToggleId = 'relation';
 const _sameAreaOptionId = 'sameArea';
 const _besideOptionId = 'beside';
 const _onOptionId = 'on';
+const _inFrontOfOptionId = 'inFrontOf';
 
 /// Strategy for object-based placement conditions: in the same area, beside,
-/// or on occupiable objects.
+/// on occupiable objects, or in front of border objects.
 final class WithObjectsConditionStrategy implements ConditionStrategy {
   /// Creates the strategy with labels, selection modes, and flags configured in
   /// the central registry.
@@ -16,10 +17,12 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
     required this.sameAreaLabel,
     required this.besideLabel,
     required this.onLabel,
+    required this.inFrontOfLabel,
     required this.objectsLabel,
     required this.sameAreaSelectionMode,
     required this.besideSelectionMode,
     required this.onSelectionMode,
+    required this.inFrontOfSelectionMode,
     required this.flags,
   });
 
@@ -35,6 +38,9 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
   /// Segment label for the on-occupiable-object variant.
   final String onLabel;
 
+  /// Segment label for the in-front-of-border-object variant.
+  final String inFrontOfLabel;
+
   /// Label for the objects multi-select field.
   final String objectsLabel;
 
@@ -47,11 +53,21 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
   /// Multi-select semantics for the on variant.
   final MultiSelectMode onSelectionMode;
 
+  /// Multi-select semantics for the in-front-of variant.
+  final MultiSelectMode inFrontOfSelectionMode;
+
   /// Modifier flags for object-relation conditions.
   final ConditionFlags flags;
 
   String _relation(ConditionFormState state) =>
       state.toggleValue(_relationToggleId, _sameAreaOptionId);
+
+  ObjectTypeFilter _filterFor(String relation) => switch (relation) {
+    _besideOptionId => ObjectTypeFilter.cellObjectsOnly,
+    _onOptionId => ObjectTypeFilter.occupiableOnly,
+    _inFrontOfOptionId => ObjectTypeFilter.borderObjectsOnly,
+    _ => ObjectTypeFilter.all,
+  };
 
   @override
   List<ConditionToggle> togglesFor(ConditionFormState state) => [
@@ -61,6 +77,7 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
         ConditionToggleOption(id: _sameAreaOptionId, label: sameAreaLabel),
         ConditionToggleOption(id: _besideOptionId, label: besideLabel),
         ConditionToggleOption(id: _onOptionId, label: onLabel),
+        ConditionToggleOption(id: _inFrontOfOptionId, label: inFrontOfLabel),
       ],
     ),
   ];
@@ -69,21 +86,22 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
   List<ConditionField> fieldsFor(
     ConditionFormState state,
     ConditionFormContext context,
-  ) => switch (_relation(state)) {
-    _besideOptionId => [
-      ObjectsField(label: objectsLabel, selectionMode: besideSelectionMode),
-    ],
-    _onOptionId => [
+  ) {
+    final relation = _relation(state);
+    final selectionMode = switch (relation) {
+      _besideOptionId => besideSelectionMode,
+      _onOptionId => onSelectionMode,
+      _inFrontOfOptionId => inFrontOfSelectionMode,
+      _ => sameAreaSelectionMode,
+    };
+    return [
       ObjectsField(
         label: objectsLabel,
-        selectionMode: onSelectionMode,
-        occupiableOnly: true,
+        selectionMode: selectionMode,
+        filter: _filterFor(relation),
       ),
-    ],
-    _ => [
-      ObjectsField(label: objectsLabel, selectionMode: sameAreaSelectionMode),
-    ],
-  };
+    ];
+  }
 
   @override
   ConditionFlags flagsFor(ConditionFormState state) => flags;
@@ -92,7 +110,8 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
   bool accepts(Condition condition) =>
       condition is WithObjectsCondition ||
       condition is BesideCondition ||
-      condition is OnCondition;
+      condition is OnCondition ||
+      condition is InFrontOfCondition;
 
   @override
   ConditionFormState readFrom(Condition condition) => switch (condition) {
@@ -121,18 +140,24 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
         isUnique: isUnique,
         isNegated: isNegated,
       ),
+    InFrontOfCondition(:final objectTypes, :final isUnique, :final isNegated) =>
+      ConditionFormState(
+        toggles: const {_relationToggleId: _inFrontOfOptionId},
+        objectTypes: {...objectTypes},
+        isUnique: isUnique,
+        isNegated: isNegated,
+      ),
     _ => const ConditionFormState(),
   };
 
   @override
   Condition? build(ConditionFormState state, ConditionFormContext context) {
     final relation = _relation(state);
-    final objectTypes = relation == _onOptionId
-        ? {
-            for (final type in state.objectTypes)
-              if (type.isOccupiable) type,
-          }
-        : state.objectTypes;
+    final filter = _filterFor(relation);
+    final objectTypes = {
+      for (final type in state.objectTypes)
+        if (filter.matches(type)) type,
+    };
     if (objectTypes.isEmpty) return null;
     return switch (relation) {
       _besideOptionId => BesideCondition(
@@ -141,6 +166,11 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
         isNegated: state.isNegated,
       ),
       _onOptionId => OnCondition(
+        objectTypes: objectTypes,
+        isUnique: state.isUnique,
+        isNegated: state.isNegated,
+      ),
+      _inFrontOfOptionId => InFrontOfCondition(
         objectTypes: objectTypes,
         isUnique: state.isUnique,
         isNegated: state.isNegated,

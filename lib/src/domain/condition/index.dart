@@ -9,6 +9,7 @@ export 'direction_condition.dart';
 export 'in_area_condition.dart';
 export 'in_column_condition.dart';
 export 'in_corner_condition.dart';
+export 'in_front_of_condition.dart';
 export 'in_row_condition.dart';
 export 'on_condition.dart';
 export 'person_reference.dart';

@@ -263,6 +263,48 @@ void main() {
       });
     });
 
+    group('given border objects', () {
+      test('given a border object on an inner wall, when checking cells, '
+          'then both adjacent cells are in front of it', () {
+        final facts = MapFacts(
+          _puzzleFromRows(
+            ['BKK', 'BKK'],
+            borderObjects: {
+              const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
+                  ObjectType.door,
+            },
+          ),
+        );
+
+        expect(facts.isInFrontOfObject(_at(0, 0), ObjectType.door), isTrue);
+        expect(facts.isInFrontOfObject(_at(1, 0), ObjectType.door), isTrue);
+        expect(facts.isInFrontOfObject(_at(2, 0), ObjectType.door), isFalse);
+        expect(facts.isInFrontOfObject(_at(0, 1), ObjectType.door), isFalse);
+        expect(facts.isInFrontOfObject(_at(0, 0), ObjectType.window), isFalse);
+      });
+
+      test('given a border object on an outer wall, when checking cells, '
+          'then only the single touching cell is in front of it', () {
+        final facts = MapFacts(
+          _puzzleFromRows(
+            ['BB', 'BB'],
+            borderObjects: {
+              const BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 0):
+                  ObjectType.window,
+              const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 2):
+                  ObjectType.door,
+            },
+          ),
+        );
+
+        expect(facts.isInFrontOfObject(_at(1, 0), ObjectType.window), isTrue);
+        expect(facts.isInFrontOfObject(_at(0, 0), ObjectType.window), isFalse);
+        expect(facts.isInFrontOfObject(_at(1, 1), ObjectType.window), isFalse);
+        expect(facts.isInFrontOfObject(_at(0, 1), ObjectType.door), isTrue);
+        expect(facts.isInFrontOfObject(_at(0, 0), ObjectType.door), isFalse);
+      });
+    });
+
     group('given border objects on inner and outer walls', () {
       const innerDoor = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
       const outerWindow = BorderEdge.horizontal(

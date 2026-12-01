@@ -64,6 +64,11 @@ final class MapFacts {
     );
   }
 
+  /// Whether [position] touches a wall holding a border object of [objectType].
+  bool isInFrontOfObject(CellPosition position, ObjectType objectType) =>
+      _surroundingEdges(position)
+          .any((edge) => puzzle.borderObjects[edge] == objectType);
+
   /// Whether the row of [position] holds an object of [objectType].
   bool rowContainsObject(CellPosition position, ObjectType objectType) {
     if (objectType.isBorderObject) {
@@ -147,6 +152,25 @@ final class MapFacts {
       row: position.row,
     ),
   };
+
+  List<BorderEdge> _surroundingEdges(CellPosition position) => [
+    BorderEdge.horizontal(
+      columnIndex: position.column,
+      nextRowIndex: position.row,
+    ),
+    BorderEdge.horizontal(
+      columnIndex: position.column,
+      nextRowIndex: position.row + 1,
+    ),
+    BorderEdge.vertical(
+      nextColumnIndex: position.column,
+      rowIndex: position.row,
+    ),
+    BorderEdge.vertical(
+      nextColumnIndex: position.column + 1,
+      rowIndex: position.row,
+    ),
+  ];
 
   bool _isOccupiable(Cell cell) =>
       !cell.isEmpty && cell.objectType?.isOccupiable != false;
