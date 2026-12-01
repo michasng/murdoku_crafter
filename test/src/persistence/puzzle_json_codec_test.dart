@@ -359,5 +359,119 @@ void main() {
         GrammaticalGender.masculine,
       );
     });
+
+    test('given a puzzle with a bed, when encoded and decoded, then placement '
+        'metadata round-trips and single-cell objects omit it', () {
+      final withBed = puzzle.copyWith(
+        cells: const [
+          Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.bed,
+            objectOrientation: CardinalDirection.south,
+            objectPartIndex: 0,
+          ),
+          Cell(areaDefinitionId: 1, objectType: ObjectType.chair),
+          Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.bed,
+            objectOrientation: CardinalDirection.south,
+            objectPartIndex: 1,
+          ),
+          Cell.empty,
+        ],
+      );
+
+      final encoded = codec.encode(withBed);
+      final decodedMap = jsonDecode(encoded) as Map<String, Object?>;
+      final encodedCells = decodedMap['cells'] as List<Object?>;
+      expect(encodedCells[0], containsPair('orientation', 'south'));
+      expect(encodedCells[0], containsPair('partIndex', 0));
+      expect(encodedCells[1], isNot(contains('orientation')));
+      expect(encodedCells[1], isNot(contains('partIndex')));
+      expect(codec.decode(encoded), withBed);
+    });
+
+    test('given a bed cell missing orientation or partIndex, when decoded, '
+        'then it fails', () {
+      final missingMetadata = codec
+          .encode(puzzle)
+          .replaceFirst('"objectType":"plant"', '"objectType":"bed"');
+      final missingPartIndex = codec
+          .encode(puzzle)
+          .replaceFirst(
+            '"objectType":"plant"',
+            '"objectType":"bed","orientation":"south"',
+          );
+
+      expect(() => codec.decode(missingMetadata), throwsFormatException);
+      expect(() => codec.decode(missingPartIndex), throwsFormatException);
+    });
+
+    test('given a bed cell with invalid orientation or out-of-range partIndex, '
+        'when decoded, then it fails', () {
+      final invalidOrientation = codec
+          .encode(puzzle)
+          .replaceFirst(
+            '"objectType":"plant"',
+            '"objectType":"bed","orientation":"diagonal","partIndex":0',
+          );
+      final negativePartIndex = codec
+          .encode(puzzle)
+          .replaceFirst(
+            '"objectType":"plant"',
+            '"objectType":"bed","orientation":"south","partIndex":-1',
+          );
+      final tooLargePartIndex = codec
+          .encode(puzzle)
+          .replaceFirst(
+            '"objectType":"plant"',
+            '"objectType":"bed","orientation":"south","partIndex":2',
+          );
+
+      expect(() => codec.decode(invalidOrientation), throwsFormatException);
+      expect(() => codec.decode(negativePartIndex), throwsFormatException);
+      expect(() => codec.decode(tooLargePartIndex), throwsFormatException);
+    });
+
+    test('given cells with unexpected extra properties, when decoded, then '
+        'they are ignored', () {
+      final withExtraProperties = codec
+          .encode(puzzle)
+          .replaceFirst(
+            '"objectType":"plant"',
+            '"objectType":"plant","orientation":"north","partIndex":0,"extra":1',
+          );
+
+      final decoded = codec.decode(withExtraProperties);
+
+      expect(
+        decoded.cellAt(const CellPosition(column: 0, row: 0)),
+        const Cell(areaDefinitionId: 0, objectType: ObjectType.plant),
+      );
+    });
+
+    test(
+      'given an incomplete single-cell bed, when decoded, then it succeeds',
+      () {
+        final withPartialBed = codec
+            .encode(puzzle)
+            .replaceFirst(
+              '"objectType":"plant"',
+              '"objectType":"bed","orientation":"east","partIndex":1',
+            );
+
+        final decoded = codec.decode(withPartialBed);
+
+        expect(
+          decoded.cellAt(const CellPosition(column: 0, row: 0)),
+          const Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.bed,
+            objectOrientation: CardinalDirection.east,
+            objectPartIndex: 1,
+          ),
+        );
+      },
+    );
   });
 }

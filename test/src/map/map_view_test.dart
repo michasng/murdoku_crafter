@@ -1036,5 +1036,167 @@ void main() {
         expect(heldCells, [_secondRowThirdColumn]);
       });
     });
+
+    group('given beds on the map', () {
+      testWidgets('given a placed bed facing south, then both part SVGs are '
+          'rendered', (tester) async {
+        final puzzle = _puzzle.copyWith(
+          cells: [
+            const Cell(
+              areaDefinitionId: 1,
+              objectType: ObjectType.bed,
+              objectOrientation: CardinalDirection.south,
+              objectPartIndex: 0,
+            ),
+            const Cell(areaDefinitionId: 1),
+            const Cell(areaDefinitionId: 1),
+            const Cell(areaDefinitionId: 1),
+            const Cell(
+              areaDefinitionId: 1,
+              objectType: ObjectType.bed,
+              objectOrientation: CardinalDirection.south,
+              objectPartIndex: 1,
+            ),
+            const Cell(areaDefinitionId: 1),
+            const Cell(areaDefinitionId: 1),
+            Cell.empty,
+          ],
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SizedBox(
+              width: 500,
+              height: 300,
+              child: MapView(
+                puzzle: puzzle,
+                objectTexture: const ConnectedObjectTexture(),
+              ),
+            ),
+          ),
+        );
+
+        final loaders = tester
+            .widgetList<SvgPicture>(find.byType(SvgPicture))
+            .map((picture) => picture.bytesLoader);
+        expect(
+          loaders,
+          unorderedEquals([
+            const SvgAssetLoader('assets/objects/bed/south_0.svg'),
+            const SvgAssetLoader('assets/objects/bed/south_1.svg'),
+          ]),
+        );
+      });
+
+      testWidgets('given a placed bed facing west, then east part SVGs are '
+          'mirrored horizontally', (tester) async {
+        final puzzle = _puzzle.copyWith(
+          cells: [
+            const Cell(
+              areaDefinitionId: 1,
+              objectType: ObjectType.bed,
+              objectOrientation: CardinalDirection.west,
+              objectPartIndex: 1,
+            ),
+            const Cell(
+              areaDefinitionId: 1,
+              objectType: ObjectType.bed,
+              objectOrientation: CardinalDirection.west,
+              objectPartIndex: 0,
+            ),
+            const Cell(areaDefinitionId: 1),
+            const Cell(areaDefinitionId: 1),
+            const Cell(areaDefinitionId: 1),
+            const Cell(areaDefinitionId: 1),
+            const Cell(areaDefinitionId: 1),
+            Cell.empty,
+          ],
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SizedBox(
+              width: 500,
+              height: 300,
+              child: MapView(
+                puzzle: puzzle,
+                objectTexture: const ConnectedObjectTexture(),
+              ),
+            ),
+          ),
+        );
+
+        final loaders = tester
+            .widgetList<SvgPicture>(find.byType(SvgPicture))
+            .map((picture) => picture.bytesLoader);
+        expect(
+          loaders,
+          unorderedEquals([
+            const SvgAssetLoader('assets/objects/bed/east_0.svg'),
+            const SvgAssetLoader('assets/objects/bed/east_1.svg'),
+          ]),
+        );
+        final flippedTransforms = tester
+            .widgetList<Transform>(find.byType(Transform))
+            .where((transform) => transform.transform.storage[0] == -1.0);
+        expect(flippedTransforms, hasLength(2));
+      });
+
+      testWidgets('given a bed placement cursor preview, then both part SVGs '
+          'are shown at half opacity', (tester) async {
+        const head = CellPosition(column: 0, row: 0);
+        const foot = CellPosition(column: 0, row: 1);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SizedBox(
+              width: 500,
+              height: 300,
+              child: MapView(
+                puzzle: _puzzle,
+                cursorPreview: CursorPreview({
+                  head: CellCursorPreview(
+                    placed: {
+                      const ObjectPictureVisual(
+                        ObjectType.bed,
+                        orientation: CardinalDirection.south,
+                        partIndex: 0,
+                      ),
+                    },
+                  ),
+                  foot: CellCursorPreview(
+                    placed: {
+                      const ObjectPictureVisual(
+                        ObjectType.bed,
+                        orientation: CardinalDirection.south,
+                        partIndex: 1,
+                      ),
+                    },
+                  ),
+                }),
+              ),
+            ),
+          ),
+        );
+
+        final previewLoaders = tester
+            .widgetList<SvgPicture>(
+              find.descendant(
+                of: find.byWidgetPredicate(
+                  (widget) => widget is Opacity && widget.opacity == 0.5,
+                ),
+                matching: find.byType(SvgPicture),
+              ),
+            )
+            .map((picture) => picture.bytesLoader);
+        expect(
+          previewLoaders,
+          unorderedEquals([
+            const SvgAssetLoader('assets/objects/bed/south_0.svg'),
+            const SvgAssetLoader('assets/objects/bed/south_1.svg'),
+          ]),
+        );
+      });
+    });
   });
 }

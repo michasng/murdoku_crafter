@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
@@ -750,6 +751,72 @@ void main() {
         await tester.tap(find.text('Schließen'));
         await tester.pumpAndSettle();
         expect(find.byType(AlertDialog), findsNothing);
+      });
+    });
+
+    group('when placing beds', () {
+      testWidgets('then the palette shows a composed full-bed icon and '
+          'clicking places both halves', (tester) async {
+        await showEditor(tester);
+
+        final bedTile = find.widgetWithText(ListTile, 'Bett');
+        expect(bedTile, findsOneWidget);
+        final paletteLoaders = tester
+            .widgetList<SvgPicture>(
+              find.descendant(of: bedTile, matching: find.byType(SvgPicture)),
+            )
+            .map((picture) => picture.bytesLoader);
+        expect(
+          paletteLoaders,
+          unorderedEquals([
+            const SvgAssetLoader('assets/objects/bed/south_0.svg'),
+            const SvgAssetLoader('assets/objects/bed/south_1.svg'),
+          ]),
+        );
+
+        await tester.tap(bedTile);
+        await tester.pumpAndSettle();
+        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.pumpAndSettle();
+
+        expect(controller.puzzle.cellAt(_topLeft).objectType, ObjectType.bed);
+        expect(
+          controller.puzzle
+              .cellAt(const CellPosition(column: 0, row: 1))
+              .objectType,
+          ObjectType.bed,
+        );
+      });
+
+      testWidgets('when dragging across cells with the bed tool, then only '
+          'the initially clicked cell gets a bed', (tester) async {
+        await showEditor(tester);
+        await tester.tap(find.widgetWithText(ListTile, 'Bett'));
+        await tester.pumpAndSettle();
+
+        final gesture = await tester.startGesture(centerOf(tester, _topLeft));
+        await gesture.moveTo(
+          centerOf(tester, const CellPosition(column: 1, row: 0)),
+        );
+        await gesture.moveTo(
+          centerOf(tester, const CellPosition(column: 2, row: 0)),
+        );
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        expect(controller.puzzle.cellAt(_topLeft).objectType, ObjectType.bed);
+        expect(
+          controller.puzzle
+              .cellAt(const CellPosition(column: 1, row: 0))
+              .objectType,
+          isNull,
+        );
+        expect(
+          controller.puzzle
+              .cellAt(const CellPosition(column: 2, row: 0))
+              .objectType,
+          isNull,
+        );
       });
     });
   });

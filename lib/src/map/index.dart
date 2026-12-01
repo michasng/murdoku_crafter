@@ -11,4 +11,5 @@ export 'knife_swing_picture.dart';
 export 'load_area_texture_images.dart';
 export 'map_view.dart';
 export 'map_view_layout.dart';
+export 'object_part_picture.dart';
 export 'object_picture.dart';

@@ -18,6 +18,7 @@ import 'cursor_preview.dart';
 import 'cursor_preview_visual.dart';
 import 'decorate_placed_character.dart';
 import 'map_view_layout.dart';
+import 'object_part_picture.dart';
 import 'object_picture.dart';
 
 const _numberFontSizeCellFraction = 0.4;
@@ -64,6 +65,7 @@ class MapView extends StatelessWidget {
     this.bloodSplashCells = const {},
     this.cursorPreview = CursorPreview.none,
     this.onCellPointed,
+    this.allowsPointedDrag = true,
     this.onCellTapped,
     this.onCellHeld,
     this.onHoveredCell,
@@ -102,6 +104,11 @@ class MapView extends StatelessWidget {
   /// Called with each cell a pressed pointer enters; `null` for a map that
   /// does not react to pointers.
   final ValueChanged<CellPosition>? onCellPointed;
+
+  /// Whether dragging a pressed pointer across cells continues reporting to
+  /// [onCellPointed]; when `false`, only the initial pointer-down cell is
+  /// reported.
+  final bool allowsPointedDrag;
 
   /// Called with each tapped cell; `null` to ignore taps.
   final ValueChanged<CellPosition>? onCellTapped;
@@ -214,18 +221,26 @@ class MapView extends StatelessWidget {
                 ),
               ),
               for (final position in puzzle.positions)
-                if (puzzle.cellAt(position).objectType case final objectType?)
-                  if (!isSuppressed(position, ObjectPictureVisual(objectType)))
-                    _buildCellPositioned(
+                if (puzzle.cellAt(position) case final cell)
+                  if (cell.objectType case final objectType?)
+                    if (!isSuppressed(
                       position,
-                      cellSize,
-                      objectTexture.pictureOf(
-                        puzzle: puzzle,
-                        objectType: objectType,
-                        position: position,
-                        sizePixels: cellSize,
+                      ObjectPictureVisual(
+                        objectType,
+                        orientation: cell.objectOrientation,
+                        partIndex: cell.objectPartIndex,
                       ),
-                    ),
+                    ))
+                      _buildCellPositioned(
+                        position,
+                        cellSize,
+                        objectTexture.pictureOf(
+                          puzzle: puzzle,
+                          objectType: objectType,
+                          position: position,
+                          sizePixels: cellSize,
+                        ),
+                      ),
               for (final position in bloodSplashCells)
                 _buildCellPositioned(
                   position,
@@ -380,6 +395,7 @@ class MapView extends StatelessWidget {
                     rowCount: puzzle.rowCount,
                     cellSizePixels: cellSize,
                     onCellPointed: onCellPointed,
+                    allowsDrag: allowsPointedDrag,
                   ),
                 ),
               if (onCellTapped != null || onCellHeld != null)
@@ -455,13 +471,25 @@ class MapView extends StatelessWidget {
       ),
       // An object the click would remove is shown as [objectTexture]
       // draws it on the current map; an object it would add keeps the
-      // plain per-type picture.
-      ObjectPictureVisual(:final objectType) =>
+      // plain per-type picture (or oriented part picture for multi-cell
+      // objects).
+      ObjectPictureVisual(
+        :final objectType,
+        :final orientation,
+        :final partIndex,
+      ) =>
         isErased
             ? objectTexture.pictureOf(
                 puzzle: puzzle,
                 objectType: objectType,
                 position: position,
+                sizePixels: cellSize,
+              )
+            : objectType.isMultiCell
+            ? ObjectPartPicture(
+                objectType: objectType,
+                orientation: orientation ?? ObjectType.defaultOrientation,
+                partIndex: partIndex ?? 0,
                 sizePixels: cellSize,
               )
             : ObjectPicture(objectType: objectType, sizePixels: cellSize),
