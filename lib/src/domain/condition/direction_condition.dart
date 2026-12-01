@@ -17,6 +17,8 @@ import 'person_reference.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
+const _cellCenterOffset = 0.5;
+
 /// Strictly in a direction, or one north/south direction combined with one
 /// east/west direction, of another character, a suspect or an object type
 /// ("nordöstlich von"); the objects hold if any of them is in that direction.
@@ -104,6 +106,23 @@ final class DirectionCondition extends Condition {
     );
     final referencedObjectType = objectType;
     if (referencedObjectType != null) {
+      if (referencedObjectType.isBorderObject) {
+        final cellCenterColumn = cell.column + _cellCenterOffset;
+        final cellCenterRow = cell.row + _cellCenterOffset;
+        return Truth.of(
+          mapFacts.borderEdgesOfObject(referencedObjectType).any((edge) {
+            final midpoint = edge.midpoint;
+            return directions.every(
+              (direction) => switch (direction) {
+                CardinalDirection.north => cellCenterRow < midpoint.row,
+                CardinalDirection.south => cellCenterRow > midpoint.row,
+                CardinalDirection.west => cellCenterColumn < midpoint.column,
+                CardinalDirection.east => cellCenterColumn > midpoint.column,
+              },
+            );
+          }),
+        );
+      }
       final sameInstance = objectInstancePositions(mapFacts.puzzle, cell);
       return Truth.of(
         mapFacts
