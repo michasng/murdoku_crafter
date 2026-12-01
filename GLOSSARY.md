@@ -45,6 +45,9 @@ An object that makes its cell unusable for any person, such as a plant, table or
 **Border object (German: Grenzobjekt)**:
 An object that sits on an area border instead of a cell, such as a door or window; it cannot be occupied.
 
+**Multi-cell object (German: Mehrfeld-Objekt)**:
+An object that spans multiple adjacent cells in one area, such as a bed. Placed and erased as a whole, and treated as one object by clues.
+
 **Connected textures (German: Verbundene Texturen)**:
 A purely visual behavior of some object types: the texture shown on a cell is chosen by how its same-type neighbors sit — direct neighbors connect their shared sides, and a diagonal joins the shared corner only when both adjacent sides also connect, never on its own. Within an area the cells read as one continuous surface; walls (area borders) interrupt it. Never part of the puzzle logic.
 
@@ -123,14 +126,14 @@ Showing the murderer once a submission is correct.
 ## Key terms (German: Schlüsselwörter)
 
 **Beside (German: Neben)**:
-Directly adjacent up, down, left or right, and in the same area.
+Directly adjacent up, down, left or right, and in the same area. A person on a multi-cell object is not beside that same object.
 _Avoid_: Next to, diagonal
 
 **In front of (German: Vor)**:
 Used with a border object: on any cell touching it (two cells, or one at the edge of the map).
 
 **Direction (German: Himmelsrichtung)**:
-The cardinal directions north, south, east and west, alone or combined (e.g. northeast), relative to one referenced person, suspect or object. Each one is strict (north is above, east is to the right) and leaves the other axis free unless combined.
+The cardinal directions north, south, east and west, alone or combined (e.g. northeast), relative to one referenced person, suspect or object. Each one is strict (north is above, east is to the right) and leaves the other axis free unless combined. A person on a multi-cell object is not in any direction of that same object.
 _Avoid_: Directly above, directly below
 
 **Unique (German: Einzigartig)**:
