@@ -985,6 +985,492 @@ void main() {
       });
     });
 
+    group('given a placed bed', () {
+      const belowTopLeft = CellPosition(column: 0, row: 1);
+
+      setUp(() {
+        controller
+          ..selectTool(const ObjectTool(ObjectType.bed))
+          ..applySelectedToolAt(_topLeft);
+      });
+
+      for (final (label, clickedCell) in [
+        ('head', _topLeft),
+        ('foot', belowTopLeft),
+      ]) {
+        test(
+          'when the eraser hovers the $label, then both halves are previewed '
+          'for removal',
+          () {
+            controller.selectTool(const EraserTool());
+
+            expect(
+              controller.cursorPreviewAt(clickedCell),
+              CursorPreview({
+                _topLeft: CellCursorPreview(
+                  erased: {
+                    const ObjectPictureVisual(
+                      ObjectType.bed,
+                      orientation: CardinalDirection.south,
+                      partIndex: 0,
+                    ),
+                  },
+                ),
+                belowTopLeft: CellCursorPreview(
+                  erased: {
+                    const ObjectPictureVisual(
+                      ObjectType.bed,
+                      orientation: CardinalDirection.south,
+                      partIndex: 1,
+                    ),
+                  },
+                ),
+              }),
+            );
+          },
+        );
+
+        test(
+          'when the eraser clicks the $label, then both halves are removed',
+          () {
+            controller
+              ..selectTool(const EraserTool())
+              ..applySelectedToolAt(clickedCell);
+
+            expect(
+              controller.puzzle.cellAt(_topLeft),
+              const Cell(areaDefinitionId: 0),
+            );
+            expect(
+              controller.puzzle.cellAt(belowTopLeft),
+              const Cell(areaDefinitionId: 0),
+            );
+          },
+        );
+      }
+
+      group('with a draft person on its head', () {
+        setUp(() {
+          controller
+            ..selectTool(const CharacterTool(0))
+            ..applySelectedToolAt(_topLeft)
+            ..selectTool(const EraserTool());
+        });
+
+        test('when the eraser hovers the head, then only the person is '
+            'previewed for removal', () {
+          expect(
+            controller.cursorPreviewAt(_topLeft),
+            CursorPreview({
+              _topLeft: CellCursorPreview(erased: {const PersonTokenVisual(0)}),
+            }),
+          );
+        });
+
+        test('when the eraser clicks the head, then only the person is '
+            'removed and the bed stays intact', () {
+          controller.applySelectedToolAt(_topLeft);
+
+          expect(
+            controller.puzzle.cellAt(_topLeft),
+            const Cell(
+              areaDefinitionId: 0,
+              objectType: ObjectType.bed,
+              objectOrientation: CardinalDirection.south,
+              objectPartIndex: 0,
+            ),
+          );
+          expect(
+            controller.puzzle.cellAt(belowTopLeft),
+            const Cell(
+              areaDefinitionId: 0,
+              objectType: ObjectType.bed,
+              objectOrientation: CardinalDirection.south,
+              objectPartIndex: 1,
+            ),
+          );
+        });
+
+        test('when the eraser hovers the foot, then both bed halves are '
+            'previewed for removal and the person is not', () {
+          expect(
+            controller.cursorPreviewAt(belowTopLeft),
+            CursorPreview({
+              _topLeft: CellCursorPreview(
+                erased: {
+                  const ObjectPictureVisual(
+                    ObjectType.bed,
+                    orientation: CardinalDirection.south,
+                    partIndex: 0,
+                  ),
+                },
+              ),
+              belowTopLeft: CellCursorPreview(
+                erased: {
+                  const ObjectPictureVisual(
+                    ObjectType.bed,
+                    orientation: CardinalDirection.south,
+                    partIndex: 1,
+                  ),
+                },
+              ),
+            }),
+          );
+        });
+
+        test('when the eraser clicks the foot, then both bed halves are '
+            'removed and the person stays on the floor', () {
+          controller.applySelectedToolAt(belowTopLeft);
+
+          expect(
+            controller.puzzle.cellAt(_topLeft),
+            const Cell(areaDefinitionId: 0, draftCharacterId: 0),
+          );
+          expect(
+            controller.puzzle.cellAt(belowTopLeft),
+            const Cell(areaDefinitionId: 0),
+          );
+        });
+      });
+
+      test('when a single-cell object hovers a bed cell, then the new object '
+          'and removal of both bed halves are previewed', () {
+        controller.selectTool(const ObjectTool(ObjectType.plant));
+
+        expect(
+          controller.cursorPreviewAt(_topLeft),
+          CursorPreview({
+            _topLeft: CellCursorPreview(
+              placed: {const ObjectPictureVisual(ObjectType.plant)},
+              erased: {
+                const ObjectPictureVisual(
+                  ObjectType.bed,
+                  orientation: CardinalDirection.south,
+                  partIndex: 0,
+                ),
+              },
+            ),
+            belowTopLeft: CellCursorPreview(
+              erased: {
+                const ObjectPictureVisual(
+                  ObjectType.bed,
+                  orientation: CardinalDirection.south,
+                  partIndex: 1,
+                ),
+              },
+            ),
+          }),
+        );
+      });
+
+      test('when a single-cell object is placed on a bed cell, then the whole '
+          'bed is removed before placing the object', () {
+        controller
+          ..selectTool(const ObjectTool(ObjectType.plant))
+          ..applySelectedToolAt(_topLeft);
+
+        expect(
+          controller.puzzle.cellAt(_topLeft),
+          const Cell(areaDefinitionId: 0, objectType: ObjectType.plant),
+        );
+        expect(
+          controller.puzzle.cellAt(belowTopLeft),
+          const Cell(areaDefinitionId: 0),
+        );
+      });
+
+      test(
+        'when a bed hovers across two existing beds, then removal of every '
+        'overlapping bed part and placement of the new bed are previewed',
+        () {
+          const row2 = CellPosition(column: 0, row: 2);
+          const row3 = CellPosition(column: 0, row: 3);
+          controller
+            ..selectTool(const ObjectTool(ObjectType.bed))
+            ..applySelectedToolAt(row2);
+
+          expect(
+            controller.cursorPreviewAt(belowTopLeft),
+            CursorPreview({
+              _topLeft: CellCursorPreview(
+                erased: {
+                  const ObjectPictureVisual(
+                    ObjectType.bed,
+                    orientation: CardinalDirection.south,
+                    partIndex: 0,
+                  ),
+                },
+              ),
+              belowTopLeft: CellCursorPreview(
+                placed: {
+                  const ObjectPictureVisual(
+                    ObjectType.bed,
+                    orientation: CardinalDirection.south,
+                    partIndex: 0,
+                  ),
+                },
+                erased: {
+                  const ObjectPictureVisual(
+                    ObjectType.bed,
+                    orientation: CardinalDirection.south,
+                    partIndex: 1,
+                  ),
+                },
+              ),
+              row2: CellCursorPreview(
+                placed: {
+                  const ObjectPictureVisual(
+                    ObjectType.bed,
+                    orientation: CardinalDirection.south,
+                    partIndex: 1,
+                  ),
+                },
+                erased: {
+                  const ObjectPictureVisual(
+                    ObjectType.bed,
+                    orientation: CardinalDirection.south,
+                    partIndex: 0,
+                  ),
+                },
+              ),
+              row3: CellCursorPreview(
+                erased: {
+                  const ObjectPictureVisual(
+                    ObjectType.bed,
+                    orientation: CardinalDirection.south,
+                    partIndex: 1,
+                  ),
+                },
+              ),
+            }),
+          );
+        },
+      );
+
+      test('when a bed is placed across two existing beds, then both existing '
+          'beds are removed completely before placing the new bed', () {
+        const row2 = CellPosition(column: 0, row: 2);
+        const row3 = CellPosition(column: 0, row: 3);
+        controller
+          ..selectTool(const ObjectTool(ObjectType.bed))
+          ..applySelectedToolAt(row2)
+          ..applySelectedToolAt(belowTopLeft);
+
+        expect(
+          controller.puzzle.cellAt(_topLeft),
+          const Cell(areaDefinitionId: 0),
+        );
+        expect(
+          controller.puzzle.cellAt(belowTopLeft),
+          const Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.bed,
+            objectOrientation: CardinalDirection.south,
+            objectPartIndex: 0,
+          ),
+        );
+        expect(
+          controller.puzzle.cellAt(row2),
+          const Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.bed,
+            objectOrientation: CardinalDirection.south,
+            objectPartIndex: 1,
+          ),
+        );
+        expect(controller.puzzle.cellAt(row3), const Cell(areaDefinitionId: 0));
+      });
+
+      test('when a different area hovers a bed cell, then the area change and '
+          'removal of both bed halves are previewed', () {
+        controller.createAreaDefinition(
+          name: 'Flur',
+          texture: AreaTexture.sand,
+        );
+        final hallId = controller.puzzle.areaDefinitions.last.id;
+
+        expect(
+          controller.cursorPreviewAt(_topLeft),
+          CursorPreview({
+            _topLeft: CellCursorPreview(
+              placed: {AreaTextureVisual(hallId)},
+              erased: {
+                const ObjectPictureVisual(
+                  ObjectType.bed,
+                  orientation: CardinalDirection.south,
+                  partIndex: 0,
+                ),
+              },
+            ),
+            belowTopLeft: CellCursorPreview(
+              erased: {
+                const ObjectPictureVisual(
+                  ObjectType.bed,
+                  orientation: CardinalDirection.south,
+                  partIndex: 1,
+                ),
+              },
+            ),
+          }),
+        );
+      });
+
+      test('when a different area is painted onto a bed cell, then the whole '
+          'bed is removed while the area changes', () {
+        controller
+          ..selectTool(const CharacterTool(0))
+          ..applySelectedToolAt(belowTopLeft)
+          ..createAreaDefinition(name: 'Flur', texture: AreaTexture.sand)
+          ..applySelectedToolAt(_topLeft);
+        final hallId = controller.puzzle.areaDefinitions.last.id;
+
+        expect(
+          controller.puzzle.cellAt(_topLeft),
+          Cell(areaDefinitionId: hallId),
+        );
+        expect(
+          controller.puzzle.cellAt(belowTopLeft),
+          const Cell(areaDefinitionId: 0, draftCharacterId: 0),
+        );
+      });
+
+      test('when the same area is painted onto a bed cell, then hovering '
+          'previews nothing and the bed stays intact', () {
+        controller.selectTool(const AreaTool(0));
+        final before = controller.puzzle;
+
+        expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
+        controller.applySelectedToolAt(_topLeft);
+        expect(controller.puzzle, before);
+      });
+    });
+
+    group('given a broken single-cell bed next to an intact bed', () {
+      const belowTopLeft = CellPosition(column: 0, row: 1);
+      const row2 = CellPosition(column: 0, row: 2);
+
+      setUp(() {
+        final cells = [...controller.puzzle.cells];
+        int indexOf(CellPosition position) =>
+            position.row * controller.puzzle.columnCount + position.column;
+        cells[indexOf(_topLeft)] = const Cell(
+          areaDefinitionId: 0,
+          objectType: ObjectType.bed,
+          objectOrientation: CardinalDirection.south,
+          objectPartIndex: 0,
+        );
+        cells[indexOf(belowTopLeft)] = const Cell(
+          areaDefinitionId: 0,
+          objectType: ObjectType.bed,
+          objectOrientation: CardinalDirection.south,
+          objectPartIndex: 0,
+        );
+        cells[indexOf(row2)] = const Cell(
+          areaDefinitionId: 0,
+          objectType: ObjectType.bed,
+          objectOrientation: CardinalDirection.south,
+          objectPartIndex: 1,
+        );
+        controller = PuzzleEditorController(
+          repository: repository,
+          solver: solver.solve,
+          nameGenerator: controller.nameGenerator,
+          puzzle: controller.puzzle.copyWith(cells: cells),
+        );
+      });
+
+      test('when the broken bed is erased, then only it is removed and the '
+          'neighboring bed stays intact', () {
+        controller.selectTool(const EraserTool());
+
+        expect(
+          controller.cursorPreviewAt(_topLeft),
+          CursorPreview({
+            _topLeft: CellCursorPreview(
+              erased: {
+                const ObjectPictureVisual(
+                  ObjectType.bed,
+                  orientation: CardinalDirection.south,
+                  partIndex: 0,
+                ),
+              },
+            ),
+          }),
+        );
+
+        controller.applySelectedToolAt(_topLeft);
+
+        expect(
+          controller.puzzle.cellAt(_topLeft),
+          const Cell(areaDefinitionId: 0),
+        );
+        expect(
+          controller.puzzle.cellAt(belowTopLeft),
+          const Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.bed,
+            objectOrientation: CardinalDirection.south,
+            objectPartIndex: 0,
+          ),
+        );
+        expect(
+          controller.puzzle.cellAt(row2),
+          const Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.bed,
+            objectOrientation: CardinalDirection.south,
+            objectPartIndex: 1,
+          ),
+        );
+      });
+
+      test('when the broken bed is overwritten with a plant, then only it is '
+          'replaced and the neighboring bed stays intact', () {
+        controller.selectTool(const ObjectTool(ObjectType.plant));
+
+        expect(
+          controller.cursorPreviewAt(_topLeft),
+          CursorPreview({
+            _topLeft: CellCursorPreview(
+              placed: {const ObjectPictureVisual(ObjectType.plant)},
+              erased: {
+                const ObjectPictureVisual(
+                  ObjectType.bed,
+                  orientation: CardinalDirection.south,
+                  partIndex: 0,
+                ),
+              },
+            ),
+          }),
+        );
+
+        controller.applySelectedToolAt(_topLeft);
+
+        expect(
+          controller.puzzle.cellAt(_topLeft),
+          const Cell(areaDefinitionId: 0, objectType: ObjectType.plant),
+        );
+        expect(
+          controller.puzzle.cellAt(belowTopLeft),
+          const Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.bed,
+            objectOrientation: CardinalDirection.south,
+            objectPartIndex: 0,
+          ),
+        );
+        expect(
+          controller.puzzle.cellAt(row2),
+          const Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.bed,
+            objectOrientation: CardinalDirection.south,
+            objectPartIndex: 1,
+          ),
+        );
+      });
+    });
+
     test('when saved, then the edited puzzle is stored', () async {
       controller.renamePuzzle('Schloss');
 
