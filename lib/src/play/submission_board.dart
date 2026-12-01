@@ -62,7 +62,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
   void _hoverCell(CellPosition? cell) => setState(() => _hoveredCell = cell);
 
   CursorPreview _cursorPreview() => switch (_hoveredCell) {
-    null => const NoCursorPreview(),
+    null => CursorPreview.none,
     final hoveredCell => widget.controller.cursorPreviewAt(hoveredCell),
   };
 
@@ -242,7 +242,6 @@ class _SubmissionBoardState extends State<SubmissionBoard>
                           _reveal.knifeImpactProgress(_elapsed) > 0
                           ? _bloodSplashCells
                           : const {},
-                      hoveredCell: _hoveredCell,
                       cursorPreview: _cursorPreview(),
                       onCellTapped: controller.tapCell,
                       onCellHeld: controller.holdCell,

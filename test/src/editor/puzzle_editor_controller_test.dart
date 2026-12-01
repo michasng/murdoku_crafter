@@ -93,7 +93,9 @@ void main() {
         () {
           expect(
             controller.cursorPreviewAt(_topLeft),
-            const PlaceCursorPreview(AreaTextureVisual(1)),
+            CursorPreview({
+              _topLeft: CellCursorPreview(placed: {const AreaTextureVisual(1)}),
+            }),
           );
         },
       );
@@ -102,7 +104,7 @@ void main() {
           'previewed', () {
         controller.applySelectedToolAt(_topLeft);
 
-        expect(controller.cursorPreviewAt(_topLeft), const NoCursorPreview());
+        expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
       });
     });
 
@@ -174,7 +176,9 @@ void main() {
 
         expect(
           controller.cursorPreviewAt(_topLeft),
-          EraseCursorPreview({const PersonTokenVisual(0)}),
+          CursorPreview({
+            _topLeft: CellCursorPreview(erased: {const PersonTokenVisual(0)}),
+          }),
         );
       });
 
@@ -188,7 +192,11 @@ void main() {
 
           expect(
             controller.cursorPreviewAt(_topLeft),
-            EraseCursorPreview({const ObjectPictureVisual(ObjectType.chair)}),
+            CursorPreview({
+              _topLeft: CellCursorPreview(
+                erased: {const ObjectPictureVisual(ObjectType.chair)},
+              ),
+            }),
           );
         },
       );
@@ -197,7 +205,9 @@ void main() {
           'previewed for removal', () {
         expect(
           controller.cursorPreviewAt(_topLeft),
-          EraseCursorPreview({const AreaTextureVisual(0)}),
+          CursorPreview({
+            _topLeft: CellCursorPreview(erased: {const AreaTextureVisual(0)}),
+          }),
         );
       });
 
@@ -206,7 +216,7 @@ void main() {
         () {
           controller.applySelectedToolAt(_topLeft);
 
-          expect(controller.cursorPreviewAt(_topLeft), const NoCursorPreview());
+          expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
         },
       );
     });
@@ -273,7 +283,11 @@ void main() {
           'is previewed', () {
         expect(
           controller.cursorPreviewAt(_topLeft),
-          const PlaceCursorPreview(ObjectPictureVisual(ObjectType.plant)),
+          CursorPreview({
+            _topLeft: CellCursorPreview(
+              placed: {const ObjectPictureVisual(ObjectType.plant)},
+            ),
+          }),
         );
       });
 
@@ -286,7 +300,11 @@ void main() {
 
         expect(
           controller.cursorPreviewAt(_topLeft),
-          const PlaceCursorPreview(ObjectPictureVisual(ObjectType.plant)),
+          CursorPreview({
+            _topLeft: CellCursorPreview(
+              placed: {const ObjectPictureVisual(ObjectType.plant)},
+            ),
+          }),
         );
       });
 
@@ -294,7 +312,7 @@ void main() {
           'previewed', () {
         controller.applySelectedToolAt(_topLeft);
 
-        expect(controller.cursorPreviewAt(_topLeft), const NoCursorPreview());
+        expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
       });
 
       test('given a draft person, when it is hovered, then nothing is '
@@ -303,7 +321,7 @@ void main() {
           ..selectTool(const CharacterTool(0))
           ..applySelectedToolAt(_topLeft);
 
-        expect(controller.cursorPreviewAt(_topLeft), const NoCursorPreview());
+        expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
       });
     });
 
@@ -350,7 +368,9 @@ void main() {
           'previewed', () {
         expect(
           controller.cursorPreviewAt(_topRight),
-          const PlaceCursorPreview(PersonTokenVisual(0)),
+          CursorPreview({
+            _topRight: CellCursorPreview(placed: {const PersonTokenVisual(0)}),
+          }),
         );
       });
 
@@ -359,7 +379,7 @@ void main() {
         () {
           controller.applySelectedToolAt(_topLeft);
 
-          expect(controller.cursorPreviewAt(_topLeft), const NoCursorPreview());
+          expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
         },
       );
 
@@ -371,7 +391,7 @@ void main() {
             ..applySelectedToolAt(_topLeft)
             ..selectTool(const CharacterTool(0));
 
-          expect(controller.cursorPreviewAt(_topLeft), const NoCursorPreview());
+          expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
         },
       );
 
@@ -394,10 +414,7 @@ void main() {
           });
 
           test('when $scenario is hovered, then nothing is previewed', () {
-            expect(
-              controller.cursorPreviewAt(position),
-              const NoCursorPreview(),
-            );
+            expect(controller.cursorPreviewAt(position), CursorPreview.none);
           });
         }
 
@@ -415,7 +432,11 @@ void main() {
           () {
             expect(
               controller.cursorPreviewAt(_secondRowSecondColumn),
-              const PlaceCursorPreview(PersonTokenVisual(1)),
+              CursorPreview({
+                _secondRowSecondColumn: CellCursorPreview(
+                  placed: {const PersonTokenVisual(1)},
+                ),
+              }),
             );
           },
         );

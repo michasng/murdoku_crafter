@@ -113,7 +113,7 @@ final class PlaySessionController extends ChangeNotifier {
   }
 
   /// What a short tap at [position] with the selected tool would add or
-  /// remove, for the cursor preview; [NoCursorPreview] when the tap
+  /// remove, for the cursor preview; [CursorPreview.none] when the tap
   /// would change nothing.
   CursorPreview cursorPreviewAt(CellPosition position) =>
       computePlayCursorPreview(

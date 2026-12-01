@@ -4,35 +4,52 @@ import 'compute_would_be_edit.dart';
 import 'tool/index.dart';
 
 /// What applying [tool] at [position] on [puzzle] would add or remove, as
-/// the cursor preview shows it: the visual the click adds, or the visuals
-/// it removes; [NoCursorPreview] when the click would change nothing.
+/// the cursor preview shows it: per-cell placed and erased visuals across
+/// every affected cell; [CursorPreview.none] when the click would change
+/// nothing.
 CursorPreview computeCursorPreview(
   Puzzle puzzle,
   EditorTool tool,
   CellPosition position,
 ) {
   final wouldBeEdit = computeWouldBeEdit(puzzle, tool, position);
-  if (wouldBeEdit.isEmpty) return const NoCursorPreview();
-  return switch (tool) {
-    AreaTool(:final areaDefinitionId) => PlaceCursorPreview(
-      AreaTextureVisual(areaDefinitionId),
-    ),
-    ObjectTool(:final objectType) => PlaceCursorPreview(
-      ObjectPictureVisual(objectType),
-    ),
-    CharacterTool(:final characterId) => PlaceCursorPreview(
-      PersonTokenVisual(characterId),
-    ),
-    EraserTool() => EraseCursorPreview(_removedVisuals(puzzle, wouldBeEdit)),
-  };
+  if (wouldBeEdit.isEmpty) return CursorPreview.none;
+  if (tool case CharacterTool(:final characterId)) {
+    return CursorPreview({
+      position: CellCursorPreview(placed: {PersonTokenVisual(characterId)}),
+    });
+  }
+  return CursorPreview({
+    for (final MapEntry(key: cellPosition, value: wouldBeCell)
+        in wouldBeEdit.entries)
+      cellPosition: _cellPreview(
+        tool,
+        puzzle.cellAt(cellPosition),
+        wouldBeCell,
+      ),
+  });
 }
 
-Set<CursorPreviewVisual> _removedVisuals(
-  Puzzle puzzle,
-  Map<CellPosition, Cell> wouldBeEdit,
-) => {
-  for (final entry in wouldBeEdit.entries)
-    ..._removedVisualsOfCell(puzzle.cellAt(entry.key), entry.value),
+CellCursorPreview _cellPreview(EditorTool tool, Cell cell, Cell wouldBeCell) =>
+    CellCursorPreview(
+      placed: _placedVisualsOfCell(tool, cell, wouldBeCell),
+      erased: _removedVisualsOfCell(cell, wouldBeCell),
+    );
+
+Set<CursorPreviewVisual> _placedVisualsOfCell(
+  EditorTool tool,
+  Cell cell,
+  Cell wouldBeCell,
+) => switch (tool) {
+  AreaTool(:final areaDefinitionId) => {
+    if (wouldBeCell.areaDefinitionId == areaDefinitionId &&
+        cell.areaDefinitionId != areaDefinitionId)
+      AreaTextureVisual(areaDefinitionId),
+  },
+  ObjectTool(:final objectType) => {
+    if (wouldBeCell.objectType == objectType) ObjectPictureVisual(objectType),
+  },
+  CharacterTool() || EraserTool() => const {},
 };
 
 Set<CursorPreviewVisual> _removedVisualsOfCell(Cell cell, Cell wouldBeCell) => {
