@@ -1198,5 +1198,145 @@ void main() {
         );
       });
     });
+
+    group('given border objects on the map', () {
+      testWidgets('given a horizontal window and a vertical door, then both '
+          'are centered on their wall edges and the vertical door is rotated '
+          '90 degrees', (tester) async {
+        final puzzle = _puzzle.copyWith(
+          borderObjects: {
+            const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
+                ObjectType.window,
+            const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
+                ObjectType.door,
+          },
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SizedBox(
+              width: 500,
+              height: 300,
+              child: MapView(puzzle: puzzle),
+            ),
+          ),
+        );
+
+        final mapRect = tester.getRect(
+          find.descendant(
+            of: find.byType(MapView),
+            matching: find.byType(CustomPaint),
+          ),
+        );
+        final cellSize = mapRect.width / puzzle.columnCount;
+
+        final windowFinder = find.byWidgetPredicate(
+          (widget) =>
+              widget is SvgPicture &&
+              widget.bytesLoader ==
+                  const SvgAssetLoader('assets/objects/window.svg'),
+        );
+        final doorFinder = find.byWidgetPredicate(
+          (widget) =>
+              widget is SvgPicture &&
+              widget.bytesLoader ==
+                  const SvgAssetLoader('assets/objects/door.svg'),
+        );
+
+        expect(windowFinder, findsOneWidget);
+        expect(doorFinder, findsOneWidget);
+
+        final windowRect = tester.getRect(windowFinder);
+        expect(
+          windowRect.center.dx,
+          closeTo(mapRect.left + 0.5 * cellSize, 0.1),
+        );
+        expect(windowRect.center.dy, closeTo(mapRect.top, 0.1));
+        expect(windowRect.width, closeTo(cellSize, 0.1));
+        expect(
+          find.ancestor(of: windowFinder, matching: find.byType(RotatedBox)),
+          findsNothing,
+        );
+
+        final doorRect = tester.getRect(doorFinder);
+        expect(doorRect.center.dx, closeTo(mapRect.left + cellSize, 0.1));
+        expect(doorRect.center.dy, closeTo(mapRect.top + 0.5 * cellSize, 0.1));
+        expect(doorRect.height, closeTo(cellSize, 0.1));
+        final rotatedBox = tester.widget<RotatedBox>(
+          find.ancestor(of: doorFinder, matching: find.byType(RotatedBox)),
+        );
+        expect(rotatedBox.quarterTurns, 1);
+      });
+
+      testWidgets('given a border object alongside a cell object, then the '
+          'border object is layered above walls and below cell objects', (
+        tester,
+      ) async {
+        final cells = [..._puzzle.cells];
+        cells[0] = const Cell(
+          areaDefinitionId: 1,
+          objectType: ObjectType.chair,
+        );
+        final puzzle = _puzzle.copyWith(
+          cells: cells,
+          borderObjects: {
+            const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
+                ObjectType.door,
+          },
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SizedBox(
+              width: 500,
+              height: 300,
+              child: MapView(puzzle: puzzle),
+            ),
+          ),
+        );
+
+        final stack = tester.widget<Stack>(
+          find.descendant(
+            of: find.byType(MapView),
+            matching: find.byType(Stack),
+          ),
+        );
+        final stackChildren = stack.children;
+
+        bool containsWidget(Widget subtree, bool Function(Widget) test) {
+          if (test(subtree)) return true;
+          if (subtree case SingleChildRenderObjectWidget(:final child?)) {
+            return containsWidget(child, test);
+          }
+          if (subtree is ProxyWidget) {
+            return containsWidget(subtree.child, test);
+          }
+          return false;
+        }
+
+        final wallsIndex = stackChildren.indexWhere(
+          (child) => containsWidget(child, (widget) => widget is CustomPaint),
+        );
+        final doorIndex = stackChildren.indexWhere(
+          (child) => containsWidget(
+            child,
+            (widget) =>
+                widget is ObjectPicture && widget.objectType == ObjectType.door,
+          ),
+        );
+        final chairIndex = stackChildren.indexWhere(
+          (child) => containsWidget(
+            child,
+            (widget) =>
+                widget is ObjectPicture &&
+                widget.objectType == ObjectType.chair,
+          ),
+        );
+
+        expect(wallsIndex, greaterThanOrEqualTo(0));
+        expect(doorIndex, greaterThan(wallsIndex));
+        expect(chairIndex, greaterThan(doorIndex));
+      });
+    });
   });
 }

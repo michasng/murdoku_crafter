@@ -54,6 +54,24 @@ enum ObjectType {
     isOccupiable: true,
     hasConnectedTextures: false,
     footprint: [CellOffset.zero, CellOffset(columnDelta: 0, rowDelta: 1)],
+  ),
+
+  /// A window (border object sitting on a wall, non-occupiable).
+  window(
+    germanNoun: 'Fenster',
+    gender: .neuter,
+    isOccupiable: false,
+    hasConnectedTextures: false,
+    isBorderObject: true,
+  ),
+
+  /// A door (border object sitting on a wall, non-occupiable).
+  door(
+    germanNoun: 'Tür',
+    gender: .feminine,
+    isOccupiable: false,
+    hasConnectedTextures: false,
+    isBorderObject: true,
   );
 
   const ObjectType({
@@ -61,6 +79,7 @@ enum ObjectType {
     required this.gender,
     required this.isOccupiable,
     required this.hasConnectedTextures,
+    this.isBorderObject = false,
     this.footprint = _singleCellFootprint,
   });
 
@@ -79,6 +98,9 @@ enum ObjectType {
   /// Whether neighboring cells holding this object type are drawn as one
   /// continuous surface.
   final bool hasConnectedTextures;
+
+  /// Whether this object sits on a wall edge instead of inside a cell.
+  final bool isBorderObject;
 
   /// The local cell offsets of each part in [defaultOrientation], with index 0
   /// as the anchor cell.

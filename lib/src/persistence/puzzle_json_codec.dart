@@ -20,6 +20,12 @@ final class PuzzleJsonCodec {
     'columnCount': puzzle.columnCount,
     'rowCount': puzzle.rowCount,
     'cells': [for (final cell in puzzle.cells) _encodeCell(cell)],
+    if (puzzle.borderObjects.isNotEmpty)
+      'borderObjects': [
+        for (final MapEntry(key: edge, value: objectType)
+            in puzzle.borderObjects.entries)
+          _encodeBorderObject(edge, objectType),
+      ],
     'areaDefinitions': [
       for (final definition in puzzle.areaDefinitions)
         _encodeAreaDefinition(definition),
@@ -62,7 +68,7 @@ final class PuzzleJsonCodec {
       if (decodedStatus == PuzzleStatus.valid && difficulty == null) {
         throw const FormatException('A valid puzzle needs a difficulty');
       }
-      return Puzzle(
+      final puzzle = Puzzle(
         id: id,
         name: name,
         columnCount: columnCount,
@@ -74,8 +80,95 @@ final class PuzzleJsonCodec {
         solution: solution == null ? null : _decodeSolution(solution),
         difficulty: difficulty,
       );
+      if (decoded case {'borderObjects': final Object? borderObjects}) {
+        return puzzle.copyWith(
+          borderObjects: _decodeBorderObjects(borderObjects, puzzle),
+        );
+      }
+      return puzzle;
     }
     throw const FormatException('Not a puzzle');
+  }
+
+  Map<String, Object?> _encodeBorderObject(
+    BorderEdge edge,
+    ObjectType objectType,
+  ) => switch (edge.orientation) {
+    BorderEdgeOrientation.horizontal => {
+      'orientation': edge.orientation.name,
+      'columnIndex': edge.column,
+      'nextRowIndex': edge.row,
+      'objectType': objectType.name,
+    },
+    BorderEdgeOrientation.vertical => {
+      'orientation': edge.orientation.name,
+      'nextColumnIndex': edge.column,
+      'rowIndex': edge.row,
+      'objectType': objectType.name,
+    },
+  };
+
+  Map<BorderEdge, ObjectType> _decodeBorderObjects(
+    Object? json,
+    Puzzle puzzle,
+  ) {
+    if (json is! List<Object?>) {
+      throw const FormatException('Not a borderObjects list');
+    }
+    final result = <BorderEdge, ObjectType>{};
+    for (final entry in json) {
+      final (edge, objectType) = _decodeBorderObject(entry, puzzle);
+      if (result.containsKey(edge)) {
+        throw FormatException('Duplicate border object at $edge');
+      }
+      result[edge] = objectType;
+    }
+    return result;
+  }
+
+  (BorderEdge, ObjectType) _decodeBorderObject(Object? json, Puzzle puzzle) {
+    final BorderEdge edge;
+    final String rawObjectType;
+    switch (json) {
+      case {
+        'orientation': 'horizontal',
+        'columnIndex': final int columnIndex,
+        'nextRowIndex': final int nextRowIndex,
+        'objectType': final String objectType,
+      }:
+        edge = BorderEdge.horizontal(
+          columnIndex: columnIndex,
+          nextRowIndex: nextRowIndex,
+        );
+        rawObjectType = objectType;
+      case {
+        'orientation': 'vertical',
+        'nextColumnIndex': final int nextColumnIndex,
+        'rowIndex': final int rowIndex,
+        'objectType': final String objectType,
+      }:
+        edge = BorderEdge.vertical(
+          nextColumnIndex: nextColumnIndex,
+          rowIndex: rowIndex,
+        );
+        rawObjectType = objectType;
+      default:
+        throw const FormatException('Not a border object');
+    }
+    final objectType = decodeEnum(ObjectType.values, rawObjectType);
+    if (!objectType.isBorderObject) {
+      throw FormatException('Object ${objectType.name} is not a border object');
+    }
+    if (!edge.isWithinBounds(
+      columnCount: puzzle.columnCount,
+      rowCount: puzzle.rowCount,
+    )) {
+      throw FormatException('Border object edge $edge is out of bounds');
+    }
+    if (!edge.isWallOn(puzzle)) {
+      throw FormatException('Border object edge $edge is not a wall');
+    }
+    return (edge, objectType);
   }
 
   Map<String, Object?> _encodeCell(Cell cell) => {
@@ -96,6 +189,11 @@ final class PuzzleJsonCodec {
       final decodedObjectType = objectType == null
           ? null
           : decodeEnum(ObjectType.values, objectType);
+      if (decodedObjectType != null && decodedObjectType.isBorderObject) {
+        throw FormatException(
+          'Border object ${decodedObjectType.name} cannot sit on a cell',
+        );
+      }
       if (decodedObjectType == null || !decodedObjectType.isMultiCell) {
         return Cell(
           areaDefinitionId: areaDefinitionId,

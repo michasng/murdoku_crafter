@@ -473,5 +473,193 @@ void main() {
         );
       },
     );
+
+    test('given a puzzle without border objects, when encoded, then '
+        'borderObjects is omitted and decodes as empty', () {
+      final encoded = codec.encode(puzzle);
+      final decodedMap = jsonDecode(encoded) as Map<String, Object?>;
+
+      expect(decodedMap, isNot(contains('borderObjects')));
+      expect(codec.decode(encoded).borderObjects, isEmpty);
+    });
+
+    test('given a puzzle with horizontal and vertical border objects, when '
+        'encoded and decoded, then they round-trip with canonical fields', () {
+      final withBorders = puzzle.copyWith(
+        borderObjects: {
+          const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
+              ObjectType.window,
+          const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
+              ObjectType.door,
+        },
+      );
+
+      final encoded = codec.encode(withBorders);
+      final decodedMap = jsonDecode(encoded) as Map<String, Object?>;
+      expect(decodedMap, containsPair('schemaVersion', 3));
+      expect(
+        decodedMap['borderObjects'],
+        unorderedEquals([
+          {
+            'orientation': 'horizontal',
+            'columnIndex': 0,
+            'nextRowIndex': 0,
+            'objectType': 'window',
+          },
+          {
+            'orientation': 'vertical',
+            'nextColumnIndex': 1,
+            'rowIndex': 0,
+            'objectType': 'door',
+          },
+        ]),
+      );
+      expect(codec.decode(encoded), withBorders);
+    });
+
+    test('given border objects with unexpected extra fields, when decoded, '
+        'then extra fields are ignored', () {
+      final decodedMap =
+          jsonDecode(codec.encode(puzzle)) as Map<String, Object?>;
+      decodedMap['unexpectedTopLevel'] = 'ignored';
+      decodedMap['borderObjects'] = [
+        {
+          'orientation': 'horizontal',
+          'columnIndex': 0,
+          'nextRowIndex': 0,
+          'objectType': 'window',
+          'futureFlag': true,
+        },
+      ];
+
+      final decoded = codec.decode(jsonEncode(decodedMap));
+
+      expect(decoded.borderObjects, {
+        const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
+            ObjectType.window,
+      });
+    });
+
+    test(
+      'given invalid borderObjects entries, when decoded, then it fails',
+      () {
+        String withBorderObjects(Object? value) {
+          final map = jsonDecode(codec.encode(puzzle)) as Map<String, Object?>;
+          map['borderObjects'] = value;
+          return jsonEncode(map);
+        }
+
+        expect(
+          () => codec.decode(withBorderObjects('bad')),
+          throwsFormatException,
+        );
+        expect(
+          () => codec.decode(
+            withBorderObjects([
+              {
+                'orientation': 'diagonal',
+                'columnIndex': 0,
+                'nextRowIndex': 0,
+                'objectType': 'window',
+              },
+            ]),
+          ),
+          throwsFormatException,
+        );
+        expect(
+          () => codec.decode(
+            withBorderObjects([
+              {
+                'orientation': 'horizontal',
+                'columnIndex': 2,
+                'nextRowIndex': 0,
+                'objectType': 'window',
+              },
+            ]),
+          ),
+          throwsFormatException,
+        );
+        expect(
+          () => codec.decode(
+            withBorderObjects([
+              {
+                'orientation': 'vertical',
+                'nextColumnIndex': 0,
+                'rowIndex': 2,
+                'objectType': 'door',
+              },
+            ]),
+          ),
+          throwsFormatException,
+        );
+        expect(
+          () => codec.decode(
+            withBorderObjects([
+              {
+                'orientation': 'horizontal',
+                'columnIndex': 0,
+                'nextRowIndex': 0,
+                'objectType': 'chair',
+              },
+            ]),
+          ),
+          throwsFormatException,
+        );
+        expect(
+          () => codec.decode(
+            withBorderObjects([
+              {
+                'orientation': 'horizontal',
+                'columnIndex': 0,
+                'nextRowIndex': 0,
+                'objectType': 'window',
+              },
+              {
+                'orientation': 'horizontal',
+                'columnIndex': 0,
+                'nextRowIndex': 0,
+                'objectType': 'door',
+              },
+            ]),
+          ),
+          throwsFormatException,
+        );
+        expect(
+          () => codec.decode(
+            withBorderObjects([
+              {
+                'orientation': 'horizontal',
+                'columnIndex': 1,
+                'nextRowIndex': 1,
+                'objectType': 'door',
+              },
+            ]),
+          ),
+          throwsFormatException,
+        );
+        expect(
+          () => codec.decode(
+            withBorderObjects([
+              {
+                'orientation': 'horizontal',
+                'columnIndex': 0,
+                'nextRowIndex': 2,
+                'objectType': 'window',
+              },
+            ]),
+          ),
+          throwsFormatException,
+        );
+      },
+    );
+
+    test('given a cell holding a border object type, when decoded, then it '
+        'fails', () {
+      final json = codec
+          .encode(puzzle)
+          .replaceFirst('"objectType":"plant"', '"objectType":"window"');
+
+      expect(() => codec.decode(json), throwsFormatException);
+    });
   });
 }
