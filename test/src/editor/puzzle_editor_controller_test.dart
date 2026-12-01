@@ -983,6 +983,76 @@ void main() {
           ),
         );
       });
+
+      for (final (orientation, expectedFoot) in [
+        (CardinalDirection.north, const CellPosition(column: 1, row: 0)),
+        (CardinalDirection.east, const CellPosition(column: 2, row: 1)),
+        (CardinalDirection.south, const CellPosition(column: 1, row: 2)),
+        (CardinalDirection.west, const CellPosition(column: 0, row: 1)),
+      ]) {
+        test('when facing ${orientation.name}, then preview and placement use '
+            'its rotated footprint', () {
+          controller.selectTool(
+            ObjectTool(ObjectType.bed, orientation: orientation),
+          );
+
+          expect(
+            controller.cursorPreviewAt(_secondRowSecondColumn),
+            CursorPreview({
+              _secondRowSecondColumn: CellCursorPreview(
+                placed: {
+                  ObjectPictureVisual(
+                    ObjectType.bed,
+                    orientation: orientation,
+                    partIndex: 0,
+                  ),
+                },
+              ),
+              expectedFoot: CellCursorPreview(
+                placed: {
+                  ObjectPictureVisual(
+                    ObjectType.bed,
+                    orientation: orientation,
+                    partIndex: 1,
+                  ),
+                },
+              ),
+            }),
+          );
+
+          controller.applySelectedToolAt(_secondRowSecondColumn);
+
+          expect(
+            controller.puzzle.cellAt(_secondRowSecondColumn),
+            Cell(
+              areaDefinitionId: 0,
+              objectType: ObjectType.bed,
+              objectOrientation: orientation,
+              objectPartIndex: 0,
+            ),
+          );
+          expect(
+            controller.puzzle.cellAt(expectedFoot),
+            Cell(
+              areaDefinitionId: 0,
+              objectType: ObjectType.bed,
+              objectOrientation: orientation,
+              objectPartIndex: 1,
+            ),
+          );
+        });
+      }
+
+      test('when facing west at the left edge, then placement is refused', () {
+        controller.selectTool(
+          const ObjectTool(ObjectType.bed, orientation: CardinalDirection.west),
+        );
+        final before = controller.puzzle;
+
+        expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
+        controller.applySelectedToolAt(_topLeft);
+        expect(controller.puzzle, before);
+      });
     });
 
     group('given a placed bed', () {

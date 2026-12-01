@@ -42,6 +42,22 @@ enum CardinalDirection {
     east => west,
   };
 
+  /// The direction 90 degrees clockwise from this one.
+  CardinalDirection get rotatedClockwise => switch (this) {
+    north => east,
+    east => south,
+    south => west,
+    west => north,
+  };
+
+  /// The direction 90 degrees counter-clockwise from this one.
+  CardinalDirection get rotatedCounterClockwise => switch (this) {
+    north => west,
+    west => south,
+    south => east,
+    east => north,
+  };
+
   /// The German name, e.g. "Norden".
   final String germanName;
 

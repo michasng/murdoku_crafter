@@ -14,11 +14,15 @@ EditorToolVisual resolveEditorToolVisual(EditorTool tool, Puzzle puzzle) =>
         puzzle,
         areaDefinitionId,
       ),
-      ObjectTool(:final objectType) => EditorToolPictureVisual(
-        picture: (sizePixels) =>
-            ObjectPicture(objectType: objectType, sizePixels: sizePixels),
-        label: objectType.germanNoun,
-      ),
+      ObjectTool(:final objectType, :final orientation) =>
+        EditorToolPictureVisual(
+          picture: (sizePixels) => ObjectPicture(
+            objectType: objectType,
+            sizePixels: sizePixels,
+            orientation: orientation,
+          ),
+          label: objectType.germanNoun,
+        ),
       CharacterTool(:final characterId) => _characterToolVisual(
         puzzle,
         characterId,

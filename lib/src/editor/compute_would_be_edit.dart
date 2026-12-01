@@ -16,11 +16,8 @@ Map<CellPosition, Cell> computeWouldBeEdit(
     position,
     areaDefinitionId,
   ),
-  ObjectTool(:final objectType) => _wouldBeCellsAfterPlacingObject(
-    puzzle,
-    position,
-    objectType,
-  ),
+  ObjectTool(:final objectType, :final orientation) =>
+    _wouldBeCellsAfterPlacingObject(puzzle, position, objectType, orientation),
   CharacterTool(:final characterId) => _wouldBeCellsAfterPlacingCharacter(
     puzzle,
     position,
@@ -68,6 +65,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
   Puzzle puzzle,
   CellPosition position,
   ObjectType objectType,
+  CardinalDirection orientation,
 ) {
   if (!objectType.isMultiCell) {
     final cell = puzzle.cellAt(position);
@@ -84,7 +82,6 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
       ),
     };
   }
-  const orientation = ObjectType.defaultOrientation;
   final footprint = objectFootprintPositions(objectType, position, orientation);
   final anchorCell = puzzle.cellAt(position);
   if (anchorCell.isEmpty) return const {};
