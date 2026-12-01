@@ -1,10 +1,12 @@
-// Generates the corner-pocket connected-texture variants of the object types
-// with connected textures. Run from the repository root, e.g.
+// Generates the connected-texture variants of the object types with
+// connected textures. Run from the repository root, e.g.
 // `dart run tool/generate_connected_textures.dart carpet`.
 //
-// Variants without a corner pocket are not written: the zero-pocket masks are
-// the already committed original variants. Re-running the generator is
-// idempotent: every variant is written deterministically from its mask.
+// Whether the variants without a corner pocket are written depends on the
+// object type's profile: the carpet keeps its hand-crafted originals (with
+// the ornament the generator cannot draw), while the table's zero-pocket
+// variants are generated as well. Re-running the generator is idempotent:
+// every written variant is written deterministically from its mask.
 
 import 'dart:io';
 
@@ -357,6 +359,7 @@ final class _TextureProfile {
     this.fringe,
     this.legs,
     this.highlight,
+    this.writesZeroPocketVariants = false,
   });
 
   final String bodyFill;
@@ -367,6 +370,10 @@ final class _TextureProfile {
   final _FringeProfile? fringe;
   final _LegsProfile? legs;
   final _HighlightProfile? highlight;
+
+  /// Whether the variants without a corner pocket are written; false for
+  /// object types whose zero-pocket variants are hand-crafted originals.
+  final bool writesZeroPocketVariants;
 }
 
 const _carpetProfile = _TextureProfile(
@@ -408,7 +415,7 @@ const _tableProfile = _TextureProfile(
   body: _LayerGeometry(
     westInset: 3,
     eastInset: 3,
-    northInset: 7,
+    northInset: 3,
     southInset: 9,
     convexCornerRadius: 3,
     pocketArcRadius: 3,
@@ -424,9 +431,10 @@ const _tableProfile = _TextureProfile(
   highlight: _HighlightProfile(
     color: '#F2D3B0',
     width: '1.5',
-    y: 11,
+    y: 7,
     endMargin: 5,
   ),
+  writesZeroPocketVariants: true,
 );
 
 _TextureProfile _profileOf(ObjectType objectType) => switch (objectType) {
@@ -437,12 +445,13 @@ _TextureProfile _profileOf(ObjectType objectType) => switch (objectType) {
   ),
 };
 
-/// The variants to generate: every valid variant with at least one corner
-/// pocket. The zero-pocket variants are not written: they are the already
-/// committed original variants.
-List<VariantCombination> _pocketVariants() => [
+/// The variants to write: every valid variant for a profile that also
+/// writes its zero-pocket variants, and otherwise only those with at least
+/// one corner pocket.
+List<VariantCombination> _variantsToWrite(_TextureProfile profile) => [
   for (final variant in variantCombinations)
-    if (variant.corners.isNotEmpty) variant,
+    if (profile.writesZeroPocketVariants || variant.corners.isNotEmpty)
+      variant,
 ];
 
 /// The closed path filling the whole walked outline.
@@ -700,7 +709,7 @@ void main(List<String> arguments) {
   final profile = _profileOf(objectType);
   Directory('$objectPicturesDirectory/${objectType.name}')
       .createSync(recursive: true);
-  for (final variant in _pocketVariants()) {
+  for (final variant in _variantsToWrite(profile)) {
     // The domain's own variant naming writes the file, so the generator's
     // mask semantics cannot diverge from the game's.
     final file = File(
