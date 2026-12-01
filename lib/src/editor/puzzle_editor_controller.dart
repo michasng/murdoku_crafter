@@ -310,8 +310,8 @@ final class PuzzleEditorController extends ChangeNotifier {
       computeCursorPreview(_puzzle, _selectedTool, position);
 
   /// Applies the selected tool to the border [edge]; border objects are only
-  /// placed on valid walls and replace any different border object already
-  /// there.
+  /// placed on valid walls (replacing any different border object already
+  /// there), and the eraser removes any border object on [edge].
   void applySelectedToolAtEdge(BorderEdge edge) {
     final wouldBeBorderObjects = computeWouldBeBorderEdit(
       _puzzle,

@@ -1130,6 +1130,137 @@ void main() {
           firstTopWall: ObjectType.window,
         });
       });
+
+      testWidgets('when the eraser hovers and clicks a border object edge, '
+          'then it previews and erases only that border object while leaving '
+          'adjacent cell contents intact', (tester) async {
+        const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+        controller
+          ..selectTool(const ObjectTool(ObjectType.chair))
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const CharacterTool(0))
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const ObjectTool(ObjectType.window))
+          ..applySelectedToolAtEdge(topWall);
+        final topLeftBefore = controller.puzzle.cellAt(_topLeft);
+
+        await showEditor(tester);
+        await tester.tap(find.widgetWithText(ListTile, 'Radierer'));
+        await tester.pumpAndSettle();
+
+        final onTopWall = pointOnMap(
+          tester,
+          columnOffset: 0.5,
+          rowOffset: 0.05,
+        );
+        final hover = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await hover.addPointer(location: Offset.zero);
+        addTearDown(hover.removePointer);
+        await hover.moveTo(onTopWall);
+        await tester.pumpAndSettle();
+
+        final mapWindowFinder = find.descendant(
+          of: find.byType(MapView),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is SvgPicture &&
+                widget.bytesLoader ==
+                    const SvgAssetLoader('assets/objects/window.svg'),
+          ),
+        );
+        final halfOpacity = find.descendant(
+          of: find.byType(MapView),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Opacity && widget.opacity == 0.5,
+          ),
+        );
+        expect(mapWindowFinder, findsOneWidget);
+        expect(
+          find.descendant(of: halfOpacity, matching: mapWindowFinder),
+          findsOneWidget,
+        );
+
+        await tester.tapAt(onTopWall);
+        await tester.pumpAndSettle();
+
+        expect(controller.puzzle.borderObjects, isEmpty);
+        expect(controller.puzzle.cellAt(_topLeft), topLeftBefore);
+      });
+
+      testWidgets('when the eraser hovers and clicks a cell interior next to a '
+          'border object, then cell layers erase until the area erase is '
+          'blocked by the border object', (tester) async {
+        const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+        controller
+          ..selectTool(const ObjectTool(ObjectType.chair))
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const CharacterTool(0))
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const ObjectTool(ObjectType.window))
+          ..applySelectedToolAtEdge(topWall);
+
+        await showEditor(tester);
+        await tester.tap(find.widgetWithText(ListTile, 'Radierer'));
+        await tester.pumpAndSettle();
+
+        final cellCenter = centerOf(tester, _topLeft);
+        await tester.tapAt(cellCenter);
+        await tester.pumpAndSettle();
+        expect(controller.puzzle.cellAt(_topLeft).draftCharacterId, isNull);
+        expect(controller.puzzle.cellAt(_topLeft).objectType, ObjectType.chair);
+
+        await tester.tapAt(cellCenter);
+        await tester.pumpAndSettle();
+        expect(controller.puzzle.cellAt(_topLeft).objectType, isNull);
+        expect(controller.puzzle.cellAt(_topLeft).areaDefinitionId, 0);
+
+        final hover = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await hover.addPointer(location: Offset.zero);
+        addTearDown(hover.removePointer);
+        await hover.moveTo(cellCenter);
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.widget<MapView>(find.byType(MapView)).cursorPreview,
+          CursorPreview.none,
+        );
+
+        await tester.tapAt(cellCenter);
+        await tester.pumpAndSettle();
+        expect(controller.puzzle.cellAt(_topLeft).areaDefinitionId, 0);
+        expect(controller.puzzle.borderObjects, {topWall: ObjectType.window});
+      });
+
+      testWidgets('when painting an area would join two areas across a wall '
+          'with a border object, then no preview is shown and clicking does '
+          'nothing', (tester) async {
+        const innerWall = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
+        controller
+          ..createAreaDefinition(name: 'Flur', texture: AreaTexture.sand)
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const ObjectTool(ObjectType.door))
+          ..applySelectedToolAtEdge(innerWall)
+          ..selectTool(const AreaTool(0));
+
+        await showEditor(tester);
+
+        final cellCenter = centerOf(tester, _topLeft);
+        final hover = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await hover.addPointer(location: Offset.zero);
+        addTearDown(hover.removePointer);
+        await hover.moveTo(cellCenter);
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.widget<MapView>(find.byType(MapView)).cursorPreview,
+          CursorPreview.none,
+        );
+
+        await tester.tapAt(cellCenter);
+        await tester.pumpAndSettle();
+        expect(controller.puzzle.cellAt(_topLeft).areaDefinitionId, 1);
+        expect(controller.puzzle.borderObjects, {innerWall: ObjectType.door});
+      });
     });
   });
 }

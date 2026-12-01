@@ -1535,6 +1535,149 @@ void main() {
           null,
         ]);
       });
+
+      testWidgets('given a border edge erase cursor preview, then the solid '
+          'border object is suppressed and drawn at half opacity without '
+          'disturbing adjacent cell objects', (tester) async {
+        const wall = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
+        final cells = [..._puzzle.cells];
+        cells[0] = const Cell(
+          areaDefinitionId: 1,
+          objectType: ObjectType.chair,
+        );
+        final puzzle = _puzzle.copyWith(
+          cells: cells,
+          borderObjects: {wall: ObjectType.door},
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SizedBox(
+              width: 500,
+              height: 300,
+              child: MapView(
+                puzzle: puzzle,
+                cursorPreview: CursorPreview(
+                  const {},
+                  borderEdges: {
+                    wall: const BorderEdgeCursorPreview(
+                      erased: ObjectType.door,
+                    ),
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final doorFinder = find.byWidgetPredicate(
+          (widget) =>
+              widget is SvgPicture &&
+              widget.bytesLoader ==
+                  const SvgAssetLoader('assets/objects/door.svg'),
+        );
+        final halfOpacity = find.byWidgetPredicate(
+          (widget) => widget is Opacity && widget.opacity == 0.5,
+        );
+        final chairFinder = find.byWidgetPredicate(
+          (widget) =>
+              widget is SvgPicture &&
+              widget.bytesLoader ==
+                  const SvgAssetLoader('assets/objects/chair.svg'),
+        );
+
+        expect(doorFinder, findsOneWidget);
+        expect(
+          find.descendant(of: halfOpacity, matching: doorFinder),
+          findsOneWidget,
+        );
+        expect(chairFinder, findsOneWidget);
+        expect(
+          find.descendant(of: halfOpacity, matching: chairFinder),
+          findsNothing,
+        );
+      });
+
+      testWidgets('given occupied border edges and cells can both be targeted, '
+          'then hovering and clicking within the narrow edge zone targets the '
+          'border object while cell interiors target cells', (tester) async {
+        const innerDoorEdge = BorderEdge.vertical(
+          nextColumnIndex: 1,
+          rowIndex: 0,
+        );
+        final puzzle = _puzzle.copyWith(
+          borderObjects: {innerDoorEdge: ObjectType.door},
+        );
+        final hoveredEdges = <BorderEdge?>[];
+        final hoveredCells = <CellPosition?>[];
+        final pointedEdges = <BorderEdge>[];
+        final pointedCells = <CellPosition>[];
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 600,
+                height: 400,
+                child: MapView(
+                  puzzle: puzzle,
+                  onlyOccupiedBorderEdges: true,
+                  onBorderEdgePointed: pointedEdges.add,
+                  onCellPointed: pointedCells.add,
+                  onHoveredBorderEdge: hoveredEdges.add,
+                  onHoveredCell: hoveredCells.add,
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final mapTopLeft = tester.getTopLeft(
+          find.descendant(
+            of: find.byType(MapView),
+            matching: find.byType(CustomPaint),
+          ),
+        );
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer();
+        addTearDown(mouse.removePointer);
+
+        // Hover within narrow zone of occupied edge (x = 92, y = 50)
+        await mouse.moveTo(mapTopLeft + const Offset(92, 50));
+        await tester.pump();
+        // Hover cell interior (x = 50, y = 50)
+        await mouse.moveTo(mapTopLeft + const Offset(50, 50));
+        await tester.pump();
+
+        expect(hoveredEdges, [innerDoorEdge, null]);
+        expect(hoveredCells, [const CellPosition(column: 0, row: 0)]);
+
+        // Click on the occupied edge and drag into the cell interior: only the
+        // edge is reported.
+        final edgeDrag = await tester.startGesture(
+          mapTopLeft + const Offset(95, 50),
+        );
+        await edgeDrag.moveTo(mapTopLeft + const Offset(50, 50));
+        await edgeDrag.up();
+
+        expect(pointedEdges, [innerDoorEdge]);
+        expect(pointedCells, isEmpty);
+
+        // Click in cell interior and drag to neighboring cell: cells are
+        // reported, not border edges.
+        final cellDrag = await tester.startGesture(
+          mapTopLeft + const Offset(50, 50),
+        );
+        await cellDrag.moveTo(mapTopLeft + const Offset(150, 50));
+        await cellDrag.up();
+
+        expect(pointedEdges, [innerDoorEdge]);
+        expect(pointedCells, [
+          const CellPosition(column: 0, row: 0),
+          const CellPosition(column: 1, row: 0),
+        ]);
+      });
     });
   });
 }

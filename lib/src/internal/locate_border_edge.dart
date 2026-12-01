@@ -2,29 +2,43 @@ import 'dart:ui';
 
 import '../domain/index.dart';
 
-const _defaultHitZoneHalfWidthCellFraction = 0.35;
+const _placementHitZoneHalfWidthCellFraction = 0.35;
+const _eraserHitZoneHalfWidthCellFraction = 0.15;
 
 /// The nearest valid wall edge on [puzzle] within
 /// [hitZoneHalfWidthCellFraction] cells of [localPosition] (in grid-local
 /// coordinates where `(0, 0)` is the top-left of cell `(0, 0)`), including
-/// just outside the map for outer walls; `null` when no valid wall edge is
+/// just outside the map for outer walls; `null` when no matching edge is
 /// within the hit zone.
+///
+/// When [onlyOccupied] is `true`, only edges holding a border object are
+/// considered and the default hit zone narrows to target border objects
+/// without stealing adjacent cell interiors.
 BorderEdge? locateBorderEdge(
   Offset localPosition, {
   required Puzzle puzzle,
   required double cellSizePixels,
-  double hitZoneHalfWidthCellFraction = _defaultHitZoneHalfWidthCellFraction,
+  bool onlyOccupied = false,
+  double? hitZoneHalfWidthCellFraction,
 }) {
   if (cellSizePixels <= 0) return null;
   final x = localPosition.dx / cellSizePixels;
   final y = localPosition.dy / cellSizePixels;
 
   BorderEdge? nearestEdge;
-  var nearestDistance = hitZoneHalfWidthCellFraction;
+  var nearestDistance =
+      hitZoneHalfWidthCellFraction ??
+      (onlyOccupied
+          ? _eraserHitZoneHalfWidthCellFraction
+          : _placementHitZoneHalfWidthCellFraction);
 
   void consider(BorderEdge edge, double distance) {
     if (distance > nearestDistance) return;
-    if (!edge.isWallOn(puzzle)) return;
+    if (onlyOccupied) {
+      if (!puzzle.borderObjects.containsKey(edge)) return;
+    } else if (!edge.isWallOn(puzzle)) {
+      return;
+    }
     if (nearestEdge == null || distance < nearestDistance) {
       nearestEdge = edge;
       nearestDistance = distance;

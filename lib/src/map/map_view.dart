@@ -73,6 +73,7 @@ class MapView extends StatelessWidget {
     this.onCellPointed,
     this.allowsPointedDrag = true,
     this.onBorderEdgePointed,
+    this.onlyOccupiedBorderEdges = false,
     this.onCellTapped,
     this.onCellHeld,
     this.onHoveredCell,
@@ -121,6 +122,10 @@ class MapView extends StatelessWidget {
   /// Called with a valid wall edge clicked by a primary pointer (click-only);
   /// `null` to ignore border-edge clicks.
   final ValueChanged<BorderEdge>? onBorderEdgePointed;
+
+  /// Whether border-edge hover and pointer hit-testing only match edges that
+  /// currently hold a border object (using the narrow eraser hit zone).
+  final bool onlyOccupiedBorderEdges;
 
   /// Called with each tapped cell; `null` to ignore taps.
   final ValueChanged<CellPosition>? onCellTapped;
@@ -414,7 +419,20 @@ class MapView extends StatelessWidget {
                       ),
                     ),
               ],
-              if (onCellPointed case final onCellPointed?)
+              if (onBorderEdgePointed case final onBorderEdgePointed?)
+                Positioned.fill(
+                  key: _pointedBorderEdgesLayerKey,
+                  child: BorderEdgePointerListener(
+                    puzzle: puzzle,
+                    cellSizePixels: cellSize,
+                    gridOriginOffset: Offset(cellSize, cellSize),
+                    onBorderEdgePointed: onBorderEdgePointed,
+                    onlyOccupied: onlyOccupiedBorderEdges,
+                    onCellPointed: onCellPointed,
+                    allowsCellDrag: allowsPointedDrag,
+                  ),
+                )
+              else if (onCellPointed case final onCellPointed?)
                 Positioned(
                   key: _pointedCellsLayerKey,
                   left: cellSize,
@@ -427,16 +445,6 @@ class MapView extends StatelessWidget {
                     cellSizePixels: cellSize,
                     onCellPointed: onCellPointed,
                     allowsDrag: allowsPointedDrag,
-                  ),
-                ),
-              if (onBorderEdgePointed case final onBorderEdgePointed?)
-                Positioned.fill(
-                  key: _pointedBorderEdgesLayerKey,
-                  child: BorderEdgePointerListener(
-                    puzzle: puzzle,
-                    cellSizePixels: cellSize,
-                    gridOriginOffset: Offset(cellSize, cellSize),
-                    onBorderEdgePointed: onBorderEdgePointed,
                   ),
                 ),
               if (onCellTapped != null || onCellHeld != null)
@@ -454,7 +462,19 @@ class MapView extends StatelessWidget {
                     onCellHeld: onCellHeld,
                   ),
                 ),
-              if (onHoveredCell case final onHoveredCell?)
+              if (onHoveredBorderEdge case final onHoveredBorderEdge?)
+                Positioned.fill(
+                  key: _hoveredBorderEdgeLayerKey,
+                  child: BorderEdgeHoverListener(
+                    puzzle: puzzle,
+                    cellSizePixels: cellSize,
+                    gridOriginOffset: Offset(cellSize, cellSize),
+                    onHoveredBorderEdge: onHoveredBorderEdge,
+                    onlyOccupied: onlyOccupiedBorderEdges,
+                    onHoveredCell: onHoveredCell,
+                  ),
+                )
+              else if (onHoveredCell case final onHoveredCell?)
                 Positioned(
                   key: _hoveredCellLayerKey,
                   left: cellSize,
@@ -466,16 +486,6 @@ class MapView extends StatelessWidget {
                     rowCount: puzzle.rowCount,
                     cellSizePixels: cellSize,
                     onHoveredCell: onHoveredCell,
-                  ),
-                ),
-              if (onHoveredBorderEdge case final onHoveredBorderEdge?)
-                Positioned.fill(
-                  key: _hoveredBorderEdgeLayerKey,
-                  child: BorderEdgeHoverListener(
-                    puzzle: puzzle,
-                    cellSizePixels: cellSize,
-                    gridOriginOffset: Offset(cellSize, cellSize),
-                    onHoveredBorderEdge: onHoveredBorderEdge,
                   ),
                 ),
             ],

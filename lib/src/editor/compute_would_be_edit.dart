@@ -42,6 +42,9 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPaintingArea(
   final cell = puzzle.cellAt(position);
   if (cell.areaDefinitionId == areaDefinitionId) return const {};
   if (objectInstancePositions(puzzle, position).length > 1) return const {};
+  if (_wouldRemoveWallWithBorderObject(puzzle, position, areaDefinitionId)) {
+    return const {};
+  }
   return {
     position: Cell(
       areaDefinitionId: areaDefinitionId,
@@ -205,8 +208,47 @@ Map<CellPosition, Cell> _wouldBeCellsAfterErasing(
         instancePosition: _cellWithoutObject(puzzle.cellAt(instancePosition)),
     };
   }
+  if (cell.isEmpty) return const {};
+  if (_wouldRemoveWallWithBorderObject(puzzle, position, null)) {
+    return const {};
+  }
   return {position: Cell.empty};
 }
+
+bool _wouldRemoveWallWithBorderObject(
+  Puzzle puzzle,
+  CellPosition position,
+  int? newAreaDefinitionId,
+) {
+  if (puzzle.borderObjects.isEmpty) return false;
+  final occupiedTouchingEdges = [
+    for (final edge in _surroundingEdges(position))
+      if (puzzle.borderObjects.containsKey(edge)) edge,
+  ];
+  if (occupiedTouchingEdges.isEmpty) return false;
+  final candidateCells = [...puzzle.cells];
+  candidateCells[position.row * puzzle.columnCount + position.column] = Cell(
+    areaDefinitionId: newAreaDefinitionId,
+  );
+  final candidatePuzzle = puzzle.copyWith(cells: candidateCells);
+  return occupiedTouchingEdges.any((edge) => !edge.isWallOn(candidatePuzzle));
+}
+
+List<BorderEdge> _surroundingEdges(CellPosition position) => [
+  BorderEdge.horizontal(
+    columnIndex: position.column,
+    nextRowIndex: position.row,
+  ),
+  BorderEdge.horizontal(
+    columnIndex: position.column,
+    nextRowIndex: position.row + 1,
+  ),
+  BorderEdge.vertical(nextColumnIndex: position.column, rowIndex: position.row),
+  BorderEdge.vertical(
+    nextColumnIndex: position.column + 1,
+    rowIndex: position.row,
+  ),
+];
 
 Cell _cellWithoutObject(Cell cell) => Cell(
   areaDefinitionId: cell.areaDefinitionId,
