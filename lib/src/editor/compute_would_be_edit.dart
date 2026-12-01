@@ -43,6 +43,16 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPaintingArea(
   int areaDefinitionId,
 ) {
   final cell = puzzle.cellAt(position);
+  if (cell.areaDefinitionId == areaDefinitionId) return const {};
+  if (cell.objectType?.isMultiCell ?? false) {
+    return {
+      ..._clearedMultiCellObjectsAt(puzzle, [position]),
+      position: Cell(
+        areaDefinitionId: areaDefinitionId,
+        draftCharacterId: cell.draftCharacterId,
+      ),
+    };
+  }
   return {
     position: Cell(
       areaDefinitionId: areaDefinitionId,
@@ -66,6 +76,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
         (cell.draftCharacterId != null && !objectType.isOccupiable);
     if (isRefused) return const {};
     return {
+      ..._clearedMultiCellObjectsAt(puzzle, [position]),
       position: Cell(
         areaDefinitionId: cell.areaDefinitionId,
         objectType: objectType,
@@ -89,6 +100,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
     }
   }
   return {
+    ..._clearedMultiCellObjectsAt(puzzle, footprint),
     for (final (partIndex, partPosition) in footprint.indexed)
       partPosition: Cell(
         areaDefinitionId: puzzle.cellAt(partPosition).areaDefinitionId,
@@ -99,6 +111,16 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
       ),
   };
 }
+
+Map<CellPosition, Cell> _clearedMultiCellObjectsAt(
+  Puzzle puzzle,
+  Iterable<CellPosition> positions,
+) => {
+  for (final position in positions)
+    if (puzzle.cellAt(position).objectType?.isMultiCell ?? false)
+      for (final instancePosition in objectInstancePositions(puzzle, position))
+        instancePosition: _cellWithoutObject(puzzle.cellAt(instancePosition)),
+};
 
 bool _isOnMap(Puzzle puzzle, CellPosition position) =>
     position.column >= 0 &&
@@ -175,19 +197,28 @@ int? _draftCharacterIdAfterPlacing(
 Map<CellPosition, Cell> _wouldBeCellsAfterErasing(
   Puzzle puzzle,
   CellPosition position,
-) => {position: _cellAfterErasing(puzzle.cellAt(position))};
-
-Cell _cellAfterErasing(Cell cell) {
+) {
+  final cell = puzzle.cellAt(position);
   if (cell.draftCharacterId != null) {
-    return Cell(
-      areaDefinitionId: cell.areaDefinitionId,
-      objectType: cell.objectType,
-      objectOrientation: cell.objectOrientation,
-      objectPartIndex: cell.objectPartIndex,
-    );
+    return {
+      position: Cell(
+        areaDefinitionId: cell.areaDefinitionId,
+        objectType: cell.objectType,
+        objectOrientation: cell.objectOrientation,
+        objectPartIndex: cell.objectPartIndex,
+      ),
+    };
   }
   if (cell.objectType != null) {
-    return Cell(areaDefinitionId: cell.areaDefinitionId);
+    return {
+      for (final instancePosition in objectInstancePositions(puzzle, position))
+        instancePosition: _cellWithoutObject(puzzle.cellAt(instancePosition)),
+    };
   }
-  return Cell.empty;
+  return {position: Cell.empty};
 }
+
+Cell _cellWithoutObject(Cell cell) => Cell(
+  areaDefinitionId: cell.areaDefinitionId,
+  draftCharacterId: cell.draftCharacterId,
+);

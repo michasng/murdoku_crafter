@@ -62,7 +62,7 @@ Set<CursorPreviewVisual> _removedVisualsOfCell(Cell cell, Cell wouldBeCell) => {
       when wouldBeCell.draftCharacterId == null)
     PersonTokenVisual(characterId),
   if (cell.objectType case final objectType?
-      when wouldBeCell.objectType == null)
+      when _isObjectRemoved(cell, wouldBeCell))
     ObjectPictureVisual(
       objectType,
       orientation: cell.objectOrientation,
@@ -72,3 +72,13 @@ Set<CursorPreviewVisual> _removedVisualsOfCell(Cell cell, Cell wouldBeCell) => {
       when wouldBeCell.areaDefinitionId == null)
     AreaTextureVisual(areaDefinitionId),
 };
+
+bool _isObjectRemoved(Cell cell, Cell wouldBeCell) {
+  final objectType = cell.objectType;
+  if (objectType == null) return false;
+  if (wouldBeCell.objectType == null) return true;
+  if (!objectType.isMultiCell) return false;
+  return wouldBeCell.objectType != objectType ||
+      wouldBeCell.objectOrientation != cell.objectOrientation ||
+      wouldBeCell.objectPartIndex != cell.objectPartIndex;
+}
