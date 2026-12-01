@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
   <g stroke="#6B5A4E" stroke-width="1.2" stroke-linejoin="round">
-    <rect x="3" y="4" width="5" height="21" rx="1.5" fill="#C99C74"/>
-    <path d="M8 6H32V23H8Z" fill="#F5EFE6"/>
-    <rect x="10" y="8" width="8" height="13" rx="2.5" fill="#FFFDF9"/>
-    <path d="M21 6H25V23H21Z" fill="#E6EEF8"/>
-    <path d="M25 6H32V23H25Z" fill="#9BBCE0"/>
-    <path d="M8 23H32V26H8Z" fill="#E3B98F"/>
-    <rect x="4" y="25" width="3" height="4" fill="#B5865E"/>
+    <path d="M7 3H32V24H7Z" fill="#F5EFE6" stroke="none"/>
+    <path d="M21 3H25V24H21Z" fill="#E6EEF8" stroke="none"/>
+    <path d="M25 3H32V24H25Z" fill="#9BBCE0" stroke="none"/>
+    <path d="M7 24H32V27H7Z" fill="#C99C74" stroke="none"/>
+    <path d="M7 3H32M7 24H32M7 27H32M21 3V24M25 3V24" fill="none"/>
+    <rect x="10" y="6" width="8" height="15" rx="2.5" fill="#FFFDF9"/>
+    <rect x="3" y="1" width="5" height="25" rx="1.5" fill="#E3B98F"/>
+    <rect x="4" y="26" width="3" height="4" fill="#C99C74"/>
   </g>
 </svg>
