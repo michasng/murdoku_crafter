@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../connected_textures/index.dart';
 import '../domain/index.dart';
 import '../internal/area_label.dart';
+import '../internal/border_edge_hover_listener.dart';
+import '../internal/border_edge_pointer_listener.dart';
 import '../internal/cell_gesture_detector.dart';
 import '../internal/cell_hover_listener.dart';
 import '../internal/cell_pointer_listener.dart';
@@ -39,8 +41,10 @@ const _verticalBorderQuarterTurns = 1;
 // them the recognizers of a running tap or hold and the hover listener's
 // press bookkeeping — are destroyed and recreated.
 const _pointedCellsLayerKey = ValueKey('pointed cells layer');
+const _pointedBorderEdgesLayerKey = ValueKey('pointed border edges layer');
 const _tappedCellsLayerKey = ValueKey('tapped cells layer');
 const _hoveredCellLayerKey = ValueKey('hovered cell layer');
+const _hoveredBorderEdgeLayerKey = ValueKey('hovered border edge layer');
 
 /// Draws a puzzle's map with square cells, area textures and borders,
 /// objects, row and column numbers, area labels, placed characters,
@@ -68,9 +72,11 @@ class MapView extends StatelessWidget {
     this.cursorPreview = CursorPreview.none,
     this.onCellPointed,
     this.allowsPointedDrag = true,
+    this.onBorderEdgePointed,
     this.onCellTapped,
     this.onCellHeld,
     this.onHoveredCell,
+    this.onHoveredBorderEdge,
     this.decoratePlacedCharacter,
     this.objectTexture = const PlainObjectTexture(),
     this.alignment = Alignment.center,
@@ -112,6 +118,10 @@ class MapView extends StatelessWidget {
   /// reported.
   final bool allowsPointedDrag;
 
+  /// Called with a valid wall edge clicked by a primary pointer (click-only);
+  /// `null` to ignore border-edge clicks.
+  final ValueChanged<BorderEdge>? onBorderEdgePointed;
+
   /// Called with each tapped cell; `null` to ignore taps.
   final ValueChanged<CellPosition>? onCellTapped;
 
@@ -123,6 +133,11 @@ class MapView extends StatelessWidget {
   /// with `null` when the pointer leaves the map or a button is pressed;
   /// `null` to not track hovering.
   final ValueChanged<CellPosition?>? onHoveredCell;
+
+  /// Called with the hovered valid wall edge while no pointer button presses
+  /// it and with `null` when away from valid walls, on exit, or on press;
+  /// `null` to not track border-edge hovering.
+  final ValueChanged<BorderEdge?>? onHoveredBorderEdge;
 
   /// Wraps each placed character's token; `null` to show tokens as they
   /// are.
@@ -224,7 +239,18 @@ class MapView extends StatelessWidget {
               ),
               for (final MapEntry(key: edge, value: objectType)
                   in puzzle.borderObjects.entries)
-                _buildBorderObjectPositioned(edge, objectType, cellSize),
+                if (cursorPreview.borderEdges[edge]?.erased != objectType)
+                  _buildBorderObjectPositioned(edge, objectType, cellSize),
+              for (final MapEntry(key: edge, value: edgePreview)
+                  in cursorPreview.borderEdges.entries)
+                if ((edgePreview.placed ?? edgePreview.erased)
+                    case final previewObjectType?)
+                  _buildBorderObjectPositioned(
+                    edge,
+                    previewObjectType,
+                    cellSize,
+                    opacity: _previewOpacity,
+                  ),
               for (final position in puzzle.positions)
                 if (puzzle.cellAt(position) case final cell)
                   if (cell.objectType case final objectType?)
@@ -403,6 +429,16 @@ class MapView extends StatelessWidget {
                     allowsDrag: allowsPointedDrag,
                   ),
                 ),
+              if (onBorderEdgePointed case final onBorderEdgePointed?)
+                Positioned.fill(
+                  key: _pointedBorderEdgesLayerKey,
+                  child: BorderEdgePointerListener(
+                    puzzle: puzzle,
+                    cellSizePixels: cellSize,
+                    gridOriginOffset: Offset(cellSize, cellSize),
+                    onBorderEdgePointed: onBorderEdgePointed,
+                  ),
+                ),
               if (onCellTapped != null || onCellHeld != null)
                 Positioned(
                   key: _tappedCellsLayerKey,
@@ -430,6 +466,16 @@ class MapView extends StatelessWidget {
                     rowCount: puzzle.rowCount,
                     cellSizePixels: cellSize,
                     onHoveredCell: onHoveredCell,
+                  ),
+                ),
+              if (onHoveredBorderEdge case final onHoveredBorderEdge?)
+                Positioned.fill(
+                  key: _hoveredBorderEdgeLayerKey,
+                  child: BorderEdgeHoverListener(
+                    puzzle: puzzle,
+                    cellSizePixels: cellSize,
+                    gridOriginOffset: Offset(cellSize, cellSize),
+                    onHoveredBorderEdge: onHoveredBorderEdge,
                   ),
                 ),
             ],
@@ -548,9 +594,22 @@ class MapView extends StatelessWidget {
   Widget _buildBorderObjectPositioned(
     BorderEdge edge,
     ObjectType objectType,
-    double cellSize,
-  ) {
-    final picture = ObjectPicture(objectType: objectType, sizePixels: cellSize);
+    double cellSize, {
+    double? opacity,
+  }) {
+    Widget picture = ObjectPicture(
+      objectType: objectType,
+      sizePixels: cellSize,
+    );
+    if (edge.orientation == BorderEdgeOrientation.vertical) {
+      picture = RotatedBox(
+        quarterTurns: _verticalBorderQuarterTurns,
+        child: picture,
+      );
+    }
+    if (opacity != null) {
+      picture = Opacity(opacity: opacity, child: picture);
+    }
     return switch (edge.orientation) {
       BorderEdgeOrientation.horizontal => Positioned(
         left: cellSize * (edge.column + _numberBandCount),
@@ -564,10 +623,7 @@ class MapView extends StatelessWidget {
         top: cellSize * (edge.row + _numberBandCount),
         width: cellSize,
         height: cellSize,
-        child: RotatedBox(
-          quarterTurns: _verticalBorderQuarterTurns,
-          child: picture,
-        ),
+        child: picture,
       ),
     };
   }

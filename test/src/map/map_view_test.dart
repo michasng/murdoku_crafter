@@ -1337,6 +1337,204 @@ void main() {
         expect(doorIndex, greaterThan(wallsIndex));
         expect(chairIndex, greaterThan(doorIndex));
       });
+
+      testWidgets('given horizontal and vertical border edge placement cursor '
+          'previews, then both are shown at half opacity and the vertical one '
+          'is rotated 90 degrees', (tester) async {
+        const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+        const innerWall = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SizedBox(
+              width: 500,
+              height: 300,
+              child: MapView(
+                puzzle: _puzzle,
+                cursorPreview: CursorPreview(
+                  const {},
+                  borderEdges: {
+                    topWall: const BorderEdgeCursorPreview(
+                      placed: ObjectType.window,
+                    ),
+                    innerWall: const BorderEdgeCursorPreview(
+                      placed: ObjectType.door,
+                    ),
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final halfOpacity = find.byWidgetPredicate(
+          (widget) => widget is Opacity && widget.opacity == 0.5,
+        );
+        final windowPreview = find.descendant(
+          of: halfOpacity,
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is SvgPicture &&
+                widget.bytesLoader ==
+                    const SvgAssetLoader('assets/objects/window.svg'),
+          ),
+        );
+        final doorPreview = find.descendant(
+          of: halfOpacity,
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is SvgPicture &&
+                widget.bytesLoader ==
+                    const SvgAssetLoader('assets/objects/door.svg'),
+          ),
+        );
+
+        expect(windowPreview, findsOneWidget);
+        expect(doorPreview, findsOneWidget);
+        expect(
+          find.ancestor(of: windowPreview, matching: find.byType(RotatedBox)),
+          findsNothing,
+        );
+        final rotatedBox = tester.widget<RotatedBox>(
+          find.ancestor(of: doorPreview, matching: find.byType(RotatedBox)),
+        );
+        expect(rotatedBox.quarterTurns, 1);
+      });
+
+      testWidgets('given a border edge replacement cursor preview, then the '
+          'solid existing border object is suppressed and the new one is '
+          'shown at half opacity', (tester) async {
+        const wall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+        final puzzle = _puzzle.copyWith(
+          borderObjects: {wall: ObjectType.window},
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SizedBox(
+              width: 500,
+              height: 300,
+              child: MapView(
+                puzzle: puzzle,
+                cursorPreview: CursorPreview(
+                  const {},
+                  borderEdges: {
+                    wall: const BorderEdgeCursorPreview(
+                      placed: ObjectType.door,
+                      erased: ObjectType.window,
+                    ),
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is SvgPicture &&
+                widget.bytesLoader ==
+                    const SvgAssetLoader('assets/objects/window.svg'),
+          ),
+          findsNothing,
+        );
+        expect(
+          find.descendant(
+            of: find.byWidgetPredicate(
+              (widget) => widget is Opacity && widget.opacity == 0.5,
+            ),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is SvgPicture &&
+                  widget.bytesLoader ==
+                      const SvgAssetLoader('assets/objects/door.svg'),
+            ),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('given border edges can be pointed at, when clicking just '
+          'outside an outer wall and dragging across an inner wall, then only '
+          'the initially clicked edge is reported', (tester) async {
+        final pointedEdges = <BorderEdge>[];
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 600,
+                height: 400,
+                child: MapView(
+                  puzzle: _puzzle,
+                  onBorderEdgePointed: pointedEdges.add,
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final mapTopLeft = tester.getTopLeft(
+          find.descendant(
+            of: find.byType(MapView),
+            matching: find.byType(CustomPaint),
+          ),
+        );
+        const cellSize = 100.0;
+        final outsideTopWall = mapTopLeft + const Offset(50, -15);
+        final innerVerticalWall = mapTopLeft + const Offset(cellSize, 50);
+
+        final gesture = await tester.startGesture(outsideTopWall);
+        await gesture.moveTo(innerVerticalWall);
+        await gesture.up();
+
+        expect(pointedEdges, [
+          const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0),
+        ]);
+      });
+
+      testWidgets('given border edges can be hovered, then hovering near an '
+          'outer wall from outside reports it and hovering away reports null', (
+        tester,
+      ) async {
+        final hoveredEdges = <BorderEdge?>[];
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 600,
+                height: 400,
+                child: MapView(
+                  puzzle: _puzzle,
+                  onHoveredBorderEdge: hoveredEdges.add,
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final mapTopLeft = tester.getTopLeft(
+          find.descendant(
+            of: find.byType(MapView),
+            matching: find.byType(CustomPaint),
+          ),
+        );
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer();
+        addTearDown(mouse.removePointer);
+
+        await mouse.moveTo(mapTopLeft + const Offset(50, -15));
+        await tester.pump();
+        await mouse.moveTo(mapTopLeft + const Offset(50, 50));
+        await tester.pump();
+
+        expect(hoveredEdges, [
+          const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0),
+          null,
+        ]);
+      });
     });
   });
 }

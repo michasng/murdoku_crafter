@@ -7,7 +7,9 @@ import '../domain/index.dart';
 import '../map/index.dart';
 import '../persistence/index.dart';
 import '../solver/index.dart';
+import 'compute_border_cursor_preview.dart';
 import 'compute_cursor_preview.dart';
+import 'compute_would_be_border_edit.dart';
 import 'compute_would_be_edit.dart';
 import 'tool/index.dart';
 import 'verification_report.dart';
@@ -306,6 +308,25 @@ final class PuzzleEditorController extends ChangeNotifier {
   /// would change nothing.
   CursorPreview cursorPreviewAt(CellPosition position) =>
       computeCursorPreview(_puzzle, _selectedTool, position);
+
+  /// Applies the selected tool to the border [edge]; border objects are only
+  /// placed on valid walls and replace any different border object already
+  /// there.
+  void applySelectedToolAtEdge(BorderEdge edge) {
+    final wouldBeBorderObjects = computeWouldBeBorderEdit(
+      _puzzle,
+      _selectedTool,
+      edge,
+    );
+    if (wouldBeBorderObjects == null) return;
+    _applyEdit(_puzzle.copyWith(borderObjects: wouldBeBorderObjects));
+  }
+
+  /// What a click at border [edge] with the selected tool would add or
+  /// remove, for the cursor preview; [CursorPreview.none] when the click
+  /// would change nothing.
+  CursorPreview cursorPreviewAtEdge(BorderEdge edge) =>
+      computeBorderCursorPreview(_puzzle, _selectedTool, edge);
 
   /// The characters placed as a draft solution, by their cell.
   Map<CellPosition, Character> get draftPlacements => {

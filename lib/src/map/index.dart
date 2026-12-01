@@ -2,6 +2,7 @@ export 'area_texture_scope.dart';
 export 'area_texture_swatch.dart';
 export 'avatar_picture.dart';
 export 'blood_splash_picture.dart';
+export 'border_edge_cursor_preview.dart';
 export 'cell_cursor_preview.dart';
 export 'cursor_preview.dart';
 export 'cursor_preview_visual.dart';

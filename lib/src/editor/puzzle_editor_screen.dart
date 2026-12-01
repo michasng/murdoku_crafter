@@ -44,9 +44,13 @@ class PuzzleEditorScreen extends StatefulWidget {
 class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
   final _viewTransformController = ViewTransformController();
   CellPosition? _hoveredCell;
+  BorderEdge? _hoveredBorderEdge;
   CardinalDirection _objectOrientation = ObjectType.defaultOrientation;
 
   void _hoverCell(CellPosition? cell) => setState(() => _hoveredCell = cell);
+
+  void _hoverBorderEdge(BorderEdge? edge) =>
+      setState(() => _hoveredBorderEdge = edge);
 
   void _rotateSelectedObject(
     CardinalDirection Function(CardinalDirection) rotate,
@@ -146,13 +150,23 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
         ),
       );
 
-  CursorPreview _cursorPreview() => switch (_hoveredCell) {
-    null => CursorPreview.none,
-    final hoveredCell => controller.cursorPreviewAt(hoveredCell),
-  };
+  CursorPreview _cursorPreview() => _isBorderObjectTool
+      ? switch (_hoveredBorderEdge) {
+          null => CursorPreview.none,
+          final hoveredEdge => controller.cursorPreviewAtEdge(hoveredEdge),
+        }
+      : switch (_hoveredCell) {
+          null => CursorPreview.none,
+          final hoveredCell => controller.cursorPreviewAt(hoveredCell),
+        };
 
   bool get _isMultiCellObjectTool => switch (controller.selectedTool) {
     ObjectTool(:final objectType) => objectType.isMultiCell,
+    _ => false,
+  };
+
+  bool get _isBorderObjectTool => switch (controller.selectedTool) {
+    ObjectTool(:final objectType) => objectType.isBorderObject,
     _ => false,
   };
 
@@ -201,9 +215,17 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
                         placements: controller.draftPlacements,
                         exclusionMarks: controller.exclusionMarks,
                         cursorPreview: _cursorPreview(),
-                        onCellPointed: controller.applySelectedToolAt,
+                        onCellPointed: _isBorderObjectTool
+                            ? null
+                            : controller.applySelectedToolAt,
                         allowsPointedDrag: !_isMultiCellObjectTool,
-                        onHoveredCell: _hoverCell,
+                        onBorderEdgePointed: _isBorderObjectTool
+                            ? controller.applySelectedToolAtEdge
+                            : null,
+                        onHoveredCell: _isBorderObjectTool ? null : _hoverCell,
+                        onHoveredBorderEdge: _isBorderObjectTool
+                            ? _hoverBorderEdge
+                            : null,
                         objectTexture: const ConnectedObjectTexture(),
                       ),
                     ),
