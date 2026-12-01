@@ -112,11 +112,11 @@ class _ConditionFormState extends State<ConditionForm> {
 
     for (final field in strategy.fieldsFor(next, _context)) {
       switch (field) {
-        case ObjectsField(occupiableOnly: true):
+        case ObjectsField(:final filter):
           next = next.copyWith(
             objectTypes: {
               for (final objectType in next.objectTypes)
-                if (objectType.isOccupiable) objectType,
+                if (filter.matches(objectType)) objectType,
             },
           );
         case LineNumberField(:final lineCount):
@@ -133,8 +133,7 @@ class _ConditionFormState extends State<ConditionForm> {
               _context.otherCharacters.length,
             ),
           );
-        case ObjectsField() ||
-            AreasField() ||
+        case AreasField() ||
             PersonsField() ||
             DirectionsField() ||
             PersonField() ||
@@ -208,14 +207,14 @@ class _ConditionFormState extends State<ConditionForm> {
   }
 
   Widget _buildField(ConditionField field, bool isNegated) => switch (field) {
-    ObjectsField(:final label, :final selectionMode, :final occupiableOnly) =>
+    ObjectsField(:final label, :final selectionMode, :final filter) =>
       ClueChipSelection<ObjectType>(
         label: label,
         selectionHint: _selectionHint(selectionMode, isNegated),
         selected: _state.objectTypes,
         options: [
           for (final objectType in ObjectType.values)
-            if (!occupiableOnly || objectType.isOccupiable) objectType,
+            if (filter.matches(objectType)) objectType,
         ],
         labelOf: (objectType) => objectType.germanNoun,
         onToggled: (objectType) => setState(

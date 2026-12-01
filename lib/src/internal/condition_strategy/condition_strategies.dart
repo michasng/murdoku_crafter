@@ -31,10 +31,12 @@ const List<ConditionStrategy> conditionStrategies = [
     sameAreaLabel: 'Im gleichen Bereich',
     besideLabel: 'Neben',
     onLabel: 'Auf',
+    inFrontOfLabel: 'Vor',
     objectsLabel: 'Objekte',
     sameAreaSelectionMode: MultiSelectMode.all,
     besideSelectionMode: MultiSelectMode.all,
     onSelectionMode: MultiSelectMode.one,
+    inFrontOfSelectionMode: MultiSelectMode.all,
     flags: ConditionFlags(canBeUnique: true, canBeNegated: true),
   ),
   AloneWithConditionStrategy(

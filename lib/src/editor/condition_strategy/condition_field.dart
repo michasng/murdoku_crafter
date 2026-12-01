@@ -1,4 +1,5 @@
 import 'multi_select_mode.dart';
+import 'object_type_filter.dart';
 
 part 'areas_field.dart';
 part 'directions_field.dart';

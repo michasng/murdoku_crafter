@@ -6,12 +6,12 @@ final class ObjectsField extends ConditionField {
   const ObjectsField({
     super.label = 'Objekte',
     required this.selectionMode,
-    this.occupiableOnly = false,
+    this.filter = ObjectTypeFilter.all,
   });
 
   /// Whether all chosen objects or any one of them must hold.
   final MultiSelectMode selectionMode;
 
-  /// When `true`, only occupiable object types are offered.
-  final bool occupiableOnly;
+  /// Which object types are offered by this field.
+  final ObjectTypeFilter filter;
 }
