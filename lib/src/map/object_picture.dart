@@ -1,16 +1,23 @@
+import 'dart:math';
+
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../internal/object_asset_path.dart';
+import 'object_part_picture.dart';
 
 /// The picture of an object of [objectType], [sizePixels] wide and high.
+///
+/// For multi-cell objects, composes all parts facing [orientation] scaled to
+/// fit centered inside the square.
 class ObjectPicture extends StatelessWidget {
   /// Creates the picture of [objectType].
   const ObjectPicture({
     super.key,
     required this.objectType,
     required this.sizePixels,
+    this.orientation = ObjectType.defaultOrientation,
   });
 
   /// The kind of object drawn.
@@ -19,11 +26,62 @@ class ObjectPicture extends StatelessWidget {
   /// The width and height of the picture.
   final double sizePixels;
 
+  /// The orientation in which a multi-cell object is composed.
+  final CardinalDirection orientation;
+
   @override
-  Widget build(BuildContext context) => SvgPicture.asset(
-    objectAssetPath(objectType),
-    width: sizePixels,
-    height: sizePixels,
-    semanticsLabel: objectType.germanNoun,
-  );
+  Widget build(BuildContext context) {
+    if (!objectType.isMultiCell) {
+      return SvgPicture.asset(
+        objectAssetPath(objectType),
+        width: sizePixels,
+        height: sizePixels,
+        semanticsLabel: objectType.germanNoun,
+      );
+    }
+    final rotatedOffsets = [
+      for (final offset in objectType.footprint) offset.rotated(orientation),
+    ];
+    final minColumn = rotatedOffsets
+        .map((offset) => offset.columnDelta)
+        .reduce(min);
+    final maxColumn = rotatedOffsets
+        .map((offset) => offset.columnDelta)
+        .reduce(max);
+    final minRow = rotatedOffsets.map((offset) => offset.rowDelta).reduce(min);
+    final maxRow = rotatedOffsets.map((offset) => offset.rowDelta).reduce(max);
+    final columnSpan = maxColumn - minColumn + 1;
+    final rowSpan = maxRow - minRow + 1;
+    final partSizePixels = sizePixels / max(columnSpan, rowSpan);
+    return Semantics(
+      label: objectType.germanNoun,
+      child: SizedBox.square(
+        dimension: sizePixels,
+        child: Center(
+          child: SizedBox(
+            width: columnSpan * partSizePixels,
+            height: rowSpan * partSizePixels,
+            child: Stack(
+              children: [
+                for (final (partIndex, offset) in rotatedOffsets.indexed)
+                  Positioned(
+                    left: (offset.columnDelta - minColumn) * partSizePixels,
+                    top: (offset.rowDelta - minRow) * partSizePixels,
+                    width: partSizePixels,
+                    height: partSizePixels,
+                    child: ObjectPartPicture(
+                      objectType: objectType,
+                      orientation: orientation,
+                      partIndex: partIndex,
+                      sizePixels: partSizePixels,
+                      excludeFromSemantics: true,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

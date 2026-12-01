@@ -81,6 +81,9 @@ final class PuzzleJsonCodec {
   Map<String, Object?> _encodeCell(Cell cell) => {
     'areaDefinitionId': cell.areaDefinitionId,
     'objectType': cell.objectType?.name,
+    if (cell.objectOrientation case final orientation?)
+      'orientation': orientation.name,
+    'partIndex': ?cell.objectPartIndex,
     'draftCharacterId': cell.draftCharacterId,
   };
 
@@ -90,15 +93,53 @@ final class PuzzleJsonCodec {
       'objectType': final String? objectType,
       'draftCharacterId': final int? draftCharacterId,
     }) {
+      final decodedObjectType = objectType == null
+          ? null
+          : decodeEnum(ObjectType.values, objectType);
+      if (decodedObjectType == null || !decodedObjectType.isMultiCell) {
+        return Cell(
+          areaDefinitionId: areaDefinitionId,
+          objectType: decodedObjectType,
+          draftCharacterId: draftCharacterId,
+        );
+      }
+      final (:orientation, :partIndex) = _decodeMultiCellMetadata(
+        json,
+        decodedObjectType,
+      );
       return Cell(
         areaDefinitionId: areaDefinitionId,
-        objectType: objectType == null
-            ? null
-            : decodeEnum(ObjectType.values, objectType),
+        objectType: decodedObjectType,
+        objectOrientation: orientation,
+        objectPartIndex: partIndex,
         draftCharacterId: draftCharacterId,
       );
     }
     throw const FormatException('Not a cell');
+  }
+
+  ({CardinalDirection orientation, int partIndex}) _decodeMultiCellMetadata(
+    Object json,
+    ObjectType objectType,
+  ) {
+    if (json case {
+      'orientation': final String orientation,
+      'partIndex': final int partIndex,
+    }) {
+      final decodedOrientation = decodeEnum(
+        CardinalDirection.values,
+        orientation,
+      );
+      if (partIndex < 0 || partIndex >= objectType.footprint.length) {
+        throw FormatException(
+          'Part index $partIndex out of range for ${objectType.name}',
+        );
+      }
+      return (orientation: decodedOrientation, partIndex: partIndex);
+    }
+    throw FormatException(
+      'Multi-cell object ${objectType.name} requires orientation and partIndex',
+    );
   }
 
   Map<String, Object?> _encodeAreaDefinition(AreaDefinition definition) => {

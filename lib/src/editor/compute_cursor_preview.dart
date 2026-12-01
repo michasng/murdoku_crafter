@@ -47,7 +47,12 @@ Set<CursorPreviewVisual> _placedVisualsOfCell(
       AreaTextureVisual(areaDefinitionId),
   },
   ObjectTool(:final objectType) => {
-    if (wouldBeCell.objectType == objectType) ObjectPictureVisual(objectType),
+    if (wouldBeCell.objectType == objectType)
+      ObjectPictureVisual(
+        objectType,
+        orientation: wouldBeCell.objectOrientation,
+        partIndex: wouldBeCell.objectPartIndex,
+      ),
   },
   CharacterTool() || EraserTool() => const {},
 };
@@ -58,7 +63,11 @@ Set<CursorPreviewVisual> _removedVisualsOfCell(Cell cell, Cell wouldBeCell) => {
     PersonTokenVisual(characterId),
   if (cell.objectType case final objectType?
       when wouldBeCell.objectType == null)
-    ObjectPictureVisual(objectType),
+    ObjectPictureVisual(
+      objectType,
+      orientation: cell.objectOrientation,
+      partIndex: cell.objectPartIndex,
+    ),
   if (cell.areaDefinitionId case final areaDefinitionId?
       when wouldBeCell.areaDefinitionId == null)
     AreaTextureVisual(areaDefinitionId),

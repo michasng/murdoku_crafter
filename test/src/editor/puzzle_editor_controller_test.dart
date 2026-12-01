@@ -860,6 +860,131 @@ void main() {
       expect(controller.puzzle.characters.last, victim);
     });
 
+    group('when a bed is selected', () {
+      const belowTopLeft = CellPosition(column: 0, row: 1);
+
+      setUp(() => controller.selectTool(const ObjectTool(ObjectType.bed)));
+
+      test(
+        'when a valid cell is hovered, then both bed halves are previewed',
+        () {
+          expect(
+            controller.cursorPreviewAt(_topLeft),
+            CursorPreview({
+              _topLeft: CellCursorPreview(
+                placed: {
+                  const ObjectPictureVisual(
+                    ObjectType.bed,
+                    orientation: CardinalDirection.south,
+                    partIndex: 0,
+                  ),
+                },
+              ),
+              belowTopLeft: CellCursorPreview(
+                placed: {
+                  const ObjectPictureVisual(
+                    ObjectType.bed,
+                    orientation: CardinalDirection.south,
+                    partIndex: 1,
+                  ),
+                },
+              ),
+            }),
+          );
+        },
+      );
+
+      test('when applied on valid cells, then both halves are placed anchored '
+          'at the head cell', () {
+        controller.applySelectedToolAt(_topLeft);
+
+        expect(
+          controller.puzzle.cellAt(_topLeft),
+          const Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.bed,
+            objectOrientation: CardinalDirection.south,
+            objectPartIndex: 0,
+          ),
+        );
+        expect(
+          controller.puzzle.cellAt(belowTopLeft),
+          const Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.bed,
+            objectOrientation: CardinalDirection.south,
+            objectPartIndex: 1,
+          ),
+        );
+      });
+
+      test('when the exact same bed is already placed, then hovering previews '
+          'nothing and clicking is a no-op', () {
+        controller.applySelectedToolAt(_topLeft);
+        final before = controller.puzzle;
+
+        expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
+        controller.applySelectedToolAt(_topLeft);
+        expect(controller.puzzle, before);
+      });
+
+      test(
+        'when the foot would fall off the map, then placement is refused',
+        () {
+          final before = controller.puzzle;
+
+          expect(controller.cursorPreviewAt(_bottomLeft), CursorPreview.none);
+          controller.applySelectedToolAt(_bottomLeft);
+          expect(controller.puzzle, before);
+        },
+      );
+
+      test('when the foot cell is empty, then placement is refused', () {
+        controller
+          ..selectTool(const EraserTool())
+          ..applySelectedToolAt(belowTopLeft)
+          ..selectTool(const ObjectTool(ObjectType.bed));
+        final before = controller.puzzle;
+
+        expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
+        controller.applySelectedToolAt(_topLeft);
+        expect(controller.puzzle, before);
+      });
+
+      test('when the foot cell is in a different area, then placement is '
+          'refused', () {
+        controller
+          ..createAreaDefinition(name: 'Flur', texture: AreaTexture.sand)
+          ..applySelectedToolAt(belowTopLeft)
+          ..selectTool(const ObjectTool(ObjectType.bed));
+        final before = controller.puzzle;
+
+        expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
+        controller.applySelectedToolAt(_topLeft);
+        expect(controller.puzzle, before);
+      });
+
+      test('when a footprint cell holds a draft person, then placing a bed '
+          'under them is allowed', () {
+        controller
+          ..selectTool(const CharacterTool(0))
+          ..applySelectedToolAt(belowTopLeft)
+          ..selectTool(const ObjectTool(ObjectType.bed))
+          ..applySelectedToolAt(_topLeft);
+
+        expect(
+          controller.puzzle.cellAt(belowTopLeft),
+          const Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.bed,
+            objectOrientation: CardinalDirection.south,
+            objectPartIndex: 1,
+            draftCharacterId: 0,
+          ),
+        );
+      });
+    });
+
     test('when saved, then the edited puzzle is stored', () async {
       controller.renamePuzzle('Schloss');
 

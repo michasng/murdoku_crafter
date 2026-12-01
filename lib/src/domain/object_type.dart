@@ -1,6 +1,10 @@
+import 'cardinal_direction.dart';
+import 'cell_offset.dart';
 import 'grammatical_gender.dart';
 
-/// A kind of object that takes exactly one cell on the map.
+const _singleCellFootprint = [CellOffset.zero];
+
+/// A kind of object placed on the map.
 enum ObjectType {
   /// A chair (occupiable).
   chair(
@@ -40,6 +44,16 @@ enum ObjectType {
     gender: .neuter,
     isOccupiable: false,
     hasConnectedTextures: false,
+  ),
+
+  /// A bed (occupiable, spanning two adjacent cells: head at the anchor and
+  /// foot south in the default orientation).
+  bed(
+    germanNoun: 'Bett',
+    gender: .neuter,
+    isOccupiable: true,
+    hasConnectedTextures: false,
+    footprint: [CellOffset.zero, CellOffset(columnDelta: 0, rowDelta: 1)],
   );
 
   const ObjectType({
@@ -47,7 +61,11 @@ enum ObjectType {
     required this.gender,
     required this.isOccupiable,
     required this.hasConnectedTextures,
+    this.footprint = _singleCellFootprint,
   });
+
+  /// The default orientation in which every object's [footprint] is defined.
+  static const defaultOrientation = CardinalDirection.south;
 
   /// The German noun shown in the app, e.g. "Stuhl".
   final String germanNoun;
@@ -61,4 +79,11 @@ enum ObjectType {
   /// Whether neighboring cells holding this object type are drawn as one
   /// continuous surface.
   final bool hasConnectedTextures;
+
+  /// The local cell offsets of each part in [defaultOrientation], with index 0
+  /// as the anchor cell.
+  final List<CellOffset> footprint;
+
+  /// Whether this object spans more than one cell.
+  bool get isMultiCell => footprint.length > 1;
 }

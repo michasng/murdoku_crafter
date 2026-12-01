@@ -11,6 +11,7 @@ import 'editor_preview_badge.dart';
 import 'editor_tool_panel.dart';
 import 'puzzle_editor_controller.dart';
 import 'rename_puzzle_dialog.dart';
+import 'tool/index.dart';
 import 'verification_result_dialog.dart';
 
 const _labeledActionsMinimumWidthPixels = 960.0;
@@ -129,6 +130,11 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
     final hoveredCell => controller.cursorPreviewAt(hoveredCell),
   };
 
+  bool get _isMultiCellObjectTool => switch (controller.selectedTool) {
+    ObjectTool(:final objectType) => objectType.isMultiCell,
+    _ => false,
+  };
+
   @override
   Widget build(BuildContext context) {
     final widthPixels = MediaQuery.sizeOf(context).width;
@@ -166,6 +172,7 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
                     exclusionMarks: controller.exclusionMarks,
                     cursorPreview: _cursorPreview(),
                     onCellPointed: controller.applySelectedToolAt,
+                    allowsPointedDrag: !_isMultiCellObjectTool,
                     onHoveredCell: _hoverCell,
                     objectTexture: const ConnectedObjectTexture(),
                   ),

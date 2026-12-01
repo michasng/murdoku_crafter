@@ -22,6 +22,7 @@ class CellPointerListener extends StatefulWidget {
     required this.rowCount,
     required this.cellSizePixels,
     required this.onCellPointed,
+    this.allowsDrag = true,
   });
 
   /// The number of columns of the grid.
@@ -35,6 +36,10 @@ class CellPointerListener extends StatefulWidget {
 
   /// Called with each cell the pointer enters.
   final ValueChanged<CellPosition> onCellPointed;
+
+  /// Whether dragging a pressed pointer across cells reports newly entered
+  /// cells; when `false`, only pointer-down is reported.
+  final bool allowsDrag;
 
   @override
   State<CellPointerListener> createState() => _CellPointerListenerState();
@@ -85,6 +90,7 @@ class _CellPointerListenerState extends State<CellPointerListener> {
   }
 
   void _drag(PointerMoveEvent event) {
+    if (!widget.allowsDrag) return;
     if (_pressedPointerCount > 1 || _isViewTransforming) return;
     if (event.buttons != kPrimaryButton) return;
     _continueStrokeAt(event.localPosition);
