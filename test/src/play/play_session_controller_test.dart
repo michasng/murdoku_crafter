@@ -256,7 +256,11 @@ void main() {
             'previewed, never their placement', () {
           expect(
             controller.cursorPreviewAt(_middle),
-            const PlaceCursorPreview(CandidateInitialVisual(antonId)),
+            CursorPreview({
+              _middle: CellCursorPreview(
+                placed: {const CandidateInitialVisual(antonId)},
+              ),
+            }),
           );
         });
 
@@ -266,20 +270,21 @@ void main() {
 
           expect(
             controller.cursorPreviewAt(_middle),
-            EraseCursorPreview({const CandidateInitialVisual(antonId)}),
+            CursorPreview({
+              _middle: CellCursorPreview(
+                erased: {const CandidateInitialVisual(antonId)},
+              ),
+            }),
           );
         });
 
         test('when a non-occupiable cell is hovered, then nothing is '
             'previewed', () {
-          expect(controller.cursorPreviewAt(_table), const NoCursorPreview());
+          expect(controller.cursorPreviewAt(_table), CursorPreview.none);
         });
 
         test('when an empty cell is hovered, then nothing is previewed', () {
-          expect(
-            controller.cursorPreviewAt(_emptyCell),
-            const NoCursorPreview(),
-          );
+          expect(controller.cursorPreviewAt(_emptyCell), CursorPreview.none);
         });
       });
 
@@ -287,14 +292,11 @@ void main() {
         setUp(() => placeAt(antonId, _topLeft));
 
         test('when their own cell is hovered, then nothing is previewed', () {
-          expect(controller.cursorPreviewAt(_topLeft), const NoCursorPreview());
+          expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
         });
 
         test('when a blocked cell is hovered, then nothing is previewed', () {
-          expect(
-            controller.cursorPreviewAt(_topRight),
-            const NoCursorPreview(),
-          );
+          expect(controller.cursorPreviewAt(_topRight), CursorPreview.none);
         });
       });
       group('given the exclusion tool is selected', () {
@@ -304,7 +306,11 @@ void main() {
             'previewed', () {
           expect(
             controller.cursorPreviewAt(_topRight),
-            const PlaceCursorPreview(ExclusionIconVisual()),
+            CursorPreview({
+              _topRight: CellCursorPreview(
+                placed: {const ExclusionIconVisual()},
+              ),
+            }),
           );
         });
 
@@ -314,7 +320,11 @@ void main() {
 
           expect(
             controller.cursorPreviewAt(_topRight),
-            EraseCursorPreview({const ExclusionIconVisual()}),
+            CursorPreview({
+              _topRight: CellCursorPreview(
+                erased: {const ExclusionIconVisual()},
+              ),
+            }),
           );
         });
 
@@ -322,7 +332,7 @@ void main() {
             'previewed', () {
           placeAt(antonId, _topLeft);
 
-          expect(controller.cursorPreviewAt(_topLeft), const NoCursorPreview());
+          expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
         });
       });
 
@@ -336,7 +346,11 @@ void main() {
 
           expect(
             controller.cursorPreviewAt(_topLeft),
-            EraseCursorPreview({const PersonTokenVisual(antonId)}),
+            CursorPreview({
+              _topLeft: CellCursorPreview(
+                erased: {const PersonTokenVisual(antonId)},
+              ),
+            }),
           );
         });
 
@@ -349,7 +363,11 @@ void main() {
 
           expect(
             controller.cursorPreviewAt(_topRight),
-            EraseCursorPreview({const ExclusionIconVisual()}),
+            CursorPreview({
+              _topRight: CellCursorPreview(
+                erased: {const ExclusionIconVisual()},
+              ),
+            }),
           );
         });
 
@@ -364,9 +382,13 @@ void main() {
 
           expect(
             controller.cursorPreviewAt(_middle),
-            EraseCursorPreview({
-              const PersonTokenVisual(antonId),
-              const ExclusionIconVisual(),
+            CursorPreview({
+              _middle: CellCursorPreview(
+                erased: {
+                  const PersonTokenVisual(antonId),
+                  const ExclusionIconVisual(),
+                },
+              ),
             }),
           );
         });
@@ -378,17 +400,14 @@ void main() {
             ..tapCell(_middle)
             ..selectTool(const PlayEraserTool());
 
-          expect(controller.cursorPreviewAt(_middle), const NoCursorPreview());
+          expect(controller.cursorPreviewAt(_middle), CursorPreview.none);
         });
 
         test('when a blocked cell is hovered, then nothing is previewed', () {
           placeAt(antonId, _topLeft);
           controller.selectTool(const PlayEraserTool());
 
-          expect(
-            controller.cursorPreviewAt(_topRight),
-            const NoCursorPreview(),
-          );
+          expect(controller.cursorPreviewAt(_topRight), CursorPreview.none);
         });
       });
     });
@@ -504,7 +523,7 @@ void main() {
 
           expect(
             controller.cursorPreviewAt(ottoSolvedCell),
-            const NoCursorPreview(),
+            CursorPreview.none,
           );
         });
 

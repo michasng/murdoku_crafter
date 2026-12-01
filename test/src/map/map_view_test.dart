@@ -316,8 +316,7 @@ void main() {
       Future<void> showMap(
         WidgetTester tester, {
         Map<CellPosition, List<Character>> candidateMarks = const {},
-        CellPosition? hoveredCell,
-        CursorPreview cursorPreview = const NoCursorPreview(),
+        CursorPreview cursorPreview = CursorPreview.none,
       }) => tester.pumpWidget(
         MaterialApp(
           home: Align(
@@ -328,7 +327,6 @@ void main() {
               child: MapView(
                 puzzle: puzzle,
                 candidateMarks: candidateMarks,
-                hoveredCell: hoveredCell,
                 cursorPreview: cursorPreview,
               ),
             ),
@@ -341,8 +339,11 @@ void main() {
       ) async {
         await showMap(
           tester,
-          hoveredCell: _secondRowThirdColumn,
-          cursorPreview: const PlaceCursorPreview(CandidateInitialVisual(1)),
+          cursorPreview: CursorPreview({
+            _secondRowThirdColumn: CellCursorPreview(
+              placed: {const CandidateInitialVisual(1)},
+            ),
+          }),
         );
         final previewTopLeft = tester.getTopLeft(find.text('B'));
         final previewSize = tester.getSize(find.text('B'));
@@ -365,8 +366,11 @@ void main() {
           candidateMarks: {
             _secondRowThirdColumn: [anton],
           },
-          hoveredCell: _secondRowThirdColumn,
-          cursorPreview: const PlaceCursorPreview(CandidateInitialVisual(1)),
+          cursorPreview: CursorPreview({
+            _secondRowThirdColumn: CellCursorPreview(
+              placed: {const CandidateInitialVisual(1)},
+            ),
+          }),
         );
         final previewTopLeft = tester.getTopLeft(find.text('B'));
 
@@ -381,7 +385,7 @@ void main() {
       });
     });
 
-    group('given a hovered cell with an erase preview', () {
+    group('given a cursor preview on objects', () {
       /// A one-bedroom puzzle drawn from [rows]: `1` a bedroom floor
       /// cell, `T` a table, `C` a carpet, `S` a chair.
       Puzzle puzzleFromRows(List<String> rows) => Puzzle(
@@ -416,7 +420,6 @@ void main() {
       Future<void> showMap(
         WidgetTester tester, {
         required Puzzle puzzle,
-        required CellPosition hoveredCell,
         required CursorPreview cursorPreview,
       }) => tester.pumpWidget(
         MaterialApp(
@@ -427,7 +430,6 @@ void main() {
               height: 300,
               child: MapView(
                 puzzle: puzzle,
-                hoveredCell: hoveredCell,
                 cursorPreview: cursorPreview,
                 objectTexture: const ConnectedObjectTexture(),
               ),
@@ -441,6 +443,7 @@ void main() {
           .map((picture) => picture.bytesLoader);
 
       const hovered = CellPosition(column: 1, row: 1);
+      const westOfHovered = CellPosition(column: 0, row: 1);
 
       testWidgets('given a table west of the hovered cell, then the '
           'preview shows the hovered table\'s west variant while the '
@@ -448,9 +451,10 @@ void main() {
         await showMap(
           tester,
           puzzle: puzzleFromRows(['111', 'TT1', '111']),
-          hoveredCell: hovered,
-          cursorPreview: EraseCursorPreview({
-            ObjectPictureVisual(ObjectType.table),
+          cursorPreview: CursorPreview({
+            hovered: CellCursorPreview(
+              erased: {const ObjectPictureVisual(ObjectType.table)},
+            ),
           }),
         );
 
@@ -468,9 +472,10 @@ void main() {
         await showMap(
           tester,
           puzzle: puzzleFromRows(['111', 'CC1', '111']),
-          hoveredCell: hovered,
-          cursorPreview: EraseCursorPreview({
-            ObjectPictureVisual(ObjectType.carpet),
+          cursorPreview: CursorPreview({
+            hovered: CellCursorPreview(
+              erased: {const ObjectPictureVisual(ObjectType.carpet)},
+            ),
           }),
         );
 
@@ -488,9 +493,10 @@ void main() {
         await showMap(
           tester,
           puzzle: puzzleFromRows(['111', 'SS1', '111']),
-          hoveredCell: hovered,
-          cursorPreview: EraseCursorPreview({
-            ObjectPictureVisual(ObjectType.chair),
+          cursorPreview: CursorPreview({
+            hovered: CellCursorPreview(
+              erased: {const ObjectPictureVisual(ObjectType.chair)},
+            ),
           }),
         );
 
@@ -508,10 +514,11 @@ void main() {
         await showMap(
           tester,
           puzzle: puzzleFromRows(['111', 'TS1', '111']),
-          hoveredCell: hovered,
-          cursorPreview: const PlaceCursorPreview(
-            ObjectPictureVisual(ObjectType.table),
-          ),
+          cursorPreview: CursorPreview({
+            hovered: CellCursorPreview(
+              placed: {const ObjectPictureVisual(ObjectType.table)},
+            ),
+          }),
         );
 
         expect(
@@ -522,6 +529,135 @@ void main() {
             const SvgAssetLoader('assets/objects/table/00000000.svg'),
           ]),
         );
+      });
+
+      testWidgets('given a multi-cell place preview, then every previewed '
+          'cell draws its placed visual at half opacity', (tester) async {
+        await showMap(
+          tester,
+          puzzle: puzzleFromRows(['111', '111', '111']),
+          cursorPreview: CursorPreview({
+            westOfHovered: CellCursorPreview(
+              placed: {const ObjectPictureVisual(ObjectType.chair)},
+            ),
+            hovered: CellCursorPreview(
+              placed: {const ObjectPictureVisual(ObjectType.plant)},
+            ),
+          }),
+        );
+
+        final opacities = tester
+            .widgetList<Opacity>(find.byType(Opacity))
+            .map((opacity) => opacity.opacity);
+        expect(opacities, [0.5, 0.5]);
+        final mapRect = tester.getRect(
+          find.descendant(
+            of: find.byType(MapView),
+            matching: find.byType(CustomPaint),
+          ),
+        );
+        Offset centerOf(CellPosition position) =>
+            mapRect.topLeft +
+            Offset(
+              (position.column + 0.5) * mapRect.width / 3,
+              (position.row + 0.5) * mapRect.height / 3,
+            );
+        BytesLoader loaderAt(CellPosition position) => tester
+            .widgetList<SvgPicture>(find.byType(SvgPicture))
+            .singleWhere(
+              (picture) => tester
+                  .getRect(find.byWidget(picture))
+                  .contains(centerOf(position)),
+            )
+            .bytesLoader;
+        expect(
+          loaderAt(westOfHovered),
+          const SvgAssetLoader('assets/objects/chair.svg'),
+        );
+        expect(
+          loaderAt(hovered),
+          const SvgAssetLoader('assets/objects/plant.svg'),
+        );
+      });
+
+      testWidgets('given a multi-cell erase preview, then every erased cell '
+          'suppresses its solid visual and draws it at half opacity', (
+        tester,
+      ) async {
+        await showMap(
+          tester,
+          puzzle: puzzleFromRows(['111', 'TT1', '11S']),
+          cursorPreview: CursorPreview({
+            westOfHovered: CellCursorPreview(
+              erased: {const ObjectPictureVisual(ObjectType.table)},
+            ),
+            hovered: CellCursorPreview(
+              erased: {const ObjectPictureVisual(ObjectType.table)},
+            ),
+          }),
+        );
+
+        final previewPictures = tester
+            .widgetList<SvgPicture>(
+              find.descendant(
+                of: find.byType(Opacity),
+                matching: find.byType(SvgPicture),
+              ),
+            )
+            .map((picture) => picture.bytesLoader);
+        expect(
+          previewPictures,
+          unorderedEquals([
+            const SvgAssetLoader('assets/objects/table/01000000.svg'),
+            const SvgAssetLoader('assets/objects/table/00010000.svg'),
+          ]),
+        );
+        expect(
+          assetLoaders(tester),
+          unorderedEquals([
+            const SvgAssetLoader('assets/objects/table/01000000.svg'),
+            const SvgAssetLoader('assets/objects/table/00010000.svg'),
+            const SvgAssetLoader('assets/objects/chair.svg'),
+          ]),
+        );
+      });
+
+      testWidgets('given a cell with both a place and an erase preview '
+          'alongside another erased cell, then both erased solid visuals are '
+          'suppressed and all preview visuals are drawn at half opacity', (
+        tester,
+      ) async {
+        await showMap(
+          tester,
+          puzzle: puzzleFromRows(['111', 'TT1', '111']),
+          cursorPreview: CursorPreview({
+            westOfHovered: CellCursorPreview(
+              erased: {const ObjectPictureVisual(ObjectType.table)},
+            ),
+            hovered: CellCursorPreview(
+              placed: {const ObjectPictureVisual(ObjectType.chair)},
+              erased: {const ObjectPictureVisual(ObjectType.table)},
+            ),
+          }),
+        );
+
+        final previewPictures = tester
+            .widgetList<SvgPicture>(
+              find.descendant(
+                of: find.byType(Opacity),
+                matching: find.byType(SvgPicture),
+              ),
+            )
+            .map((picture) => picture.bytesLoader);
+        expect(
+          previewPictures,
+          unorderedEquals([
+            const SvgAssetLoader('assets/objects/table/01000000.svg'),
+            const SvgAssetLoader('assets/objects/table/00010000.svg'),
+            const SvgAssetLoader('assets/objects/chair.svg'),
+          ]),
+        );
+        expect(assetLoaders(tester), hasLength(3));
       });
 
       testWidgets('when the erase cursor moves to another cell, then the '
@@ -538,13 +674,14 @@ void main() {
                 child: StatefulBuilder(
                   builder: (context, setState) => MapView(
                     puzzle: puzzle,
-                    hoveredCell: hoveredCell,
                     cursorPreview: switch (hoveredCell) {
-                      null => const NoCursorPreview(),
+                      null => CursorPreview.none,
                       final cell => switch (puzzle.cellAt(cell).objectType) {
-                        null => const NoCursorPreview(),
-                        final objectType => EraseCursorPreview({
-                          ObjectPictureVisual(objectType),
+                        null => CursorPreview.none,
+                        final objectType => CursorPreview({
+                          cell: CellCursorPreview(
+                            erased: {ObjectPictureVisual(objectType)},
+                          ),
                         }),
                       },
                     },
@@ -825,12 +962,14 @@ void main() {
                   child: StatefulBuilder(
                     builder: (context, setState) => MapView(
                       puzzle: puzzle,
-                      hoveredCell: hoveredCell,
-                      cursorPreview: hoveredCell == null
-                          ? const NoCursorPreview()
-                          : PlaceCursorPreview(
-                              CandidateInitialVisual(anton.id),
-                            ),
+                      cursorPreview: switch (hoveredCell) {
+                        null => CursorPreview.none,
+                        final cell => CursorPreview({
+                          cell: CellCursorPreview(
+                            placed: {CandidateInitialVisual(anton.id)},
+                          ),
+                        }),
+                      },
                       onCellTapped: tappedCells.add,
                       onCellHeld: heldCells.add,
                       onHoveredCell: (cell) =>

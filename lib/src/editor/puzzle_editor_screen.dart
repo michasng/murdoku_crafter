@@ -125,7 +125,7 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
       );
 
   CursorPreview _cursorPreview() => switch (_hoveredCell) {
-    null => const NoCursorPreview(),
+    null => CursorPreview.none,
     final hoveredCell => controller.cursorPreviewAt(hoveredCell),
   };
 
@@ -164,7 +164,6 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
                     puzzle: controller.puzzle,
                     placements: controller.draftPlacements,
                     exclusionMarks: controller.exclusionMarks,
-                    hoveredCell: _hoveredCell,
                     cursorPreview: _cursorPreview(),
                     onCellPointed: controller.applySelectedToolAt,
                     onHoveredCell: _hoverCell,

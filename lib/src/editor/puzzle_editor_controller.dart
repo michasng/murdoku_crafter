@@ -300,7 +300,7 @@ final class PuzzleEditorController extends ChangeNotifier {
   }
 
   /// What a click at [position] with the selected tool would add or
-  /// remove, for the cursor preview; [NoCursorPreview] when the click
+  /// remove, for the cursor preview; [CursorPreview.none] when the click
   /// would change nothing.
   CursorPreview cursorPreviewAt(CellPosition position) =>
       computeCursorPreview(_puzzle, _selectedTool, position);

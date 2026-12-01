@@ -7,7 +7,7 @@ import 'tool/index.dart';
 /// remove, as the cursor preview shows it: the candidate initial or
 /// exclusion icon the tap adds, or the visuals of the marks and the
 /// placement it removes; never the placement a hold would make;
-/// [NoCursorPreview] when the tap would change nothing.
+/// [CursorPreview.none] when the tap would change nothing.
 CursorPreview computePlayCursorPreview({
   required PlayTool tool,
   required CellPosition position,
@@ -17,6 +17,7 @@ CursorPreview computePlayCursorPreview({
   required Set<CellPosition> manualExclusionMarks,
   required bool isSubmitted,
 }) => _previewOf(
+  position,
   decidePlayTap(
     tool: tool,
     position: position,
@@ -28,23 +29,32 @@ CursorPreview computePlayCursorPreview({
   ),
 );
 
-CursorPreview _previewOf(List<PlayTapEffect> effects) => switch (effects) {
-  [] => const NoCursorPreview(),
-  [AddCandidateMark(:final characterId)] => PlaceCursorPreview(
-    CandidateInitialVisual(characterId),
+CursorPreview _previewOf(
+  CellPosition position,
+  List<PlayTapEffect> effects,
+) => switch (effects) {
+  [] => CursorPreview.none,
+  [AddCandidateMark(:final characterId)] => CursorPreview({
+    position: CellCursorPreview(placed: {CandidateInitialVisual(characterId)}),
+  }),
+  [AddExclusionMark()] => CursorPreview({
+    position: CellCursorPreview(placed: {const ExclusionIconVisual()}),
+  }),
+  [RemoveCandidateMark(:final characterId)] => CursorPreview({
+    position: CellCursorPreview(erased: {CandidateInitialVisual(characterId)}),
+  }),
+  [RemoveExclusionMark()] => CursorPreview({
+    position: CellCursorPreview(erased: {const ExclusionIconVisual()}),
+  }),
+  [RemovePlacement(:final characterId)] => CursorPreview({
+    position: CellCursorPreview(erased: {PersonTokenVisual(characterId)}),
+  }),
+  [RemovePlacement(:final characterId), RemoveExclusionMark()] => CursorPreview(
+    {
+      position: CellCursorPreview(
+        erased: {PersonTokenVisual(characterId), const ExclusionIconVisual()},
+      ),
+    },
   ),
-  [AddExclusionMark()] => const PlaceCursorPreview(ExclusionIconVisual()),
-  [RemoveCandidateMark(:final characterId)] => EraseCursorPreview({
-    CandidateInitialVisual(characterId),
-  }),
-  [RemoveExclusionMark()] => EraseCursorPreview({const ExclusionIconVisual()}),
-  [RemovePlacement(:final characterId)] => EraseCursorPreview({
-    PersonTokenVisual(characterId),
-  }),
-  [RemovePlacement(:final characterId), RemoveExclusionMark()] =>
-    EraseCursorPreview({
-      PersonTokenVisual(characterId),
-      const ExclusionIconVisual(),
-    }),
-  _ => const NoCursorPreview(),
+  _ => CursorPreview.none,
 };
