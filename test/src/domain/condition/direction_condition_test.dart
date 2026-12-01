@@ -309,5 +309,278 @@ void main() {
         },
       );
     });
+
+    group('given the clue references a border object', () {
+      Truth evaluateBorderDirection({
+        required MapFacts facts,
+        required CellPosition cell,
+        required ObjectType objectType,
+        required Set<CardinalDirection> directions,
+      }) =>
+          DirectionCondition(
+            directions: directions,
+            objectType: objectType,
+            isUnique: false,
+          ).evaluate(
+            owner: anton(),
+            cell: cell,
+            mapFacts: facts,
+            options: const {},
+          );
+
+      test('given a horizontal inner border object, then cells on either side '
+          'including those directly in front satisfy strict directions from '
+          'its midpoint', () {
+        final base = buildTestPuzzle(
+          areaRows: ['aaa', 'aaa', 'bbb', 'bbb'],
+          characters: [anton(), otto],
+        );
+        final facts = MapFacts(
+          base.copyWith(
+            borderObjects: {
+              const BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 2):
+                  ObjectType.door,
+            },
+          ),
+        );
+
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 1, row: 1),
+            objectType: ObjectType.door,
+            directions: const {CardinalDirection.north},
+          ),
+          Truth.yes,
+        );
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 1, row: 1),
+            objectType: ObjectType.door,
+            directions: const {CardinalDirection.west},
+          ),
+          Truth.no,
+        );
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 1, row: 1),
+            objectType: ObjectType.door,
+            directions: const {CardinalDirection.east},
+          ),
+          Truth.no,
+        );
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 1, row: 2),
+            objectType: ObjectType.door,
+            directions: const {CardinalDirection.south},
+          ),
+          Truth.yes,
+        );
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 2, row: 1),
+            objectType: ObjectType.door,
+            directions: const {CardinalDirection.north, CardinalDirection.east},
+          ),
+          Truth.yes,
+        );
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 0, row: 2),
+            objectType: ObjectType.door,
+            directions: const {CardinalDirection.south, CardinalDirection.west},
+          ),
+          Truth.yes,
+        );
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 1, row: 1),
+            objectType: ObjectType.door,
+            directions: const {CardinalDirection.north, CardinalDirection.east},
+          ),
+          Truth.no,
+        );
+      });
+
+      test('given a vertical inner border object, then cells on either side '
+          'including those directly in front satisfy strict directions from '
+          'its midpoint', () {
+        final base = buildTestPuzzle(
+          areaRows: ['aabb', 'aabb', 'aabb'],
+          characters: [anton(), otto],
+        );
+        final facts = MapFacts(
+          base.copyWith(
+            borderObjects: {
+              const BorderEdge.vertical(nextColumnIndex: 2, rowIndex: 1):
+                  ObjectType.door,
+            },
+          ),
+        );
+
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 1, row: 1),
+            objectType: ObjectType.door,
+            directions: const {CardinalDirection.west},
+          ),
+          Truth.yes,
+        );
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 1, row: 1),
+            objectType: ObjectType.door,
+            directions: const {CardinalDirection.north},
+          ),
+          Truth.no,
+        );
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 2, row: 1),
+            objectType: ObjectType.door,
+            directions: const {CardinalDirection.east},
+          ),
+          Truth.yes,
+        );
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 1, row: 0),
+            objectType: ObjectType.door,
+            directions: const {CardinalDirection.north, CardinalDirection.west},
+          ),
+          Truth.yes,
+        );
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 2, row: 2),
+            objectType: ObjectType.door,
+            directions: const {CardinalDirection.south, CardinalDirection.east},
+          ),
+          Truth.yes,
+        );
+      });
+
+      test('given outer border objects, then cells inside the map are strictly '
+          'in the inward direction from them', () {
+        final base = buildTestPuzzle(
+          areaRows: ['aaa', 'aaa', 'aaa'],
+          characters: [anton(), otto],
+        );
+        final facts = MapFacts(
+          base.copyWith(
+            borderObjects: {
+              const BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 0):
+                  ObjectType.window,
+              const BorderEdge.vertical(nextColumnIndex: 0, rowIndex: 1):
+                  ObjectType.door,
+            },
+          ),
+        );
+
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 1, row: 0),
+            objectType: ObjectType.window,
+            directions: const {CardinalDirection.south},
+          ),
+          Truth.yes,
+        );
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 1, row: 0),
+            objectType: ObjectType.window,
+            directions: const {CardinalDirection.north},
+          ),
+          Truth.no,
+        );
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 2, row: 0),
+            objectType: ObjectType.window,
+            directions: const {CardinalDirection.south, CardinalDirection.east},
+          ),
+          Truth.yes,
+        );
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 0, row: 1),
+            objectType: ObjectType.door,
+            directions: const {CardinalDirection.east},
+          ),
+          Truth.yes,
+        );
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 0, row: 1),
+            objectType: ObjectType.door,
+            directions: const {CardinalDirection.west},
+          ),
+          Truth.no,
+        );
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 0, row: 0),
+            objectType: ObjectType.door,
+            directions: const {CardinalDirection.north, CardinalDirection.east},
+          ),
+          Truth.yes,
+        );
+      });
+
+      test('given multiple border objects of the same type, then the clue '
+          'holds if any of them is in that direction', () {
+        final base = buildTestPuzzle(
+          areaRows: ['aaa', 'aaa', 'aaa'],
+          characters: [anton(), otto],
+        );
+        final facts = MapFacts(
+          base.copyWith(
+            borderObjects: {
+              const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
+                  ObjectType.window,
+              const BorderEdge.horizontal(columnIndex: 2, nextRowIndex: 3):
+                  ObjectType.window,
+            },
+          ),
+        );
+
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 1, row: 1),
+            objectType: ObjectType.window,
+            directions: const {CardinalDirection.north, CardinalDirection.west},
+          ),
+          Truth.yes,
+        );
+        expect(
+          evaluateBorderDirection(
+            facts: facts,
+            cell: const CellPosition(column: 1, row: 1),
+            objectType: ObjectType.window,
+            directions: const {CardinalDirection.south, CardinalDirection.east},
+          ),
+          Truth.yes,
+        );
+      });
+    });
   });
 }

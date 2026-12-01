@@ -1,3 +1,4 @@
+import 'border_edge.dart';
 import 'cardinal_direction.dart';
 import 'cell.dart';
 import 'cell_position.dart';
@@ -37,6 +38,12 @@ final class MapFacts {
       if (puzzle.cellAt(position).objectType == objectType) position,
   ];
 
+  /// The border edges holding an object of [objectType].
+  List<BorderEdge> borderEdgesOfObject(ObjectType objectType) => [
+    for (final entry in puzzle.borderObjects.entries)
+      if (entry.value == objectType) entry.key,
+  ];
+
   /// Whether [first] and [second] belong to the same area.
   bool areInSameArea(CellPosition first, CellPosition second) =>
       _areaIndexByCell[first] == _areaIndexByCell[second];
@@ -58,26 +65,44 @@ final class MapFacts {
   }
 
   /// Whether the row of [position] holds an object of [objectType].
-  bool rowContainsObject(CellPosition position, ObjectType objectType) =>
-      puzzle.positions.any(
-        (other) =>
-            other.row == position.row &&
-            puzzle.cellAt(other).objectType == objectType,
-      );
+  bool rowContainsObject(CellPosition position, ObjectType objectType) {
+    if (objectType.isBorderObject) {
+      return borderEdgesOfObject(objectType)
+          .any((edge) => edge.alignedRow == position.row);
+    }
+    return puzzle.positions.any(
+      (other) =>
+          other.row == position.row &&
+          puzzle.cellAt(other).objectType == objectType,
+    );
+  }
 
   /// Whether the column of [position] holds an object of [objectType].
-  bool columnContainsObject(CellPosition position, ObjectType objectType) =>
-      puzzle.positions.any(
-        (other) =>
-            other.column == position.column &&
-            puzzle.cellAt(other).objectType == objectType,
-      );
+  bool columnContainsObject(CellPosition position, ObjectType objectType) {
+    if (objectType.isBorderObject) {
+      return borderEdgesOfObject(objectType)
+          .any((edge) => edge.alignedColumn == position.column);
+    }
+    return puzzle.positions.any(
+      (other) =>
+          other.column == position.column &&
+          puzzle.cellAt(other).objectType == objectType,
+    );
+  }
 
   /// Whether the area of [position] contains an object of [objectType].
-  bool areaContainsObject(CellPosition position, ObjectType objectType) =>
-      areaCells[_areaIndexByCell[position] ?? -1].any(
-        (cell) => puzzle.cellAt(cell).objectType == objectType,
-      );
+  bool areaContainsObject(CellPosition position, ObjectType objectType) {
+    final areaIndex = _areaIndexByCell[position];
+    if (areaIndex == null) return false;
+    final cellsInArea = areaCells[areaIndex];
+    if (objectType.isBorderObject) {
+      return borderEdgesOfObject(objectType)
+          .any((edge) => edge.touchingCells(puzzle).any(cellsInArea.contains));
+    }
+    return cellsInArea.any(
+      (cell) => puzzle.cellAt(cell).objectType == objectType,
+    );
+  }
 
   /// The sides of the cell at [position] that are a wall: the neighbor there
   /// is in another area, empty, or off the map.
