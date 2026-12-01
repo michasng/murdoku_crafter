@@ -150,15 +150,20 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
         ),
       );
 
-  CursorPreview _cursorPreview() => _isBorderObjectTool
-      ? switch (_hoveredBorderEdge) {
-          null => CursorPreview.none,
-          final hoveredEdge => controller.cursorPreviewAtEdge(hoveredEdge),
-        }
-      : switch (_hoveredCell) {
-          null => CursorPreview.none,
-          final hoveredCell => controller.cursorPreviewAt(hoveredCell),
-        };
+  CursorPreview _cursorPreview() =>
+      switch ((controller.selectedTool, _hoveredBorderEdge, _hoveredCell)) {
+        (ObjectTool(:final objectType), final hoveredEdge?, _)
+            when objectType.isBorderObject =>
+          controller.cursorPreviewAtEdge(hoveredEdge),
+        (ObjectTool(:final objectType), null, _)
+            when objectType.isBorderObject =>
+          CursorPreview.none,
+        (EraserTool(), final hoveredEdge?, _) => controller.cursorPreviewAtEdge(
+          hoveredEdge,
+        ),
+        (_, _, final hoveredCell?) => controller.cursorPreviewAt(hoveredCell),
+        _ => CursorPreview.none,
+      };
 
   bool get _isMultiCellObjectTool => switch (controller.selectedTool) {
     ObjectTool(:final objectType) => objectType.isMultiCell,
@@ -169,6 +174,10 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
     ObjectTool(:final objectType) => objectType.isBorderObject,
     _ => false,
   };
+
+  bool get _isEraserTool => controller.selectedTool is EraserTool;
+
+  bool get _targetsBorderEdges => _isBorderObjectTool || _isEraserTool;
 
   @override
   Widget build(BuildContext context) {
@@ -219,11 +228,12 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
                             ? null
                             : controller.applySelectedToolAt,
                         allowsPointedDrag: !_isMultiCellObjectTool,
-                        onBorderEdgePointed: _isBorderObjectTool
+                        onBorderEdgePointed: _targetsBorderEdges
                             ? controller.applySelectedToolAtEdge
                             : null,
+                        onlyOccupiedBorderEdges: _isEraserTool,
                         onHoveredCell: _isBorderObjectTool ? null : _hoverCell,
-                        onHoveredBorderEdge: _isBorderObjectTool
+                        onHoveredBorderEdge: _targetsBorderEdges
                             ? _hoverBorderEdge
                             : null,
                         objectTexture: const ConnectedObjectTexture(),

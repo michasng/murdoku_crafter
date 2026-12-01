@@ -103,5 +103,50 @@ void main() {
       expect(locate(const Offset(50, -50)), isNull);
       expect(locate(const Offset(-50, 50)), isNull);
     });
+
+    group('given only occupied border edges are targeted', () {
+      const innerDoorEdge = BorderEdge.vertical(
+        nextColumnIndex: 1,
+        rowIndex: 0,
+      );
+      const outerWindowEdge = BorderEdge.horizontal(
+        columnIndex: 0,
+        nextRowIndex: 0,
+      );
+      final puzzleWithBorderObjects = _puzzle.copyWith(
+        borderObjects: {
+          innerDoorEdge: ObjectType.door,
+          outerWindowEdge: ObjectType.window,
+        },
+      );
+
+      BorderEdge? locateOccupied(Offset localPosition) => locateBorderEdge(
+        localPosition,
+        puzzle: puzzleWithBorderObjects,
+        cellSizePixels: 100,
+        onlyOccupied: true,
+      );
+
+      test('when hovering within the narrow hit zone of an inner or outer '
+          'border object, then that edge is found', () {
+        expect(locateOccupied(const Offset(90, 50)), innerDoorEdge);
+        expect(locateOccupied(const Offset(110, 50)), innerDoorEdge);
+        expect(locateOccupied(const Offset(50, 10)), outerWindowEdge);
+        expect(locateOccupied(const Offset(50, -10)), outerWindowEdge);
+      });
+
+      test('when hovering outside the narrow hit zone in the cell interior, '
+          'then no edge is found', () {
+        expect(locateOccupied(const Offset(75, 50)), isNull);
+        expect(locateOccupied(const Offset(50, 25)), isNull);
+        expect(locateOccupied(const Offset(50, -25)), isNull);
+      });
+
+      test('when hovering directly on a wall without a border object, then no '
+          'edge is found', () {
+        expect(locateOccupied(const Offset(0, 50)), isNull);
+        expect(locateOccupied(const Offset(100, 150)), isNull);
+      });
+    });
   });
 }

@@ -1656,6 +1656,171 @@ void main() {
       });
     });
 
+    group('given placed border objects', () {
+      const outerWindowEdge = BorderEdge.horizontal(
+        columnIndex: 0,
+        nextRowIndex: 0,
+      );
+      const innerDoorEdge = BorderEdge.vertical(
+        nextColumnIndex: 1,
+        rowIndex: 0,
+      );
+      const topRightNeighbor = CellPosition(column: 1, row: 0);
+
+      setUp(() {
+        controller
+          ..createAreaDefinition(name: 'Flur', texture: AreaTexture.sand)
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const ObjectTool(ObjectType.window))
+          ..applySelectedToolAtEdge(outerWindowEdge)
+          ..selectTool(const ObjectTool(ObjectType.door))
+          ..applySelectedToolAtEdge(innerDoorEdge);
+      });
+
+      test('when the eraser hovers an edge with a border object, then erasing '
+          'that border object is previewed', () {
+        controller.selectTool(const EraserTool());
+
+        expect(
+          controller.cursorPreviewAtEdge(innerDoorEdge),
+          CursorPreview(
+            const {},
+            borderEdges: {
+              innerDoorEdge: const BorderEdgeCursorPreview(
+                erased: ObjectType.door,
+              ),
+            },
+          ),
+        );
+      });
+
+      test('when the eraser hovers an edge without a border object, then '
+          'nothing is previewed and clicking is a no-op', () {
+        const emptyWall = BorderEdge.vertical(nextColumnIndex: 0, rowIndex: 0);
+        controller.selectTool(const EraserTool());
+        final before = controller.puzzle;
+
+        expect(controller.cursorPreviewAtEdge(emptyWall), CursorPreview.none);
+        controller.applySelectedToolAtEdge(emptyWall);
+        expect(controller.puzzle, before);
+      });
+
+      test('when the eraser clicks an edge with a border object, then only '
+          'that border object is removed and adjacent cell contents stay '
+          'intact', () {
+        controller
+          ..selectTool(const ObjectTool(ObjectType.chair))
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const CharacterTool(0))
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const ObjectTool(ObjectType.plant))
+          ..applySelectedToolAt(topRightNeighbor)
+          ..selectTool(const EraserTool());
+        final topLeftBefore = controller.puzzle.cellAt(_topLeft);
+        final neighborBefore = controller.puzzle.cellAt(topRightNeighbor);
+
+        controller.applySelectedToolAtEdge(innerDoorEdge);
+
+        expect(controller.puzzle.borderObjects, {
+          outerWindowEdge: ObjectType.window,
+        });
+        expect(controller.puzzle.cellAt(_topLeft), topLeftBefore);
+        expect(controller.puzzle.cellAt(topRightNeighbor), neighborBefore);
+      });
+
+      test('when painting an area would join two areas across a wall with a '
+          'border object, then it is blocked', () {
+        controller.selectTool(const AreaTool(0));
+        final before = controller.puzzle;
+
+        expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
+        controller.applySelectedToolAt(_topLeft);
+        expect(controller.puzzle, before);
+      });
+
+      test('when painting a different area keeps every adjacent border object '
+          'on a wall, then it succeeds and keeps the border objects', () {
+        controller.createAreaDefinition(
+          name: 'Küche',
+          texture: AreaTexture.terracottaTiles,
+        );
+        final kitchenId = controller.puzzle.areaDefinitions.last.id;
+
+        expect(
+          controller.cursorPreviewAt(_topLeft),
+          CursorPreview({
+            _topLeft: CellCursorPreview(placed: {AreaTextureVisual(kitchenId)}),
+          }),
+        );
+
+        controller.applySelectedToolAt(_topLeft);
+
+        expect(controller.puzzle.cellAt(_topLeft).areaDefinitionId, kitchenId);
+        expect(controller.puzzle.borderObjects, {
+          outerWindowEdge: ObjectType.window,
+          innerDoorEdge: ObjectType.door,
+        });
+      });
+
+      test('when erasing a cell area would leave both sides of a wall with a '
+          'border object empty or outside the map, then it is blocked', () {
+        controller.selectTool(const EraserTool());
+        final before = controller.puzzle;
+
+        expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
+        controller.applySelectedToolAt(_topLeft);
+        expect(controller.puzzle, before);
+      });
+
+      test('when erasing one side of an inner wall with a border object, then '
+          'it succeeds and keeps the border object on the remaining outer '
+          'wall', () {
+        controller
+          ..selectTool(const EraserTool())
+          ..applySelectedToolAtEdge(outerWindowEdge);
+
+        expect(
+          controller.cursorPreviewAt(_topLeft),
+          CursorPreview({
+            _topLeft: CellCursorPreview(erased: {const AreaTextureVisual(1)}),
+          }),
+        );
+
+        controller.applySelectedToolAt(_topLeft);
+
+        expect(controller.puzzle.cellAt(_topLeft), Cell.empty);
+        expect(controller.puzzle.borderObjects, {
+          innerDoorEdge: ObjectType.door,
+        });
+
+        final afterFirstErase = controller.puzzle;
+        expect(
+          controller.cursorPreviewAt(topRightNeighbor),
+          CursorPreview.none,
+        );
+        controller.applySelectedToolAt(topRightNeighbor);
+        expect(controller.puzzle, afterFirstErase);
+      });
+
+      test('when erasing a person or cell object on a cell next to a border '
+          'object, then it still succeeds', () {
+        controller
+          ..selectTool(const ObjectTool(ObjectType.chair))
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const CharacterTool(0))
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const EraserTool());
+
+        controller.applySelectedToolAt(_topLeft);
+        expect(controller.puzzle.cellAt(_topLeft).draftCharacterId, isNull);
+        expect(controller.puzzle.cellAt(_topLeft).objectType, ObjectType.chair);
+
+        controller.applySelectedToolAt(_topLeft);
+        expect(controller.puzzle.cellAt(_topLeft).objectType, isNull);
+        expect(controller.puzzle.cellAt(_topLeft).areaDefinitionId, 1);
+      });
+    });
+
     test('when saved, then the edited puzzle is stored', () async {
       controller.renamePuzzle('Schloss');
 
