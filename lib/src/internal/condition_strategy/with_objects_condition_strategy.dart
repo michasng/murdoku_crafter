@@ -7,6 +7,20 @@ const _besideOptionId = 'beside';
 const _onOptionId = 'on';
 const _inFrontOfOptionId = 'inFrontOf';
 
+typedef _ConditionBuilder = Condition Function({
+  required Set<ObjectType> objectTypes,
+  required bool isUnique,
+  required bool isNegated,
+});
+
+typedef _RelationDescriptor = ({
+  String id,
+  String label,
+  MultiSelectMode selectionMode,
+  ObjectTypeFilter filter,
+  _ConditionBuilder buildCondition,
+});
+
 /// Strategy for object-based placement conditions: in the same area, beside,
 /// on occupiable objects, or in front of border objects.
 final class WithObjectsConditionStrategy implements ConditionStrategy {
@@ -59,25 +73,53 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
   /// Modifier flags for object-relation conditions.
   final ConditionFlags flags;
 
-  String _relation(ConditionFormState state) =>
-      state.toggleValue(_relationToggleId, _sameAreaOptionId);
+  List<_RelationDescriptor> get _relations => [
+    (
+      id: _sameAreaOptionId,
+      label: sameAreaLabel,
+      selectionMode: sameAreaSelectionMode,
+      filter: ObjectTypeFilter.all,
+      buildCondition: WithObjectsCondition.new,
+    ),
+    (
+      id: _besideOptionId,
+      label: besideLabel,
+      selectionMode: besideSelectionMode,
+      filter: ObjectTypeFilter.cellObjectsOnly,
+      buildCondition: BesideCondition.new,
+    ),
+    (
+      id: _onOptionId,
+      label: onLabel,
+      selectionMode: onSelectionMode,
+      filter: ObjectTypeFilter.occupiableOnly,
+      buildCondition: OnCondition.new,
+    ),
+    (
+      id: _inFrontOfOptionId,
+      label: inFrontOfLabel,
+      selectionMode: inFrontOfSelectionMode,
+      filter: ObjectTypeFilter.borderObjectsOnly,
+      buildCondition: InFrontOfCondition.new,
+    ),
+  ];
 
-  ObjectTypeFilter _filterFor(String relation) => switch (relation) {
-    _besideOptionId => ObjectTypeFilter.cellObjectsOnly,
-    _onOptionId => ObjectTypeFilter.occupiableOnly,
-    _inFrontOfOptionId => ObjectTypeFilter.borderObjectsOnly,
-    _ => ObjectTypeFilter.all,
-  };
+  _RelationDescriptor _descriptorFor(ConditionFormState state) {
+    final relationId = state.toggleValue(_relationToggleId, _sameAreaOptionId);
+    final relations = _relations;
+    for (final relation in relations) {
+      if (relation.id == relationId) return relation;
+    }
+    return relations.first;
+  }
 
   @override
   List<ConditionToggle> togglesFor(ConditionFormState state) => [
     ConditionToggle(
       id: _relationToggleId,
       options: [
-        ConditionToggleOption(id: _sameAreaOptionId, label: sameAreaLabel),
-        ConditionToggleOption(id: _besideOptionId, label: besideLabel),
-        ConditionToggleOption(id: _onOptionId, label: onLabel),
-        ConditionToggleOption(id: _inFrontOfOptionId, label: inFrontOfLabel),
+        for (final relation in _relations)
+          ConditionToggleOption(id: relation.id, label: relation.label),
       ],
     ),
   ];
@@ -87,18 +129,12 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
     ConditionFormState state,
     ConditionFormContext context,
   ) {
-    final relation = _relation(state);
-    final selectionMode = switch (relation) {
-      _besideOptionId => besideSelectionMode,
-      _onOptionId => onSelectionMode,
-      _inFrontOfOptionId => inFrontOfSelectionMode,
-      _ => sameAreaSelectionMode,
-    };
+    final relation = _descriptorFor(state);
     return [
       ObjectsField(
         label: objectsLabel,
-        selectionMode: selectionMode,
-        filter: _filterFor(relation),
+        selectionMode: relation.selectionMode,
+        filter: relation.filter,
       ),
     ];
   }
@@ -152,34 +188,16 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
 
   @override
   Condition? build(ConditionFormState state, ConditionFormContext context) {
-    final relation = _relation(state);
-    final filter = _filterFor(relation);
+    final relation = _descriptorFor(state);
     final objectTypes = {
       for (final type in state.objectTypes)
-        if (filter.matches(type)) type,
+        if (relation.filter.matches(type)) type,
     };
     if (objectTypes.isEmpty) return null;
-    return switch (relation) {
-      _besideOptionId => BesideCondition(
-        objectTypes: objectTypes,
-        isUnique: state.isUnique,
-        isNegated: state.isNegated,
-      ),
-      _onOptionId => OnCondition(
-        objectTypes: objectTypes,
-        isUnique: state.isUnique,
-        isNegated: state.isNegated,
-      ),
-      _inFrontOfOptionId => InFrontOfCondition(
-        objectTypes: objectTypes,
-        isUnique: state.isUnique,
-        isNegated: state.isNegated,
-      ),
-      _ => WithObjectsCondition(
-        objectTypes: objectTypes,
-        isUnique: state.isUnique,
-        isNegated: state.isNegated,
-      ),
-    };
+    return relation.buildCondition(
+      objectTypes: objectTypes,
+      isUnique: state.isUnique,
+      isNegated: state.isNegated,
+    );
   }
 }

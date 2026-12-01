@@ -1,7 +1,7 @@
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import 'hover_position_listener.dart';
 import 'locate_border_edge.dart';
 import 'locate_cell.dart';
 
@@ -54,39 +54,12 @@ class BorderEdgeHoverListener extends StatefulWidget {
 class _BorderEdgeHoverListenerState extends State<BorderEdgeHoverListener> {
   BorderEdge? _reportedEdge;
   CellPosition? _reportedCell;
-  var _pressedPointerCount = 0;
-  var _isPanZooming = false;
 
-  void _hover(PointerHoverEvent event) {
-    if (_pressedPointerCount > 0 || _isPanZooming) return;
-    _reportAt(event.localPosition);
-  }
-
-  void _press(PointerDownEvent event) {
-    _pressedPointerCount++;
-    _report(edge: null, cell: null);
-  }
-
-  void _release(PointerUpEvent event) {
-    if (_pressedPointerCount > 0) _pressedPointerCount--;
-    if (_pressedPointerCount > 0 || event.kind != PointerDeviceKind.mouse) {
+  void _handleHoverPositionChanged(Offset? localPosition) {
+    if (localPosition == null) {
+      _report(edge: null, cell: null);
       return;
     }
-    _reportAt(event.localPosition);
-  }
-
-  void _cancel(PointerCancelEvent event) {
-    if (_pressedPointerCount > 0) _pressedPointerCount--;
-  }
-
-  void _startPanZoom(PointerPanZoomStartEvent event) {
-    _isPanZooming = true;
-    _report(edge: null, cell: null);
-  }
-
-  void _endPanZoom(PointerPanZoomEndEvent event) => _isPanZooming = false;
-
-  void _reportAt(Offset localPosition) {
     final gridPosition = localPosition - widget.gridOriginOffset;
     final edge = locateBorderEdge(
       gridPosition,
@@ -121,18 +94,7 @@ class _BorderEdgeHoverListenerState extends State<BorderEdgeHoverListener> {
   }
 
   @override
-  Widget build(BuildContext context) => MouseRegion(
-    opaque: false,
-    onHover: _hover,
-    onExit: (_) => _report(edge: null, cell: null),
-    child: Listener(
-      behavior: HitTestBehavior.opaque,
-      onPointerDown: _press,
-      onPointerUp: _release,
-      onPointerCancel: _cancel,
-      onPointerPanZoomStart: _startPanZoom,
-      onPointerPanZoomEnd: _endPanZoom,
-      child: const SizedBox.expand(),
-    ),
+  Widget build(BuildContext context) => HoverPositionListener(
+    onHoverPositionChanged: _handleHoverPositionChanged,
   );
 }

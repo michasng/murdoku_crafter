@@ -1,11 +1,9 @@
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../view/index.dart';
-import 'locate_cell.dart';
-
-const _samplesPerCell = 4;
+import 'cell_stroke_tracker.dart';
+import 'primary_pointer_listener.dart';
 
 /// Reports each cell of a grid that a pressed primary pointer (mouse,
 /// touch or pen) enters, once per cell in a row, while tapping or
@@ -46,101 +44,31 @@ class CellPointerListener extends StatefulWidget {
 }
 
 class _CellPointerListenerState extends State<CellPointerListener> {
-  CellPosition? _lastPointedCell;
-  Offset? _lastPointerPosition;
-  var _pressedPointerCount = 0;
-  var _isViewTransforming = false;
-  ViewTransformScope? _viewTransformScope;
+  final _strokeTracker = CellStrokeTracker();
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final scope = ViewTransformScope.maybeOf(context);
-    if (identical(scope, _viewTransformScope)) return;
-    _viewTransformScope?.isTransforming.removeListener(
-      _handleViewTransformChanged,
-    );
-    _viewTransformScope = scope;
-    scope?.isTransforming.addListener(_handleViewTransformChanged);
-    _handleViewTransformChanged();
-  }
+  void _startStroke(Offset localPosition) => _strokeTracker.start(
+    localPosition,
+    columnCount: widget.columnCount,
+    rowCount: widget.rowCount,
+    cellSizePixels: widget.cellSizePixels,
+    onCellPointed: widget.onCellPointed,
+  );
 
-  @override
-  void dispose() {
-    _viewTransformScope?.isTransforming.removeListener(
-      _handleViewTransformChanged,
-    );
-    super.dispose();
-  }
-
-  void _handleViewTransformChanged() {
-    final wasViewTransforming = _isViewTransforming;
-    _isViewTransforming = _viewTransformScope?.isTransforming.value ?? false;
-    if (_isViewTransforming && !wasViewTransforming) _stopReporting();
-  }
-
-  void _press(PointerDownEvent event) {
-    _pressedPointerCount++;
-    if (_pressedPointerCount > 1 || _isViewTransforming) {
-      _stopReporting();
-      return;
-    }
-    if (event.buttons != kPrimaryButton) return;
-    _startStrokeAt(event.localPosition);
-  }
-
-  void _drag(PointerMoveEvent event) {
+  void _updateStroke(Offset localPosition) {
     if (!widget.allowsDrag) return;
-    if (_pressedPointerCount > 1 || _isViewTransforming) return;
-    if (event.buttons != kPrimaryButton) return;
-    _continueStrokeAt(event.localPosition);
-  }
-
-  void _release(PointerEvent event) {
-    if (_pressedPointerCount > 0) _pressedPointerCount--;
-    _stopReporting();
-  }
-
-  void _startStrokeAt(Offset localPosition) {
-    _lastPointerPosition = localPosition;
-    _pointAt(localPosition);
-  }
-
-  void _continueStrokeAt(Offset localPosition) {
-    final start = _lastPointerPosition ?? localPosition;
-    _lastPointerPosition = localPosition;
-    final movement = localPosition - start;
-    final sampleCount =
-        (movement.distance / widget.cellSizePixels * _samplesPerCell).ceil();
-    for (var sample = 1; sample <= sampleCount; sample++) {
-      _pointAt(start + movement * (sample / sampleCount));
-    }
-  }
-
-  void _stopReporting() {
-    _lastPointedCell = null;
-    _lastPointerPosition = null;
-  }
-
-  void _pointAt(Offset localPosition) {
-    final cell = locateCell(
+    _strokeTracker.update(
       localPosition,
       columnCount: widget.columnCount,
       rowCount: widget.rowCount,
       cellSizePixels: widget.cellSizePixels,
+      onCellPointed: widget.onCellPointed,
     );
-    if (cell == _lastPointedCell) return;
-    _lastPointedCell = cell;
-    if (cell != null) widget.onCellPointed(cell);
   }
 
   @override
-  Widget build(BuildContext context) => Listener(
-    behavior: HitTestBehavior.opaque,
-    onPointerDown: _press,
-    onPointerMove: _drag,
-    onPointerUp: _release,
-    onPointerCancel: _release,
-    child: const SizedBox.expand(),
+  Widget build(BuildContext context) => PrimaryPointerListener(
+    onStrokeStart: _startStroke,
+    onStrokeUpdate: _updateStroke,
+    onStrokeEnd: _strokeTracker.reset,
   );
 }

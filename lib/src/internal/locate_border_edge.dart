@@ -5,32 +5,28 @@ import '../domain/index.dart';
 const _placementHitZoneHalfWidthCellFraction = 0.35;
 const _eraserHitZoneHalfWidthCellFraction = 0.15;
 
-/// The nearest valid wall edge on [puzzle] within
-/// [hitZoneHalfWidthCellFraction] cells of [localPosition] (in grid-local
-/// coordinates where `(0, 0)` is the top-left of cell `(0, 0)`), including
-/// just outside the map for outer walls; `null` when no matching edge is
-/// within the hit zone.
+/// The nearest valid wall edge on [puzzle] within the hit zone of
+/// [localPosition] (in grid-local coordinates where `(0, 0)` is the top-left of
+/// cell `(0, 0)`), including just outside the map for outer walls; `null` when
+/// no matching edge is within the hit zone.
 ///
 /// When [onlyOccupied] is `true`, only edges holding a border object are
-/// considered and the default hit zone narrows to target border objects
-/// without stealing adjacent cell interiors.
+/// considered and the hit zone narrows to target border objects without
+/// stealing adjacent cell interiors.
 BorderEdge? locateBorderEdge(
   Offset localPosition, {
   required Puzzle puzzle,
   required double cellSizePixels,
   bool onlyOccupied = false,
-  double? hitZoneHalfWidthCellFraction,
 }) {
   if (cellSizePixels <= 0) return null;
-  final x = localPosition.dx / cellSizePixels;
-  final y = localPosition.dy / cellSizePixels;
+  final columnCoordinate = localPosition.dx / cellSizePixels;
+  final rowCoordinate = localPosition.dy / cellSizePixels;
 
   BorderEdge? nearestEdge;
-  var nearestDistance =
-      hitZoneHalfWidthCellFraction ??
-      (onlyOccupied
-          ? _eraserHitZoneHalfWidthCellFraction
-          : _placementHitZoneHalfWidthCellFraction);
+  var nearestDistance = onlyOccupied
+      ? _eraserHitZoneHalfWidthCellFraction
+      : _placementHitZoneHalfWidthCellFraction;
 
   void consider(BorderEdge edge, double distance) {
     if (distance > nearestDistance) return;
@@ -45,26 +41,35 @@ BorderEdge? locateBorderEdge(
     }
   }
 
-  for (final columnIndex in _spanningIndices(x, puzzle.columnCount)) {
-    for (final nextRowIndex in _boundaryIndices(y, puzzle.rowCount)) {
+  for (final columnIndex in _spanningIndices(
+    columnCoordinate,
+    puzzle.columnCount,
+  )) {
+    for (final nextRowIndex in _boundaryIndices(
+      rowCoordinate,
+      puzzle.rowCount,
+    )) {
       consider(
         BorderEdge.horizontal(
           columnIndex: columnIndex,
           nextRowIndex: nextRowIndex,
         ),
-        (y - nextRowIndex).abs(),
+        (rowCoordinate - nextRowIndex).abs(),
       );
     }
   }
 
-  for (final rowIndex in _spanningIndices(y, puzzle.rowCount)) {
-    for (final nextColumnIndex in _boundaryIndices(x, puzzle.columnCount)) {
+  for (final rowIndex in _spanningIndices(rowCoordinate, puzzle.rowCount)) {
+    for (final nextColumnIndex in _boundaryIndices(
+      columnCoordinate,
+      puzzle.columnCount,
+    )) {
       consider(
         BorderEdge.vertical(
           nextColumnIndex: nextColumnIndex,
           rowIndex: rowIndex,
         ),
-        (x - nextColumnIndex).abs(),
+        (columnCoordinate - nextColumnIndex).abs(),
       );
     }
   }

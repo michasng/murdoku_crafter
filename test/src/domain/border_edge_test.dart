@@ -210,6 +210,21 @@ void main() {
       });
     });
 
+    group('when querying surrounding edges', () {
+      test('given a cell position, then it returns its north, south, west, '
+          'and east edges', () {
+        expect(
+          BorderEdge.surrounding(const CellPosition(column: 2, row: 1)),
+          unorderedEquals(const [
+            BorderEdge.horizontal(columnIndex: 2, nextRowIndex: 1),
+            BorderEdge.horizontal(columnIndex: 2, nextRowIndex: 2),
+            BorderEdge.vertical(nextColumnIndex: 2, rowIndex: 1),
+            BorderEdge.vertical(nextColumnIndex: 3, rowIndex: 1),
+          ]),
+        );
+      });
+    });
+
     test('given edges with the same orientation and coordinates, then they '
         'are equal and have the same hash code', () {
       const first = BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 2);

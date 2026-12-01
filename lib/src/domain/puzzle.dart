@@ -71,6 +71,13 @@ final class Puzzle {
   Cell cellAt(CellPosition position) =>
       cells[position.row * columnCount + position.column];
 
+  /// A copy with the cell at [position] replaced by [cell].
+  Puzzle withCellAt(CellPosition position, Cell cell) {
+    final updatedCells = [...cells];
+    updatedCells[position.row * columnCount + position.column] = cell;
+    return copyWith(cells: updatedCells);
+  }
+
   /// A copy with the given fields replaced; [solution] and [difficulty]
   /// return the new value, so that it can be cleared.
   Puzzle copyWith({

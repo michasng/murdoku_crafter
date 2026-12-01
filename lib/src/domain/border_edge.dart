@@ -28,6 +28,26 @@ final class BorderEdge {
        column = nextColumnIndex,
        row = rowIndex;
 
+  /// The four wall edges surrounding the cell at [position].
+  static List<BorderEdge> surrounding(CellPosition position) => [
+    BorderEdge.horizontal(
+      columnIndex: position.column,
+      nextRowIndex: position.row,
+    ),
+    BorderEdge.horizontal(
+      columnIndex: position.column,
+      nextRowIndex: position.row + 1,
+    ),
+    BorderEdge.vertical(
+      nextColumnIndex: position.column,
+      rowIndex: position.row,
+    ),
+    BorderEdge.vertical(
+      nextColumnIndex: position.column + 1,
+      rowIndex: position.row,
+    ),
+  ];
+
   /// Whether this edge runs horizontally or vertically.
   final BorderEdgeOrientation orientation;
 

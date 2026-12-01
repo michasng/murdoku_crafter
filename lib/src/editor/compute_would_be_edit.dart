@@ -222,33 +222,16 @@ bool _wouldRemoveWallWithBorderObject(
 ) {
   if (puzzle.borderObjects.isEmpty) return false;
   final occupiedTouchingEdges = [
-    for (final edge in _surroundingEdges(position))
+    for (final edge in BorderEdge.surrounding(position))
       if (puzzle.borderObjects.containsKey(edge)) edge,
   ];
   if (occupiedTouchingEdges.isEmpty) return false;
-  final candidateCells = [...puzzle.cells];
-  candidateCells[position.row * puzzle.columnCount + position.column] = Cell(
-    areaDefinitionId: newAreaDefinitionId,
+  final candidatePuzzle = puzzle.withCellAt(
+    position,
+    Cell(areaDefinitionId: newAreaDefinitionId),
   );
-  final candidatePuzzle = puzzle.copyWith(cells: candidateCells);
   return occupiedTouchingEdges.any((edge) => !edge.isWallOn(candidatePuzzle));
 }
-
-List<BorderEdge> _surroundingEdges(CellPosition position) => [
-  BorderEdge.horizontal(
-    columnIndex: position.column,
-    nextRowIndex: position.row,
-  ),
-  BorderEdge.horizontal(
-    columnIndex: position.column,
-    nextRowIndex: position.row + 1,
-  ),
-  BorderEdge.vertical(nextColumnIndex: position.column, rowIndex: position.row),
-  BorderEdge.vertical(
-    nextColumnIndex: position.column + 1,
-    rowIndex: position.row,
-  ),
-];
 
 Cell _cellWithoutObject(Cell cell) => Cell(
   areaDefinitionId: cell.areaDefinitionId,
