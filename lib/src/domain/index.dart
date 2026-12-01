@@ -2,6 +2,8 @@ export 'area.dart';
 export 'area_definition.dart';
 export 'area_texture.dart';
 export 'avatar.dart';
+export 'border_edge.dart';
+export 'border_edge_orientation.dart';
 export 'cardinal_direction.dart';
 export 'cell.dart';
 export 'cell_corner.dart';

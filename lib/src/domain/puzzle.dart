@@ -1,9 +1,11 @@
 import 'package:collection/collection.dart';
 
 import 'area_definition.dart';
+import 'border_edge.dart';
 import 'cell.dart';
 import 'cell_position.dart';
 import 'character.dart';
+import 'object_type.dart';
 import 'puzzle_status.dart';
 import 'solution.dart';
 
@@ -19,6 +21,7 @@ final class Puzzle {
     required this.areaDefinitions,
     required this.characters,
     required this.status,
+    this.borderObjects = const {},
     this.solution,
     this.difficulty,
   }) : assert(cells.length == columnCount * rowCount);
@@ -47,6 +50,9 @@ final class Puzzle {
   /// Whether the puzzle is verified to have exactly one solution.
   final PuzzleStatus status;
 
+  /// Border objects placed on canonical wall edges of the map.
+  final Map<BorderEdge, ObjectType> borderObjects;
+
   /// The verified solution; set only when [status] is [PuzzleStatus.valid].
   final Solution? solution;
 
@@ -74,6 +80,7 @@ final class Puzzle {
     List<AreaDefinition>? areaDefinitions,
     List<Character>? characters,
     PuzzleStatus? status,
+    Map<BorderEdge, ObjectType>? borderObjects,
     Solution? Function()? solution,
     int? Function()? difficulty,
   }) => Puzzle(
@@ -85,6 +92,7 @@ final class Puzzle {
     areaDefinitions: areaDefinitions ?? this.areaDefinitions,
     characters: characters ?? this.characters,
     status: status ?? this.status,
+    borderObjects: borderObjects ?? this.borderObjects,
     solution: solution == null ? this.solution : solution(),
     difficulty: difficulty == null ? this.difficulty : difficulty(),
   );
@@ -103,6 +111,10 @@ final class Puzzle {
       ) &&
       const ListEquality<Character>().equals(other.characters, characters) &&
       other.status == status &&
+      const MapEquality<BorderEdge, ObjectType>().equals(
+        other.borderObjects,
+        borderObjects,
+      ) &&
       other.solution == solution &&
       other.difficulty == difficulty;
 
@@ -116,6 +128,7 @@ final class Puzzle {
     Object.hashAll(areaDefinitions),
     Object.hashAll(characters),
     status,
+    const MapEquality<BorderEdge, ObjectType>().hash(borderObjects),
     solution,
     difficulty,
   );

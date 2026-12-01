@@ -30,6 +30,8 @@ const _candidateMarkPaddingCellFraction = 0.05;
 const _blockedCellShadeOpacity = 0.25;
 const _highlightedCellOpacity = 0.4;
 const _previewOpacity = 0.5;
+const _halfCellFraction = 0.5;
+const _verticalBorderQuarterTurns = 1;
 
 // The interactive layers need stable keys: the cursor preview comes and
 // goes as children of the same stack, and without keys a preview change
@@ -220,6 +222,9 @@ class MapView extends StatelessWidget {
                   ),
                 ),
               ),
+              for (final MapEntry(key: edge, value: objectType)
+                  in puzzle.borderObjects.entries)
+                _buildBorderObjectPositioned(edge, objectType, cellSize),
               for (final position in puzzle.positions)
                 if (puzzle.cellAt(position) case final cell)
                   if (cell.objectType case final objectType?)
@@ -538,6 +543,33 @@ class MapView extends StatelessWidget {
           ? ColoredBox(color: fallbackFillColor, child: const SizedBox.expand())
           : RawImage(image: image, fit: BoxFit.fill),
     );
+  }
+
+  Widget _buildBorderObjectPositioned(
+    BorderEdge edge,
+    ObjectType objectType,
+    double cellSize,
+  ) {
+    final picture = ObjectPicture(objectType: objectType, sizePixels: cellSize);
+    return switch (edge.orientation) {
+      BorderEdgeOrientation.horizontal => Positioned(
+        left: cellSize * (edge.column + _numberBandCount),
+        top: cellSize * (edge.row + _numberBandCount - _halfCellFraction),
+        width: cellSize,
+        height: cellSize,
+        child: picture,
+      ),
+      BorderEdgeOrientation.vertical => Positioned(
+        left: cellSize * (edge.column + _numberBandCount - _halfCellFraction),
+        top: cellSize * (edge.row + _numberBandCount),
+        width: cellSize,
+        height: cellSize,
+        child: RotatedBox(
+          quarterTurns: _verticalBorderQuarterTurns,
+          child: picture,
+        ),
+      ),
+    };
   }
 
   Widget _buildCellPositioned(
