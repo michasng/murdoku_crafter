@@ -34,9 +34,9 @@ Puzzle _puzzleFromRows(
             },
   ],
   areaDefinitions: const [_bedroom, _kitchen],
+  borderObjects: borderObjects,
   characters: const [],
   status: PuzzleStatus.unchecked,
-  borderObjects: borderObjects,
 );
 
 Cell _bedPart(
@@ -302,6 +302,265 @@ void main() {
         expect(facts.isInFrontOfObject(_at(1, 1), ObjectType.window), isFalse);
         expect(facts.isInFrontOfObject(_at(0, 1), ObjectType.door), isTrue);
         expect(facts.isInFrontOfObject(_at(0, 0), ObjectType.door), isFalse);
+      });
+    });
+
+    group('given border objects on inner and outer walls', () {
+      const innerDoor = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
+      const outerWindow = BorderEdge.horizontal(
+        columnIndex: 0,
+        nextRowIndex: 0,
+      );
+      final facts = MapFacts(
+        _puzzleFromRows(
+          ['BK', 'BK'],
+          borderObjects: {
+            innerDoor: ObjectType.door,
+            outerWindow: ObjectType.window,
+          },
+        ),
+      );
+
+      test('borderEdgesOfObject returns only edges of that type', () {
+        expect(facts.borderEdgesOfObject(ObjectType.door), [innerDoor]);
+        expect(facts.borderEdgesOfObject(ObjectType.window), [outerWindow]);
+        expect(facts.borderEdgesOfObject(ObjectType.chair), isEmpty);
+      });
+
+      test('an inner border object counts for both adjacent areas', () {
+        expect(facts.areaContainsObject(_at(0, 0), ObjectType.door), isTrue);
+        expect(facts.areaContainsObject(_at(0, 1), ObjectType.door), isTrue);
+        expect(facts.areaContainsObject(_at(1, 0), ObjectType.door), isTrue);
+        expect(facts.areaContainsObject(_at(1, 1), ObjectType.door), isTrue);
+      });
+
+      test('an outer border object counts only for the area it borders', () {
+        expect(facts.areaContainsObject(_at(0, 0), ObjectType.window), isTrue);
+        expect(facts.areaContainsObject(_at(0, 1), ObjectType.window), isTrue);
+        expect(facts.areaContainsObject(_at(1, 0), ObjectType.window), isFalse);
+        expect(facts.areaContainsObject(_at(1, 1), ObjectType.window), isFalse);
+      });
+
+      test('a vertical border object belongs to its row and to no column', () {
+        final lineFacts = MapFacts(
+          _puzzleFromRows(
+            ['BK', 'BK'],
+            borderObjects: {
+              const BorderEdge.vertical(nextColumnIndex: 0, rowIndex: 0):
+                  ObjectType.window,
+              const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 1):
+                  ObjectType.door,
+            },
+          ),
+        );
+
+        expect(
+          lineFacts.rowContainsObject(_at(1, 0), ObjectType.window),
+          isTrue,
+        );
+        expect(
+          lineFacts.rowContainsObject(_at(0, 1), ObjectType.window),
+          isFalse,
+        );
+        expect(
+          lineFacts.columnContainsObject(_at(0, 0), ObjectType.window),
+          isFalse,
+        );
+
+        expect(lineFacts.rowContainsObject(_at(0, 1), ObjectType.door), isTrue);
+        expect(
+          lineFacts.rowContainsObject(_at(1, 0), ObjectType.door),
+          isFalse,
+        );
+        expect(
+          lineFacts.columnContainsObject(_at(0, 1), ObjectType.door),
+          isFalse,
+        );
+        expect(
+          lineFacts.columnContainsObject(_at(1, 1), ObjectType.door),
+          isFalse,
+        );
+      });
+
+      test(
+        'a horizontal border object belongs to its column and to no row',
+        () {
+          final lineFacts = MapFacts(
+            _puzzleFromRows(
+              ['BB', 'KK'],
+              borderObjects: {
+                const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
+                    ObjectType.window,
+                const BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 1):
+                    ObjectType.door,
+              },
+            ),
+          );
+
+          expect(
+            lineFacts.columnContainsObject(_at(0, 1), ObjectType.window),
+            isTrue,
+          );
+          expect(
+            lineFacts.columnContainsObject(_at(1, 0), ObjectType.window),
+            isFalse,
+          );
+          expect(
+            lineFacts.rowContainsObject(_at(0, 0), ObjectType.window),
+            isFalse,
+          );
+
+          expect(
+            lineFacts.columnContainsObject(_at(1, 0), ObjectType.door),
+            isTrue,
+          );
+          expect(
+            lineFacts.columnContainsObject(_at(0, 1), ObjectType.door),
+            isFalse,
+          );
+          expect(
+            lineFacts.rowContainsObject(_at(1, 0), ObjectType.door),
+            isFalse,
+          );
+          expect(
+            lineFacts.rowContainsObject(_at(1, 1), ObjectType.door),
+            isFalse,
+          );
+        },
+      );
+
+      test(
+        'walls holding a window or door still count as walls and corners',
+        () {
+          expect(facts.wallSidesAt(_at(0, 0)), {
+            CardinalDirection.north,
+            CardinalDirection.west,
+            CardinalDirection.east,
+          });
+          expect(facts.wallSidesAt(_at(1, 0)), {
+            CardinalDirection.north,
+            CardinalDirection.west,
+            CardinalDirection.east,
+          });
+          expect(facts.isCorner(_at(0, 0)), isTrue);
+          expect(facts.isCorner(_at(1, 0)), isTrue);
+
+          const owner = Character(
+            id: 0,
+            name: 'Anton',
+            gender: Gender.man,
+            avatar: Avatar.standard,
+            isVictim: false,
+          );
+          expect(
+            const AtWallCondition(isUnique: false, isNegated: false).evaluate(
+              owner: owner,
+              cell: _at(0, 0),
+              mapFacts: facts,
+              options: const {},
+            ),
+            Truth.yes,
+          );
+          expect(
+            const InCornerCondition(isUnique: false, isNegated: false).evaluate(
+              owner: owner,
+              cell: _at(0, 0),
+              mapFacts: facts,
+              options: const {},
+            ),
+            Truth.yes,
+          );
+        },
+      );
+
+      test('WithObjects, RowWith, and ColumnWith conditions evaluate border '
+          'objects accurately', () {
+        const owner = Character(
+          id: 0,
+          name: 'Anton',
+          gender: Gender.man,
+          avatar: Avatar.standard,
+          isVictim: false,
+        );
+
+        expect(
+          const WithObjectsCondition(
+            objectTypes: {ObjectType.door, ObjectType.window},
+            isUnique: false,
+            isNegated: false,
+          ).evaluate(
+            owner: owner,
+            cell: _at(0, 1),
+            mapFacts: facts,
+            options: const {},
+          ),
+          Truth.yes,
+        );
+        expect(
+          const WithObjectsCondition(
+            objectTypes: {ObjectType.door, ObjectType.window},
+            isUnique: false,
+            isNegated: false,
+          ).evaluate(
+            owner: owner,
+            cell: _at(1, 1),
+            mapFacts: facts,
+            options: const {},
+          ),
+          Truth.no,
+        );
+        expect(
+          const RowWithCondition(
+            objectTypes: {ObjectType.door},
+            isUnique: false,
+            isNegated: false,
+          ).evaluate(
+            owner: owner,
+            cell: _at(0, 0),
+            mapFacts: facts,
+            options: const {},
+          ),
+          Truth.yes,
+        );
+        expect(
+          const RowWithCondition(
+            objectTypes: {ObjectType.window},
+            isUnique: false,
+            isNegated: false,
+          ).evaluate(
+            owner: owner,
+            cell: _at(0, 0),
+            mapFacts: facts,
+            options: const {},
+          ),
+          Truth.no,
+        );
+        expect(
+          const ColumnWithCondition(
+            objectTypes: {ObjectType.window},
+            isUnique: false,
+            isNegated: false,
+          ).evaluate(
+            owner: owner,
+            cell: _at(0, 1),
+            mapFacts: facts,
+            options: const {},
+          ),
+          Truth.yes,
+        );
+        expect(
+          const ColumnWithCondition(
+            objectTypes: {ObjectType.door},
+            isUnique: false,
+            isNegated: false,
+          ).evaluate(
+            owner: owner,
+            cell: _at(0, 0),
+            mapFacts: facts,
+            options: const {},
+          ),
+          Truth.no,
+        );
       });
     });
   });

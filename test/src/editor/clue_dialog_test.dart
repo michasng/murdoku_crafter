@@ -941,5 +941,103 @@ void main() {
         );
       },
     );
+
+    testWidgets(
+      'when adding conditions in the default dialog, then windows and doors '
+      'are selectable for Im gleichen Bereich, Zeile / Spalte, and '
+      'Himmelsrichtung',
+      (tester) async {
+        tester.view.physicalSize = const Size(800, 1600);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => editedClue = showDialog<EditedClue>(
+                  context: context,
+                  builder: (context) => ClueDialog(
+                    character: _anton,
+                    characters: const [_anton, _bianka, _otto],
+                    columnCount: 5,
+                    rowCount: 4,
+                    areaDefinitions: const [_kitchen, _hall],
+                  ),
+                ),
+                child: const Text('Öffnen'),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Öffnen'));
+        await tester.pumpAndSettle();
+
+        await addCondition(tester);
+        await choose(tester, 'Bedingung', 'Mit Objekten');
+        await tester.tap(find.widgetWithText(FilterChip, 'Fenster'));
+        await tester.tap(find.widgetWithText(FilterChip, 'Tür'));
+        await tester.pumpAndSettle();
+        await confirmCondition(tester);
+
+        await addCondition(tester);
+        await choose(tester, 'Bedingung', 'Zeile / Spalte');
+        await tester.tap(find.text('Objekte'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilterChip, 'Tür'));
+        await tester.pumpAndSettle();
+        await confirmCondition(tester);
+
+        await addCondition(tester);
+        await choose(tester, 'Bedingung', 'Zeile / Spalte');
+        await tester.tap(find.text('Spalte'));
+        await tester.tap(find.text('Objekte'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilterChip, 'Fenster'));
+        await tester.pumpAndSettle();
+        await confirmCondition(tester);
+
+        await addCondition(tester);
+        await choose(tester, 'Bedingung', 'Himmelsrichtung');
+        await tester.tap(find.text('Objekt'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilterChip, 'Norden'));
+        await tester.pumpAndSettle();
+        await openOptions(tester, 'Objekt');
+        expect(find.text('Fenster'), findsOneWidget);
+        expect(find.text('Tür'), findsOneWidget);
+        await tester.tap(find.text('Fenster').last);
+        await tester.pumpAndSettle();
+        await confirmCondition(tester);
+
+        await tester.tap(find.text('Übernehmen'));
+        await tester.pumpAndSettle();
+
+        expect(
+          (await editedClue)?.clue,
+          const Clue([
+            WithObjectsCondition(
+              objectTypes: {ObjectType.window, ObjectType.door},
+              isUnique: false,
+              isNegated: false,
+            ),
+            RowWithCondition(
+              objectTypes: {ObjectType.door},
+              isUnique: false,
+              isNegated: false,
+            ),
+            ColumnWithCondition(
+              objectTypes: {ObjectType.window},
+              isUnique: false,
+              isNegated: false,
+            ),
+            DirectionCondition(
+              directions: {CardinalDirection.north},
+              objectType: ObjectType.window,
+              isUnique: false,
+            ),
+          ]),
+        );
+      },
+    );
   });
 }
