@@ -100,5 +100,214 @@ void main() {
         );
       });
     });
+
+    group('given the clue references a bed', () {
+      Puzzle puzzleWithCells(Map<CellPosition, Cell> cellOverrides) {
+        final base = buildTestPuzzle(
+          areaRows: ['aaaa', 'aaaa', 'aaaa', 'aaaa'],
+          characters: [anton(), otto],
+        );
+        return base.copyWith(
+          cells: [
+            for (final position in base.positions)
+              cellOverrides[position] ?? base.cellAt(position),
+          ],
+        );
+      }
+
+      Cell bedPart(
+        int partIndex, {
+        CardinalDirection orientation = CardinalDirection.south,
+      }) => Cell(
+        areaDefinitionId: 0,
+        objectType: ObjectType.bed,
+        objectOrientation: orientation,
+        objectPartIndex: partIndex,
+      );
+
+      Truth evaluateBedDirection({
+        required MapFacts facts,
+        required CellPosition cell,
+        required Set<CardinalDirection> directions,
+      }) =>
+          DirectionCondition(
+            directions: directions,
+            objectType: ObjectType.bed,
+            isUnique: false,
+          ).evaluate(
+            owner: anton(),
+            cell: cell,
+            mapFacts: facts,
+            options: const {},
+          );
+
+      test('given the owner stands on a bed, then they are not in any '
+          'direction of that same bed', () {
+        const verticalHead = CellPosition(column: 1, row: 1);
+        const verticalFoot = CellPosition(column: 1, row: 2);
+        final verticalFacts = MapFacts(
+          puzzleWithCells({verticalHead: bedPart(0), verticalFoot: bedPart(1)}),
+        );
+        const horizontalHead = CellPosition(column: 1, row: 1);
+        const horizontalFoot = CellPosition(column: 2, row: 1);
+        final horizontalFacts = MapFacts(
+          puzzleWithCells({
+            horizontalHead: bedPart(0, orientation: CardinalDirection.east),
+            horizontalFoot: bedPart(1, orientation: CardinalDirection.east),
+          }),
+        );
+
+        expect(
+          evaluateBedDirection(
+            facts: verticalFacts,
+            cell: verticalHead,
+            directions: const {CardinalDirection.north},
+          ),
+          Truth.no,
+        );
+        expect(
+          evaluateBedDirection(
+            facts: verticalFacts,
+            cell: verticalFoot,
+            directions: const {CardinalDirection.south},
+          ),
+          Truth.no,
+        );
+        expect(
+          evaluateBedDirection(
+            facts: horizontalFacts,
+            cell: horizontalHead,
+            directions: const {CardinalDirection.west},
+          ),
+          Truth.no,
+        );
+        expect(
+          evaluateBedDirection(
+            facts: horizontalFacts,
+            cell: horizontalFoot,
+            directions: const {CardinalDirection.east},
+          ),
+          Truth.no,
+        );
+      });
+
+      test('given the owner stands on one bed and another bed lies in that '
+          'direction, then the clue holds', () {
+        const firstHead = CellPosition(column: 0, row: 0);
+        const firstFoot = CellPosition(column: 0, row: 1);
+        const secondHead = CellPosition(column: 2, row: 2);
+        const secondFoot = CellPosition(column: 2, row: 3);
+        final facts = MapFacts(
+          puzzleWithCells({
+            firstHead: bedPart(0),
+            firstFoot: bedPart(1),
+            secondHead: bedPart(0),
+            secondFoot: bedPart(1),
+          }),
+        );
+
+        expect(
+          evaluateBedDirection(
+            facts: facts,
+            cell: firstHead,
+            directions: const {CardinalDirection.north, CardinalDirection.west},
+          ),
+          Truth.yes,
+        );
+        expect(
+          evaluateBedDirection(
+            facts: facts,
+            cell: secondFoot,
+            directions: const {CardinalDirection.south, CardinalDirection.east},
+          ),
+          Truth.yes,
+        );
+      });
+
+      test('given the owner stands off a bed, then either half can satisfy '
+          'the direction', () {
+        const head = CellPosition(column: 1, row: 1);
+        const foot = CellPosition(column: 1, row: 2);
+        final facts = MapFacts(
+          puzzleWithCells({head: bedPart(0), foot: bedPart(1)}),
+        );
+
+        expect(
+          evaluateBedDirection(
+            facts: facts,
+            cell: const CellPosition(column: 0, row: 1),
+            directions: const {CardinalDirection.north, CardinalDirection.west},
+          ),
+          Truth.yes,
+        );
+        expect(
+          evaluateBedDirection(
+            facts: facts,
+            cell: const CellPosition(column: 0, row: 2),
+            directions: const {CardinalDirection.south, CardinalDirection.west},
+          ),
+          Truth.yes,
+        );
+        expect(
+          evaluateBedDirection(
+            facts: facts,
+            cell: const CellPosition(column: 1, row: 0),
+            directions: const {CardinalDirection.south},
+          ),
+          Truth.no,
+        );
+      });
+
+      test(
+        'given an incomplete bed, then evaluation completes without error',
+        () {
+          const brokenHead = CellPosition(column: 1, row: 1);
+          final missingPartner = MapFacts(
+            puzzleWithCells({brokenHead: bedPart(0)}),
+          );
+          final missingMetadata = MapFacts(
+            puzzleWithCells({
+              brokenHead: const Cell(
+                areaDefinitionId: 0,
+                objectType: ObjectType.bed,
+              ),
+            }),
+          );
+
+          expect(
+            evaluateBedDirection(
+              facts: missingPartner,
+              cell: brokenHead,
+              directions: const {CardinalDirection.north},
+            ),
+            Truth.no,
+          );
+          expect(
+            evaluateBedDirection(
+              facts: missingPartner,
+              cell: const CellPosition(column: 1, row: 0),
+              directions: const {CardinalDirection.north},
+            ),
+            Truth.yes,
+          );
+          expect(
+            evaluateBedDirection(
+              facts: missingMetadata,
+              cell: brokenHead,
+              directions: const {CardinalDirection.south},
+            ),
+            Truth.no,
+          );
+          expect(
+            evaluateBedDirection(
+              facts: missingMetadata,
+              cell: const CellPosition(column: 1, row: 2),
+              directions: const {CardinalDirection.south},
+            ),
+            Truth.yes,
+          );
+        },
+      );
+    });
   });
 }

@@ -398,6 +398,82 @@ void main() {
       );
     });
 
+    test('given conditions referencing a bed, then they use neuter dative '
+        'phrasing', () {
+      expect(
+        format(
+          _clue(
+            OnCondition(
+              objectTypes: {ObjectType.bed},
+              isUnique: false,
+              isNegated: false,
+            ),
+          ),
+        ),
+        'Er war auf einem Bett.',
+      );
+      expect(
+        format(
+          _clue(
+            BesideCondition(
+              objectTypes: {ObjectType.bed},
+              isUnique: false,
+              isNegated: false,
+            ),
+          ),
+        ),
+        'Er war neben einem Bett.',
+      );
+      expect(
+        format(
+          _clue(
+            const DirectionCondition(
+              directions: {CardinalDirection.north},
+              objectType: ObjectType.bed,
+              isUnique: false,
+            ),
+          ),
+        ),
+        'Er war nördlich von einem Bett.',
+      );
+      expect(
+        format(
+          _clue(
+            WithObjectsCondition(
+              objectTypes: {ObjectType.bed},
+              isUnique: false,
+              isNegated: false,
+            ),
+          ),
+        ),
+        'Er war in einem Bereich mit einem Bett.',
+      );
+      expect(
+        format(
+          _clue(
+            RowWithCondition(
+              objectTypes: {ObjectType.bed},
+              isUnique: false,
+              isNegated: false,
+            ),
+          ),
+        ),
+        'Er war in einer Zeile mit einem Bett.',
+      );
+      expect(
+        format(
+          _clue(
+            ColumnWithCondition(
+              objectTypes: {ObjectType.bed},
+              isUnique: false,
+              isNegated: false,
+            ),
+          ),
+        ),
+        'Er war in einer Spalte mit einem Bett.',
+      );
+    });
+
     test('given row and column conditions, then they count from one', () {
       expect(
         format(_clue(const InRowCondition(row: 2, isNegated: false))),
