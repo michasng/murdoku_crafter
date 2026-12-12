@@ -17,11 +17,7 @@ Puzzle _puzzleWithCells({
             const Cell(areaDefinitionId: 0),
   ],
   areaDefinitions: const [
-    AreaDefinition(
-      id: 0,
-      name: 'Schlafzimmer',
-      texture: AreaTexture.woodPlanks,
-    ),
+    AreaDefinition(id: 0, name: 'Schlafzimmer', texture: AreaTexture.oakPlanks),
     AreaDefinition(id: 1, name: 'Flur', texture: AreaTexture.sand),
   ],
   characters: const [],

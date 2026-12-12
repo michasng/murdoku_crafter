@@ -20,6 +20,8 @@ import '../solver/puzzle_solver_stub.dart';
 
 const _topLeft = CellPosition(column: 0, row: 0);
 
+const _textureScrollStepPixels = 100.0;
+
 void main() {
   group('PuzzleEditorScreen', () {
     late PuzzleRepositoryFake repository;
@@ -88,7 +90,10 @@ void main() {
       await tester.tap(find.text('Neuer Bereich'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), name);
-      await tester.tap(find.byKey(const ValueKey(AreaTexture.water)));
+      await tester.ensureVisible(
+        find.byKey(const ValueKey(AreaTexture.waterStill)),
+      );
+      await tester.tap(find.byKey(const ValueKey(AreaTexture.waterStill)));
       await tester.tap(find.text('Erstellen'));
       await tester.pumpAndSettle();
     }
@@ -111,8 +116,43 @@ void main() {
         find.descendant(of: find.byType(MapView), matching: find.text('Küche')),
         findsOneWidget,
       );
-      expect(controller.puzzle.areaDefinitions.last.texture, AreaTexture.water);
+      expect(
+        controller.puzzle.areaDefinitions.last.texture,
+        AreaTexture.waterStill,
+      );
     });
+
+    testWidgets(
+      'given a narrow window, when the last texture is scrolled to and '
+      'picked, then the area gets it',
+      (tester) async {
+        await showEditor(tester, size: const Size(400, 700));
+        await tester.tap(find.text('Neuer Bereich'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextFormField), 'Keller');
+        final lastTexture = find.byKey(ValueKey(AreaTexture.values.last));
+        expect(lastTexture, findsNothing);
+
+        await tester.scrollUntilVisible(
+          lastTexture,
+          _textureScrollStepPixels,
+          scrollable: find
+              .descendant(
+                of: find.byType(GridView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.tap(lastTexture);
+        await tester.tap(find.text('Erstellen'));
+        await tester.pumpAndSettle();
+
+        expect(
+          controller.puzzle.areaDefinitions.last.texture,
+          AreaTexture.values.last,
+        );
+      },
+    );
 
     testWidgets('when the area name is left empty, then nothing is created', (
       tester,

@@ -98,7 +98,7 @@ void main() {
 
       controller.createAreaDefinition(
         name: 'Küche',
-        texture: AreaTexture.water,
+        texture: AreaTexture.waterStill,
       );
       await tester.pump();
 
@@ -110,7 +110,7 @@ void main() {
         'shown', (tester) async {
       controller.createAreaDefinition(
         name: 'Küche',
-        texture: AreaTexture.water,
+        texture: AreaTexture.waterStill,
       );
       await showBadge(tester);
       expect(find.text('Küche'), findsOneWidget);

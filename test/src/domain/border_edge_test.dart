@@ -4,7 +4,7 @@ import 'package:murdoku_maker/src/domain/index.dart';
 const _bedroom = AreaDefinition(
   id: 1,
   name: 'Schlafzimmer',
-  texture: AreaTexture.woodPlanks,
+  texture: AreaTexture.oakPlanks,
 );
 const _hall = AreaDefinition(id: 2, name: 'Flur', texture: AreaTexture.sand);
 

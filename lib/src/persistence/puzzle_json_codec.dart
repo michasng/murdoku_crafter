@@ -10,7 +10,7 @@ final class PuzzleJsonCodec {
   const PuzzleJsonCodec();
 
   /// The version of the JSON format written by [encode].
-  static const schemaVersion = 3;
+  static const schemaVersion = 4;
 
   /// The JSON string for [puzzle].
   String encode(Puzzle puzzle) => jsonEncode({

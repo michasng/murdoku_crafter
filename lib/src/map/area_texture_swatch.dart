@@ -31,7 +31,11 @@ class AreaTextureSwatch extends StatelessWidget {
             ? ColoredBox(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
               )
-            : RawImage(image: image, fit: BoxFit.cover),
+            : RawImage(
+                image: image,
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.none,
+              ),
       ),
     );
   }

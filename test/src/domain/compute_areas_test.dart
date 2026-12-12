@@ -4,12 +4,12 @@ import 'package:murdoku_maker/src/domain/index.dart';
 const _bedroom = AreaDefinition(
   id: 1,
   name: 'Schlafzimmer',
-  texture: AreaTexture.woodPlanks,
+  texture: AreaTexture.oakPlanks,
 );
 const _kitchen = AreaDefinition(
   id: 2,
   name: 'Küche',
-  texture: AreaTexture.woodPlanks,
+  texture: AreaTexture.oakPlanks,
 );
 
 /// A puzzle drawn from [rows]: `B` is the bedroom, `K` the kitchen and `.` an

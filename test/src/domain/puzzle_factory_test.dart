@@ -33,7 +33,7 @@ void main() {
 
       test('then every cell is in the default area "Raum"', () {
         expect(puzzle.areaDefinitions, const [
-          AreaDefinition(id: 0, name: 'Raum', texture: AreaTexture.woodPlanks),
+          AreaDefinition(id: 0, name: 'Raum', texture: AreaTexture.oakPlanks),
         ]);
         expect(puzzle.cells, everyElement(const Cell(areaDefinitionId: 0)));
       });

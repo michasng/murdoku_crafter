@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] All 59 existing PNG area textures are available as area textures, ordered by material family (wood planks, stone/bricks, grass biomes, liquids/magma, earth/sand/snow/ice, nether/end/misc).
 - [ ] Every area texture renders on the map and on printed sheets at 1 texture tile per cell with nearest-neighbor scaling (no anti-aliasing); vertical spritesheets render their first 16×16 frame cleanly without distortion.
@@ -13,3 +13,7 @@
 - [ ] Printed puzzle sheets precache PNG area textures so no area renders blank when rasterized (ADR 0001).
 - [ ] All 10 replaced area SVG files are deleted and asset declarations are updated.
 - [ ] Area texture loading, map rendering, print sheet, editor, and codec tests pass, `flutter analyze --fatal-infos` and `flutter test` are green, and the map and texture picker are verified visually with `flutter-visual-check`.
+
+## Comments
+
+Resolved. `AreaTexture` now has 59 values ordered by material family, each with an `assetName` (PNG file in `assets/textures/`); persisted by enum name in schema v4 (v3 rejected). `loadAreaTextureImages` decodes the PNGs and keeps only the first square frame of spritesheets, rendered with nearest-neighbor filtering. Printing reuses these preloaded images, so no extra precache was needed. Renamed values: `woodPlanks`→`oakPlanks`, `grass`→`grassBlockTopPlains`, `water`→`waterStill`.

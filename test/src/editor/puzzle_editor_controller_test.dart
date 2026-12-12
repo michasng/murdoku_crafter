@@ -43,21 +43,21 @@ void main() {
       setUp(() {
         controller.createAreaDefinition(
           name: 'Küche',
-          texture: AreaTexture.water,
+          texture: AreaTexture.waterStill,
         );
       });
 
       test('then it is added and selected as the tool', () {
         final kitchen = controller.puzzle.areaDefinitions.last;
         expect(kitchen.name, 'Küche');
-        expect(kitchen.texture, AreaTexture.water);
+        expect(kitchen.texture, AreaTexture.waterStill);
         expect(controller.selectedTool, AreaTool(kitchen.id));
       });
 
       test('then its ID differs from every other area definition', () {
         controller.createAreaDefinition(
           name: 'Bad',
-          texture: AreaTexture.water,
+          texture: AreaTexture.waterStill,
         );
 
         final ids = controller.puzzle.areaDefinitions.map((area) => area.id);
@@ -484,7 +484,7 @@ void main() {
       setUp(() {
         controller.createAreaDefinition(
           name: 'Küche',
-          texture: AreaTexture.water,
+          texture: AreaTexture.waterStill,
         );
       });
 
@@ -522,7 +522,7 @@ void main() {
       setUp(() {
         controller.createAreaDefinition(
           name: 'Küche',
-          texture: AreaTexture.water,
+          texture: AreaTexture.waterStill,
           gender: GrammaticalGender.feminine,
         );
         kitchen = controller.puzzle.areaDefinitions.last;
@@ -1742,7 +1742,7 @@ void main() {
           'on a wall, then it succeeds and keeps the border objects', () {
         controller.createAreaDefinition(
           name: 'Küche',
-          texture: AreaTexture.terracottaTiles,
+          texture: AreaTexture.bricks,
         );
         final kitchenId = controller.puzzle.areaDefinitions.last.id;
 

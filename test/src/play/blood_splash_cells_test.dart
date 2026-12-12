@@ -16,7 +16,11 @@ void main() {
       rowCount: rows.length,
       cells: [for (final row in rows) ...row],
       areaDefinitions: const [
-        AreaDefinition(id: 0, name: 'Wohnzimmer', texture: AreaTexture.grass),
+        AreaDefinition(
+          id: 0,
+          name: 'Wohnzimmer',
+          texture: AreaTexture.grassBlockTopPlains,
+        ),
       ],
       characters: const [],
       status: PuzzleStatus.unchecked,
