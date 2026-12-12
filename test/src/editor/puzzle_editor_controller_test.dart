@@ -709,25 +709,14 @@ void main() {
       test(
         'when a person without a name pool is re-rolled, then it is kept',
         () {
-          final [first, ...others] = controller.puzzle.characters;
-          controller = PuzzleEditorController(
-            repository: repository,
-            solver: solver.solve,
-            nameGenerator: controller.nameGenerator,
-            skinPicker: controller.skinPicker,
-            puzzle: controller.puzzle.copyWith(
-              characters: [
-                first.copyWith(name: 'Zacharias'),
-                ...others,
-              ],
-            ),
+          final first = controller.puzzle.characters.first.copyWith(
+            name: 'Zacharias',
           );
 
-          controller.rerollCharacter(first.id);
+          final rerolled = controller.rerolledCharacter(first);
 
-          expect(controller.puzzle.characters.first.name, 'Zacharias');
-          expect(controller.puzzle.characters.first.gender, first.gender);
-          expect(controller.puzzle.status, PuzzleStatus.valid);
+          expect(rerolled.name, 'Zacharias');
+          expect(rerolled.gender, first.gender);
         },
       );
 
@@ -738,20 +727,69 @@ void main() {
       });
     });
 
-    test('when a person is re-rolled, then its gender flips, its name fits the '
-        'new gender, and the others are unchanged', () {
-      final [first, ...others] = controller.puzzle.characters;
+    group('when a person is re-rolled', () {
+      test('then its gender flips, its name fits the new gender and its '
+          'initial stays', () {
+        final first = controller.puzzle.characters.first;
 
-      controller.rerollCharacter(first.id);
+        final rerolled = controller.rerolledCharacter(first);
 
-      final [rerolled, ...unchanged] = controller.puzzle.characters;
-      expect(rerolled.gender, first.gender.flipped);
-      expect(rerolled.initial, first.initial);
-      expect(
-        const NameSourceFake().namesFor(rerolled.initial, rerolled.gender),
-        contains(rerolled.name),
-      );
-      expect(unchanged, others);
+        expect(rerolled.id, first.id);
+        expect(rerolled.gender, first.gender.flipped);
+        expect(rerolled.initial, first.initial);
+        expect(
+          const NameSourceFake().namesFor(rerolled.initial, rerolled.gender),
+          contains(rerolled.name),
+        );
+      });
+
+      test('then its skin is one no other person wears', () {
+        final [first, ...others] = controller.puzzle.characters;
+
+        final rerolled = controller.rerolledCharacter(first);
+
+        expect(
+          others.map((other) => other.skin),
+          isNot(contains(rerolled.skin)),
+        );
+      });
+
+      test('then the puzzle is unchanged until the result is saved', () {
+        final before = controller.puzzle;
+
+        controller.rerolledCharacter(before.characters.first);
+
+        expect(controller.puzzle, before);
+      });
+    });
+
+    group('when a person is changed', () {
+      test('then only that person is replaced', () {
+        final [first, ...others] = controller.puzzle.characters;
+        final edited = Character(
+          id: first.id,
+          name: 'Zacharias',
+          gender: first.gender.flipped,
+          skin: const Skin('alex'),
+          isVictim: first.isVictim,
+          clue: first.clue,
+        );
+
+        controller.changeCharacter(edited);
+
+        final [changed, ...unchanged] = controller.puzzle.characters;
+        expect(changed, edited);
+        expect(unchanged, others);
+        expect(controller.puzzle.status, PuzzleStatus.unchecked);
+      });
+
+      test('given nothing differs, then the puzzle is kept', () {
+        final before = controller.puzzle;
+
+        controller.changeCharacter(before.characters.first);
+
+        expect(controller.puzzle, before);
+      });
     });
 
     group('when a suspect\'s clue is changed', () {

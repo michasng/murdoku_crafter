@@ -70,12 +70,12 @@ final class PuzzleEditorController extends ChangeNotifier {
     _applyEdit(_puzzle.copyWith(name: name));
   }
 
-  /// Re-rolls the person with [characterId]: the other gender and another
-  /// random name of it with the same initial.
-  void rerollCharacter(int characterId) {
+  /// Replaces the person with the ID of [edited] by [edited]; does nothing if
+  /// that changes nothing.
+  void changeCharacter(Character edited) {
     final editedCharacters = [
       for (final character in _puzzle.characters)
-        character.id == characterId ? _rerolled(character) : character,
+        character.id == edited.id ? edited : character,
     ];
     if (const ListEquality<Character>().equals(
       editedCharacters,
@@ -86,12 +86,25 @@ final class PuzzleEditorController extends ChangeNotifier {
     _applyEdit(_puzzle.copyWith(characters: editedCharacters));
   }
 
-  Character _rerolled(Character character) {
+  /// [character] re-rolled, without changing the puzzle: the other gender,
+  /// another random name of it with the same initial and a random skin, unused
+  /// by the other persons if possible.
+  Character rerolledCharacter(Character character) {
     final person = nameGenerator.pickOtherPerson(
       character.name,
       character.gender,
     );
-    return character.copyWith(name: person.name, gender: person.gender);
+    final skin = skinPicker.pick(
+      unavailable: [
+        for (final other in _puzzle.characters)
+          if (other.id != character.id) other.skin,
+      ],
+    );
+    return character.copyWith(
+      name: person.name,
+      gender: person.gender,
+      skin: skin,
+    );
   }
 
   /// Replaces the clue of the suspect with [characterId] by [clue]; the

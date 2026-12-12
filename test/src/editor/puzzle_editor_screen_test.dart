@@ -25,6 +25,7 @@ final _textures = [
 ];
 
 const _textureScrollStepPixels = 100.0;
+const _skins = [Skin('alex'), Skin('darth_vader'), Skin.defaultSkin];
 
 void main() {
   group('PuzzleEditorScreen', () {
@@ -58,11 +59,14 @@ void main() {
       await tester.pumpWidget(
         RoomTextureCatalogScope(
           textures: _textures,
-          child: MaterialApp(
-            home: PuzzleEditorScreen(
-              controller: controller,
-              createReplayController: (puzzle, result) =>
-                  SolverReplayController(puzzle: puzzle, result: result),
+          child: SkinCatalogScope(
+            skins: _skins,
+            child: MaterialApp(
+              home: PuzzleEditorScreen(
+                controller: controller,
+                createReplayController: (puzzle, result) =>
+                    SolverReplayController(puzzle: puzzle, result: result),
+              ),
             ),
           ),
         ),
@@ -276,16 +280,126 @@ void main() {
       expect(find.byType(ClueDialog), findsNothing);
     });
 
-    testWidgets('when a person is re-rolled, then the new name is shown', (
-      tester,
-    ) async {
-      await showEditor(tester);
+    group('when a person is edited', () {
+      Future<void> openDialog(WidgetTester tester) async {
+        await showEditor(tester);
+        await tester.tap(find.byTooltip('Person bearbeiten').first);
+        await tester.pumpAndSettle();
+      }
 
-      await tester.tap(find.byTooltip('Neu würfeln').first);
-      await tester.pumpAndSettle();
+      Finder nameField() => find.descendant(
+        of: find.byType(EditCharacterDialog),
+        matching: find.byType(TextFormField),
+      );
 
-      expect(find.text('Anton (Er)'), findsNothing);
-      expect(find.text('Anna (Sie)'), findsOneWidget);
+      testWidgets('then the dialog offers the skins by formatted name, '
+          'sorted', (tester) async {
+        await openDialog(tester);
+
+        expect(find.text('Alex'), findsOneWidget);
+        expect(find.text('Darth Vader'), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.text('Alex')).dx,
+          lessThan(tester.getTopLeft(find.text('Darth Vader')).dx),
+        );
+      });
+
+      testWidgets('when name, gender and skin are changed and saved, then '
+          'they apply', (tester) async {
+        await openDialog(tester);
+
+        await tester.enterText(nameField(), 'Zacharias');
+        await tester.tap(find.text('Frau'));
+        await tester.tap(find.byKey(const ValueKey(Skin('alex'))));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(EditCharacterDialog),
+            matching: find.text('Speichern'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final edited = controller.puzzle.characters.first;
+        expect(edited.name, 'Zacharias');
+        expect(edited.gender, Gender.woman);
+        expect(edited.skin, const Skin('alex'));
+      });
+
+      testWidgets('when only the gender is changed, then the typed name is '
+          'kept', (tester) async {
+        await openDialog(tester);
+
+        await tester.enterText(nameField(), 'Zacharias');
+        await tester.tap(find.text('Frau'));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(EditCharacterDialog),
+            matching: find.text('Speichern'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(controller.puzzle.characters.first.name, 'Zacharias');
+      });
+
+      testWidgets('when the name is empty, then it cannot be saved', (
+        tester,
+      ) async {
+        await openDialog(tester);
+        final before = controller.puzzle;
+
+        await tester.enterText(nameField(), '  ');
+        await tester.tap(
+          find.descendant(
+            of: find.byType(EditCharacterDialog),
+            matching: find.text('Speichern'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(EditCharacterDialog), findsOneWidget);
+        expect(controller.puzzle, before);
+      });
+
+      testWidgets('when randomized and saved, then name and gender are '
+          're-rolled', (tester) async {
+        await openDialog(tester);
+
+        await tester.tap(find.text('Würfeln'));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(EditCharacterDialog),
+            matching: find.text('Speichern'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final edited = controller.puzzle.characters.first;
+        expect(edited.name, 'Anna');
+        expect(edited.gender, Gender.woman);
+      });
+
+      testWidgets('when changed and cancelled, then nothing changes', (
+        tester,
+      ) async {
+        await openDialog(tester);
+        final before = controller.puzzle;
+
+        await tester.enterText(nameField(), 'Zacharias');
+        await tester.tap(find.text('Würfeln'));
+        await tester.tap(find.text('Abbrechen'));
+        await tester.pumpAndSettle();
+
+        expect(controller.puzzle, before);
+      });
+
+      testWidgets('given the first person, then it cannot be deleted', (
+        tester,
+      ) async {
+        await openDialog(tester);
+
+        expect(find.text('Löschen'), findsNothing);
+      });
     });
 
     testWidgets('when an object is placed, then it is drawn on the map', (
@@ -558,36 +672,38 @@ void main() {
     });
 
     group('when persons are added and removed', () {
-      testWidgets('given the full cast, then only the last suspect can be '
-          'removed and none added', (tester) async {
+      Future<void> openDialogOfLastSuspect(WidgetTester tester) async {
         await showEditor(tester);
+        final lastSuspectIndex = controller.puzzle.characters.length - 2;
+        await tester.tap(
+          find.byTooltip('Person bearbeiten').at(lastSuspectIndex),
+        );
+        await tester.pumpAndSettle();
+      }
 
-        expect(find.byTooltip('Person hinzufügen'), findsNothing);
-        expect(find.byTooltip('Person entfernen'), findsOneWidget);
-      });
-
-      testWidgets('given a removable suspect, then its remove button is red', (
+      testWidgets('given the full cast, then none can be added', (
         tester,
       ) async {
         await showEditor(tester);
 
-        final button = tester.widget<IconButton>(
-          find.widgetWithIcon(IconButton, Icons.person_remove_outlined),
-        );
-
-        expect(
-          button.color,
-          Theme.of(tester.element(find.byType(Scaffold).first))
-              .colorScheme
-              .error,
-        );
+        expect(find.byTooltip('Person hinzufügen'), findsNothing);
       });
 
-      testWidgets('when the last suspect is removed, then a person can be '
-          'added again', (tester) async {
+      testWidgets('given the victim, then it has no delete button', (
+        tester,
+      ) async {
         await showEditor(tester);
+        await tester.tap(find.byTooltip('Person bearbeiten').last);
+        await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('Person entfernen'));
+        expect(find.text('Löschen'), findsNothing);
+      });
+
+      testWidgets('when the last suspect is deleted, then a person can be '
+          'added again', (tester) async {
+        await openDialogOfLastSuspect(tester);
+
+        await tester.tap(find.text('Löschen'));
         await tester.pumpAndSettle();
 
         expect(controller.puzzle.characters, hasLength(3));
@@ -597,18 +713,18 @@ void main() {
         expect(find.byTooltip('Person hinzufügen'), findsNothing);
       });
 
-      testWidgets('given the only suspect, then removal is disabled with a '
-          'reason', (tester) async {
+      testWidgets('given the only suspect, then deletion is disabled', (
+        tester,
+      ) async {
         controller
           ..removeLastSuspect()
           ..removeLastSuspect();
-        await showEditor(tester);
+        await openDialogOfLastSuspect(tester);
 
-        final button = tester.widget<IconButton>(
-          find.widgetWithIcon(IconButton, Icons.person_remove_outlined),
+        final button = tester.widget<TextButton>(
+          find.widgetWithText(TextButton, 'Löschen'),
         );
         expect(button.onPressed, isNull);
-        expect(button.tooltip, 'Mindestens ein Verdächtiger ist nötig');
       });
     });
 

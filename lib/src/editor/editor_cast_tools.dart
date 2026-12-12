@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import 'character_list_tile.dart';
 import 'clue_dialog.dart';
+import 'edit_character_dialog.dart';
 import 'edited_clue.dart';
 import 'puzzle_editor_controller.dart';
 import 'resolve_editor_tool_visual.dart';
@@ -33,6 +34,21 @@ class EditorCastTools extends StatelessWidget {
     controller.changeClue(character.id, editedClue.clue);
   }
 
+  Future<void> _editCharacter(BuildContext context, Character character) async {
+    final isRemovable = character == controller.lastSuspect;
+    final editedCharacter = await showDialog<Character>(
+      context: context,
+      builder: (context) => EditCharacterDialog(
+        character: character,
+        rerolled: controller.rerolledCharacter,
+        onDelete: isRemovable ? controller.removeLastSuspect : null,
+        deleteBlockReason: controller.lastSuspectRemovalBlockReason,
+      ),
+    );
+    if (editedCharacter == null) return;
+    controller.changeCharacter(editedCharacter);
+  }
+
   Widget _buildTile(BuildContext context, Character character) {
     final tool = CharacterTool(character.id);
     return CharacterListTile(
@@ -42,12 +58,8 @@ class EditorCastTools extends StatelessWidget {
       visual: resolveEditorToolVisual(tool, controller.puzzle),
       isSelected: controller.selectedTool == tool,
       onSelected: () => controller.selectTool(tool),
-      onRerolled: () => controller.rerollCharacter(character.id),
+      onEdited: () => _editCharacter(context, character),
       onClueTapped: () => _editClue(context, character),
-      onRemoved: character == controller.lastSuspect
-          ? controller.removeLastSuspect
-          : null,
-      removalBlockReason: controller.lastSuspectRemovalBlockReason,
     );
   }
 

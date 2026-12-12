@@ -6,6 +6,7 @@ export 'compute_would_be_border_edit.dart';
 export 'compute_would_be_edit.dart';
 export 'condition_strategy/index.dart';
 export 'create_room_definition_dialog.dart';
+export 'edit_character_dialog.dart';
 export 'edited_clue.dart';
 export 'editor_cast_tools.dart';
 export 'editor_icon_tools.dart';

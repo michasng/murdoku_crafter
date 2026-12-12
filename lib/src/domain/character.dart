@@ -32,15 +32,16 @@ final class Character {
   /// The clue about this character; fixed for the victim.
   final Clue clue;
 
-  /// A copy with [name], [gender] or [clue] replaced.
-  Character copyWith({String? name, Gender? gender, Clue? clue}) => Character(
-    id: id,
-    name: name ?? this.name,
-    gender: gender ?? this.gender,
-    skin: skin,
-    isVictim: isVictim,
-    clue: clue ?? this.clue,
-  );
+  /// A copy with [name], [gender], [skin] or [clue] replaced.
+  Character copyWith({String? name, Gender? gender, Skin? skin, Clue? clue}) =>
+      Character(
+        id: id,
+        name: name ?? this.name,
+        gender: gender ?? this.gender,
+        skin: skin ?? this.skin,
+        isVictim: isVictim,
+        clue: clue ?? this.clue,
+      );
 
   /// The first letter of [name], or an empty string if [name] is empty.
   String get initial => name.isEmpty ? '' : name.substring(0, 1);

@@ -4,8 +4,8 @@ import '../domain/index.dart';
 import '../internal/clue_text.dart';
 import 'editor_tool_visual.dart';
 
-/// A character of the cast with skin, name and clue; offers re-rolling the
-/// person and, for suspects, editing the clue.
+/// A character of the cast with skin, name and clue; offers editing the
+/// person and, for suspects, the clue.
 class CharacterListTile extends StatelessWidget {
   /// Creates the tile of [character] with its [visual], highlighted when
   /// [isSelected].
@@ -16,10 +16,8 @@ class CharacterListTile extends StatelessWidget {
     required this.visual,
     required this.isSelected,
     required this.onSelected,
-    required this.onRerolled,
+    required this.onEdited,
     required this.onClueTapped,
-    this.onRemoved,
-    this.removalBlockReason,
   });
 
   /// The character shown.
@@ -37,35 +35,16 @@ class CharacterListTile extends StatelessWidget {
   /// Called when the tile is tapped.
   final VoidCallback onSelected;
 
-  /// Called when another person is requested in the character's place.
-  final VoidCallback onRerolled;
+  /// Called when the edit button is pressed.
+  final VoidCallback onEdited;
 
   /// Called when a suspect's clue is tapped.
   final VoidCallback onClueTapped;
 
-  /// Called when the remove button is pressed; null if the character cannot
-  /// be removed at all.
-  final VoidCallback? onRemoved;
-
-  /// Why removal is blocked, shown as tooltip of the disabled remove button.
-  final String? removalBlockReason;
-
-  Widget _buildTrailing(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      IconButton(
-        tooltip: 'Neu würfeln',
-        icon: const Icon(Icons.casino_outlined),
-        onPressed: onRerolled,
-      ),
-      if (onRemoved != null)
-        IconButton(
-          tooltip: removalBlockReason ?? 'Person entfernen',
-          color: Theme.of(context).colorScheme.error,
-          icon: const Icon(Icons.person_remove_outlined),
-          onPressed: removalBlockReason == null ? onRemoved : null,
-        ),
-    ],
+  Widget _buildTrailing() => IconButton(
+    tooltip: 'Person bearbeiten',
+    icon: const Icon(Icons.edit_outlined),
+    onPressed: onEdited,
   );
 
   Widget _buildClue() {
@@ -98,6 +77,6 @@ class CharacterListTile extends StatelessWidget {
     subtitle: _buildClue(),
     selected: isSelected,
     onTap: onSelected,
-    trailing: _buildTrailing(context),
+    trailing: _buildTrailing(),
   );
 }

@@ -85,7 +85,9 @@ void main() {
       await showBadge(tester);
       expect(find.text('Anton (Er)'), findsOneWidget);
 
-      controller.rerollCharacter(0);
+      controller.changeCharacter(
+        controller.rerolledCharacter(controller.puzzle.characters.first),
+      );
       await tester.pump();
 
       expect(find.text('Anton (Er)'), findsNothing);
