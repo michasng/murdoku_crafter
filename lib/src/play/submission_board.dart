@@ -5,7 +5,7 @@ import '../internal/verdict_marker.dart';
 import '../map/index.dart';
 import '../view/index.dart';
 import 'blood_splash_cells.dart';
-import 'knife_swing.dart';
+import 'iron_sword_swing.dart';
 import 'murderer_to_victim_turns.dart';
 import 'play_preview_badge.dart';
 import 'play_session_controller.dart';
@@ -53,7 +53,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     verdictCount: 0,
     includesMurderScene: false,
   );
-  double? _knifeAimTurns;
+  double? _ironSwordAimTurns;
   double _victimFallTurns = 0;
   Set<CellPosition> _bloodSplashCells = const {};
   CellPosition? _hoveredCell;
@@ -92,14 +92,14 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     if (identical(result, _animatedResult)) return;
     _animatedResult = result;
     if (result == null) {
-      _knifeAimTurns = null;
+      _ironSwordAimTurns = null;
       _victimFallTurns = 0;
       _bloodSplashCells = const {};
       _timeline.reset();
       return;
     }
     final scene = _findMurderScene(result);
-    _knifeAimTurns = scene == null
+    _ironSwordAimTurns = scene == null
         ? null
         : murdererToVictimTurns(
             murdererCell: scene.murdererCell,
@@ -159,9 +159,10 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     final elapsed = _elapsed;
     final verdictProgress = _reveal.verdictProgress(verdictIndex, elapsed);
     final fallProgress = _reveal.victimFallProgress(elapsed);
-    final knifeAimTurns = _knifeAimTurns;
-    final knifeVisible =
-        knifeAimTurns != null && _reveal.knifeWindupProgress(elapsed) > 0;
+    final ironSwordAimTurns = _ironSwordAimTurns;
+    final ironSwordVisible =
+        ironSwordAimTurns != null &&
+        _reveal.ironSwordWindupProgress(elapsed) > 0;
     return SizedBox.square(
       dimension: cellSizePixels,
       child: Stack(
@@ -188,13 +189,13 @@ class _SubmissionBoardState extends State<SubmissionBoard>
                 ),
               ),
             ),
-          if (result.murderer == character && knifeVisible)
+          if (result.murderer == character && ironSwordVisible)
             IronSwordSwingPicture(
               sizePixels: cellSizePixels,
-              turns: knifeSwingTurns(
-                windupProgress: _reveal.knifeWindupProgress(elapsed),
-                sweepProgress: _reveal.knifeSweepProgress(elapsed),
-                aimTurns: knifeAimTurns,
+              turns: ironSwordSwingTurns(
+                windupProgress: _reveal.ironSwordWindupProgress(elapsed),
+                sweepProgress: _reveal.ironSwordSweepProgress(elapsed),
+                aimTurns: ironSwordAimTurns,
               ),
             ),
         ],
@@ -238,7 +239,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
                       blockedCells: controller.blockedCells,
                       exclusionMarks: controller.exclusionMarks,
                       bloodSplashCells:
-                          _reveal.knifeImpactProgress(_elapsed) > 0
+                          _reveal.ironSwordImpactProgress(_elapsed) > 0
                           ? _bloodSplashCells
                           : const {},
                       cursorPreview: _cursorPreview(),

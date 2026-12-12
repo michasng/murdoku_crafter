@@ -4,23 +4,23 @@ const verdictDuration = Duration(milliseconds: 400);
 /// How long the victim takes to fall over in the reveal.
 const victimFallDuration = Duration(milliseconds: 600);
 
-/// How long the murderer takes to wind the knife up in the reveal.
-const knifeWindupDuration = Duration(milliseconds: 500);
+/// How long the murderer takes to wind the ironSword up in the reveal.
+const ironSwordWindupDuration = Duration(milliseconds: 500);
 
-/// How long the knife takes to sweep onto the victim in the reveal.
-const knifeSweepDuration = Duration(milliseconds: 200);
+/// How long the ironSword takes to sweep onto the victim in the reveal.
+const ironSwordSweepDuration = Duration(milliseconds: 200);
 
 /// How long the blood splashes over the screen take to fade out after
-/// the knife hits.
+/// the ironSword hits.
 const screenSplashFadeDuration = Duration(milliseconds: 1000);
 
 /// Maps the reveal's elapsed time to the progress of each phase: the
 /// verdicts appear one after another, then a correct submission swings
-/// the knife — windup, then sweep — and ends with the victim's fall
+/// the ironSword — windup, then sweep — and ends with the victim's fall
 /// under blood splashes that briefly cover the screen and fade out.
 final class RevealTimeline {
   /// Creates the timeline of a reveal with [verdictCount] verdicts that
-  /// includes the knife swing and the victim's fall only when the
+  /// includes the ironSword swing and the victim's fall only when the
   /// submission is correct.
   const RevealTimeline({
     required this.verdictCount,
@@ -30,27 +30,29 @@ final class RevealTimeline {
   /// How many verdicts appear, one after another.
   final int verdictCount;
 
-  /// Whether the reveal continues with the knife swing and the victim's
+  /// Whether the reveal continues with the ironSword swing and the victim's
   /// fall after the verdicts.
   final bool includesMurderScene;
 
-  /// The elapsed reveal time at which the knife starts winding up.
-  Duration get knifeSwingStartElapsed => verdictDuration * verdictCount;
+  /// The elapsed reveal time at which the ironSword starts winding up.
+  Duration get ironSwordSwingStartElapsed => verdictDuration * verdictCount;
 
-  /// The elapsed reveal time at which the sweep ends and the knife hits.
-  Duration get knifeImpactElapsed =>
-      knifeSwingStartElapsed + knifeWindupDuration + knifeSweepDuration;
+  /// The elapsed reveal time at which the sweep ends and the ironSword hits.
+  Duration get ironSwordImpactElapsed =>
+      ironSwordSwingStartElapsed +
+      ironSwordWindupDuration +
+      ironSwordSweepDuration;
 
   /// The elapsed reveal time at which the screen splashes are gone.
   Duration get screenSplashFadeEndElapsed =>
-      knifeImpactElapsed + screenSplashFadeDuration;
+      ironSwordImpactElapsed + screenSplashFadeDuration;
 
   /// How long the whole reveal takes; the victim's fall and the screen
   /// splash fade both start at the impact, so the reveal is over once
   /// the later of the two is done.
   Duration get totalDuration => includesMurderScene
-      ? knifeImpactElapsed + _murderSceneDurationAfterImpact
-      : knifeSwingStartElapsed;
+      ? ironSwordImpactElapsed + _murderSceneDurationAfterImpact
+      : ironSwordSwingStartElapsed;
 
   /// How long the murder scene runs after the impact: until the victim's
   /// fall and the screen splash fade are both done, whichever ends later.
@@ -68,25 +70,25 @@ final class RevealTimeline {
     duration: verdictDuration,
   );
 
-  /// Returns the knife's windup progress between 0 and 1 at [elapsed]
+  /// Returns the ironSword's windup progress between 0 and 1 at [elapsed]
   /// reveal time; the windup starts once every verdict is done and is
   /// always 0 when the submission is wrong.
-  double knifeWindupProgress(Duration elapsed) => includesMurderScene
+  double ironSwordWindupProgress(Duration elapsed) => includesMurderScene
       ? _progressOf(
           elapsed,
-          start: knifeSwingStartElapsed,
-          duration: knifeWindupDuration,
+          start: ironSwordSwingStartElapsed,
+          duration: ironSwordWindupDuration,
         )
       : 0.0;
 
-  /// Returns the knife's sweep progress between 0 and 1 at [elapsed]
+  /// Returns the ironSword's sweep progress between 0 and 1 at [elapsed]
   /// reveal time; the sweep starts once the windup is done and is always
   /// 0 when the submission is wrong.
-  double knifeSweepProgress(Duration elapsed) => includesMurderScene
+  double ironSwordSweepProgress(Duration elapsed) => includesMurderScene
       ? _progressOf(
           elapsed,
-          start: knifeSwingStartElapsed + knifeWindupDuration,
-          duration: knifeSweepDuration,
+          start: ironSwordSwingStartElapsed + ironSwordWindupDuration,
+          duration: ironSwordSweepDuration,
         )
       : 0.0;
 
@@ -94,27 +96,27 @@ final class RevealTimeline {
   /// time: the impact is the distinct phase that begins when the sweep
   /// ends, so the progress jumps from 0 to 1 at that moment and stays
   /// there; it is always 0 when the submission is wrong.
-  double knifeImpactProgress(Duration elapsed) =>
-      includesMurderScene && elapsed >= knifeImpactElapsed ? 1 : 0;
+  double ironSwordImpactProgress(Duration elapsed) =>
+      includesMurderScene && elapsed >= ironSwordImpactElapsed ? 1 : 0;
 
   /// Returns the victim's fall progress between 0 and 1 at [elapsed]
-  /// reveal time; the fall starts once the knife hits and is always 0
+  /// reveal time; the fall starts once the ironSword hits and is always 0
   /// when the submission is wrong.
   double victimFallProgress(Duration elapsed) => includesMurderScene
       ? _progressOf(
           elapsed,
-          start: knifeImpactElapsed,
+          start: ironSwordImpactElapsed,
           duration: victimFallDuration,
         )
       : 0.0;
 
   /// Returns the screen splash's fade progress between 0 and 1 at
-  /// [elapsed] reveal time; the fade starts once the knife hits and is
+  /// [elapsed] reveal time; the fade starts once the ironSword hits and is
   /// always 0 when the submission is wrong.
   double screenSplashFadeProgress(Duration elapsed) => includesMurderScene
       ? _progressOf(
           elapsed,
-          start: knifeImpactElapsed,
+          start: ironSwordImpactElapsed,
           duration: screenSplashFadeDuration,
         )
       : 0.0;
@@ -123,7 +125,7 @@ final class RevealTimeline {
   /// [elapsed] reveal time: they cover the reveal from the impact on
   /// and fade out while the victim falls.
   double screenSplashOpacity(Duration elapsed) {
-    if (knifeImpactProgress(elapsed) == 0) return 0;
+    if (ironSwordImpactProgress(elapsed) == 0) return 0;
     return 1 - screenSplashFadeProgress(elapsed);
   }
 

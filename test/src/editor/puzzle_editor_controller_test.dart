@@ -1027,6 +1027,35 @@ void main() {
         );
       });
 
+      test('when a single chest replaces one part, then the other part is '
+          'cleared', () {
+        controller
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(ObjectTool(ObjectType.chest))
+          ..applySelectedToolAt(rightOfTopLeft);
+
+        expect(
+          controller.puzzle.cellAt(_topLeft),
+          const Cell(areaDefinitionId: 0),
+        );
+        expect(
+          controller.puzzle.cellAt(rightOfTopLeft),
+          const Cell(areaDefinitionId: 0, objectType: ObjectType.chest),
+        );
+      });
+
+      test('when it replaces a single chest next to it, then that chest is '
+          'overwritten by the second part', () {
+        controller
+          ..selectTool(ObjectTool(ObjectType.chest))
+          ..applySelectedToolAt(rightOfTopLeft)
+          ..selectTool(ObjectTool(ObjectType.chest, variant: largeChest))
+          ..applySelectedToolAt(_topLeft);
+
+        expect(controller.puzzle.cellAt(_topLeft), part(0));
+        expect(controller.puzzle.cellAt(rightOfTopLeft), part(1));
+      });
+
       test('when placed over half of another large chest, then the other '
           'chest is removed entirely', () {
         controller

@@ -218,6 +218,29 @@ void main() {
       expect(() => codec.decode(json), throwsFormatException);
     });
 
+    test('given an unknown object variant, when decoded, then it fails', () {
+      final largeChest = ObjectType.christmasChest.otherVariants.single;
+      final withLargeChest = puzzle.copyWith(
+        cells: [
+          Cell(
+            areaDefinitionId: 0,
+            objectType: ObjectType.christmasChest,
+            objectVariant: largeChest,
+            objectOrientation: ObjectType.defaultOrientation,
+            objectPartIndex: 0,
+          ),
+          Cell.empty,
+          Cell.empty,
+          Cell.empty,
+        ],
+      );
+      final json = codec
+          .encode(withLargeChest)
+          .replaceFirst('"${largeChest.id}"', '"no_such_variant"');
+
+      expect(() => codec.decode(json), throwsFormatException);
+    });
+
     test('given every area texture, when round-tripped, then it is kept', () {
       for (final texture in AreaTexture.values) {
         final textured = puzzle.copyWith(

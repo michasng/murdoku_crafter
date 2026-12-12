@@ -57,7 +57,7 @@ const _droplets = [
 ];
 
 /// Paints the flat vector splatter that briefly covers the whole
-/// screen when the knife hits.
+/// screen when the ironSword hits.
 final class ScreenSplashPainter extends CustomPainter {
   /// Creates a painter for the screen's blood splatter.
   const ScreenSplashPainter();
