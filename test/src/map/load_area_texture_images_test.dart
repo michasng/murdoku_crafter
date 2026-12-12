@@ -4,23 +4,33 @@ import 'package:murdoku_maker/src/map/index.dart';
 
 void main() {
   group('loadAreaTextureImages', () {
-    testWidgets('when loaded, then every texture has a square image', (
-      tester,
-    ) async {
-      final images = await tester.runAsync(loadAreaTextureImages) ?? {};
+    testWidgets('when loaded, then every frame is square', (tester) async {
+      final frames = await tester.runAsync(loadAreaTextureImages) ?? {};
 
-      expect(images.keys, unorderedEquals(AreaTexture.values));
-      for (final image in images.values) {
+      expect(frames.keys, unorderedEquals(AreaTexture.values));
+      for (final image in frames.values.expand((frames) => frames)) {
         expect(image.width, image.height);
       }
     });
 
-    testWidgets('given a vertical spritesheet, then only its first frame is '
-        'kept', (tester) async {
-      final images = await tester.runAsync(loadAreaTextureImages) ?? {};
+    testWidgets('given a vertical spritesheet, then it is sliced into '
+        'frames', (tester) async {
+      final frames = await tester.runAsync(loadAreaTextureImages) ?? {};
 
-      expect(images[AreaTexture.waterStill]?.height, 16);
-      expect(images[AreaTexture.magma]?.height, 16);
+      expect(frames[AreaTexture.waterStill]?.length, 32);
+      expect(frames[AreaTexture.waterStillSwamp]?.length, 32);
+      expect(frames[AreaTexture.waterStillTropical]?.length, 32);
+      expect(frames[AreaTexture.lavaStill]?.length, 20);
+      expect(frames[AreaTexture.magma]?.length, 3);
+    });
+
+    testWidgets('given a static texture, then it has a single frame', (
+      tester,
+    ) async {
+      final frames = await tester.runAsync(loadAreaTextureImages) ?? {};
+
+      expect(frames[AreaTexture.oakPlanks]?.length, 1);
+      expect(frames[AreaTexture.oakPlanks]?.single.height, 16);
     });
   });
 }

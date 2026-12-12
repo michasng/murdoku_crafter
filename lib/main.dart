@@ -21,7 +21,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final random = Random();
   final nameSource = await AssetNameSource.load();
-  final textureImages = await loadAreaTextureImages();
+  final textureFrames = await loadAreaTextureImages();
   final repository = SharedPreferencesPuzzleRepository(
     preferences: SharedPreferencesAsync(),
     codec: const PuzzleJsonCodec(),
@@ -33,8 +33,8 @@ Future<void> main() async {
   );
   await themeController.loadPalette();
   runApp(
-    AreaTextureScope(
-      images: textureImages,
+    AnimatedAreaTextureScope(
+      frames: textureFrames,
       child: MurdokuApp(
         menuController: PuzzleMenuController(
           repository: repository,
@@ -48,7 +48,7 @@ Future<void> main() async {
           codec: const PuzzleJsonCodec(),
           fileExchange: const FileSelectorFileExchange(),
           printer: PrintingPuzzlePrinter(
-            textureImages: textureImages,
+            textureFrames: textureFrames,
             activeTheme: () => buildTheme(themeController.palette),
           ),
           generatePuzzleId: () => generateRandomPuzzleId(random),
