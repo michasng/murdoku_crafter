@@ -20,8 +20,12 @@ void main() {
         Cell(areaDefinitionId: 1, objectType: ObjectType.chair),
       ],
       areaDefinitions: const [
-        AreaDefinition(id: 0, name: 'Raum', texture: AreaTexture.woodPlanks),
-        AreaDefinition(id: 1, name: 'Garten', texture: AreaTexture.grass),
+        AreaDefinition(id: 0, name: 'Raum', texture: AreaTexture.oakPlanks),
+        AreaDefinition(
+          id: 1,
+          name: 'Garten',
+          texture: AreaTexture.grassBlockTopPlains,
+        ),
       ],
       characters: [
         Character(
@@ -184,7 +188,7 @@ void main() {
     test('when a puzzle is encoded, then it includes the schema version', () {
       final json = jsonDecode(codec.encode(puzzle));
 
-      expect(json, containsPair('schemaVersion', 3));
+      expect(json, containsPair('schemaVersion', 4));
     });
 
     test(
@@ -192,11 +196,42 @@ void main() {
       () {
         final json = codec
             .encode(puzzle)
-            .replaceFirst('"schemaVersion":3', '"schemaVersion":99');
+            .replaceFirst('"schemaVersion":4', '"schemaVersion":99');
 
         expect(() => codec.decode(json), throwsFormatException);
       },
     );
+
+    test('given a version 3 puzzle, when decoded, then it fails', () {
+      final json = codec
+          .encode(puzzle)
+          .replaceFirst('"schemaVersion":4', '"schemaVersion":3');
+
+      expect(() => codec.decode(json), throwsFormatException);
+    });
+
+    test('given an unknown area texture, when decoded, then it fails', () {
+      final json = codec
+          .encode(puzzle)
+          .replaceFirst('"texture":"oakPlanks"', '"texture":"woodPlanks"');
+
+      expect(() => codec.decode(json), throwsFormatException);
+    });
+
+    test('given every area texture, when round-tripped, then it is kept', () {
+      for (final texture in AreaTexture.values) {
+        final textured = puzzle.copyWith(
+          areaDefinitions: [
+            AreaDefinition(id: 0, name: 'Raum', texture: texture),
+            puzzle.areaDefinitions.last,
+          ],
+        );
+
+        final decoded = codec.decode(codec.encode(textured));
+
+        expect(decoded.areaDefinitions.first.texture, texture);
+      }
+    });
 
     test(
       'given a valid puzzle without difficulty, when decoded, then it fails',
@@ -276,7 +311,7 @@ void main() {
     });
 
     test('given malformed puzzle JSON, when decoded, then it fails', () {
-      expect(() => codec.decode('{"schemaVersion":3}'), throwsFormatException);
+      expect(() => codec.decode('{"schemaVersion":4}'), throwsFormatException);
       expect(() => codec.decode('not json'), throwsFormatException);
     });
 
@@ -353,7 +388,7 @@ void main() {
           AreaDefinition(
             id: 0,
             name: 'Keller',
-            texture: AreaTexture.woodPlanks,
+            texture: AreaTexture.oakPlanks,
             gender: GrammaticalGender.masculine,
           ),
         ],
@@ -501,7 +536,7 @@ void main() {
 
       final encoded = codec.encode(withBorders);
       final decodedMap = jsonDecode(encoded) as Map<String, Object?>;
-      expect(decodedMap, containsPair('schemaVersion', 3));
+      expect(decodedMap, containsPair('schemaVersion', 4));
       expect(
         decodedMap['borderObjects'],
         unorderedEquals([

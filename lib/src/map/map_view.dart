@@ -597,7 +597,11 @@ class MapView extends StatelessWidget {
       dimension: cellSize,
       child: image == null
           ? ColoredBox(color: fallbackFillColor, child: const SizedBox.expand())
-          : RawImage(image: image, fit: BoxFit.fill),
+          : RawImage(
+              image: image,
+              fit: BoxFit.fill,
+              filterQuality: FilterQuality.none,
+            ),
     );
   }
 

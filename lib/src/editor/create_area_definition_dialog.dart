@@ -5,6 +5,7 @@ import '../map/index.dart';
 import 'new_area_definition_settings.dart';
 
 const _swatchSizePixels = 48.0;
+const _pickerHeightPixels = 200.0;
 const _selectedBorderWidthPixels = 3.0;
 const _fieldSpacingPixels = 16.0;
 const _swatchSpacingPixels = 8.0;
@@ -46,6 +47,7 @@ class _CreateAreaDefinitionDialogState
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
     title: const Text('Neuer Bereich'),
     content: Form(
       key: _formKey,
@@ -76,13 +78,18 @@ class _CreateAreaDefinitionDialogState
             onChanged: (gender) => setState(() => _gender = gender ?? _gender),
           ),
           const Text('Textur'),
-          Wrap(
-            spacing: _swatchSpacingPixels,
-            runSpacing: _swatchSpacingPixels,
-            children: [
-              for (final texture in AreaTexture.values)
-                _buildTextureOption(context, texture),
-            ],
+          SizedBox(
+            width: double.maxFinite,
+            height: _pickerHeightPixels,
+            child: GridView.extent(
+              maxCrossAxisExtent: _swatchSizePixels,
+              mainAxisSpacing: _swatchSpacingPixels,
+              crossAxisSpacing: _swatchSpacingPixels,
+              children: [
+                for (final texture in AreaTexture.values)
+                  _buildTextureOption(context, texture),
+              ],
+            ),
           ),
         ],
       ),

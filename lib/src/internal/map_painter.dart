@@ -72,6 +72,7 @@ class MapPainter extends CustomPainter {
         TileMode.repeated,
         TileMode.repeated,
         Matrix4.diagonal3Values(scale, scale, 1).storage,
+        filterQuality: FilterQuality.none,
       );
   }
 

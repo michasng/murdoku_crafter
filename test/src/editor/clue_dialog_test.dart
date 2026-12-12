@@ -30,13 +30,13 @@ const _kitchen = AreaDefinition(
   id: 1,
   name: 'Küche',
   gender: GrammaticalGender.feminine,
-  texture: AreaTexture.checkeredTiles,
+  texture: AreaTexture.stoneBricks,
 );
 const _hall = AreaDefinition(
   id: 2,
   name: 'Flur',
   gender: GrammaticalGender.masculine,
-  texture: AreaTexture.woodPlanks,
+  texture: AreaTexture.oakPlanks,
 );
 
 void main() {

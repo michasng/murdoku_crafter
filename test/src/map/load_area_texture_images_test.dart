@@ -14,5 +14,13 @@ void main() {
         expect(image.width, image.height);
       }
     });
+
+    testWidgets('given a vertical spritesheet, then only its first frame is '
+        'kept', (tester) async {
+      final images = await tester.runAsync(loadAreaTextureImages) ?? {};
+
+      expect(images[AreaTexture.waterStill]?.height, 16);
+      expect(images[AreaTexture.magma]?.height, 16);
+    });
   });
 }

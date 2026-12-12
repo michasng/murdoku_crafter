@@ -4,7 +4,7 @@ import 'package:murdoku_maker/src/domain/index.dart';
 const kitchen = AreaDefinition(
   id: 1,
   name: 'Küche',
-  texture: AreaTexture.woodPlanks,
+  texture: AreaTexture.oakPlanks,
 );
 
 /// A dining room area, so that puzzles can have walls between two areas.

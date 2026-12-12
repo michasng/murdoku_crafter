@@ -5,7 +5,7 @@ import 'package:murdoku_maker/src/internal/locate_border_edge.dart';
 const _areaA = AreaDefinition(
   id: 1,
   name: 'Raum A',
-  texture: AreaTexture.woodPlanks,
+  texture: AreaTexture.oakPlanks,
 );
 const _areaB = AreaDefinition(id: 2, name: 'Raum B', texture: AreaTexture.sand);
 
