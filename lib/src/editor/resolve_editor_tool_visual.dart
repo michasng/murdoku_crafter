@@ -6,13 +6,13 @@ import 'editor_tool_visual.dart';
 import 'tool/index.dart';
 
 /// Resolves [tool] against [puzzle] into the image and label shared by the
-/// tool panel's tiles and the selection preview; [tool] must name an area
+/// tool panel's tiles and the selection preview; [tool] must name a room
 /// definition or character of [puzzle].
 EditorToolVisual resolveEditorToolVisual(EditorTool tool, Puzzle puzzle) =>
     switch (tool) {
-      AreaTool(:final areaDefinitionId) => _areaToolVisual(
+      RoomTool(:final roomDefinitionId) => _roomToolVisual(
         puzzle,
-        areaDefinitionId,
+        roomDefinitionId,
       ),
       ObjectTool(:final objectType, :final variant, :final orientation) =>
         EditorToolPictureVisual(
@@ -34,13 +34,13 @@ EditorToolVisual resolveEditorToolVisual(EditorTool tool, Puzzle puzzle) =>
       ),
     };
 
-EditorToolVisual _areaToolVisual(Puzzle puzzle, int areaDefinitionId) {
-  final definition = puzzle.areaDefinitions.firstWhere(
-    (definition) => definition.id == areaDefinitionId,
+EditorToolVisual _roomToolVisual(Puzzle puzzle, int roomDefinitionId) {
+  final definition = puzzle.roomDefinitions.firstWhere(
+    (definition) => definition.id == roomDefinitionId,
   );
   return EditorToolPictureVisual(
     picture: (sizePixels) =>
-        AreaTextureSwatch(texture: definition.texture, sizePixels: sizePixels),
+        RoomTextureSwatch(texture: definition.texture, sizePixels: sizePixels),
     label: definition.name,
   );
 }

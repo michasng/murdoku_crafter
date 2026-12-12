@@ -2,7 +2,7 @@ import 'border_edge.dart';
 import 'cardinal_direction.dart';
 import 'cell.dart';
 import 'cell_position.dart';
-import 'compute_areas.dart';
+import 'compute_rooms.dart';
 import 'object_instance_positions.dart';
 import 'object_type.dart';
 import 'puzzle.dart';
@@ -11,9 +11,9 @@ import 'puzzle.dart';
 final class MapFacts {
   /// Collects the facts about [puzzle]'s map.
   MapFacts(this.puzzle)
-    : areaCells = [for (final area in computeAreas(puzzle)) area.cells] {
-    _areaIndexByCell = {
-      for (final (index, cells) in areaCells.indexed)
+    : roomCells = [for (final room in computeRooms(puzzle)) room.cells] {
+    _roomIndexByCell = {
+      for (final (index, cells) in roomCells.indexed)
         for (final cell in cells) cell: index,
     };
   }
@@ -21,10 +21,10 @@ final class MapFacts {
   /// The puzzle whose map is described.
   final Puzzle puzzle;
 
-  /// The cells of each area of the map.
-  final List<Set<CellPosition>> areaCells;
+  /// The cells of each room of the map.
+  final List<Set<CellPosition>> roomCells;
 
-  late final Map<CellPosition, int> _areaIndexByCell;
+  late final Map<CellPosition, int> _roomIndexByCell;
 
   /// The cells of the map a character can stand on, in reading order.
   List<CellPosition> get occupiableCells => [
@@ -44,12 +44,12 @@ final class MapFacts {
       if (entry.value == objectType) entry.key,
   ];
 
-  /// Whether [first] and [second] belong to the same area.
-  bool areInSameArea(CellPosition first, CellPosition second) =>
-      _areaIndexByCell[first] == _areaIndexByCell[second];
+  /// Whether [first] and [second] belong to the same room.
+  bool areInSameRoom(CellPosition first, CellPosition second) =>
+      _roomIndexByCell[first] == _roomIndexByCell[second];
 
   /// Whether [position] is directly beside an object of [objectType] in the
-  /// same area, excluding the object instance at [position].
+  /// same room, excluding the object instance at [position].
   bool isBesideObject(CellPosition position, ObjectType objectType) {
     final sameInstance = objectInstancePositions(puzzle, position);
     return [
@@ -58,8 +58,8 @@ final class MapFacts {
     ].any(
       (neighbor) =>
           !sameInstance.contains(neighbor) &&
-          _areaIndexByCell.containsKey(neighbor) &&
-          areInSameArea(position, neighbor) &&
+          _roomIndexByCell.containsKey(neighbor) &&
+          areInSameRoom(position, neighbor) &&
           puzzle.cellAt(neighbor).objectType == objectType,
     );
   }
@@ -95,26 +95,26 @@ final class MapFacts {
     );
   }
 
-  /// Whether the area of [position] contains an object of [objectType].
-  bool areaContainsObject(CellPosition position, ObjectType objectType) {
-    final areaIndex = _areaIndexByCell[position];
-    if (areaIndex == null) return false;
-    final cellsInArea = areaCells[areaIndex];
+  /// Whether the room of [position] contains an object of [objectType].
+  bool roomContainsObject(CellPosition position, ObjectType objectType) {
+    final roomIndex = _roomIndexByCell[position];
+    if (roomIndex == null) return false;
+    final cellsInRoom = roomCells[roomIndex];
     if (objectType.isBorderObject) {
       return borderEdgesOfObject(objectType)
-          .any((edge) => edge.touchingCells(puzzle).any(cellsInArea.contains));
+          .any((edge) => edge.touchingCells(puzzle).any(cellsInRoom.contains));
     }
-    return cellsInArea.any(
+    return cellsInRoom.any(
       (cell) => puzzle.cellAt(cell).objectType == objectType,
     );
   }
 
   /// The sides of the cell at [position] that are a wall: the neighbor there
-  /// is in another area, empty, or off the map.
+  /// is in another room, empty, or off the map.
   Set<CardinalDirection> wallSidesAt(CellPosition position) => {
     for (final direction in CardinalDirection.values)
-      if (!areInSameArea(position, _neighborOf(position, direction)) ||
-          !_areaIndexByCell.containsKey(_neighborOf(position, direction)))
+      if (!areInSameRoom(position, _neighborOf(position, direction)) ||
+          !_roomIndexByCell.containsKey(_neighborOf(position, direction)))
         direction,
   };
 

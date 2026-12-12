@@ -2,7 +2,7 @@
 
 ## Context
 
-Border objects (windows and doors) sit on area borders—either inner walls shared by two cells or outer walls along the map edge—rather than inside a cell. Unlike multi-cell objects (ADR 0002), a border object does not occupy a cell and can coexist with a cell object or person on either side.
+Border objects (windows and doors) sit on room borders—either inner walls shared by two cells or outer walls along the map edge—rather than inside a cell. Unlike multi-cell objects (ADR 0002), a border object does not occupy a cell and can coexist with a cell object or person on either side.
 
 ## Decision
 
@@ -15,5 +15,5 @@ Border objects (windows and doors) sit on area borders—either inner walls shar
 ## Consequences
 
 - Every inner and outer wall has exactly one canonical representation, avoiding duplicated state and inconsistent halves across neighboring cells.
-- Area edits in the editor block removing any wall that holds a border object rather than implicitly deleting the border object.
+- Room edits in the editor block removing any wall that holds a border object rather than implicitly deleting the border object.
 - Existing `schemaVersion: 3` puzzles without `borderObjects` load without migration.

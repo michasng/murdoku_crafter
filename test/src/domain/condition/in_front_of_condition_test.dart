@@ -11,9 +11,9 @@ void main() {
 
     MapFacts mapFactsWithBorderObjects(
       Map<BorderEdge, ObjectType> borderObjects, {
-      List<String> areaRows = const ['ab', 'ab'],
+      List<String> roomRows = const ['ab', 'ab'],
     }) {
-      final base = buildTestPuzzle(areaRows: areaRows, characters: characters);
+      final base = buildTestPuzzle(roomRows: roomRows, characters: characters);
       return MapFacts(base.copyWith(borderObjects: borderObjects));
     }
 

@@ -1,27 +1,27 @@
 import 'package:collection/collection.dart';
 
-import 'area_definition.dart';
 import 'cell_position.dart';
+import 'room_definition.dart';
 
-/// One connected patch of cells (orthogonal adjacency) sharing an area
+/// One connected patch of cells (orthogonal adjacency) sharing a room
 /// definition.
-final class Area {
-  /// Creates an area.
-  const Area({
+final class Room {
+  /// Creates a room.
+  const Room({
     required this.definition,
     required this.cells,
     required this.label,
     required this.labelCells,
   });
 
-  /// The area definition painted on every cell of this area.
-  final AreaDefinition definition;
+  /// The room definition painted on every cell of this room.
+  final RoomDefinition definition;
 
-  /// The cells of this area.
+  /// The cells of this room.
   final Set<CellPosition> cells;
 
-  /// The name shown on the map, with an ordinal when the area definition forms
-  /// several areas, e.g. "Schlafzimmer 2".
+  /// The name shown on the map, with an ordinal when the room definition forms
+  /// several rooms, e.g. "Schlafzimmer 2".
   final String label;
 
   /// The cells, from left to right, that [label] is centered under: the widest
@@ -30,7 +30,7 @@ final class Area {
 
   @override
   bool operator ==(Object other) =>
-      other is Area &&
+      other is Room &&
       other.definition == definition &&
       const SetEquality<CellPosition>().equals(other.cells, cells) &&
       other.label == label &&

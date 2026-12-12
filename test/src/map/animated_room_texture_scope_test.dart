@@ -12,7 +12,7 @@ Future<ui.Image> _createImage() async {
 }
 
 void main() {
-  group('AnimatedAreaTextureScope', () {
+  group('AnimatedRoomTextureScope', () {
     late List<ui.Image> waterFrames;
     late List<ui.Image> magmaFrames;
     late ui.Image oakFrame;
@@ -25,17 +25,17 @@ void main() {
 
     Future<void> pumpScope(
       WidgetTester tester,
-      List<Map<AreaTexture, ui.Image>> sink,
+      List<Map<RoomTexture, ui.Image>> sink,
     ) => tester.pumpWidget(
-      AnimatedAreaTextureScope(
+      AnimatedRoomTextureScope(
         frames: {
-          AreaTexture.waterStill: waterFrames,
-          AreaTexture.magma: magmaFrames,
-          AreaTexture.oakPlanks: [oakFrame],
+          RoomTexture.waterStill: waterFrames,
+          RoomTexture.magma: magmaFrames,
+          RoomTexture.oakPlanks: [oakFrame],
         },
         child: Builder(
           builder: (context) {
-            sink.add(AreaTextureScope.imagesOf(context));
+            sink.add(RoomTextureScope.imagesOf(context));
             return const SizedBox();
           },
         ),
@@ -45,59 +45,59 @@ void main() {
     testWidgets('when started, then every texture shows its first frame', (
       tester,
     ) async {
-      final seen = <Map<AreaTexture, ui.Image>>[];
+      final seen = <Map<RoomTexture, ui.Image>>[];
 
       await pumpScope(tester, seen);
 
-      expect(seen.last[AreaTexture.waterStill], same(waterFrames[0]));
-      expect(seen.last[AreaTexture.magma], same(magmaFrames[0]));
+      expect(seen.last[RoomTexture.waterStill], same(waterFrames[0]));
+      expect(seen.last[RoomTexture.magma], same(magmaFrames[0]));
     });
 
     testWidgets('given 0.1 seconds elapsed, then water advances but magma '
         'does not', (tester) async {
-      final seen = <Map<AreaTexture, ui.Image>>[];
+      final seen = <Map<RoomTexture, ui.Image>>[];
       await pumpScope(tester, seen);
 
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(seen.last[AreaTexture.waterStill], same(waterFrames[1]));
-      expect(seen.last[AreaTexture.magma], same(magmaFrames[0]));
+      expect(seen.last[RoomTexture.waterStill], same(waterFrames[1]));
+      expect(seen.last[RoomTexture.magma], same(magmaFrames[0]));
     });
 
     testWidgets('given 0.4 seconds elapsed, then magma advances one frame', (
       tester,
     ) async {
-      final seen = <Map<AreaTexture, ui.Image>>[];
+      final seen = <Map<RoomTexture, ui.Image>>[];
       await pumpScope(tester, seen);
 
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
 
-      expect(seen.last[AreaTexture.magma], same(magmaFrames[1]));
+      expect(seen.last[RoomTexture.magma], same(magmaFrames[1]));
     });
 
     testWidgets('given the last frame is passed, then it loops back to the '
         'first', (tester) async {
-      final seen = <Map<AreaTexture, ui.Image>>[];
+      final seen = <Map<RoomTexture, ui.Image>>[];
       await pumpScope(tester, seen);
 
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(seen.last[AreaTexture.waterStill], same(waterFrames[0]));
+      expect(seen.last[RoomTexture.waterStill], same(waterFrames[0]));
     });
 
     testWidgets('given a static texture, then it keeps its only frame', (
       tester,
     ) async {
-      final seen = <Map<AreaTexture, ui.Image>>[];
+      final seen = <Map<RoomTexture, ui.Image>>[];
       await pumpScope(tester, seen);
 
       await tester.pump();
       await tester.pump(const Duration(seconds: 5));
 
-      expect(seen.last[AreaTexture.oakPlanks], same(oakFrame));
+      expect(seen.last[RoomTexture.oakPlanks], same(oakFrame));
     });
   });
 }

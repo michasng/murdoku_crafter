@@ -1,15 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 
-const _bedroom = AreaDefinition(
+const _bedroom = RoomDefinition(
   id: 1,
   name: 'Schlafzimmer',
-  texture: AreaTexture.oakPlanks,
+  texture: RoomTexture.oakPlanks,
 );
-const _kitchen = AreaDefinition(
+const _kitchen = RoomDefinition(
   id: 2,
   name: 'Küche',
-  texture: AreaTexture.oakPlanks,
+  texture: RoomTexture.oakPlanks,
 );
 
 /// A puzzle drawn from [rows]: `B` is the bedroom, `K` the kitchen and `.` an
@@ -23,12 +23,12 @@ Puzzle _puzzleFromRows(List<String> rows) => Puzzle(
     for (final row in rows)
       for (final symbol in row.split(''))
         switch (symbol) {
-          'B' => Cell(areaDefinitionId: _bedroom.id),
-          'K' => Cell(areaDefinitionId: _kitchen.id),
+          'B' => Cell(roomDefinitionId: _bedroom.id),
+          'K' => Cell(roomDefinitionId: _kitchen.id),
           _ => Cell.empty,
         },
   ],
-  areaDefinitions: const [_bedroom, _kitchen],
+  roomDefinitions: const [_bedroom, _kitchen],
   characters: const [],
   status: PuzzleStatus.unchecked,
 );
@@ -36,25 +36,25 @@ Puzzle _puzzleFromRows(List<String> rows) => Puzzle(
 CellPosition _at(int column, int row) => CellPosition(column: column, row: row);
 
 void main() {
-  group('computeAreas', () {
+  group('computeRooms', () {
     test(
-      'given one connected patch, then it forms one area without ordinal',
+      'given one connected patch, then it forms one room without ordinal',
       () {
-        final areas = computeAreas(_puzzleFromRows(['BB.', 'B..']));
+        final rooms = computeRooms(_puzzleFromRows(['BB.', 'B..']));
 
-        expect(areas, hasLength(1));
-        expect(areas.single.label, 'Schlafzimmer');
-        expect(areas.single.definition, _bedroom);
-        expect(areas.single.cells, {_at(0, 0), _at(1, 0), _at(0, 1)});
+        expect(rooms, hasLength(1));
+        expect(rooms.single.label, 'Schlafzimmer');
+        expect(rooms.single.definition, _bedroom);
+        expect(rooms.single.cells, {_at(0, 0), _at(1, 0), _at(0, 1)});
       },
     );
 
     test('given a definition forming several patches, then each gets an '
         'ordinal in reading order of its top-left-most cell', () {
-      final areas = computeAreas(_puzzleFromRows(['.KB', 'BK.', 'BKB']));
+      final rooms = computeRooms(_puzzleFromRows(['.KB', 'BK.', 'BKB']));
 
       expect(
-        {for (final area in areas) area.label: area.cells},
+        {for (final room in rooms) room.label: room.cells},
         {
           'Schlafzimmer 1': {_at(2, 0)},
           'Küche': {_at(1, 0), _at(1, 1), _at(1, 2)},
@@ -64,27 +64,27 @@ void main() {
       );
     });
 
-    test('given diagonally touching cells, then they form separate areas', () {
-      final areas = computeAreas(_puzzleFromRows(['B.', '.B']));
+    test('given diagonally touching cells, then they form separate rooms', () {
+      final rooms = computeRooms(_puzzleFromRows(['B.', '.B']));
 
-      expect(areas.map((area) => area.label), [
+      expect(rooms.map((room) => room.label), [
         'Schlafzimmer 1',
         'Schlafzimmer 2',
       ]);
     });
 
-    test('given an irregular area, then its label sits under the widest '
+    test('given an irregular room, then its label sits under the widest '
         'connected run of its lowest row', () {
-      final areas = computeAreas(_puzzleFromRows(['BBBBB', 'B.BB.']));
+      final rooms = computeRooms(_puzzleFromRows(['BBBBB', 'B.BB.']));
 
-      expect(areas.single.labelCells, [_at(2, 1), _at(3, 1)]);
+      expect(rooms.single.labelCells, [_at(2, 1), _at(3, 1)]);
     });
 
     test('given equally wide runs in the lowest row, then the label sits under '
         'the leftmost one', () {
-      final areas = computeAreas(_puzzleFromRows(['BBB', 'B.B']));
+      final rooms = computeRooms(_puzzleFromRows(['BBB', 'B.B']));
 
-      expect(areas.single.labelCells, [_at(0, 1)]);
+      expect(rooms.single.labelCells, [_at(0, 1)]);
     });
   });
 }

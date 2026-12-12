@@ -7,7 +7,7 @@ void main() {
   group('AloneWithCondition', () {
     final mapFacts = MapFacts(
       buildTestPuzzle(
-        areaRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
+        roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
         characters: [anton(), bianka(), carla(), otto],
       ),
     );
@@ -40,7 +40,7 @@ void main() {
     };
 
     group('given the clue names Bianka', () {
-      test('given Bianka and nobody else is in the area, then the '
+      test('given Bianka and nobody else is in the room, then the '
           'affirmative clue holds and the negated clue fails', () {
         final options = optionsOf(biankaCells: {companionCell});
 
@@ -62,7 +62,7 @@ void main() {
         );
       });
 
-      test('given Bianka and an extra suspect are in the area, then the '
+      test('given Bianka and an extra suspect are in the room, then the '
           'affirmative clue fails and the negated clue holds', () {
         final options = optionsOf(
           biankaCells: {companionCell},
@@ -87,7 +87,7 @@ void main() {
         );
       });
 
-      test('given Bianka and the victim are in the area, then the negated '
+      test('given Bianka and the victim are in the room, then the negated '
           'clue holds', () {
         expect(
           evaluateCondition(
@@ -102,7 +102,7 @@ void main() {
         );
       });
 
-      test('given an extra suspect is in the area and Bianka could be in or '
+      test('given an extra suspect is in the room and Bianka could be in or '
           'out, then the negated clue holds', () {
         expect(
           evaluateCondition(
@@ -142,7 +142,7 @@ void main() {
     });
 
     group('given the clue names Bianka and Carla', () {
-      test('given both are in the area and nobody else is, then the '
+      test('given both are in the room and nobody else is, then the '
           'affirmative clue holds and the negated clue fails', () {
         final options = optionsOf(
           biankaCells: {companionCell},
@@ -167,7 +167,7 @@ void main() {
         );
       });
 
-      test('given only Bianka is in the area, then the negated clue '
+      test('given only Bianka is in the room, then the negated clue '
           'holds', () {
         expect(
           evaluateCondition(
@@ -192,7 +192,7 @@ void main() {
     });
 
     group('given the clue names a suspect', () {
-      test('given the victim is out and exactly one suspect is in the area, '
+      test('given the victim is out and exactly one suspect is in the room, '
           'then the affirmative clue holds and the negated clue fails', () {
         final options = optionsOf(biankaCells: {companionCell});
 
@@ -214,7 +214,7 @@ void main() {
         );
       });
 
-      test('given the victim is in the area, then the affirmative clue '
+      test('given the victim is in the room, then the affirmative clue '
           'fails and the negated clue holds', () {
         final options = optionsOf(
           biankaCells: {extraCell},
@@ -239,7 +239,7 @@ void main() {
         );
       });
 
-      test('given no suspect is in the area, then the affirmative clue '
+      test('given no suspect is in the room, then the affirmative clue '
           'fails and the negated clue holds', () {
         final options = optionsOf();
 
@@ -261,7 +261,7 @@ void main() {
         );
       });
 
-      test('given two suspects are in the area, then the affirmative clue '
+      test('given two suspects are in the room, then the affirmative clue '
           'fails and the negated clue holds', () {
         final options = optionsOf(
           biankaCells: {companionCell},
@@ -300,7 +300,7 @@ void main() {
     });
 
     group('given the clue names a woman', () {
-      test('given a woman and nobody else is in the area, then the '
+      test('given a woman and nobody else is in the room, then the '
           'affirmative clue holds and the negated clue fails', () {
         final options = optionsOf(biankaCells: {companionCell});
 
@@ -322,7 +322,7 @@ void main() {
         );
       });
 
-      test('given two women are in the area, then the affirmative clue '
+      test('given two women are in the room, then the affirmative clue '
           'fails and the negated clue holds', () {
         final options = optionsOf(
           biankaCells: {companionCell},
@@ -347,7 +347,7 @@ void main() {
         );
       });
 
-      test('given a woman and the victim are in the area, then the '
+      test('given a woman and the victim are in the room, then the '
           'affirmative clue fails and the negated clue holds', () {
         final options = optionsOf(
           biankaCells: {companionCell},
@@ -372,7 +372,7 @@ void main() {
         );
       });
 
-      test('given only the victim is in the area, then the affirmative clue '
+      test('given only the victim is in the room, then the affirmative clue '
           'fails and the negated clue holds', () {
         final options = optionsOf(ottoCells: {companionCell});
 
@@ -418,7 +418,7 @@ void main() {
     });
 
     group('given the clue names a man', () {
-      test('given the victim and nobody else is in the area, then the '
+      test('given the victim and nobody else is in the room, then the '
           'affirmative clue holds and the negated clue fails', () {
         final options = optionsOf(ottoCells: {companionCell});
 
@@ -440,7 +440,7 @@ void main() {
         );
       });
 
-      test('given the victim and a woman are in the area, then the '
+      test('given the victim and a woman are in the room, then the '
           'affirmative clue fails and the negated clue holds', () {
         final options = optionsOf(
           ottoCells: {companionCell},

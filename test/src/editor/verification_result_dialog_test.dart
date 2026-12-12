@@ -10,7 +10,7 @@ import '../solver/build_test_puzzle.dart';
 const _narrowWidthPixels = 400.0;
 
 /// The test puzzle's solution: Anton and the victim alone in the top left
-/// area, making Anton the murderer.
+/// room, making Anton the murderer.
 const _solution = Solution({
   antonId: CellPosition(column: 1, row: 1),
   biankaId: CellPosition(column: 2, row: 2),
@@ -18,7 +18,7 @@ const _solution = Solution({
 });
 
 Puzzle puzzleWhoseMurdererIsAnton(Clue antonsClue) => buildTestPuzzle(
-  areaRows: ['aab', 'aab', 'ccc'],
+  roomRows: ['aab', 'aab', 'ccc'],
   characters: [anton(antonsClue), bianka(inRowClue(2)), otto],
 );
 

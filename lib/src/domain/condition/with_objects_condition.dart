@@ -12,8 +12,8 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// The character's area contains all of several object types ("in einem
-/// Bereich mit"); negated, none of them.
+/// The character's room contains all of several object types ("in einem
+/// Raum mit"); negated, none of them.
 final class WithObjectsCondition extends Condition {
   /// Creates the condition.
   const WithObjectsCondition({
@@ -45,7 +45,7 @@ final class WithObjectsCondition extends Condition {
     throw const FormatException('Not a with-objects condition');
   }
 
-  /// The object types the area contains, each of them.
+  /// The object types the room contains, each of them.
   final Set<ObjectType> objectTypes;
 
   @override
@@ -68,7 +68,7 @@ final class WithObjectsCondition extends Condition {
     }
     return Truth.of(
       objectTypes.none(
-        (objectType) => mapFacts.areaContainsObject(cell, objectType),
+        (objectType) => mapFacts.roomContainsObject(cell, objectType),
       ),
     );
   }
@@ -81,7 +81,7 @@ final class WithObjectsCondition extends Condition {
     required CharacterOptions options,
   }) => Truth.of(
     objectTypes.every(
-      (objectType) => mapFacts.areaContainsObject(cell, objectType),
+      (objectType) => mapFacts.roomContainsObject(cell, objectType),
     ),
   );
 
@@ -94,7 +94,7 @@ final class WithObjectsCondition extends Condition {
     isUnique: isUnique,
     isNegated: isNegated,
     predicate: [
-      const TextSegment.plain('in einem Bereich mit '),
+      const TextSegment.plain('in einem Raum mit '),
       ...describeObjectTypes(
         objectTypes,
         conjunction: isNegated ? 'oder' : 'und',

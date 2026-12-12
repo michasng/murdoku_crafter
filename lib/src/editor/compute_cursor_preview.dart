@@ -41,10 +41,10 @@ Set<CursorPreviewVisual> _placedVisualsOfCell(
   Cell cell,
   Cell wouldBeCell,
 ) => switch (tool) {
-  AreaTool(:final areaDefinitionId) => {
-    if (wouldBeCell.areaDefinitionId == areaDefinitionId &&
-        cell.areaDefinitionId != areaDefinitionId)
-      AreaTextureVisual(areaDefinitionId),
+  RoomTool(:final roomDefinitionId) => {
+    if (wouldBeCell.roomDefinitionId == roomDefinitionId &&
+        cell.roomDefinitionId != roomDefinitionId)
+      RoomTextureVisual(roomDefinitionId),
   },
   ObjectTool(:final objectType) => {
     if (wouldBeCell.objectType == objectType)
@@ -70,9 +70,9 @@ Set<CursorPreviewVisual> _removedVisualsOfCell(Cell cell, Cell wouldBeCell) => {
       orientation: cell.objectOrientation,
       partIndex: cell.objectPartIndex,
     ),
-  if (cell.areaDefinitionId case final areaDefinitionId?
-      when wouldBeCell.areaDefinitionId == null)
-    AreaTextureVisual(areaDefinitionId),
+  if (cell.roomDefinitionId case final roomDefinitionId?
+      when wouldBeCell.roomDefinitionId == null)
+    RoomTextureVisual(roomDefinitionId),
 };
 
 bool _isObjectRemoved(Cell cell, Cell wouldBeCell) {

@@ -157,7 +157,7 @@ void main() {
       );
     });
 
-    test('given with objects conditions, then the area is described', () {
+    test('given with objects conditions, then the room is described', () {
       expect(
         format(
           _clue(
@@ -168,7 +168,7 @@ void main() {
             ),
           ),
         ),
-        'Er war in einem Bereich mit einem Kaktus und einer Werkbank.',
+        'Er war in einem Raum mit einem Kaktus und einer Werkbank.',
       );
       expect(
         format(
@@ -180,7 +180,7 @@ void main() {
             ),
           ),
         ),
-        'Er war die einzige Person nicht in einem Bereich mit einem Kaktus '
+        'Er war die einzige Person nicht in einem Raum mit einem Kaktus '
         'oder einer Werkbank.',
       );
     });
@@ -446,7 +446,7 @@ void main() {
             ),
           ),
         ),
-        'Er war in einem Bereich mit einem Bett.',
+        'Er war in einem Raum mit einem Bett.',
       );
       expect(
         format(
@@ -575,18 +575,18 @@ void main() {
       );
     });
 
-    test('given areas, then each is introduced by its own article', () {
-      const kitchen = AreaReference(
+    test('given rooms, then each is introduced by its own article', () {
+      const kitchen = RoomReference(
         id: 0,
         name: 'Küche',
         gender: GrammaticalGender.feminine,
       );
-      const bath = AreaReference(
+      const bath = RoomReference(
         id: 1,
         name: 'Bad',
         gender: GrammaticalGender.neuter,
       );
-      const cellar = AreaReference(
+      const cellar = RoomReference(
         id: 2,
         name: 'Keller',
         gender: GrammaticalGender.masculine,
@@ -595,8 +595,8 @@ void main() {
       expect(
         format(
           _clue(
-            InAreaCondition(
-              areas: {kitchen, bath},
+            InRoomCondition(
+              rooms: {kitchen, bath},
               isUnique: false,
               isNegated: false,
             ),
@@ -607,7 +607,7 @@ void main() {
       expect(
         format(
           _clue(
-            InAreaCondition(areas: {cellar}, isUnique: true, isNegated: false),
+            InRoomCondition(rooms: {cellar}, isUnique: true, isNegated: false),
           ),
         ),
         'Er war die einzige Person im Keller.',
@@ -615,8 +615,8 @@ void main() {
       expect(
         format(
           _clue(
-            InAreaCondition(
-              areas: {kitchen, bath},
+            InRoomCondition(
+              rooms: {kitchen, bath},
               isUnique: false,
               isNegated: true,
             ),
@@ -627,8 +627,8 @@ void main() {
       expect(
         format(
           _clue(
-            InAreaCondition(
-              areas: {kitchen, bath},
+            InRoomCondition(
+              rooms: {kitchen, bath},
               isUnique: true,
               isNegated: true,
             ),
@@ -638,11 +638,11 @@ void main() {
       );
     });
 
-    test('given an area, then its name is bold', () {
+    test('given a room, then its name is bold', () {
       final clue = _clue(
-        InAreaCondition(
-          areas: {
-            const AreaReference(
+        InRoomCondition(
+          rooms: {
+            const RoomReference(
               id: 0,
               name: 'Küche',
               gender: GrammaticalGender.feminine,

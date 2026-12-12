@@ -41,7 +41,7 @@ void main() {
     test('given two deductions rule out different cells for a person, then '
         'that person\'s placement step has both deductions as premises', () {
       final puzzle = buildTestPuzzle(
-        areaRows: ['aa', 'aa'],
+        roomRows: ['aa', 'aa'],
         characters: [anton(), bianka()],
       );
       final builder = HumanLogBuilder(
@@ -96,7 +96,7 @@ void main() {
     test('given a placement blocks another person\'s cells, then the blocked '
         'person\'s placement relies on the blocking placement step', () {
       final puzzle = buildTestPuzzle(
-        areaRows: ['aaa', 'aaa', 'aaa'],
+        roomRows: ['aaa', 'aaa', 'aaa'],
         characters: [anton(), bianka(), carla()],
       );
       final builder = HumanLogBuilder(
@@ -175,7 +175,7 @@ void main() {
     test('given a hypothesis immediately leaves another person with no cells, '
         'then the hypothesis relies only on that person\'s prior steps', () {
       final puzzle = buildTestPuzzle(
-        areaRows: ['aaa', 'aaa', 'aaa'],
+        roomRows: ['aaa', 'aaa', 'aaa'],
         characters: [anton(), bianka(), carla()],
       );
       final builder = HumanLogBuilder(
@@ -256,7 +256,7 @@ void main() {
         'reading another person, then its premises include that person\'s '
         'prior steps', () {
       final puzzle = buildTestPuzzle(
-        areaRows: ['aaa', 'aaa', 'aaa'],
+        roomRows: ['aaa', 'aaa', 'aaa'],
         characters: [anton(), bianka(), carla()],
       );
       final builder = HumanLogBuilder(
@@ -352,7 +352,7 @@ void main() {
     test('given a deduction reads a person with an unrelated prior step, then '
         'only the required premise is kept', () {
       final puzzle = buildTestPuzzle(
-        areaRows: ['aaa', 'aaa', 'aaa'],
+        roomRows: ['aaa', 'aaa', 'aaa'],
         characters: [anton(), bianka(), carla()],
       );
       final builder = HumanLogBuilder(
@@ -450,7 +450,7 @@ void main() {
     test('given a chain of deductions leads to a placement, then required '
         'transitive premises are kept while unrelated steps are dropped', () {
       final puzzle = buildTestPuzzle(
-        areaRows: ['aaa', 'aaa', 'aaa'],
+        roomRows: ['aaa', 'aaa', 'aaa'],
         characters: [anton(), bianka(), carla()],
       );
       final builder = HumanLogBuilder(
@@ -564,7 +564,7 @@ void main() {
     test('given two prior steps each suffice for a deduction, then only one '
         'of them is kept as a premise', () {
       final puzzle = buildTestPuzzle(
-        areaRows: ['aa', 'aa'],
+        roomRows: ['aa', 'aa'],
         characters: [anton(), bianka()],
       );
       final builder = HumanLogBuilder(
@@ -637,7 +637,7 @@ void main() {
         'person with an unneeded prior step, then that unneeded step is '
         'omitted from the hypothesis premises', () {
       final puzzle = buildTestPuzzle(
-        areaRows: ['aaa', 'aaa', 'aaa'],
+        roomRows: ['aaa', 'aaa', 'aaa'],
         characters: [anton(), bianka(), carla()],
       );
       final builder = HumanLogBuilder(

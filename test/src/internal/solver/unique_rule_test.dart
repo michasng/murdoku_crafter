@@ -14,7 +14,7 @@ void main() {
 
     SolverContext contextOf(Clue antonClue) => SolverContext(
       buildTestPuzzle(
-        areaRows: ['aa', 'aa'],
+        roomRows: ['aa', 'aa'],
         objects: {chairCell: ObjectType.flower},
         characters: [anton(antonClue), bianka(), otto],
       ),

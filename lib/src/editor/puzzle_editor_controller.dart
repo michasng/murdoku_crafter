@@ -55,9 +55,9 @@ final class PuzzleEditorController extends ChangeNotifier {
   EditorTool get selectedTool => _selectedTool;
 
   static EditorTool _initialToolFor(Puzzle puzzle) {
-    final firstDefinition = puzzle.areaDefinitions.firstOrNull;
+    final firstDefinition = puzzle.roomDefinitions.firstOrNull;
     if (firstDefinition == null) return const EraserTool();
-    return AreaTool(firstDefinition.id);
+    return RoomTool(firstDefinition.id);
   }
 
   /// Renames the puzzle to [name].
@@ -179,7 +179,7 @@ final class PuzzleEditorController extends ChangeNotifier {
           for (final (_, cell) in _positionedCells)
             cell.draftCharacterId == suspect.id
                 ? Cell(
-                    areaDefinitionId: cell.areaDefinitionId,
+                    roomDefinitionId: cell.roomDefinitionId,
                     objectType: cell.objectType,
                     objectVariant: cell.objectVariant,
                     objectOrientation: cell.objectOrientation,
@@ -235,54 +235,54 @@ final class PuzzleEditorController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Why the area definition with [id] cannot be deleted although no cell
+  /// Why the room definition with [id] cannot be deleted although no cell
   /// uses it, or null if no clue names it.
-  String? areaDefinitionNamingReason(int id) {
+  String? roomDefinitionNamingReason(int id) {
     final namingCharacter = _puzzle.characters.firstWhereOrNull(
-      (character) => character.clue.referencedAreaIds.contains(id),
+      (character) => character.clue.referencedRoomIds.contains(id),
     );
     if (namingCharacter == null) return null;
     return 'Wird im Hinweis von ${namingCharacter.name} erwähnt';
   }
 
-  /// Whether no cell and no clue uses the area definition with [id], so that
+  /// Whether no cell and no clue uses the room definition with [id], so that
   /// it can be deleted.
-  bool isAreaDefinitionDeletable(int id) =>
-      _puzzle.cells.every((cell) => cell.areaDefinitionId != id) &&
-      areaDefinitionNamingReason(id) == null;
+  bool isRoomDefinitionDeletable(int id) =>
+      _puzzle.cells.every((cell) => cell.roomDefinitionId != id) &&
+      roomDefinitionNamingReason(id) == null;
 
-  /// Removes the area definition with [id] unless a cell uses it; selects the
+  /// Removes the room definition with [id] unless a cell uses it; selects the
   /// eraser if it was the selected tool.
-  void deleteAreaDefinition(int id) {
-    if (!isAreaDefinitionDeletable(id)) return;
-    if (_selectedTool == AreaTool(id)) _selectedTool = const EraserTool();
+  void deleteRoomDefinition(int id) {
+    if (!isRoomDefinitionDeletable(id)) return;
+    if (_selectedTool == RoomTool(id)) _selectedTool = const EraserTool();
     _applyEdit(
       _puzzle.copyWith(
-        areaDefinitions: [
-          for (final definition in _puzzle.areaDefinitions)
+        roomDefinitions: [
+          for (final definition in _puzzle.roomDefinitions)
             if (definition.id != id) definition,
         ],
       ),
     );
   }
 
-  /// Adds an area definition named [name] with [texture] and [gender] and
+  /// Adds a room definition named [name] with [texture] and [gender] and
   /// selects it as the tool.
-  void createAreaDefinition({
+  void createRoomDefinition({
     required String name,
-    required AreaTexture texture,
+    required RoomTexture texture,
     GrammaticalGender gender = GrammaticalGender.feminine,
   }) {
-    final highestId = _puzzle.areaDefinitions
+    final highestId = _puzzle.roomDefinitions
         .map((definition) => definition.id)
         .maxOrNull;
     final id = highestId == null ? 0 : highestId + 1;
-    _selectedTool = AreaTool(id);
+    _selectedTool = RoomTool(id);
     _applyEdit(
       _puzzle.copyWith(
-        areaDefinitions: [
-          ..._puzzle.areaDefinitions,
-          AreaDefinition(id: id, name: name, texture: texture, gender: gender),
+        roomDefinitions: [
+          ..._puzzle.roomDefinitions,
+          RoomDefinition(id: id, name: name, texture: texture, gender: gender),
         ],
       ),
     );

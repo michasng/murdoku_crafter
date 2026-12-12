@@ -11,10 +11,10 @@ Map<CellPosition, Cell> computeWouldBeEdit(
   EditorTool tool,
   CellPosition position,
 ) => _changedCells(puzzle, switch (tool) {
-  AreaTool(:final areaDefinitionId) => _wouldBeCellsAfterPaintingArea(
+  RoomTool(:final roomDefinitionId) => _wouldBeCellsAfterPaintingRoom(
     puzzle,
     position,
-    areaDefinitionId,
+    roomDefinitionId,
   ),
   ObjectTool(:final objectType, :final variant, :final orientation) =>
     _wouldBeCellsAfterPlacingObject(
@@ -40,20 +40,20 @@ Map<CellPosition, Cell> _changedCells(
     if (entry.value != puzzle.cellAt(entry.key)) entry.key: entry.value,
 };
 
-Map<CellPosition, Cell> _wouldBeCellsAfterPaintingArea(
+Map<CellPosition, Cell> _wouldBeCellsAfterPaintingRoom(
   Puzzle puzzle,
   CellPosition position,
-  int areaDefinitionId,
+  int roomDefinitionId,
 ) {
   final cell = puzzle.cellAt(position);
-  if (cell.areaDefinitionId == areaDefinitionId) return const {};
+  if (cell.roomDefinitionId == roomDefinitionId) return const {};
   if (objectInstancePositions(puzzle, position).length > 1) return const {};
-  if (_wouldRemoveWallWithBorderObject(puzzle, position, areaDefinitionId)) {
+  if (_wouldRemoveWallWithBorderObject(puzzle, position, roomDefinitionId)) {
     return const {};
   }
   return {
     position: Cell(
-      areaDefinitionId: areaDefinitionId,
+      roomDefinitionId: roomDefinitionId,
       objectType: cell.objectType,
       objectVariant: cell.objectVariant,
       objectOrientation: cell.objectOrientation,
@@ -80,7 +80,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
     return {
       ..._clearedMultiCellObjectsAt(puzzle, [position]),
       position: Cell(
-        areaDefinitionId: cell.areaDefinitionId,
+        roomDefinitionId: cell.roomDefinitionId,
         objectType: objectType,
         objectVariant: objectType.storedVariant(variant),
         draftCharacterId: cell.draftCharacterId,
@@ -94,7 +94,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
     if (!_isOnMap(puzzle, partPosition)) return const {};
     final partCell = puzzle.cellAt(partPosition);
     if (partCell.isEmpty ||
-        partCell.areaDefinitionId != anchorCell.areaDefinitionId) {
+        partCell.roomDefinitionId != anchorCell.roomDefinitionId) {
       return const {};
     }
     if (partCell.draftCharacterId != null && !objectType.isOccupiable) {
@@ -105,7 +105,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
     ..._clearedMultiCellObjectsAt(puzzle, footprint),
     for (final (partIndex, partPosition) in footprint.indexed)
       partPosition: Cell(
-        areaDefinitionId: puzzle.cellAt(partPosition).areaDefinitionId,
+        roomDefinitionId: puzzle.cellAt(partPosition).roomDefinitionId,
         objectType: objectType,
         objectVariant: objectType.storedVariant(variant),
         objectOrientation: orientation,
@@ -174,7 +174,7 @@ Cell _cellAfterPlacingCharacter(
   CellPosition placedPosition,
   CellPosition cellPosition,
 ) => Cell(
-  areaDefinitionId: cell.areaDefinitionId,
+  roomDefinitionId: cell.roomDefinitionId,
   objectType: cell.objectType,
   objectVariant: cell.objectVariant,
   objectOrientation: cell.objectOrientation,
@@ -206,7 +206,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterErasing(
   if (cell.draftCharacterId != null) {
     return {
       position: Cell(
-        areaDefinitionId: cell.areaDefinitionId,
+        roomDefinitionId: cell.roomDefinitionId,
         objectType: cell.objectType,
         objectVariant: cell.objectVariant,
         objectOrientation: cell.objectOrientation,
@@ -230,7 +230,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterErasing(
 bool _wouldRemoveWallWithBorderObject(
   Puzzle puzzle,
   CellPosition position,
-  int? newAreaDefinitionId,
+  int? newRoomDefinitionId,
 ) {
   if (puzzle.borderObjects.isEmpty) return false;
   final occupiedTouchingEdges = [
@@ -240,12 +240,12 @@ bool _wouldRemoveWallWithBorderObject(
   if (occupiedTouchingEdges.isEmpty) return false;
   final candidatePuzzle = puzzle.withCellAt(
     position,
-    Cell(areaDefinitionId: newAreaDefinitionId),
+    Cell(roomDefinitionId: newRoomDefinitionId),
   );
   return occupiedTouchingEdges.any((edge) => !edge.isWallOn(candidatePuzzle));
 }
 
 Cell _cellWithoutObject(Cell cell) => Cell(
-  areaDefinitionId: cell.areaDefinitionId,
+  roomDefinitionId: cell.roomDefinitionId,
   draftCharacterId: cell.draftCharacterId,
 );

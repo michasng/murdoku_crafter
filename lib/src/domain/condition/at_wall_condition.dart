@@ -7,7 +7,7 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// At a wall: a side of the cell is an area border or the map edge ("an einer Wand").
+/// At a wall: a side of the cell is a room border or the map edge ("an einer Wand").
 final class AtWallCondition extends Condition {
   /// Creates the condition.
   const AtWallCondition({required super.isUnique, required super.isNegated});

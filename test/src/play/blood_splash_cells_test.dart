@@ -5,9 +5,9 @@ import 'package:murdoku_maker/src/play/index.dart';
 void main() {
   group('bloodSplashCells', () {
     const victimCell = CellPosition(column: 2, row: 2);
-    const area = Cell(areaDefinitionId: 0);
+    const room = Cell(roomDefinitionId: 0);
     const shelfCell = Cell(
-      areaDefinitionId: 0,
+      roomDefinitionId: 0,
       objectType: ObjectType.bookshelf,
     );
     const emptyCell = Cell();
@@ -18,21 +18,21 @@ void main() {
       columnCount: rows.first.length,
       rowCount: rows.length,
       cells: [for (final row in rows) ...row],
-      areaDefinitions: const [
-        AreaDefinition(
+      roomDefinitions: const [
+        RoomDefinition(
           id: 0,
           name: 'Wohnzimmer',
-          texture: AreaTexture.grassBlockTopPlains,
+          texture: RoomTexture.grassBlockTopPlains,
         ),
       ],
       characters: const [],
       status: PuzzleStatus.unchecked,
     );
 
-    // A 5 by 5 map of plain area cells around the victim.
+    // A 5 by 5 map of plain room cells around the victim.
     final plainPuzzle = puzzleOf([
       for (var row = 0; row < 5; row++)
-        [for (var column = 0; column < 5; column++) area],
+        [for (var column = 0; column < 5; column++) room],
     ]);
 
     Set<CellPosition> splashOf(
@@ -70,7 +70,7 @@ void main() {
         for (var row = 0; row < 5; row++)
           [
             for (var column = 0; column < 5; column++)
-              if (row == 2 && column == 2) shelfCell else area,
+              if (row == 2 && column == 2) shelfCell else room,
           ],
       ]);
 
@@ -79,9 +79,9 @@ void main() {
       }
     });
 
-    test('given cells beside the victim that hold objects or no area, then '
+    test('given cells beside the victim that hold objects or no room, then '
         'they are not splashed', () {
-      // The cells beside the victim hold a shelf, a carpet and no area.
+      // The cells beside the victim hold a shelf, a carpet and no room.
       final puzzle = puzzleOf([
         for (var row = 0; row < 5; row++)
           [
@@ -89,11 +89,11 @@ void main() {
               switch (row * 5 + column) {
                 16 => shelfCell,
                 18 => const Cell(
-                  areaDefinitionId: 0,
+                  roomDefinitionId: 0,
                   objectType: ObjectType.rail,
                 ),
                 11 => emptyCell,
-                _ => area,
+                _ => room,
               },
           ],
       ]);
@@ -130,7 +130,7 @@ void main() {
         for (var row = 0; row < 5; row++)
           [
             for (var column = 0; column < 5; column++)
-              if (column != 2 || row != 2) shelfCell else area,
+              if (column != 2 || row != 2) shelfCell else room,
           ],
       ]);
 

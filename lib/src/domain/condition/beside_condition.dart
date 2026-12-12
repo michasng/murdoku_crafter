@@ -12,7 +12,7 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// Directly beside all of several object types in the same area ("neben");
+/// Directly beside all of several object types in the same room ("neben");
 /// negated, beside none of them.
 final class BesideCondition extends Condition {
   /// Creates the condition.

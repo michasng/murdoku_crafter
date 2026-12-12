@@ -1,20 +1,20 @@
 import 'package:collection/collection.dart';
 
-import 'area.dart';
-import 'area_definition.dart';
 import 'cell_position.dart';
 import 'puzzle.dart';
+import 'room.dart';
+import 'room_definition.dart';
 
-typedef _Patch = ({AreaDefinition definition, Set<CellPosition> cells});
+typedef _Patch = ({RoomDefinition definition, Set<CellPosition> cells});
 
-/// The areas of [puzzle]'s map in reading order of each area's top-left-most
-/// cell; an area definition forming several areas numbers their labels.
-List<Area> computeAreas(Puzzle puzzle) {
+/// The rooms of [puzzle]'s map in reading order of each room's top-left-most
+/// cell; a room definition forming several rooms numbers their labels.
+List<Room> computeRooms(Puzzle puzzle) {
   final patches = _collectPatches(puzzle);
   final patchesByDefinition = patches.groupListsBy((patch) => patch.definition);
   return [
     for (final patch in patches)
-      Area(
+      Room(
         definition: patch.definition,
         cells: patch.cells,
         label: _labelOf(patch, patchesByDefinition[patch.definition] ?? []),
@@ -55,11 +55,11 @@ List<_Patch> _collectPatches(Puzzle puzzle) {
   final visited = <CellPosition>{};
   final patches = <_Patch>[];
   for (final start in puzzle.positions) {
-    final definitionId = puzzle.cellAt(start).areaDefinitionId;
+    final definitionId = puzzle.cellAt(start).roomDefinitionId;
     if (definitionId == null || visited.contains(start)) continue;
     final cells = _collectPatch(puzzle, start, definitionId);
     visited.addAll(cells);
-    final definition = puzzle.areaDefinitions.firstWhere(
+    final definition = puzzle.roomDefinitions.firstWhere(
       (definition) => definition.id == definitionId,
     );
     patches.add((definition: definition, cells: cells));
@@ -77,7 +77,7 @@ Set<CellPosition> _collectPatch(
   while (pending.isNotEmpty) {
     final position = pending.removeLast();
     for (final neighbor in _neighborsOf(puzzle, position)) {
-      if (puzzle.cellAt(neighbor).areaDefinitionId != definitionId) continue;
+      if (puzzle.cellAt(neighbor).roomDefinitionId != definitionId) continue;
       if (patch.add(neighbor)) pending.add(neighbor);
     }
   }

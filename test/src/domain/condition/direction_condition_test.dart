@@ -7,7 +7,7 @@ void main() {
   group('DirectionCondition', () {
     final mapFacts = MapFacts(
       buildTestPuzzle(
-        areaRows: ['aaaaa', 'aaaaa', 'aaaaa', 'aaaaa', 'aaaaa'],
+        roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'aaaaa', 'aaaaa'],
         characters: [anton(), bianka(), carla(), dora(), otto],
       ),
     );
@@ -104,7 +104,7 @@ void main() {
     group('given the clue references a bed', () {
       Puzzle puzzleWithCells(Map<CellPosition, Cell> cellOverrides) {
         final base = buildTestPuzzle(
-          areaRows: ['aaaa', 'aaaa', 'aaaa', 'aaaa'],
+          roomRows: ['aaaa', 'aaaa', 'aaaa', 'aaaa'],
           characters: [anton(), otto],
         );
         return base.copyWith(
@@ -119,7 +119,7 @@ void main() {
         int partIndex, {
         CardinalDirection orientation = CardinalDirection.south,
       }) => Cell(
-        areaDefinitionId: 0,
+        roomDefinitionId: 0,
         objectType: ObjectType.bed,
         objectOrientation: orientation,
         objectPartIndex: partIndex,
@@ -268,7 +268,7 @@ void main() {
           final missingMetadata = MapFacts(
             puzzleWithCells({
               brokenHead: const Cell(
-                areaDefinitionId: 0,
+                roomDefinitionId: 0,
                 objectType: ObjectType.bed,
               ),
             }),
@@ -332,7 +332,7 @@ void main() {
           'including those directly in front satisfy strict directions from '
           'its midpoint', () {
         final base = buildTestPuzzle(
-          areaRows: ['aaa', 'aaa', 'bbb', 'bbb'],
+          roomRows: ['aaa', 'aaa', 'bbb', 'bbb'],
           characters: [anton(), otto],
         );
         final facts = MapFacts(
@@ -413,7 +413,7 @@ void main() {
           'including those directly in front satisfy strict directions from '
           'its midpoint', () {
         final base = buildTestPuzzle(
-          areaRows: ['aabb', 'aabb', 'aabb'],
+          roomRows: ['aabb', 'aabb', 'aabb'],
           characters: [anton(), otto],
         );
         final facts = MapFacts(
@@ -475,7 +475,7 @@ void main() {
       test('given outer border objects, then cells inside the map are strictly '
           'in the inward direction from them', () {
         final base = buildTestPuzzle(
-          areaRows: ['aaa', 'aaa', 'aaa'],
+          roomRows: ['aaa', 'aaa', 'aaa'],
           characters: [anton(), otto],
         );
         final facts = MapFacts(
@@ -554,7 +554,7 @@ void main() {
       test('given multiple border objects of the same type, then the clue '
           'holds if any of them is in that direction', () {
         final base = buildTestPuzzle(
-          areaRows: ['aaa', 'aaa', 'aaa'],
+          roomRows: ['aaa', 'aaa', 'aaa'],
           characters: [anton(), otto],
         );
         final facts = MapFacts(

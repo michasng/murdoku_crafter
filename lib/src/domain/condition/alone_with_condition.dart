@@ -1,7 +1,7 @@
 import 'package:collection/collection.dart';
 
 import '../../internal/condition/describe_sentence.dart';
-import '../../internal/condition/evaluate_in_area_of.dart';
+import '../../internal/condition/evaluate_in_room_of.dart';
 import '../../internal/condition/find_character_name.dart';
 import '../../internal/condition/join_german_segments.dart';
 import '../cell_position.dart';
@@ -13,11 +13,11 @@ import 'person_reference.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-const _referencedCountInArea = 1;
+const _referencedCountInRoom = 1;
 
-/// Alone in the area with all of the referenced persons ("allein mit");
+/// Alone in the room with all of the referenced persons ("allein mit");
 /// negated, the plain opposite: some referenced person is absent or an
-/// additional person is in the area.
+/// additional person is in the room.
 final class AloneWithCondition extends Condition {
   /// Creates the condition; [persons] are either named persons or a
   /// single role reference: [AnySuspect] or [AnyPersonOfGender].
@@ -42,7 +42,7 @@ final class AloneWithCondition extends Condition {
     throw const FormatException('Not an alone-with condition');
   }
 
-  /// The persons sharing the area with the character.
+  /// The persons sharing the room with the character.
   final List<PersonReference> persons;
 
   /// The stand-alone role reference among [persons], if any; "a suspect"
@@ -67,8 +67,8 @@ final class AloneWithCondition extends Condition {
     required MapFacts mapFacts,
     required CharacterOptions options,
   }) {
-    Truth inAreaOf(Character other) =>
-        evaluateInAreaOf(cell, other, mapFacts, options);
+    Truth inRoomOf(Character other) =>
+        evaluateInRoomOf(cell, other, mapFacts, options);
     final others = mapFacts.puzzle.characters.where(
       (character) => character.id != owner.id,
     );
@@ -76,19 +76,19 @@ final class AloneWithCondition extends Condition {
     if (roleReference != null) {
       return Truth.all([
         for (final other in others)
-          if (!roleReference.matches(other)) inAreaOf(other).negated,
+          if (!roleReference.matches(other)) inRoomOf(other).negated,
         Truth.countEquals([
           for (final other in others)
-            if (roleReference.matches(other)) inAreaOf(other),
-        ], target: _referencedCountInArea),
+            if (roleReference.matches(other)) inRoomOf(other),
+        ], target: _referencedCountInRoom),
       ]);
     }
     return Truth.all([
       for (final other in others)
         if (referencedCharacterIds.contains(other.id))
-          inAreaOf(other)
+          inRoomOf(other)
         else
-          inAreaOf(other).negated,
+          inRoomOf(other).negated,
     ]);
   }
 

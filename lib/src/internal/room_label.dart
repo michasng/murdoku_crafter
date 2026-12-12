@@ -3,12 +3,12 @@ import 'package:material_ui/material_ui.dart';
 const _paddingFontSizeFraction = 0.3;
 const _backgroundOpacity = 0.8;
 
-/// An area's name on a translucent pill, scaled down to fit its space.
-class AreaLabel extends StatelessWidget {
+/// A room's name on a translucent pill, scaled down to fit its space.
+class RoomLabel extends StatelessWidget {
   /// Creates a label showing [text] in [fontSize].
-  const AreaLabel({super.key, required this.text, required this.fontSize});
+  const RoomLabel({super.key, required this.text, required this.fontSize});
 
-  /// The area's label, e.g. "Schlafzimmer 2".
+  /// The room's label, e.g. "Schlafzimmer 2".
   final String text;
 
   /// The font size before scaling down.

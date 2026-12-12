@@ -69,7 +69,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(DraggableScrollableSheet),
-          matching: find.text('Neuer Bereich'),
+          matching: find.text('Neuer Raum'),
         ),
         findsOneWidget,
       );
@@ -85,29 +85,29 @@ void main() {
           );
     }
 
-    Future<void> createArea(WidgetTester tester, String name) async {
-      await tester.tap(find.text('Neuer Bereich'));
+    Future<void> createRoom(WidgetTester tester, String name) async {
+      await tester.tap(find.text('Neuer Raum'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), name);
       await tester.ensureVisible(
-        find.byKey(const ValueKey(AreaTexture.waterStill)),
+        find.byKey(const ValueKey(RoomTexture.waterStill)),
       );
-      await tester.tap(find.byKey(const ValueKey(AreaTexture.waterStill)));
+      await tester.tap(find.byKey(const ValueKey(RoomTexture.waterStill)));
       await tester.tap(find.text('Erstellen'));
       await tester.pumpAndSettle();
     }
 
-    Finder deleteButtonOf(String areaName) => find.descendant(
-      of: find.widgetWithText(ListTile, areaName),
-      matching: find.byTooltip('Bereich löschen'),
+    Finder deleteButtonOf(String roomName) => find.descendant(
+      of: find.widgetWithText(ListTile, roomName),
+      matching: find.byTooltip('Raum löschen'),
     );
 
-    testWidgets('when an area is created and a cell tapped, then it is shown', (
+    testWidgets('when a room is created and a cell tapped, then it is shown', (
       tester,
     ) async {
       await showEditor(tester);
 
-      await createArea(tester, 'Küche');
+      await createRoom(tester, 'Küche');
       await tester.tapAt(centerOf(tester, _topLeft));
       await tester.pumpAndSettle();
 
@@ -116,20 +116,20 @@ void main() {
         findsOneWidget,
       );
       expect(
-        controller.puzzle.areaDefinitions.last.texture,
-        AreaTexture.waterStill,
+        controller.puzzle.roomDefinitions.last.texture,
+        RoomTexture.waterStill,
       );
     });
 
     testWidgets(
       'given a narrow window, when the last texture is scrolled to and '
-      'picked, then the area gets it',
+      'picked, then the room gets it',
       (tester) async {
         await showEditor(tester, size: const Size(400, 700));
-        await tester.tap(find.text('Neuer Bereich'));
+        await tester.tap(find.text('Neuer Raum'));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextFormField), 'Keller');
-        final lastTexture = find.byKey(ValueKey(AreaTexture.values.last));
+        final lastTexture = find.byKey(ValueKey(RoomTexture.values.last));
         expect(lastTexture, findsNothing);
 
         await tester.scrollUntilVisible(
@@ -147,21 +147,21 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          controller.puzzle.areaDefinitions.last.texture,
-          AreaTexture.values.last,
+          controller.puzzle.roomDefinitions.last.texture,
+          RoomTexture.values.last,
         );
       },
     );
 
-    testWidgets('when the area name is left empty, then nothing is created', (
+    testWidgets('when the room name is left empty, then nothing is created', (
       tester,
     ) async {
       await showEditor(tester);
 
-      await createArea(tester, ' ');
+      await createRoom(tester, ' ');
 
       expect(find.text('Bitte einen Namen eingeben'), findsOneWidget);
-      expect(controller.puzzle.areaDefinitions, hasLength(1));
+      expect(controller.puzzle.roomDefinitions, hasLength(1));
     });
 
     testWidgets('when the eraser is dragged over cells, then they are empty', (
@@ -180,7 +180,7 @@ void main() {
       expect(controller.puzzle.cells.take(4), everyElement(Cell.empty));
     });
 
-    testWidgets('given an area in use, then it cannot be deleted', (
+    testWidgets('given a room in use, then it cannot be deleted', (
       tester,
     ) async {
       await showEditor(tester);
@@ -194,11 +194,11 @@ void main() {
       expect(deleteButton.onPressed, isNull);
     });
 
-    testWidgets('given an unused area, when deleted, then it disappears', (
+    testWidgets('given an unused room, when deleted, then it disappears', (
       tester,
     ) async {
       await showEditor(tester);
-      await createArea(tester, 'Küche');
+      await createRoom(tester, 'Küche');
 
       await tester.tap(deleteButtonOf('Küche'));
       await tester.pumpAndSettle();
@@ -383,8 +383,8 @@ void main() {
       testWidgets('when the wheel zooms toward a cell, then painting hits '
           'the cell under the cursor', (tester) async {
         await showEditor(tester);
-        await createArea(tester, 'Küche');
-        final kitchenId = controller.puzzle.areaDefinitions.last.id;
+        await createRoom(tester, 'Küche');
+        final kitchenId = controller.puzzle.roomDefinitions.last.id;
         final center = centerOf(tester, _topLeft);
         final unzoomedCellWidth = cellWidth(tester);
 
@@ -398,15 +398,15 @@ void main() {
         await tester.tapAt(center + Offset(unzoomedCellWidth * 0.55, 0));
         await tester.pumpAndSettle();
 
-        expect(controller.puzzle.cells.first.areaDefinitionId, kitchenId);
-        expect(controller.puzzle.cells[1].areaDefinitionId, isNot(kitchenId));
+        expect(controller.puzzle.cells.first.roomDefinitionId, kitchenId);
+        expect(controller.puzzle.cells[1].roomDefinitionId, isNot(kitchenId));
       });
 
       testWidgets('when dragged with the right button, then the map pans '
           'and nothing is painted', (tester) async {
         await showEditor(tester);
-        await createArea(tester, 'Küche');
-        final kitchenId = controller.puzzle.areaDefinitions.last.id;
+        await createRoom(tester, 'Küche');
+        final kitchenId = controller.puzzle.roomDefinitions.last.id;
         final topLeftCenter = centerOf(tester, _topLeft);
         final rectBefore = mapRectOf(tester);
 
@@ -414,7 +414,7 @@ void main() {
 
         expect(mapRectOf(tester).left, rectBefore.left - cellWidth(tester));
         expect(
-          controller.puzzle.cells.map((cell) => cell.areaDefinitionId),
+          controller.puzzle.cells.map((cell) => cell.roomDefinitionId),
           everyElement(isNot(kitchenId)),
         );
 
@@ -422,10 +422,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          controller.puzzle.cells.first.areaDefinitionId,
+          controller.puzzle.cells.first.roomDefinitionId,
           isNot(kitchenId),
         );
-        expect(controller.puzzle.cells[1].areaDefinitionId, kitchenId);
+        expect(controller.puzzle.cells[1].roomDefinitionId, kitchenId);
       });
 
       testWidgets('given a paint stroke, when a second finger lands, then '
@@ -528,7 +528,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byType(DraggableScrollableSheet),
-            matching: find.text('Neuer Bereich'),
+            matching: find.text('Neuer Raum'),
           ),
           findsOneWidget,
         );
@@ -623,22 +623,22 @@ void main() {
       testWidgets('given a unique solution, then it is reported with the '
           'murderer', (tester) async {
         final puzzle = controller.puzzle;
-        final [room] = puzzle.areaDefinitions;
+        final [room] = puzzle.roomDefinitions;
         const hallId = 1;
         controller = PuzzleEditorController(
           repository: repository,
           solver: solver.solve,
           nameGenerator: controller.nameGenerator,
           puzzle: puzzle.copyWith(
-            areaDefinitions: [
+            roomDefinitions: [
               room,
-              AreaDefinition(id: hallId, name: 'Flur', texture: room.texture),
+              RoomDefinition(id: hallId, name: 'Flur', texture: room.texture),
             ],
             cells: [
               for (final (index, cell) in puzzle.cells.indexed)
                 index < puzzle.cells.length ~/ 2
                     ? cell
-                    : const Cell(areaDefinitionId: hallId),
+                    : const Cell(roomDefinitionId: hallId),
             ],
           ),
         );
@@ -826,7 +826,7 @@ void main() {
         tester,
       ) async {
         await showEditor(tester);
-        await createArea(tester, 'Küche');
+        await createRoom(tester, 'Küche');
         await tester.tapAt(centerOf(tester, _topLeft));
         await tester.tapAt(centerOf(tester, secondCell));
         await selectFlower(tester);
@@ -851,7 +851,7 @@ void main() {
       testWidgets('when another variant is picked, then tapping a placed '
           'object swaps its variant in place', (tester) async {
         await showEditor(tester);
-        await createArea(tester, 'Küche');
+        await createRoom(tester, 'Küche');
         await tester.tapAt(centerOf(tester, _topLeft));
         await selectFlower(tester);
         await tester.tapAt(centerOf(tester, _topLeft));
@@ -878,7 +878,7 @@ void main() {
       testWidgets('when clicking a cell, then both parts are placed, and '
           'rotating via R changes nothing', (tester) async {
         await showEditor(tester);
-        await createArea(tester, 'Küche');
+        await createRoom(tester, 'Küche');
         await tester.tapAt(centerOf(tester, _topLeft));
         await tester.tapAt(centerOf(tester, secondCell));
         await selectLargeChest(tester);
@@ -1010,7 +1010,7 @@ void main() {
         expect(
           controller.puzzle.cellAt(anchor),
           const Cell(
-            areaDefinitionId: 0,
+            roomDefinitionId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.west,
             objectPartIndex: 0,
@@ -1019,7 +1019,7 @@ void main() {
         expect(
           controller.puzzle.cellAt(westFoot),
           const Cell(
-            areaDefinitionId: 0,
+            roomDefinitionId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.west,
             objectPartIndex: 1,
@@ -1061,7 +1061,7 @@ void main() {
           expect(
             controller.puzzle.cellAt(anchor),
             Cell(
-              areaDefinitionId: 0,
+              roomDefinitionId: 0,
               objectType: ObjectType.bed,
               objectOrientation: expectedOrientation,
               objectPartIndex: 0,
@@ -1070,7 +1070,7 @@ void main() {
           expect(
             controller.puzzle.cellAt(expectedFoot),
             Cell(
-              areaDefinitionId: 0,
+              roomDefinitionId: 0,
               objectType: ObjectType.bed,
               objectOrientation: expectedOrientation,
               objectPartIndex: 1,
@@ -1308,7 +1308,7 @@ void main() {
       });
 
       testWidgets('when the eraser hovers and clicks a cell interior next to a '
-          'border object, then cell layers erase until the area erase is '
+          'border object, then cell layers erase until the room erase is '
           'blocked by the border object', (tester) async {
         const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
         controller
@@ -1335,7 +1335,7 @@ void main() {
         await tester.tapAt(cellCenter);
         await tester.pumpAndSettle();
         expect(controller.puzzle.cellAt(_topLeft).objectType, isNull);
-        expect(controller.puzzle.cellAt(_topLeft).areaDefinitionId, 0);
+        expect(controller.puzzle.cellAt(_topLeft).roomDefinitionId, 0);
 
         final hover = await tester.createGesture(kind: PointerDeviceKind.mouse);
         await hover.addPointer(location: Offset.zero);
@@ -1350,20 +1350,20 @@ void main() {
 
         await tester.tapAt(cellCenter);
         await tester.pumpAndSettle();
-        expect(controller.puzzle.cellAt(_topLeft).areaDefinitionId, 0);
+        expect(controller.puzzle.cellAt(_topLeft).roomDefinitionId, 0);
         expect(controller.puzzle.borderObjects, {topWall: ObjectType.window});
       });
 
-      testWidgets('when painting an area would join two areas across a wall '
+      testWidgets('when painting a room would join two rooms across a wall '
           'with a border object, then no preview is shown and clicking does '
           'nothing', (tester) async {
         const innerWall = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
         controller
-          ..createAreaDefinition(name: 'Flur', texture: AreaTexture.sand)
+          ..createRoomDefinition(name: 'Flur', texture: RoomTexture.sand)
           ..applySelectedToolAt(_topLeft)
           ..selectTool(ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(innerWall)
-          ..selectTool(const AreaTool(0));
+          ..selectTool(const RoomTool(0));
 
         await showEditor(tester);
 
@@ -1381,7 +1381,7 @@ void main() {
 
         await tester.tapAt(cellCenter);
         await tester.pumpAndSettle();
-        expect(controller.puzzle.cellAt(_topLeft).areaDefinitionId, 1);
+        expect(controller.puzzle.cellAt(_topLeft).roomDefinitionId, 1);
         expect(controller.puzzle.borderObjects, {innerWall: ObjectType.window});
       });
     });

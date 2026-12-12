@@ -1,13 +1,13 @@
 import '../../domain/index.dart';
 import '../../editor/condition_strategy/index.dart';
 
-/// Strategy for area-membership conditions.
-final class InAreaConditionStrategy implements ConditionStrategy {
+/// Strategy for room-membership conditions.
+final class InRoomConditionStrategy implements ConditionStrategy {
   /// Creates the strategy with labels, selection mode, and flags configured in
   /// the central registry.
-  const InAreaConditionStrategy({
+  const InRoomConditionStrategy({
     required this.label,
-    required this.areasLabel,
+    required this.roomsLabel,
     required this.selectionMode,
     required this.flags,
   });
@@ -15,10 +15,10 @@ final class InAreaConditionStrategy implements ConditionStrategy {
   @override
   final String label;
 
-  /// Label for the area multi-select field.
-  final String areasLabel;
+  /// Label for the room multi-select field.
+  final String roomsLabel;
 
-  /// Multi-select semantics for areas.
+  /// Multi-select semantics for rooms.
   final MultiSelectMode selectionMode;
 
   /// Modifier flags for this condition.
@@ -31,19 +31,19 @@ final class InAreaConditionStrategy implements ConditionStrategy {
   List<ConditionField> fieldsFor(
     ConditionFormState state,
     ConditionFormContext context,
-  ) => [AreasField(label: areasLabel, selectionMode: selectionMode)];
+  ) => [RoomsField(label: roomsLabel, selectionMode: selectionMode)];
 
   @override
   ConditionFlags flagsFor(ConditionFormState state) => flags;
 
   @override
-  bool accepts(Condition condition) => condition is InAreaCondition;
+  bool accepts(Condition condition) => condition is InRoomCondition;
 
   @override
   ConditionFormState readFrom(Condition condition) => switch (condition) {
-    InAreaCondition(:final areas, :final isUnique, :final isNegated) =>
+    InRoomCondition(:final rooms, :final isUnique, :final isNegated) =>
       ConditionFormState(
-        areaIds: {for (final area in areas) area.id},
+        roomIds: {for (final room in rooms) room.id},
         isUnique: isUnique,
         isNegated: isNegated,
       ),
@@ -52,13 +52,13 @@ final class InAreaConditionStrategy implements ConditionStrategy {
 
   @override
   Condition? build(ConditionFormState state, ConditionFormContext context) {
-    final areas = {
-      for (final area in context.areaDefinitions)
-        if (state.areaIds.contains(area.id)) AreaReference.of(area),
+    final rooms = {
+      for (final room in context.roomDefinitions)
+        if (state.roomIds.contains(room.id)) RoomReference.of(room),
     };
-    if (areas.isEmpty) return null;
-    return InAreaCondition(
-      areas: areas,
+    if (rooms.isEmpty) return null;
+    return InRoomCondition(
+      rooms: rooms,
       isUnique: state.isUnique,
       isNegated: state.isNegated,
     );

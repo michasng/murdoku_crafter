@@ -2,12 +2,12 @@ import 'cardinal_direction.dart';
 import 'object_type.dart';
 import 'object_variant.dart';
 
-/// One position on the map; without an area definition it is empty and not
+/// One position on the map; without a room definition it is empty and not
 /// part of the map.
 final class Cell {
   /// Creates a cell.
   const Cell({
-    this.areaDefinitionId,
+    this.roomDefinitionId,
     this.objectType,
     this.objectVariant,
     this.objectOrientation,
@@ -18,8 +18,8 @@ final class Cell {
   /// An empty cell.
   static const empty = Cell();
 
-  /// The area definition painted on this cell, if any.
-  final int? areaDefinitionId;
+  /// The room definition painted on this cell, if any.
+  final int? roomDefinitionId;
 
   /// The object on this cell, if any.
   final ObjectType? objectType;
@@ -38,7 +38,7 @@ final class Cell {
   final int? draftCharacterId;
 
   /// Whether this cell is not part of the map.
-  bool get isEmpty => areaDefinitionId == null;
+  bool get isEmpty => roomDefinitionId == null;
 
   /// The variant of the object on this cell, resolved to the type's default
   /// if none is stored; null without an object.
@@ -48,7 +48,7 @@ final class Cell {
   @override
   bool operator ==(Object other) =>
       other is Cell &&
-      other.areaDefinitionId == areaDefinitionId &&
+      other.roomDefinitionId == roomDefinitionId &&
       other.objectType == objectType &&
       other.objectVariant == objectVariant &&
       other.objectOrientation == objectOrientation &&
@@ -57,7 +57,7 @@ final class Cell {
 
   @override
   int get hashCode => Object.hash(
-    areaDefinitionId,
+    roomDefinitionId,
     objectType,
     objectVariant,
     objectOrientation,

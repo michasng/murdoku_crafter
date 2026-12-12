@@ -2,12 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/internal/locate_border_edge.dart';
 
-const _areaA = AreaDefinition(
+const _roomA = RoomDefinition(
   id: 1,
   name: 'Raum A',
-  texture: AreaTexture.oakPlanks,
+  texture: RoomTexture.oakPlanks,
 );
-const _areaB = AreaDefinition(id: 2, name: 'Raum B', texture: AreaTexture.sand);
+const _roomB = RoomDefinition(id: 2, name: 'Raum B', texture: RoomTexture.sand);
 
 /// A 3 by 2 puzzle:
 /// Row 0: A B B
@@ -18,14 +18,14 @@ final _puzzle = Puzzle(
   columnCount: 3,
   rowCount: 2,
   cells: const [
-    Cell(areaDefinitionId: 1),
-    Cell(areaDefinitionId: 2),
-    Cell(areaDefinitionId: 2),
-    Cell(areaDefinitionId: 1),
-    Cell(areaDefinitionId: 2),
+    Cell(roomDefinitionId: 1),
+    Cell(roomDefinitionId: 2),
+    Cell(roomDefinitionId: 2),
+    Cell(roomDefinitionId: 1),
+    Cell(roomDefinitionId: 2),
     Cell.empty,
   ],
-  areaDefinitions: const [_areaA, _areaB],
+  roomDefinitions: const [_roomA, _roomB],
   characters: const [],
   status: PuzzleStatus.unchecked,
 );
@@ -88,7 +88,7 @@ void main() {
       expect(locate(const Offset(50, 50)), isNull);
     });
 
-    test('given a point on a shared edge between cells of the same area, then '
+    test('given a point on a shared edge between cells of the same room, then '
         'no edge is found', () {
       expect(locate(const Offset(50, 100)), isNull);
     });

@@ -1,17 +1,17 @@
 import 'dart:math';
 
-import 'area_definition.dart';
-import 'area_texture.dart';
 import 'avatar.dart';
 import 'cell.dart';
 import 'character.dart';
 import 'character_name_generator.dart';
 import 'puzzle.dart';
 import 'puzzle_status.dart';
+import 'room_definition.dart';
+import 'room_texture.dart';
 import 'suspect_initials.dart';
 import 'victim_initial.dart';
 
-/// Creates new puzzles with a default area and a cast of characters.
+/// Creates new puzzles with a default room and a cast of characters.
 final class PuzzleFactory {
   /// Creates a factory that names characters with [nameGenerator] and
   /// identifies puzzles with [generatePuzzleId].
@@ -26,7 +26,7 @@ final class PuzzleFactory {
   /// The largest number of columns or rows of a canvas.
   static const maximumCanvasSize = 12;
 
-  static const _defaultAreaDefinitionId = 0;
+  static const _defaultRoomDefinitionId = 0;
 
   /// Picks the characters' names.
   final CharacterNameGenerator nameGenerator;
@@ -34,7 +34,7 @@ final class PuzzleFactory {
   /// Returns a fresh puzzle ID on every call.
   final String Function() generatePuzzleId;
 
-  /// A new unchecked puzzle whose cells all lie in one default area, with
+  /// A new unchecked puzzle whose cells all lie in one default room, with
   /// min([columnCount], [rowCount]) characters; throws an [ArgumentError] if
   /// the canvas size is outside [minimumCanvasSize]..[maximumCanvasSize].
   Puzzle createPuzzle({
@@ -62,13 +62,13 @@ final class PuzzleFactory {
       rowCount: rowCount,
       cells: List.filled(
         columnCount * rowCount,
-        const Cell(areaDefinitionId: _defaultAreaDefinitionId),
+        const Cell(roomDefinitionId: _defaultRoomDefinitionId),
       ),
-      areaDefinitions: [
-        AreaDefinition(
-          id: _defaultAreaDefinitionId,
+      roomDefinitions: [
+        RoomDefinition(
+          id: _defaultRoomDefinitionId,
           name: 'Raum',
-          texture: AreaTexture.values.first,
+          texture: RoomTexture.values.first,
         ),
       ],
       characters: [

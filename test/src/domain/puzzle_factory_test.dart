@@ -31,11 +31,11 @@ void main() {
         expect(puzzle.cells, hasLength(35));
       });
 
-      test('then every cell is in the default area "Raum"', () {
-        expect(puzzle.areaDefinitions, const [
-          AreaDefinition(id: 0, name: 'Raum', texture: AreaTexture.oakPlanks),
+      test('then every cell is in the default room "Raum"', () {
+        expect(puzzle.roomDefinitions, const [
+          RoomDefinition(id: 0, name: 'Raum', texture: RoomTexture.oakPlanks),
         ]);
-        expect(puzzle.cells, everyElement(const Cell(areaDefinitionId: 0)));
+        expect(puzzle.cells, everyElement(const Cell(roomDefinitionId: 0)));
       });
 
       test('then it has four suspects A to D and a victim with O', () {

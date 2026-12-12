@@ -6,7 +6,7 @@ final class ConditionFormState {
   const ConditionFormState({
     this.toggles = const {},
     this.objectTypes = const {},
-    this.areaIds = const {},
+    this.roomIds = const {},
     this.directions = const {},
     this.persons = const {},
     this.person,
@@ -23,8 +23,8 @@ final class ConditionFormState {
   /// Chosen object types in multi-select object fields.
   final Set<ObjectType> objectTypes;
 
-  /// Chosen area definition ids in multi-select area fields.
-  final Set<int> areaIds;
+  /// Chosen room definition ids in multi-select room fields.
+  final Set<int> roomIds;
 
   /// Chosen cardinal directions.
   final Set<CardinalDirection> directions;
@@ -41,7 +41,7 @@ final class ConditionFormState {
   /// Zero-based row or column index.
   final int? lineIndex;
 
-  /// Number of other persons in the area.
+  /// Number of other persons in the room.
   final int otherPersonCount;
 
   /// Whether "Einzigartig" is turned on.
@@ -62,7 +62,7 @@ final class ConditionFormState {
   ConditionFormState copyWith({
     Map<String, String>? toggles,
     Set<ObjectType>? objectTypes,
-    Set<int>? areaIds,
+    Set<int>? roomIds,
     Set<CardinalDirection>? directions,
     Set<PersonReference>? persons,
     PersonReference? person,
@@ -75,7 +75,7 @@ final class ConditionFormState {
   }) => ConditionFormState(
     toggles: toggles ?? this.toggles,
     objectTypes: objectTypes ?? this.objectTypes,
-    areaIds: areaIds ?? this.areaIds,
+    roomIds: roomIds ?? this.roomIds,
     directions: directions ?? this.directions,
     persons: persons ?? this.persons,
     person: person ?? this.person,

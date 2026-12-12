@@ -1,12 +1,12 @@
 import 'package:collection/collection.dart';
 
-import 'area_definition.dart';
 import 'border_edge.dart';
 import 'cell.dart';
 import 'cell_position.dart';
 import 'character.dart';
 import 'object_type.dart';
 import 'puzzle_status.dart';
+import 'room_definition.dart';
 import 'solution.dart';
 
 /// One complete Murdoku: a map of cells plus characters with clues.
@@ -18,7 +18,7 @@ final class Puzzle {
     required this.columnCount,
     required this.rowCount,
     required this.cells,
-    required this.areaDefinitions,
+    required this.roomDefinitions,
     required this.characters,
     required this.status,
     this.borderObjects = const {},
@@ -41,8 +41,8 @@ final class Puzzle {
   /// All cells of the canvas in reading order (row by row).
   final List<Cell> cells;
 
-  /// The area definitions cells can be painted with.
-  final List<AreaDefinition> areaDefinitions;
+  /// The room definitions cells can be painted with.
+  final List<RoomDefinition> roomDefinitions;
 
   /// The characters to place, including the victim.
   final List<Character> characters;
@@ -84,7 +84,7 @@ final class Puzzle {
     String? id,
     String? name,
     List<Cell>? cells,
-    List<AreaDefinition>? areaDefinitions,
+    List<RoomDefinition>? roomDefinitions,
     List<Character>? characters,
     PuzzleStatus? status,
     Map<BorderEdge, ObjectType>? borderObjects,
@@ -96,7 +96,7 @@ final class Puzzle {
     columnCount: columnCount,
     rowCount: rowCount,
     cells: cells ?? this.cells,
-    areaDefinitions: areaDefinitions ?? this.areaDefinitions,
+    roomDefinitions: roomDefinitions ?? this.roomDefinitions,
     characters: characters ?? this.characters,
     status: status ?? this.status,
     borderObjects: borderObjects ?? this.borderObjects,
@@ -112,9 +112,9 @@ final class Puzzle {
       other.columnCount == columnCount &&
       other.rowCount == rowCount &&
       const ListEquality<Cell>().equals(other.cells, cells) &&
-      const ListEquality<AreaDefinition>().equals(
-        other.areaDefinitions,
-        areaDefinitions,
+      const ListEquality<RoomDefinition>().equals(
+        other.roomDefinitions,
+        roomDefinitions,
       ) &&
       const ListEquality<Character>().equals(other.characters, characters) &&
       other.status == status &&
@@ -132,7 +132,7 @@ final class Puzzle {
     columnCount,
     rowCount,
     Object.hashAll(cells),
-    Object.hashAll(areaDefinitions),
+    Object.hashAll(roomDefinitions),
     Object.hashAll(characters),
     status,
     const MapEquality<BorderEdge, ObjectType>().hash(borderObjects),

@@ -10,7 +10,7 @@ part 'editor_tool_picture_visual.dart';
 sealed class EditorToolVisual {
   const EditorToolVisual();
 
-  /// The tool's label, e.g. the area's name or the person's formatted name.
+  /// The tool's label, e.g. the room's name or the person's formatted name.
   String get label;
 
   /// The tool's image as the leading of a tool-panel tile.

@@ -23,7 +23,7 @@ class ConditionForm extends StatefulWidget {
     required this.characters,
     required this.columnCount,
     required this.rowCount,
-    this.areaDefinitions = const [],
+    this.roomDefinitions = const [],
   });
 
   /// The character whose clue is edited.
@@ -38,8 +38,8 @@ class ConditionForm extends StatefulWidget {
   /// The number of rows of the map.
   final int rowCount;
 
-  /// The area definitions of the map.
-  final List<AreaDefinition> areaDefinitions;
+  /// The room definitions of the map.
+  final List<RoomDefinition> roomDefinitions;
 
   /// Called with the finished condition.
   final ValueChanged<Condition> onApply;
@@ -66,7 +66,7 @@ class _ConditionFormState extends State<ConditionForm> {
     characters: widget.characters,
     columnCount: widget.columnCount,
     rowCount: widget.rowCount,
-    areaDefinitions: widget.areaDefinitions,
+    roomDefinitions: widget.roomDefinitions,
   );
 
   @override
@@ -133,7 +133,7 @@ class _ConditionFormState extends State<ConditionForm> {
               _context.otherCharacters.length,
             ),
           );
-        case AreasField() ||
+        case RoomsField() ||
             PersonsField() ||
             DirectionsField() ||
             PersonField() ||
@@ -223,19 +223,19 @@ class _ConditionFormState extends State<ConditionForm> {
           ),
         ),
       ),
-    AreasField(:final label, :final selectionMode) => ClueChipSelection<int>(
+    RoomsField(:final label, :final selectionMode) => ClueChipSelection<int>(
       label: label,
       selectionHint: _selectionHint(selectionMode, isNegated),
       selected: {
-        for (final area in _context.areaDefinitions)
-          if (_state.areaIds.contains(area.id)) area.id,
+        for (final room in _context.roomDefinitions)
+          if (_state.roomIds.contains(room.id)) room.id,
       },
-      options: [for (final area in _context.areaDefinitions) area.id],
-      labelOf: (areaId) =>
-          _context.areaDefinitions.firstWhere((area) => area.id == areaId).name,
-      onToggled: (areaId) => setState(
+      options: [for (final room in _context.roomDefinitions) room.id],
+      labelOf: (roomId) =>
+          _context.roomDefinitions.firstWhere((room) => room.id == roomId).name,
+      onToggled: (roomId) => setState(
         () =>
-            _state = _state.copyWith(areaIds: _toggled(_state.areaIds, areaId)),
+            _state = _state.copyWith(roomIds: _toggled(_state.roomIds, roomId)),
       ),
     ),
     PersonsField(:final label, :final selectionMode) =>

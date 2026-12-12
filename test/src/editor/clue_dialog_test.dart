@@ -26,17 +26,17 @@ const _otto = Character(
   avatar: Avatar.standard,
   isVictim: true,
 );
-const _kitchen = AreaDefinition(
+const _kitchen = RoomDefinition(
   id: 1,
   name: 'Küche',
   gender: GrammaticalGender.feminine,
-  texture: AreaTexture.stoneBricks,
+  texture: RoomTexture.stoneBricks,
 );
-const _hall = AreaDefinition(
+const _hall = RoomDefinition(
   id: 2,
   name: 'Flur',
   gender: GrammaticalGender.masculine,
-  texture: AreaTexture.oakPlanks,
+  texture: RoomTexture.oakPlanks,
 );
 
 void main() {
@@ -69,7 +69,7 @@ void main() {
                   characters: const [_anton, _bianka, _otto],
                   columnCount: 5,
                   rowCount: 4,
-                  areaDefinitions: const [_kitchen, _hall],
+                  roomDefinitions: const [_kitchen, _hall],
                   strategies: strategies,
                 ),
               ),
@@ -410,7 +410,7 @@ void main() {
         final oneStrategy = FakeConditionStrategy(
           label: 'Eines-Modus',
           fields: (_, _) => const [
-            AreasField(selectionMode: MultiSelectMode.one),
+            RoomsField(selectionMode: MultiSelectMode.one),
           ],
           flags: (_) => const ConditionFlags(canBeNegated: true),
           buildCondition: (_, _) => null,
@@ -434,7 +434,7 @@ void main() {
         expect(find.text('Alle davon'), findsNWidgets(2));
 
         await choose(tester, 'Bedingung', 'Eines-Modus');
-        expect(find.widgetWithText(InputDecorator, 'Bereiche'), findsOneWidget);
+        expect(find.widgetWithText(InputDecorator, 'Räume'), findsOneWidget);
         expect(find.text('Eines davon'), findsOneWidget);
 
         await tester.tap(find.text('Nicht'));
@@ -761,8 +761,8 @@ void main() {
             isUnique: false,
             isNegated: true,
           ),
-          InAreaCondition(
-            areas: {AreaReference.of(_kitchen)},
+          InRoomCondition(
+            rooms: {RoomReference.of(_kitchen)},
             isUnique: true,
             isNegated: false,
           ),
@@ -833,7 +833,7 @@ void main() {
                       characters: const [_anton, _bianka, _otto],
                       columnCount: 5,
                       rowCount: 4,
-                      areaDefinitions: const [_kitchen, _hall],
+                      roomDefinitions: const [_kitchen, _hall],
                     ),
                   ),
                   child: const Text('Öffnen'),
@@ -873,7 +873,7 @@ void main() {
                     characters: const [_anton, _bianka, _otto],
                     columnCount: 5,
                     rowCount: 4,
-                    areaDefinitions: const [_kitchen, _hall],
+                    roomDefinitions: const [_kitchen, _hall],
                   ),
                 ),
                 child: const Text('Öffnen'),
@@ -887,7 +887,7 @@ void main() {
         await addCondition(tester);
         await choose(tester, 'Bedingung', 'Mit Objekten');
 
-        // Im gleichen Bereich: includes cell objects and border objects.
+        // Im gleichen Raum: includes cell objects and border objects.
         expect(find.widgetWithText(FilterChip, 'Blume'), findsOneWidget);
         expect(find.widgetWithText(FilterChip, 'Kaktus'), findsOneWidget);
         expect(find.widgetWithText(FilterChip, 'Fenster'), findsOneWidget);
@@ -938,7 +938,7 @@ void main() {
     );
 
     testWidgets('when adding conditions in the default dialog, then windows '
-        'are selectable for Im gleichen Bereich, Zeile / Spalte, and '
+        'are selectable for Im gleichen Raum, Zeile / Spalte, and '
         'Himmelsrichtung', (tester) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1;
@@ -954,7 +954,7 @@ void main() {
                   characters: const [_anton, _bianka, _otto],
                   columnCount: 5,
                   rowCount: 4,
-                  areaDefinitions: const [_kitchen, _hall],
+                  roomDefinitions: const [_kitchen, _hall],
                 ),
               ),
               child: const Text('Öffnen'),

@@ -12,10 +12,10 @@ const biankaSolvedCell = CellPosition(column: 2, row: 2);
 const ottoSolvedCell = CellPosition(column: 0, row: 0);
 
 /// A valid 3 by 3 puzzle whose solution puts Otto and Anton alone in the
-/// top left area, making Anton the murderer; Anton and Bianka know their rows.
+/// top left room, making Anton the murderer; Anton and Bianka know their rows.
 final solvedTestPuzzle =
     buildTestPuzzle(
-      areaRows: ['aab', 'aab', 'ccc'],
+      roomRows: ['aab', 'aab', 'ccc'],
       characters: [anton(inRowClue(1)), bianka(inRowClue(2)), otto],
     ).copyWith(
       status: PuzzleStatus.valid,

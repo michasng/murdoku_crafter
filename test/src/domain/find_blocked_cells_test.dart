@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 
-const _room = Cell(areaDefinitionId: 0);
+const _room = Cell(roomDefinitionId: 0);
 
 /// A 3 by 3 puzzle whose top-right cell is empty.
 final _puzzle = Puzzle(
@@ -10,8 +10,8 @@ final _puzzle = Puzzle(
   columnCount: 3,
   rowCount: 3,
   cells: [_room, _room, Cell.empty, _room, _room, _room, _room, _room, _room],
-  areaDefinitions: [
-    const AreaDefinition(id: 0, name: 'Raum', texture: AreaTexture.sand),
+  roomDefinitions: [
+    const RoomDefinition(id: 0, name: 'Raum', texture: RoomTexture.sand),
   ],
   characters: [],
   status: PuzzleStatus.unchecked,

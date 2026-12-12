@@ -14,7 +14,7 @@ import 'solved_test_puzzle.dart';
 const _topLeft = CellPosition(column: 0, row: 0);
 
 final _puzzle = buildTestPuzzle(
-  areaRows: ['aaaa', 'aaaa', 'aaaa', 'aaaa'],
+  roomRows: ['aaaa', 'aaaa', 'aaaa', 'aaaa'],
   characters: [anton(inRowClue(1)), bianka(), otto],
 );
 

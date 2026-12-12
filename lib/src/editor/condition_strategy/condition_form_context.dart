@@ -8,7 +8,7 @@ final class ConditionFormContext {
     required this.characters,
     required this.columnCount,
     required this.rowCount,
-    required this.areaDefinitions,
+    required this.roomDefinitions,
   });
 
   /// The character whose clue is edited.
@@ -23,8 +23,8 @@ final class ConditionFormContext {
   /// The number of rows of the map.
   final int rowCount;
 
-  /// The area definitions of the map.
-  final List<AreaDefinition> areaDefinitions;
+  /// The room definitions of the map.
+  final List<RoomDefinition> roomDefinitions;
 
   /// Characters other than [character].
   List<Character> get otherCharacters => [

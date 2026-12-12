@@ -9,7 +9,7 @@ const bloodSplashAdjacentCellCount = 3;
 const bloodSplashAdjacentCellReach = 1;
 
 /// Returns the cells the blood occupies when the ironSword hits: the cells
-/// around [victimCell] — its own cell included — that carry an area and no
+/// around [victimCell] — its own cell included — that carry a room and no
 /// other object, picked from [puzzle] by [seed]. Occupies fewer cells when
 /// fewer of them are valid.
 Set<CellPosition> bloodSplashCells({
@@ -55,5 +55,5 @@ bool _isVacant(Puzzle puzzle, CellPosition position) {
     return false;
   }
   final cell = puzzle.cellAt(position);
-  return cell.areaDefinitionId != null && cell.objectType == null;
+  return cell.roomDefinitionId != null && cell.objectType == null;
 }

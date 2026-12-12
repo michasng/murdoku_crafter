@@ -6,48 +6,48 @@ import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
 import '../map_facts.dart';
-import 'area_reference.dart';
 import 'condition.dart';
+import 'room_reference.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// In one of several areas ("in").
-final class InAreaCondition extends Condition {
+/// In one of several rooms ("in").
+final class InRoomCondition extends Condition {
   /// Creates the condition.
-  const InAreaCondition({
-    required this.areas,
+  const InRoomCondition({
+    required this.rooms,
     required super.isUnique,
     required super.isNegated,
   });
 
   /// The key of this kind in saved puzzles.
-  static const typeKey = 'inArea';
+  static const typeKey = 'inRoom';
 
   /// Creates the condition from [json] as written by [toJson]; throws a
   /// [FormatException] if it does not describe one.
-  factory InAreaCondition.fromJson(Map<String, Object?> json) {
+  factory InRoomCondition.fromJson(Map<String, Object?> json) {
     if (json case {
-      'areas': final List<Object?> areas,
+      'rooms': final List<Object?> rooms,
       'isUnique': final bool isUnique,
       'isNegated': final bool isNegated,
     }) {
-      return InAreaCondition(
-        areas: areas.map(AreaReference.fromJson).toSet(),
+      return InRoomCondition(
+        rooms: rooms.map(RoomReference.fromJson).toSet(),
         isUnique: isUnique,
         isNegated: isNegated,
       );
     }
-    throw const FormatException('Not an in area condition');
+    throw const FormatException('Not an in room condition');
   }
 
-  /// The areas of which the character is in one.
-  final Set<AreaReference> areas;
+  /// The rooms of which the character is in one.
+  final Set<RoomReference> rooms;
 
   @override
   String get type => typeKey;
 
   @override
-  Set<int> get referencedAreaIds => {for (final area in areas) area.id};
+  Set<int> get referencedRoomIds => {for (final room in rooms) room.id};
 
   @override
   Truth evaluateAffirmative({
@@ -56,7 +56,7 @@ final class InAreaCondition extends Condition {
     required MapFacts mapFacts,
     required CharacterOptions options,
   }) => Truth.of(
-    referencedAreaIds.contains(mapFacts.puzzle.cellAt(cell).areaDefinitionId),
+    referencedRoomIds.contains(mapFacts.puzzle.cellAt(cell).roomDefinitionId),
   );
 
   @override
@@ -68,10 +68,10 @@ final class InAreaCondition extends Condition {
     isUnique: isUnique,
     isNegated: isNegated,
     predicate: joinGermanSegments([
-      for (final area in areas)
+      for (final room in rooms)
         [
-          TextSegment.plain('${area.gender.locativePreposition} '),
-          TextSegment.bold(area.name),
+          TextSegment.plain('${room.gender.locativePreposition} '),
+          TextSegment.bold(room.name),
         ],
     ], conjunction: 'oder'),
   );
@@ -79,22 +79,22 @@ final class InAreaCondition extends Condition {
   @override
   Map<String, Object?> toJson() => {
     'type': typeKey,
-    'areas': [for (final area in areas) area.toJson()],
+    'rooms': [for (final room in rooms) room.toJson()],
     'isUnique': isUnique,
     'isNegated': isNegated,
   };
 
   @override
   bool operator ==(Object other) =>
-      other is InAreaCondition &&
-      const SetEquality<AreaReference>().equals(other.areas, areas) &&
+      other is InRoomCondition &&
+      const SetEquality<RoomReference>().equals(other.rooms, rooms) &&
       other.isUnique == isUnique &&
       other.isNegated == isNegated;
 
   @override
   int get hashCode => Object.hash(
-    InAreaCondition,
-    const SetEquality<AreaReference>().hash(areas),
+    InRoomCondition,
+    const SetEquality<RoomReference>().hash(rooms),
     isUnique,
     isNegated,
   );

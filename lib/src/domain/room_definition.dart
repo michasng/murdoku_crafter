@@ -1,11 +1,11 @@
-import 'area_texture.dart';
 import 'grammatical_gender.dart';
+import 'room_texture.dart';
 
 /// A named texture that cells can be painted with; connected cells sharing
-/// one area definition form an area.
-final class AreaDefinition {
-  /// Creates an area definition.
-  const AreaDefinition({
+/// one room definition form a room.
+final class RoomDefinition {
+  /// Creates a room definition.
+  const RoomDefinition({
     required this.id,
     required this.name,
     required this.texture,
@@ -19,14 +19,14 @@ final class AreaDefinition {
   final String name;
 
   /// The texture that fills the cells.
-  final AreaTexture texture;
+  final RoomTexture texture;
 
   /// The grammatical gender of the name, used to pick articles in clues.
   final GrammaticalGender gender;
 
   @override
   bool operator ==(Object other) =>
-      other is AreaDefinition &&
+      other is RoomDefinition &&
       other.id == id &&
       other.name == name &&
       other.texture == texture &&

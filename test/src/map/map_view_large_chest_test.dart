@@ -3,14 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/map/index.dart';
 
-const _bedroom = AreaDefinition(
+const _bedroom = RoomDefinition(
   id: 1,
   name: 'Schlafzimmer',
-  texture: AreaTexture.oakPlanks,
+  texture: RoomTexture.oakPlanks,
 );
 
 Cell _part(ObjectType type, int partIndex) => Cell(
-  areaDefinitionId: 1,
+  roomDefinitionId: 1,
   objectType: type,
   objectVariant: type.otherVariants.single,
   objectOrientation: ObjectType.defaultOrientation,
@@ -32,7 +32,7 @@ void main() {
           _part(ObjectType.christmasChest, 0),
           _part(ObjectType.christmasChest, 1),
         ],
-        areaDefinitions: [_bedroom],
+        roomDefinitions: [_bedroom],
         characters: [],
         status: PuzzleStatus.unchecked,
       );

@@ -6,14 +6,14 @@ import '../../domain/map_facts.dart';
 import 'candidate_cells.dart';
 import 'truth_of_cells.dart';
 
-/// Whether [character] ends up in the area of [cell] while another character
+/// Whether [character] ends up in the room of [cell] while another character
 /// stands on [cell].
-Truth evaluateInAreaOf(
+Truth evaluateInRoomOf(
   CellPosition cell,
   Character character,
   MapFacts mapFacts,
   CharacterOptions options,
 ) => truthOfCells(
   candidateCells(options, character.id, cell),
-  (candidate) => mapFacts.areInSameArea(cell, candidate),
+  (candidate) => mapFacts.areInSameRoom(cell, candidate),
 );

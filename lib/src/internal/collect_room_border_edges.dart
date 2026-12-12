@@ -3,14 +3,14 @@ import 'dart:ui';
 import '../domain/index.dart';
 
 /// The cell edges, in cell units from the map's top-left corner, that lie
-/// between different areas or between an area and the outside of the map.
-Set<(Offset, Offset)> collectAreaBorderEdges(Puzzle puzzle, List<Area> areas) {
-  final areaByCell = {
-    for (final area in areas)
-      for (final cell in area.cells) cell: area,
+/// between different rooms or between a room and the outside of the map.
+Set<(Offset, Offset)> collectRoomBorderEdges(Puzzle puzzle, List<Room> rooms) {
+  final roomByCell = {
+    for (final room in rooms)
+      for (final cell in room.cells) cell: room,
   };
   final edges = <(Offset, Offset)>{};
-  for (final MapEntry(key: cell, value: area) in areaByCell.entries) {
+  for (final MapEntry(key: cell, value: room) in roomByCell.entries) {
     final left = cell.column.toDouble();
     final top = cell.row.toDouble();
     final right = left + 1;
@@ -27,7 +27,7 @@ Set<(Offset, Offset)> collectAreaBorderEdges(Puzzle puzzle, List<Area> areas) {
     ];
     for (final (column, row, edge) in sides) {
       final neighbor = CellPosition(column: column, row: row);
-      if (!identical(areaByCell[neighbor], area)) edges.add(edge);
+      if (!identical(roomByCell[neighbor], room)) edges.add(edge);
     }
   }
   return edges;

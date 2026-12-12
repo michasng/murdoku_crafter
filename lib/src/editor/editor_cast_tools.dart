@@ -26,7 +26,7 @@ class EditorCastTools extends StatelessWidget {
         characters: puzzle.characters,
         columnCount: puzzle.columnCount,
         rowCount: puzzle.rowCount,
-        areaDefinitions: puzzle.areaDefinitions,
+        roomDefinitions: puzzle.roomDefinitions,
       ),
     );
     if (editedClue == null) return;

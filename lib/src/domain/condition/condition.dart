@@ -23,8 +23,8 @@ abstract class Condition {
   /// The IDs of the characters this condition names.
   Set<int> get referencedCharacterIds => const {};
 
-  /// The IDs of the area definitions this condition names.
-  Set<int> get referencedAreaIds => const {};
+  /// The IDs of the room definitions this condition names.
+  Set<int> get referencedRoomIds => const {};
 
   /// Whether [owner] standing on [cell] meets this condition, given what is
   /// known about the map and every character's remaining [options]; changes

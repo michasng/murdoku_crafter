@@ -30,12 +30,12 @@ void main() {
     Future<void> showBadge(WidgetTester tester) =>
         showPreviewBadge(tester, EditorPreviewBadge(controller: controller));
 
-    testWidgets('given the selected area, then its name and texture are '
+    testWidgets('given the selected room, then its name and texture are '
         'shown', (tester) async {
       await showBadge(tester);
 
       expect(find.text('Raum'), findsOneWidget);
-      expect(find.byType(AreaTextureSwatch), findsOneWidget);
+      expect(find.byType(RoomTextureSwatch), findsOneWidget);
     });
 
     testWidgets('given the selected object, then its noun and picture are '
@@ -90,14 +90,14 @@ void main() {
       expect(find.text('Anna (Sie)'), findsOneWidget);
     });
 
-    testWidgets('when a new area is created, then its name is shown', (
+    testWidgets('when a new room is created, then its name is shown', (
       tester,
     ) async {
       await showBadge(tester);
 
-      controller.createAreaDefinition(
+      controller.createRoomDefinition(
         name: 'Küche',
-        texture: AreaTexture.waterStill,
+        texture: RoomTexture.waterStill,
       );
       await tester.pump();
 
@@ -105,16 +105,16 @@ void main() {
       expect(find.text('Raum'), findsNothing);
     });
 
-    testWidgets('given the selected area is deleted, then the eraser is '
+    testWidgets('given the selected room is deleted, then the eraser is '
         'shown', (tester) async {
-      controller.createAreaDefinition(
+      controller.createRoomDefinition(
         name: 'Küche',
-        texture: AreaTexture.waterStill,
+        texture: RoomTexture.waterStill,
       );
       await showBadge(tester);
       expect(find.text('Küche'), findsOneWidget);
 
-      controller.deleteAreaDefinition(1);
+      controller.deleteRoomDefinition(1);
       await tester.pump();
 
       expect(find.text('Radierer'), findsOneWidget);
@@ -241,7 +241,7 @@ void main() {
     });
 
     for (final (label, tool) in [
-      ('an area', const AreaTool(0)),
+      ('a room', const RoomTool(0)),
       ('a single-cell object', ObjectTool(ObjectType.craftingTable)),
       ('a window', ObjectTool(ObjectType.window)),
       ('a person', const CharacterTool(0)),

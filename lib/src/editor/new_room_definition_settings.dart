@@ -1,9 +1,9 @@
 import '../domain/index.dart';
 
-/// The name, texture and gender chosen for a new area definition.
-final class NewAreaDefinitionSettings {
+/// The name, texture and gender chosen for a new room definition.
+final class NewRoomDefinitionSettings {
   /// Creates the settings.
-  const NewAreaDefinitionSettings({
+  const NewRoomDefinitionSettings({
     required this.name,
     required this.texture,
     required this.gender,
@@ -13,7 +13,7 @@ final class NewAreaDefinitionSettings {
   final String name;
 
   /// The texture that fills the cells.
-  final AreaTexture texture;
+  final RoomTexture texture;
 
   /// The grammatical gender of the name.
   final GrammaticalGender gender;

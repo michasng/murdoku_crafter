@@ -5,12 +5,12 @@ import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/view/index.dart';
 
-const _bedroom = AreaDefinition(
+const _bedroom = RoomDefinition(
   id: 1,
   name: 'Schlafzimmer',
-  texture: AreaTexture.oakPlanks,
+  texture: RoomTexture.oakPlanks,
 );
-const _hall = AreaDefinition(id: 2, name: 'Flur', texture: AreaTexture.sand);
+const _hall = RoomDefinition(id: 2, name: 'Flur', texture: RoomTexture.sand);
 
 final _horizontalWindowFinder = find.image(
   const AssetImage('assets/objects/window_horizontal.png'),
@@ -32,16 +32,16 @@ final _puzzle = Puzzle(
   columnCount: 4,
   rowCount: 2,
   cells: [
-    Cell(areaDefinitionId: 1),
-    Cell(areaDefinitionId: 2),
-    Cell(areaDefinitionId: 1),
-    Cell(areaDefinitionId: 1),
-    Cell(areaDefinitionId: 1),
-    Cell(areaDefinitionId: 2),
-    Cell(areaDefinitionId: 1),
+    Cell(roomDefinitionId: 1),
+    Cell(roomDefinitionId: 2),
+    Cell(roomDefinitionId: 1),
+    Cell(roomDefinitionId: 1),
+    Cell(roomDefinitionId: 1),
+    Cell(roomDefinitionId: 2),
+    Cell(roomDefinitionId: 1),
     Cell.empty,
   ],
-  areaDefinitions: [_bedroom, _hall],
+  roomDefinitions: [_bedroom, _hall],
   characters: [],
   status: PuzzleStatus.unchecked,
 );
@@ -72,7 +72,7 @@ void main() {
       expect(find.text('4'), findsOneWidget);
     });
 
-    testWidgets('then every area is labelled', (tester) async {
+    testWidgets('then every room is labelled', (tester) async {
       await showMap(tester, size: const Size(500, 300));
 
       expect(find.text('Schlafzimmer 1'), findsOneWidget);
@@ -80,7 +80,7 @@ void main() {
       expect(find.text('Schlafzimmer 2'), findsOneWidget);
     });
 
-    testWidgets('given no texture images, then each area patch is filled '
+    testWidgets('given no texture images, then each room patch is filled '
         'with a plain color', (tester) async {
       await showMap(tester, size: const Size(500, 300));
 
@@ -181,11 +181,11 @@ void main() {
       Future<void> showFurnishedMap(WidgetTester tester) {
         final cells = [..._puzzle.cells];
         cells[0] = const Cell(
-          areaDefinitionId: 1,
+          roomDefinitionId: 1,
           objectType: ObjectType.flower,
         );
         cells[1] = const Cell(
-          areaDefinitionId: 2,
+          roomDefinitionId: 2,
           objectType: ObjectType.craftingTable,
         );
         return tester.pumpWidget(
@@ -217,7 +217,7 @@ void main() {
                 puzzle: _puzzle.copyWith(
                   cells: [
                     const Cell(
-                      areaDefinitionId: 1,
+                      roomDefinitionId: 1,
                       objectType: ObjectType.flower,
                       objectVariant: ObjectVariant('poppy'),
                     ),
@@ -441,17 +441,17 @@ void main() {
             for (final symbol in row.split(''))
               switch (symbol) {
                 'T' => Cell(
-                  areaDefinitionId: _bedroom.id,
+                  roomDefinitionId: _bedroom.id,
                   objectType: ObjectType.cactus,
                 ),
                 'S' => Cell(
-                  areaDefinitionId: _bedroom.id,
+                  roomDefinitionId: _bedroom.id,
                   objectType: ObjectType.flower,
                 ),
-                _ => Cell(areaDefinitionId: _bedroom.id),
+                _ => Cell(roomDefinitionId: _bedroom.id),
               },
         ],
-        areaDefinitions: const [_bedroom],
+        roomDefinitions: const [_bedroom],
         characters: const [],
         status: PuzzleStatus.unchecked,
       );
@@ -952,22 +952,22 @@ void main() {
           final puzzle = _puzzle.copyWith(
             cells: [
               const Cell(
-                areaDefinitionId: 1,
+                roomDefinitionId: 1,
                 objectType: ObjectType.bed,
                 objectOrientation: CardinalDirection.south,
                 objectPartIndex: 0,
               ),
-              const Cell(areaDefinitionId: 1),
-              const Cell(areaDefinitionId: 1),
-              const Cell(areaDefinitionId: 1),
+              const Cell(roomDefinitionId: 1),
+              const Cell(roomDefinitionId: 1),
+              const Cell(roomDefinitionId: 1),
               const Cell(
-                areaDefinitionId: 1,
+                roomDefinitionId: 1,
                 objectType: ObjectType.bed,
                 objectOrientation: CardinalDirection.south,
                 objectPartIndex: 1,
               ),
-              const Cell(areaDefinitionId: 1),
-              const Cell(areaDefinitionId: 1),
+              const Cell(roomDefinitionId: 1),
+              const Cell(roomDefinitionId: 1),
               Cell.empty,
             ],
           );
@@ -1000,22 +1000,22 @@ void main() {
         final puzzle = _puzzle.copyWith(
           cells: [
             const Cell(
-              areaDefinitionId: 1,
+              roomDefinitionId: 1,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.west,
               objectPartIndex: 1,
             ),
             const Cell(
-              areaDefinitionId: 1,
+              roomDefinitionId: 1,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.west,
               objectPartIndex: 0,
             ),
-            const Cell(areaDefinitionId: 1),
-            const Cell(areaDefinitionId: 1),
-            const Cell(areaDefinitionId: 1),
-            const Cell(areaDefinitionId: 1),
-            const Cell(areaDefinitionId: 1),
+            const Cell(roomDefinitionId: 1),
+            const Cell(roomDefinitionId: 1),
+            const Cell(roomDefinitionId: 1),
+            const Cell(roomDefinitionId: 1),
+            const Cell(roomDefinitionId: 1),
             Cell.empty,
           ],
         );
@@ -1163,7 +1163,7 @@ void main() {
       ) async {
         final cells = [..._puzzle.cells];
         cells[0] = const Cell(
-          areaDefinitionId: 1,
+          roomDefinitionId: 1,
           objectType: ObjectType.flower,
         );
         final puzzle = _puzzle.copyWith(
@@ -1395,7 +1395,7 @@ void main() {
         const wall = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
         final cells = [..._puzzle.cells];
         cells[0] = const Cell(
-          areaDefinitionId: 1,
+          roomDefinitionId: 1,
           objectType: ObjectType.flower,
         );
         final puzzle = _puzzle.copyWith(

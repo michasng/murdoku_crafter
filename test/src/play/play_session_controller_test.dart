@@ -15,7 +15,7 @@ const _bottomLeft = CellPosition(column: 0, row: 2);
 
 /// A 4 by 3 map with one empty cell and one table.
 final _puzzle = buildTestPuzzle(
-  areaRows: ['aaaa', 'aab.', 'aaaa'],
+  roomRows: ['aaaa', 'aab.', 'aaaa'],
   objects: {_table: ObjectType.cactus},
   characters: [anton(), bianka(), otto],
 );

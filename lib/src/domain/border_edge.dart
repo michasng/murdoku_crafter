@@ -94,7 +94,7 @@ final class BorderEdge {
       if (_isInPuzzle(candidate, puzzle)) candidate,
   ];
 
-  /// Whether this edge currently separates two different areas or an area and
+  /// Whether this edge currently separates two different rooms or a room and
   /// an empty or out-of-bounds cell on [puzzle].
   bool isWallOn(Puzzle puzzle) {
     if (!isWithinBounds(
@@ -104,10 +104,10 @@ final class BorderEdge {
       return false;
     }
     final (firstPosition, secondPosition) = _adjacentPair;
-    final firstAreaId = _areaIdAt(firstPosition, puzzle);
-    final secondAreaId = _areaIdAt(secondPosition, puzzle);
-    return (firstAreaId != null || secondAreaId != null) &&
-        firstAreaId != secondAreaId;
+    final firstRoomId = _roomIdAt(firstPosition, puzzle);
+    final secondRoomId = _roomIdAt(secondPosition, puzzle);
+    return (firstRoomId != null || secondRoomId != null) &&
+        firstRoomId != secondRoomId;
   }
 
   (CellPosition, CellPosition) get _adjacentPair => switch (orientation) {
@@ -132,9 +132,9 @@ final class BorderEdge {
       position.row >= 0 &&
       position.row < puzzle.rowCount;
 
-  int? _areaIdAt(CellPosition position, Puzzle puzzle) =>
+  int? _roomIdAt(CellPosition position, Puzzle puzzle) =>
       _isInPuzzle(position, puzzle)
-      ? puzzle.cellAt(position).areaDefinitionId
+      ? puzzle.cellAt(position).roomDefinitionId
       : null;
 
   @override

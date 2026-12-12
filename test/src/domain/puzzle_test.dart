@@ -17,7 +17,7 @@ void main() {
           Cell.empty,
           Cell.empty,
         ],
-        areaDefinitions: const [],
+        roomDefinitions: const [],
         characters: const [],
         status: PuzzleStatus.unchecked,
       );
@@ -40,12 +40,12 @@ void main() {
         columnCount: 2,
         rowCount: 2,
         cells: const [Cell.empty, Cell.empty, Cell.empty, Cell.empty],
-        areaDefinitions: const [],
+        roomDefinitions: const [],
         characters: const [],
         status: PuzzleStatus.unchecked,
       );
       const targetPosition = CellPosition(column: 1, row: 1);
-      const updatedCell = Cell(areaDefinitionId: 1);
+      const updatedCell = Cell(roomDefinitionId: 1);
 
       final updatedPuzzle = puzzle.withCellAt(targetPosition, updatedCell);
 

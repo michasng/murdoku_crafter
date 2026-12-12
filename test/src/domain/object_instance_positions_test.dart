@@ -14,11 +14,11 @@ Puzzle _puzzleWithCells({
     for (var row = 0; row < rowCount; row++)
       for (var column = 0; column < columnCount; column++)
         overrides[CellPosition(column: column, row: row)] ??
-            const Cell(areaDefinitionId: 0),
+            const Cell(roomDefinitionId: 0),
   ],
-  areaDefinitions: const [
-    AreaDefinition(id: 0, name: 'Schlafzimmer', texture: AreaTexture.oakPlanks),
-    AreaDefinition(id: 1, name: 'Flur', texture: AreaTexture.sand),
+  roomDefinitions: const [
+    RoomDefinition(id: 0, name: 'Schlafzimmer', texture: RoomTexture.oakPlanks),
+    RoomDefinition(id: 1, name: 'Flur', texture: RoomTexture.sand),
   ],
   characters: const [],
   status: PuzzleStatus.unchecked,
@@ -46,7 +46,7 @@ void main() {
         rowCount: 2,
         overrides: {
           position: const Cell(
-            areaDefinitionId: 0,
+            roomDefinitionId: 0,
             objectType: ObjectType.flower,
           ),
         },
@@ -59,7 +59,7 @@ void main() {
         'own chest', () {
       final largeChest = ObjectType.chest.otherVariants.single;
       Cell part(int partIndex) => Cell(
-        areaDefinitionId: 0,
+        roomDefinitionId: 0,
         objectType: ObjectType.chest,
         objectVariant: largeChest,
         objectOrientation: ObjectType.defaultOrientation,
@@ -100,13 +100,13 @@ void main() {
         rowCount: 3,
         overrides: {
           head: const Cell(
-            areaDefinitionId: 0,
+            roomDefinitionId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
           ),
           foot: const Cell(
-            areaDefinitionId: 0,
+            roomDefinitionId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 1,
@@ -130,25 +130,25 @@ void main() {
           rowCount: 2,
           overrides: {
             leftHead: const Cell(
-              areaDefinitionId: 0,
+              roomDefinitionId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 0,
             ),
             leftFoot: const Cell(
-              areaDefinitionId: 0,
+              roomDefinitionId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 1,
             ),
             rightHead: const Cell(
-              areaDefinitionId: 0,
+              roomDefinitionId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 0,
             ),
             rightFoot: const Cell(
-              areaDefinitionId: 0,
+              roomDefinitionId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 1,
@@ -176,25 +176,25 @@ void main() {
           rowCount: 4,
           overrides: {
             topHead: const Cell(
-              areaDefinitionId: 0,
+              roomDefinitionId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 0,
             ),
             topFoot: const Cell(
-              areaDefinitionId: 0,
+              roomDefinitionId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 1,
             ),
             bottomHead: const Cell(
-              areaDefinitionId: 0,
+              roomDefinitionId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 0,
             ),
             bottomFoot: const Cell(
-              areaDefinitionId: 0,
+              roomDefinitionId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 1,
@@ -217,7 +217,7 @@ void main() {
         rowCount: 2,
         overrides: {
           orphanHead: const Cell(
-            areaDefinitionId: 0,
+            roomDefinitionId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
@@ -228,7 +228,7 @@ void main() {
       expect(objectInstancePositions(puzzle, orphanHead), {orphanHead});
     });
 
-    test('given a bed whose partner cell is in another area, then it returns '
+    test('given a bed whose partner cell is in another room, then it returns '
         'only the queried cell', () {
       const head = CellPosition(column: 0, row: 0);
       const foot = CellPosition(column: 0, row: 1);
@@ -237,13 +237,13 @@ void main() {
         rowCount: 2,
         overrides: {
           head: const Cell(
-            areaDefinitionId: 0,
+            roomDefinitionId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
           ),
           foot: const Cell(
-            areaDefinitionId: 1,
+            roomDefinitionId: 1,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 1,

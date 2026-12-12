@@ -1,4 +1,4 @@
-import '../../internal/condition/evaluate_in_area_of.dart';
+import '../../internal/condition/evaluate_in_room_of.dart';
 import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
@@ -7,7 +7,7 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// Alone in the area with exactly [count] other persons ("allein"); negated,
+/// Alone in the room with exactly [count] other persons ("allein"); negated,
 /// with any other number of them. Zero others reads "allein".
 final class AloneWithCountCondition extends Condition {
   /// Creates the condition; throws an [ArgumentError] if it is both unique
@@ -47,7 +47,7 @@ final class AloneWithCountCondition extends Condition {
     throw const FormatException('Not an alone-with-count condition');
   }
 
-  /// The number of other persons in the area.
+  /// The number of other persons in the room.
   final int count;
 
   @override
@@ -62,7 +62,7 @@ final class AloneWithCountCondition extends Condition {
   }) => Truth.countEquals([
     for (final other in mapFacts.puzzle.characters)
       if (other.id != owner.id)
-        evaluateInAreaOf(cell, other, mapFacts, options),
+        evaluateInRoomOf(cell, other, mapFacts, options),
   ], target: count);
 
   @override

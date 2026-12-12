@@ -4,65 +4,65 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
-import 'collect_area_border_edges.dart';
+import 'collect_room_border_edges.dart';
 
 const _gridLineWidthCellFraction = 0.02;
 const _borderLineWidthCellFraction = 0.08;
 const _gridLineOpacity = 0.15;
 
-/// Paints a map's area textures, faint grid lines and bold area borders.
+/// Paints a map's room textures, faint grid lines and bold room borders.
 class MapPainter extends CustomPainter {
-  /// Creates a painter for [areas] of [puzzle], filling each area with its
+  /// Creates a painter for [rooms] of [puzzle], filling each room with its
   /// image from [textureImages] or, if missing, with [fallbackFillColor],
-  /// omitting the fill of [omittedAreaFillCells].
+  /// omitting the fill of [omittedRoomFillCells].
   const MapPainter({
     required this.puzzle,
-    required this.areas,
+    required this.rooms,
     required this.textureImages,
     required this.fallbackFillColor,
     required this.lineColor,
-    this.omittedAreaFillCells = const {},
+    this.omittedRoomFillCells = const {},
   });
 
   /// The puzzle whose map is painted.
   final Puzzle puzzle;
 
-  /// The areas of [puzzle].
-  final List<Area> areas;
+  /// The rooms of [puzzle].
+  final List<Room> rooms;
 
-  /// The rendered image of each area texture.
-  final Map<AreaTexture, ui.Image> textureImages;
+  /// The rendered image of each room texture.
+  final Map<RoomTexture, ui.Image> textureImages;
 
-  /// The fill of areas whose texture image is missing.
+  /// The fill of rooms whose texture image is missing.
   final Color fallbackFillColor;
 
-  /// The color of grid lines and area borders.
+  /// The color of grid lines and room borders.
   final Color lineColor;
 
-  /// The cells whose area fill is omitted, replaced by whatever the
+  /// The cells whose room fill is omitted, replaced by whatever the
   /// preview draws over them.
-  final Set<CellPosition> omittedAreaFillCells;
+  final Set<CellPosition> omittedRoomFillCells;
 
   @override
   void paint(Canvas canvas, Size size) {
     final cellSize = size.width / puzzle.columnCount;
     _paintTextures(canvas, cellSize);
     _paintGridLines(canvas, cellSize);
-    _paintAreaBorders(canvas, cellSize);
+    _paintRoomBorders(canvas, cellSize);
   }
 
   void _paintTextures(Canvas canvas, double cellSize) {
-    for (final area in areas) {
+    for (final room in rooms) {
       final path = Path();
-      for (final cell in area.cells) {
-        if (omittedAreaFillCells.contains(cell)) continue;
+      for (final cell in room.cells) {
+        if (omittedRoomFillCells.contains(cell)) continue;
         path.addRect(_cellRect(cell, cellSize));
       }
-      canvas.drawPath(path, _texturePaint(area.definition.texture, cellSize));
+      canvas.drawPath(path, _texturePaint(room.definition.texture, cellSize));
     }
   }
 
-  Paint _texturePaint(AreaTexture texture, double cellSize) {
+  Paint _texturePaint(RoomTexture texture, double cellSize) {
     final image = textureImages[texture];
     if (image == null) return Paint()..color = fallbackFillColor;
     final scale = cellSize / image.width;
@@ -81,19 +81,19 @@ class MapPainter extends CustomPainter {
       ..color = lineColor.withValues(alpha: _gridLineOpacity)
       ..style = PaintingStyle.stroke
       ..strokeWidth = cellSize * _gridLineWidthCellFraction;
-    for (final area in areas) {
-      for (final cell in area.cells) {
+    for (final room in rooms) {
+      for (final cell in room.cells) {
         canvas.drawRect(_cellRect(cell, cellSize), paint);
       }
     }
   }
 
-  void _paintAreaBorders(Canvas canvas, double cellSize) {
+  void _paintRoomBorders(Canvas canvas, double cellSize) {
     final paint = Paint()
       ..color = lineColor
       ..strokeWidth = cellSize * _borderLineWidthCellFraction
       ..strokeCap = StrokeCap.square;
-    for (final (start, end) in collectAreaBorderEdges(puzzle, areas)) {
+    for (final (start, end) in collectRoomBorderEdges(puzzle, rooms)) {
       canvas.drawLine(start * cellSize, end * cellSize, paint);
     }
   }
@@ -112,7 +112,7 @@ class MapPainter extends CustomPainter {
       oldDelegate.fallbackFillColor != fallbackFillColor ||
       oldDelegate.lineColor != lineColor ||
       !const SetEquality<CellPosition>().equals(
-        oldDelegate.omittedAreaFillCells,
-        omittedAreaFillCells,
+        oldDelegate.omittedRoomFillCells,
+        omittedRoomFillCells,
       );
 }

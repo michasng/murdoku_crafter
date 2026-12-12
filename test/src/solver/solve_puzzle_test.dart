@@ -48,7 +48,7 @@ final _fullSizeCast = [
 
 SolverResult _solveWithAntonOnDiagonal(Clue clue) => solvePuzzle(
   buildTestPuzzle(
-    areaRows: ['aa', 'aa'],
+    roomRows: ['aa', 'aa'],
     objects: _tablesOffDiagonal,
     characters: [anton(clue), otto],
   ),
@@ -59,7 +59,7 @@ SolverResult _solve3By3Diagonal({
   Clue biankaClue = Clue.none,
 }) => solvePuzzle(
   buildTestPuzzle(
-    areaRows: _diagonal3By3Rows,
+    roomRows: _diagonal3By3Rows,
     objects: _tablesOff3By3Diagonal,
     characters: [anton(antonClue), bianka(biankaClue), otto],
   ),
@@ -75,7 +75,7 @@ void main() {
   group('solvePuzzle', () {
     test('given a room without clues, then it has two different solutions', () {
       final puzzle = buildTestPuzzle(
-        areaRows: ['aa', 'aa'],
+        roomRows: ['aa', 'aa'],
         characters: [anton(), otto],
       );
 
@@ -97,10 +97,10 @@ void main() {
       );
     });
 
-    test('given the two characters can only be in different areas, then it '
+    test('given the two characters can only be in different rooms, then it '
         'has no solution', () {
       final puzzle = buildTestPuzzle(
-        areaRows: ['ab', 'ab'],
+        roomRows: ['ab', 'ab'],
         characters: [anton(), otto],
       );
 
@@ -114,7 +114,7 @@ void main() {
         'two remaining placements are the solutions', () {
       final result = solvePuzzle(
         buildTestPuzzle(
-          areaRows: ['aa', 'aa'],
+          roomRows: ['aa', 'aa'],
           objects: _tablesOffDiagonal,
           characters: [anton(), otto],
         ),
@@ -158,7 +158,7 @@ void main() {
       test('then the only solution puts him on it', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['aa', 'aa'],
+            roomRows: ['aa', 'aa'],
             objects: {..._tablesOffDiagonal, _topLeft: ObjectType.flower},
             characters: [anton(onObjectClue(ObjectType.flower)), otto],
           ),
@@ -173,7 +173,7 @@ void main() {
       test('as the only person, then nobody else is on a chair', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['aa', 'aa'],
+            roomRows: ['aa', 'aa'],
             objects: {
               _topLeft: ObjectType.flower,
               _topRight: ObjectType.flower,
@@ -395,10 +395,10 @@ void main() {
     group('given Anton is alone with a suspect', () {
       for (final (description, isNegated) in [('not', true), ('', false)]) {
         test('when $description alone with them, then the other suspect '
-            '${isNegated ? 'is elsewhere' : 'shares the area'}', () {
+            '${isNegated ? 'is elsewhere' : 'shares the room'}', () {
           final result = solvePuzzle(
             buildTestPuzzle(
-              areaRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
+              roomRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
               characters: [
                 anton(
                   Clue([
@@ -453,10 +453,10 @@ void main() {
     group('given Anton is alone with a woman', () {
       for (final (description, isNegated) in [('not', true), ('', false)]) {
         test('when $description alone with her, then exactly one woman '
-            '${isNegated ? 'does not share' : 'shares'} his area', () {
+            '${isNegated ? 'does not share' : 'shares'} his room', () {
           final result = solvePuzzle(
             buildTestPuzzle(
-              areaRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
+              roomRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
               characters: [
                 anton(aloneWithGenderClue(Gender.woman, isNegated: isNegated)),
                 bianka(),
@@ -478,9 +478,9 @@ void main() {
                 if (quadrantOf(solution, id) == quadrantOf(solution, antonId))
                   id,
             ];
-            final sharesAreaWithExactlyOneWoman =
+            final sharesRoomWithExactlyOneWoman =
                 sharers.length == 1 && sharers.single != ottoId;
-            expect(sharesAreaWithExactlyOneWoman, isNegated ? isFalse : isTrue);
+            expect(sharesRoomWithExactlyOneWoman, isNegated ? isFalse : isTrue);
           }
         });
       }
@@ -513,7 +513,7 @@ void main() {
       List<CellPosition?> antonPositions(Clue clue) => [
         for (final solution in solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['aaa', 'aaa', 'aaa'],
+            roomRows: ['aaa', 'aaa', 'aaa'],
             objects: plantAtCenter,
             characters: [anton(clue), otto],
           ),
@@ -545,7 +545,7 @@ void main() {
       test('as the only person, then nobody else is there', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['aaa', 'aaa', 'aaa'],
+            roomRows: ['aaa', 'aaa', 'aaa'],
             objects: plantAtCenter,
             characters: [
               anton(
@@ -572,7 +572,7 @@ void main() {
       test('without any plant on the map, then it has no solution', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['aa', 'aa'],
+            roomRows: ['aa', 'aa'],
             characters: [
               anton(
                 objectDirectionClue({
@@ -595,7 +595,7 @@ void main() {
       test('then he is directly beside it', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['..a', 'aaa'],
+            roomRows: ['..a', 'aaa'],
             objects: {
               const CellPosition(column: 1, row: 1): ObjectType.cactus,
               ...plant,
@@ -615,10 +615,10 @@ void main() {
         ]);
       });
 
-      test('in another area, then it has no solution', () {
+      test('in another room, then it has no solution', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['ba', 'aa'],
+            roomRows: ['ba', 'aa'],
             objects: {_topLeft: ObjectType.craftingTable},
             characters: [
               anton(besideObjectClue(ObjectType.craftingTable)),
@@ -633,7 +633,7 @@ void main() {
       test('as the only person, then nobody else is beside a plant', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: plantRows,
+            roomRows: plantRows,
             objects: plant,
             characters: [
               anton(besideObjectClue(ObjectType.craftingTable, isUnique: true)),
@@ -658,7 +658,7 @@ void main() {
         () {
           final puzzle =
               buildTestPuzzle(
-                areaRows: ['aa', 'ba'],
+                roomRows: ['aa', 'ba'],
                 characters: [
                   anton(
                     Clue([
@@ -700,7 +700,7 @@ void main() {
         Map<CellPosition, ObjectType>? objects,
       }) => solvePuzzle(
         buildTestPuzzle(
-          areaRows: rows,
+          roomRows: rows,
           objects: objects ?? chairAndCarpet,
           characters: [anton(clue), otto],
         ),
@@ -776,7 +776,7 @@ void main() {
           required int column,
         }) => solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['aaa', 'aaa'],
+            roomRows: ['aaa', 'aaa'],
             objects: objects,
             characters: [
               anton(
@@ -835,7 +835,7 @@ void main() {
 
         SolverResult solveWith(List<Condition> conditions) => solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['aaa', 'aaa'],
+            roomRows: ['aaa', 'aaa'],
             objects: objects,
             characters: [anton(Clue(conditions)), otto],
           ),
@@ -901,7 +901,7 @@ void main() {
           ObjectType objectType = ObjectType.cactus,
         }) => solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['aa', 'aa'],
+            roomRows: ['aa', 'aa'],
             objects: {_topRight: ObjectType.cactus},
             characters: [
               anton(
@@ -918,14 +918,14 @@ void main() {
           ),
         ).solutions;
 
-        test('then the area must contain the object', () {
+        test('then the room must contain the object', () {
           expect(solveWithObjects(isUnique: false, isNegated: false), [
             _solution(anton: _topLeft, otto: _bottomRight),
             _solution(anton: _bottomRight, otto: _topLeft),
           ]);
         });
 
-        test('negated, then the area must not contain it', () {
+        test('negated, then the room must not contain it', () {
           expect(solveWithObjects(isUnique: false, isNegated: true), isEmpty);
           expect(
             solveWithObjects(
@@ -937,7 +937,7 @@ void main() {
           );
         });
 
-        test('as the only person, then nobody else is in such an area', () {
+        test('as the only person, then nobody else is in such a room', () {
           expect(solveWithObjects(isUnique: true, isNegated: false), isEmpty);
         });
       });
@@ -946,7 +946,7 @@ void main() {
           'absent', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
+            roomRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
             characters: [
               anton(
                 Clue([
@@ -979,10 +979,10 @@ void main() {
       });
 
       test('negated alone with a person, then an extra person may share the '
-          'area', () {
+          'room', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
+            roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
             characters: [
               anton(
                 Clue([
@@ -1061,7 +1061,7 @@ void main() {
       },
     );
 
-    test('given Anton is alone, then he is the only one in his area', () {
+    test('given Anton is alone, then he is the only one in his room', () {
       final result = _solve3By3Diagonal(antonClue: aloneClue());
 
       expect(result.solutions.toSet(), {
@@ -1089,7 +1089,7 @@ void main() {
       };
 
       test('given Anton is alone with one person, then one other shares '
-          'his area', () {
+          'his room', () {
         final result = _solve3By3Diagonal(antonClue: countClue(1));
 
         expect(result.solutions.toSet(), antonWithOtto);
@@ -1116,7 +1116,7 @@ void main() {
         });
       });
 
-      test('given Anton is not alone, then somebody shares his area', () {
+      test('given Anton is not alone, then somebody shares his room', () {
         final result = _solve3By3Diagonal(
           antonClue: countClue(0, isNegated: true),
         );
@@ -1147,7 +1147,7 @@ void main() {
     });
 
     test(
-      'given Anton is alone with Otto, then nobody else is in their area',
+      'given Anton is alone with Otto, then nobody else is in their room',
       () {
         final result = _solve3By3Diagonal(antonClue: aloneWithClue(ottoId));
 
@@ -1197,7 +1197,7 @@ void main() {
           'rule solves it', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['aa', 'aa'],
+            roomRows: ['aa', 'aa'],
             objects: {
               _topLeft: ObjectType.flower,
               _topRight: ObjectType.flower,
@@ -1215,7 +1215,7 @@ void main() {
       test('given Anton is alone, then the clue rule solves it', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['aab', 'aab'],
+            roomRows: ['aab', 'aab'],
             objects: {_topLeft: ObjectType.flower},
             characters: [
               anton(aloneClue()),
@@ -1236,7 +1236,7 @@ void main() {
           'solves it', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['aab', 'aab', 'aab'],
+            roomRows: ['aab', 'aab', 'aab'],
             objects: {_bottomLeft: ObjectType.flower},
             characters: [
               anton(aloneWithClue(biankaId)),
@@ -1259,7 +1259,7 @@ void main() {
           'it with the gendered clue text', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['aab', 'aab', 'aab'],
+            roomRows: ['aab', 'aab', 'aab'],
             objects: {
               _bottomLeft: ObjectType.flower,
               const CellPosition(column: 2, row: 1): ObjectType.cactus,
@@ -1288,11 +1288,11 @@ void main() {
           }),
         ]);
       });
-      test('given only one area can hold a suspect, then the victim clue '
+      test('given only one room can hold a suspect, then the victim clue '
           'puts the victim there', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['abb', 'abb'],
+            roomRows: ['abb', 'abb'],
             objects: {_topRight: ObjectType.flower},
             characters: [anton(onObjectClue(ObjectType.flower)), otto],
           ),
@@ -1307,11 +1307,11 @@ void main() {
         ]);
       });
 
-      test('given a full-size map with one area, then the victim rule finds '
+      test('given a full-size map with one room, then the victim rule finds '
           'no solution without guessing', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: List.filled(_fullSizeLength, 'a' * _fullSizeLength),
+            roomRows: List.filled(_fullSizeLength, 'a' * _fullSizeLength),
             characters: _fullSizeCast,
           ),
         );
@@ -1353,7 +1353,7 @@ void main() {
           'it for everyone else solves it', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['aaa', 'aaa'],
+            roomRows: ['aaa', 'aaa'],
             objects: {
               _topLeft: ObjectType.flower,
               _bottomRight: ObjectType.flower,
@@ -1398,7 +1398,7 @@ void main() {
             'the only one for row 3 solves it', () {
           final result = solvePuzzle(
             buildTestPuzzle(
-              areaRows: lineRows,
+              roomRows: lineRows,
               objects: lineObjects,
               characters: lineCharacters,
             ),
@@ -1412,7 +1412,7 @@ void main() {
             'and 2 to Carla solves it', () {
           final result = solvePuzzle(
             buildTestPuzzle(
-              areaRows: [...lineRows, '....a.'],
+              roomRows: [...lineRows, '....a.'],
               objects: lineObjects,
               characters: lineCharacters,
             ),
@@ -1433,7 +1433,7 @@ void main() {
           'options is guessed first', () {
         final result = solvePuzzle(
           buildTestPuzzle(
-            areaRows: ['aa', 'aa'],
+            roomRows: ['aa', 'aa'],
             objects: {
               _topLeft: ObjectType.flower,
               _bottomRight: ObjectType.flower,
@@ -1477,7 +1477,7 @@ void main() {
 
       test('given no solution, then a contradiction is recorded', () {
         final result = solvePuzzle(
-          buildTestPuzzle(areaRows: ['ab', 'ab'], characters: [anton(), otto]),
+          buildTestPuzzle(roomRows: ['ab', 'ab'], characters: [anton(), otto]),
         );
 
         expect(
@@ -1530,7 +1530,7 @@ void main() {
 
     group('human log', () {
       final puzzleNeedingHypothesis = buildTestPuzzle(
-        areaRows: ['bbaa', 'abab', 'abab', 'baaa'],
+        roomRows: ['bbaa', 'abab', 'abab', 'baaa'],
         objects: {
           for (final (column, row) in [
             (2, 0),
@@ -1645,7 +1645,7 @@ void main() {
           'prior deduction, then that unneeded premise is omitted while '
           'required transitive steps remain', () {
         final puzzle = buildTestPuzzle(
-          areaRows: ['aaa', 'bbb', 'bbb'],
+          roomRows: ['aaa', 'bbb', 'bbb'],
           characters: [
             anton(
               const Clue([
@@ -1705,10 +1705,10 @@ void main() {
       'given a full-size map without clues, then two solutions are found',
       () {
         final puzzle = buildTestPuzzle(
-          areaRows: [
-            for (final area in 'abcdef'.split('')) ...[
-              area * _fullSizeLength,
-              area * _fullSizeLength,
+          roomRows: [
+            for (final room in 'abcdef'.split('')) ...[
+              room * _fullSizeLength,
+              room * _fullSizeLength,
             ],
           ],
           characters: _fullSizeCast,
@@ -1720,24 +1720,24 @@ void main() {
       },
     );
 
-    group('in areas', () {
-      const westArea = AreaReference(
+    group('in rooms', () {
+      const westRoom = RoomReference(
         id: 0,
         name: 'Küche',
         gender: GrammaticalGender.feminine,
       );
-      const eastArea = AreaReference(
+      const eastRoom = RoomReference(
         id: 1,
         name: 'Bad',
         gender: GrammaticalGender.neuter,
       );
 
-      Condition inAreas(
-        Set<AreaReference> areas, {
+      Condition inRooms(
+        Set<RoomReference> rooms, {
         bool isUnique = false,
         bool isNegated = false,
-      }) => InAreaCondition(
-        areas: areas,
+      }) => InRoomCondition(
+        rooms: rooms,
         isUnique: isUnique,
         isNegated: isNegated,
       );
@@ -1748,7 +1748,7 @@ void main() {
         Clue biankaClue = Clue.none,
       }) => solvePuzzle(
         buildTestPuzzle(
-          areaRows: ['aabb', 'aabb', 'aabb'],
+          roomRows: ['aabb', 'aabb', 'aabb'],
           characters: [
             anton(
               Clue([
@@ -1763,39 +1763,39 @@ void main() {
         ),
       ).solutions;
 
-      test('in an area, then Anton is in it', () {
+      test('in a room, then Anton is in it', () {
         final solutions = solutionsOf(
-          condition: inAreas({eastArea}),
+          condition: inRooms({eastRoom}),
           column: 2,
         );
 
         expect(solutions, isNotEmpty);
-        expect(solutionsOf(condition: inAreas({eastArea}), column: 1), isEmpty);
+        expect(solutionsOf(condition: inRooms({eastRoom}), column: 1), isEmpty);
       });
 
-      test('in one of several areas, then any of them is allowed', () {
-        final condition = inAreas({westArea, eastArea});
+      test('in one of several rooms, then any of them is allowed', () {
+        final condition = inRooms({westRoom, eastRoom});
 
         expect(solutionsOf(condition: condition, column: 1), isNotEmpty);
         expect(solutionsOf(condition: condition, column: 2), isNotEmpty);
       });
 
-      test('not in an area, then Anton is in the other one', () {
-        final condition = inAreas({eastArea}, isNegated: true);
+      test('not in a room, then Anton is in the other one', () {
+        final condition = inRooms({eastRoom}, isNegated: true);
 
         expect(solutionsOf(condition: condition, column: 1), isNotEmpty);
         expect(solutionsOf(condition: condition, column: 2), isEmpty);
       });
 
-      test('not in any of several areas, then it has no solution', () {
-        final condition = inAreas({westArea, eastArea}, isNegated: true);
+      test('not in any of several rooms, then it has no solution', () {
+        final condition = inRooms({westRoom, eastRoom}, isNegated: true);
 
         expect(solutionsOf(condition: condition, column: 1), isEmpty);
         expect(solutionsOf(condition: condition, column: 2), isEmpty);
       });
 
-      test('as the only one in an area, then nobody else is in it', () {
-        final condition = inAreas({eastArea}, isUnique: true);
+      test('as the only one in a room, then nobody else is in it', () {
+        final condition = inRooms({eastRoom}, isUnique: true);
 
         final solutions = solutionsOf(condition: condition, column: 2);
 
@@ -1811,15 +1811,15 @@ void main() {
             condition: condition,
             column: 2,
             biankaClue: Clue([
-              inAreas({eastArea}),
+              inRooms({eastRoom}),
             ]),
           ),
           isEmpty,
         );
       });
 
-      test('as the only one not in an area, then everyone else is in it', () {
-        final condition = inAreas({westArea}, isUnique: true, isNegated: true);
+      test('as the only one not in a room, then everyone else is in it', () {
+        final condition = inRooms({westRoom}, isUnique: true, isNegated: true);
 
         expect(solutionsOf(condition: condition, column: 2), isNotEmpty);
         expect(
@@ -1827,7 +1827,7 @@ void main() {
             condition: condition,
             column: 2,
             biankaClue: Clue([
-              inAreas({westArea}, isNegated: true),
+              inRooms({westRoom}, isNegated: true),
             ]),
           ),
           isEmpty,
@@ -1841,7 +1841,7 @@ void main() {
         required List<Character> characters,
       }) {
         final base = buildTestPuzzle(
-          areaRows: ['aa', 'aa'],
+          roomRows: ['aa', 'aa'],
           characters: characters,
         );
         return base.copyWith(
@@ -1853,7 +1853,7 @@ void main() {
       }
 
       Cell bedPart(int partIndex) => Cell(
-        areaDefinitionId: 0,
+        roomDefinitionId: 0,
         objectType: ObjectType.bed,
         objectOrientation: CardinalDirection.south,
         objectPartIndex: partIndex,

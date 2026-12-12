@@ -2,7 +2,7 @@
 
 ## Context
 
-Multi-cell objects (starting with beds) span multiple adjacent cells within one area. The editor and clues treat the parts as one object, whereas serialization and per-cell map rendering naturally operate cell by cell.
+Multi-cell objects (starting with beds) span multiple adjacent cells within one room. The editor and clues treat the parts as one object, whereas serialization and per-cell map rendering naturally operate cell by cell.
 
 ## Decision
 

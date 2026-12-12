@@ -7,7 +7,7 @@ import '../show_preview_badge.dart';
 import '../solver/build_test_puzzle.dart';
 
 final _puzzle = buildTestPuzzle(
-  areaRows: ['aaaa', 'aaaa', 'aaaa', 'aaaa'],
+  roomRows: ['aaaa', 'aaaa', 'aaaa', 'aaaa'],
   characters: [anton(inRowClue(1)), bianka(), otto],
 );
 

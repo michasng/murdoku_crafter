@@ -27,9 +27,9 @@ final class Clue {
     for (final condition in conditions) ...condition.referencedCharacterIds,
   };
 
-  /// The IDs of the area definitions the conditions name.
-  Set<int> get referencedAreaIds => {
-    for (final condition in conditions) ...condition.referencedAreaIds,
+  /// The IDs of the room definitions the conditions name.
+  Set<int> get referencedRoomIds => {
+    for (final condition in conditions) ...condition.referencedRoomIds,
   };
 
   /// Whether [owner] standing on [cell] meets every condition, given what is

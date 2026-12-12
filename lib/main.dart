@@ -21,7 +21,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final random = Random();
   final nameSource = await AssetNameSource.load();
-  final textureFrames = await loadAreaTextureImages();
+  final textureFrames = await loadRoomTextureImages();
   final repository = SharedPreferencesPuzzleRepository(
     preferences: SharedPreferencesAsync(),
     codec: const PuzzleJsonCodec(),
@@ -33,7 +33,7 @@ Future<void> main() async {
   );
   await themeController.loadPalette();
   runApp(
-    AnimatedAreaTextureScope(
+    AnimatedRoomTextureScope(
       frames: textureFrames,
       child: MurdokuApp(
         menuController: PuzzleMenuController(

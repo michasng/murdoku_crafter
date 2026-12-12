@@ -2,7 +2,7 @@ import '../../domain/index.dart';
 import '../../editor/condition_strategy/index.dart';
 
 const _relationToggleId = 'relation';
-const _sameAreaOptionId = 'sameArea';
+const _sameRoomOptionId = 'sameRoom';
 const _besideOptionId = 'beside';
 const _onOptionId = 'on';
 const _inFrontOfOptionId = 'inFrontOf';
@@ -21,19 +21,19 @@ typedef _RelationDescriptor = ({
   _ConditionBuilder buildCondition,
 });
 
-/// Strategy for object-based placement conditions: in the same area, beside,
+/// Strategy for object-based placement conditions: in the same room, beside,
 /// on occupiable objects, or in front of border objects.
 final class WithObjectsConditionStrategy implements ConditionStrategy {
   /// Creates the strategy with labels, selection modes, and flags configured in
   /// the central registry.
   const WithObjectsConditionStrategy({
     required this.label,
-    required this.sameAreaLabel,
+    required this.sameRoomLabel,
     required this.besideLabel,
     required this.onLabel,
     required this.inFrontOfLabel,
     required this.objectsLabel,
-    required this.sameAreaSelectionMode,
+    required this.sameRoomSelectionMode,
     required this.besideSelectionMode,
     required this.onSelectionMode,
     required this.inFrontOfSelectionMode,
@@ -43,8 +43,8 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
   @override
   final String label;
 
-  /// Segment label for the same-area variant.
-  final String sameAreaLabel;
+  /// Segment label for the same-room variant.
+  final String sameRoomLabel;
 
   /// Segment label for the beside variant.
   final String besideLabel;
@@ -58,8 +58,8 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
   /// Label for the objects multi-select field.
   final String objectsLabel;
 
-  /// Multi-select semantics for the same-area variant.
-  final MultiSelectMode sameAreaSelectionMode;
+  /// Multi-select semantics for the same-room variant.
+  final MultiSelectMode sameRoomSelectionMode;
 
   /// Multi-select semantics for the beside variant.
   final MultiSelectMode besideSelectionMode;
@@ -75,9 +75,9 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
 
   List<_RelationDescriptor> get _relations => [
     (
-      id: _sameAreaOptionId,
-      label: sameAreaLabel,
-      selectionMode: sameAreaSelectionMode,
+      id: _sameRoomOptionId,
+      label: sameRoomLabel,
+      selectionMode: sameRoomSelectionMode,
       filter: ObjectTypeFilter.all,
       buildCondition: WithObjectsCondition.new,
     ),
@@ -105,7 +105,7 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
   ];
 
   _RelationDescriptor _descriptorFor(ConditionFormState state) {
-    final relationId = state.toggleValue(_relationToggleId, _sameAreaOptionId);
+    final relationId = state.toggleValue(_relationToggleId, _sameRoomOptionId);
     final relations = _relations;
     for (final relation in relations) {
       if (relation.id == relationId) return relation;
@@ -157,7 +157,7 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
       :final isNegated,
     ) =>
       ConditionFormState(
-        toggles: const {_relationToggleId: _sameAreaOptionId},
+        toggles: const {_relationToggleId: _sameRoomOptionId},
         objectTypes: {...objectTypes},
         isUnique: isUnique,
         isNegated: isNegated,

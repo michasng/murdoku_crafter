@@ -1,9 +1,9 @@
 const _liquidFrameDuration = Duration(milliseconds: 100);
 const _magmaFrameDuration = Duration(milliseconds: 400);
 
-/// A tileable texture that fills an area on the map, ordered by material
+/// A tileable texture that fills a room on the map, ordered by material
 /// family.
-enum AreaTexture {
+enum RoomTexture {
   oakPlanks('oak_planks'),
   sprucePlanks('spruce_planks'),
   birchPlanks('birch_planks'),
@@ -69,7 +69,7 @@ enum AreaTexture {
   hayBlockTop('hay_block_top'),
   honeyBlockTop('honey_block_top');
 
-  const AreaTexture(this.assetName, {this.frameDuration});
+  const RoomTexture(this.assetName, {this.frameDuration});
 
   /// The file name of the texture image in assets/rooms, without extension.
   final String assetName;

@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
-import 'editor_area_definition_tools.dart';
 import 'editor_cast_tools.dart';
 import 'editor_icon_tools.dart';
 import 'editor_object_type_tools.dart';
+import 'editor_room_definition_tools.dart';
 import 'puzzle_editor_controller.dart';
 
-/// Lists the editor's tools: the area definitions, object types, cast and
+/// Lists the editor's tools: the room definitions, object types, cast and
 /// eraser, one section each.
 class EditorToolPanel extends StatelessWidget {
   /// Creates the panel for [controller], scrolled by [scrollController] if
@@ -39,7 +39,7 @@ class EditorToolPanel extends StatelessWidget {
       controller: scrollController,
       children: [
         ?header,
-        EditorAreaDefinitionTools(controller: controller),
+        EditorRoomDefinitionTools(controller: controller),
         const Divider(),
         EditorObjectTypeTools(
           controller: controller,

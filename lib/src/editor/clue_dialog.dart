@@ -17,14 +17,14 @@ const _maxHeightPixels = 900.0;
 class ClueDialog extends StatefulWidget {
   /// Creates the dialog for [character], offering the other [characters] as
   /// references and line numbers up to [columnCount] and [rowCount] and the
-  /// [areaDefinitions] to choose areas from.
+  /// [roomDefinitions] to choose rooms from.
   const ClueDialog({
     super.key,
     required this.character,
     required this.characters,
     required this.columnCount,
     required this.rowCount,
-    this.areaDefinitions = const [],
+    this.roomDefinitions = const [],
     this.strategies = conditionStrategies,
   });
 
@@ -40,8 +40,8 @@ class ClueDialog extends StatefulWidget {
   /// The number of rows of the map.
   final int rowCount;
 
-  /// The area definitions of the map.
-  final List<AreaDefinition> areaDefinitions;
+  /// The room definitions of the map.
+  final List<RoomDefinition> roomDefinitions;
 
   /// The condition strategies offered in the condition form.
   final List<ConditionStrategy> strategies;
@@ -102,7 +102,7 @@ class _ClueDialogState extends State<ClueDialog> {
                   characters: widget.characters,
                   columnCount: widget.columnCount,
                   rowCount: widget.rowCount,
-                  areaDefinitions: widget.areaDefinitions,
+                  roomDefinitions: widget.roomDefinitions,
                   onApply: _applyCondition,
                   onCancel: _leaveForm,
                 )

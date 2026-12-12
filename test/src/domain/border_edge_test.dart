@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 
-const _bedroom = AreaDefinition(
+const _bedroom = RoomDefinition(
   id: 1,
   name: 'Schlafzimmer',
-  texture: AreaTexture.oakPlanks,
+  texture: RoomTexture.oakPlanks,
 );
-const _hall = AreaDefinition(id: 2, name: 'Flur', texture: AreaTexture.sand);
+const _hall = RoomDefinition(id: 2, name: 'Flur', texture: RoomTexture.sand);
 
 /// A 3x2 map:
 ///   col 0   col 1   col 2
@@ -18,14 +18,14 @@ final _puzzle = Puzzle(
   columnCount: 3,
   rowCount: 2,
   cells: const [
-    Cell(areaDefinitionId: 1),
-    Cell(areaDefinitionId: 1),
-    Cell(areaDefinitionId: 2),
-    Cell(areaDefinitionId: 1),
+    Cell(roomDefinitionId: 1),
+    Cell(roomDefinitionId: 1),
+    Cell(roomDefinitionId: 2),
+    Cell(roomDefinitionId: 1),
     Cell.empty,
     Cell.empty,
   ],
-  areaDefinitions: const [_bedroom, _hall],
+  roomDefinitions: const [_bedroom, _hall],
   characters: const [],
   status: PuzzleStatus.unchecked,
 );
@@ -97,7 +97,7 @@ void main() {
     });
 
     group('when checking wall status', () {
-      test('given an inner edge between two different areas, then it is a '
+      test('given an inner edge between two different rooms, then it is a '
           'wall', () {
         const edge = BorderEdge.vertical(nextColumnIndex: 2, rowIndex: 0);
 
@@ -105,23 +105,23 @@ void main() {
       });
 
       test(
-        'given an inner edge inside the same area, then it is not a wall',
+        'given an inner edge inside the same room, then it is not a wall',
         () {
-          const verticalSameArea = BorderEdge.vertical(
+          const verticalSameRoom = BorderEdge.vertical(
             nextColumnIndex: 1,
             rowIndex: 0,
           );
-          const horizontalSameArea = BorderEdge.horizontal(
+          const horizontalSameRoom = BorderEdge.horizontal(
             columnIndex: 0,
             nextRowIndex: 1,
           );
 
-          expect(verticalSameArea.isWallOn(_puzzle), isFalse);
-          expect(horizontalSameArea.isWallOn(_puzzle), isFalse);
+          expect(verticalSameRoom.isWallOn(_puzzle), isFalse);
+          expect(horizontalSameRoom.isWallOn(_puzzle), isFalse);
         },
       );
 
-      test('given an outer edge bordering an area and the map edge, then it is '
+      test('given an outer edge bordering a room and the map edge, then it is '
           'a wall', () {
         const northOuter = BorderEdge.horizontal(
           columnIndex: 0,
@@ -133,7 +133,7 @@ void main() {
         expect(eastOuter.isWallOn(_puzzle), isTrue);
       });
 
-      test('given an edge between an area and an empty cell, then it is a '
+      test('given an edge between a room and an empty cell, then it is a '
           'wall', () {
         const horizontalEdge = BorderEdge.horizontal(
           columnIndex: 1,
@@ -148,7 +148,7 @@ void main() {
         expect(verticalEdge.isWallOn(_puzzle), isTrue);
       });
 
-      test('given an edge with no area on either side, then it is not a '
+      test('given an edge with no room on either side, then it is not a '
           'wall', () {
         const betweenEmptyCells = BorderEdge.vertical(
           nextColumnIndex: 2,

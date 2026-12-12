@@ -5,7 +5,7 @@ const _modeToggleId = 'mode';
 const _countOptionId = 'count';
 const _personsOptionId = 'persons';
 
-/// Strategy for being alone in an area with a count of other persons or with
+/// Strategy for being alone in a room with a count of other persons or with
 /// specific persons.
 final class AloneWithConditionStrategy implements ConditionStrategy {
   /// Creates the strategy with labels, selection mode, and flags configured in

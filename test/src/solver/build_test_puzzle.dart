@@ -1,7 +1,7 @@
 import 'package:murdoku_maker/src/domain/index.dart';
 
 const _emptyCellSymbol = '.';
-const _firstAreaSymbol = 'a';
+const _firstRoomSymbol = 'a';
 
 /// Anton, a suspect.
 const antonId = 0;
@@ -138,7 +138,7 @@ Clue objectDirectionClue(
   ),
 ]);
 
-/// A clue that the character is alone in their area.
+/// A clue that the character is alone in their room.
 Clue aloneClue() => Clue([
   AloneWithCountCondition(count: 0, isUnique: false, isNegated: false),
 ]);
@@ -157,35 +157,35 @@ Clue aloneWithGenderClue(Gender gender, {bool isNegated = false}) => Clue([
   ),
 ]);
 
-/// A puzzle whose map is drawn by [areaRows], one string per row: each
-/// letter is an area definition ("a", "b", …), "." an empty cell.
+/// A puzzle whose map is drawn by [roomRows], one string per row: each
+/// letter is a room definition ("a", "b", …), "." an empty cell.
 Puzzle buildTestPuzzle({
-  required List<String> areaRows,
+  required List<String> roomRows,
   Map<CellPosition, ObjectType> objects = const {},
   required List<Character> characters,
 }) {
-  final symbols = areaRows.join().split('').toSet()..remove(_emptyCellSymbol);
+  final symbols = roomRows.join().split('').toSet()..remove(_emptyCellSymbol);
   return Puzzle(
     id: 'test',
     name: 'Test',
-    columnCount: areaRows.first.length,
-    rowCount: areaRows.length,
+    columnCount: roomRows.first.length,
+    rowCount: roomRows.length,
     cells: [
-      for (final (row, areaRow) in areaRows.indexed)
-        for (final (column, symbol) in areaRow.split('').indexed)
+      for (final (row, roomRow) in roomRows.indexed)
+        for (final (column, symbol) in roomRow.split('').indexed)
           Cell(
-            areaDefinitionId: symbol == _emptyCellSymbol
+            roomDefinitionId: symbol == _emptyCellSymbol
                 ? null
-                : _areaDefinitionIdOf(symbol),
+                : _roomDefinitionIdOf(symbol),
             objectType: objects[CellPosition(column: column, row: row)],
           ),
     ],
-    areaDefinitions: [
+    roomDefinitions: [
       for (final symbol in symbols)
-        AreaDefinition(
-          id: _areaDefinitionIdOf(symbol),
+        RoomDefinition(
+          id: _roomDefinitionIdOf(symbol),
           name: symbol,
-          texture: AreaTexture.values.first,
+          texture: RoomTexture.values.first,
         ),
     ],
     characters: characters,
@@ -193,5 +193,5 @@ Puzzle buildTestPuzzle({
   );
 }
 
-int _areaDefinitionIdOf(String symbol) =>
-    symbol.codeUnitAt(0) - _firstAreaSymbol.codeUnitAt(0);
+int _roomDefinitionIdOf(String symbol) =>
+    symbol.codeUnitAt(0) - _firstRoomSymbol.codeUnitAt(0);

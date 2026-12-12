@@ -4,7 +4,6 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
-import '../internal/area_label.dart';
 import '../internal/border_edge_hover_listener.dart';
 import '../internal/border_edge_pointer_listener.dart';
 import '../internal/cell_gesture_detector.dart';
@@ -12,7 +11,7 @@ import '../internal/cell_hover_listener.dart';
 import '../internal/cell_pointer_listener.dart';
 import '../internal/character_token.dart';
 import '../internal/map_painter.dart';
-import 'area_texture_scope.dart';
+import '../internal/room_label.dart';
 import 'blood_splash_picture.dart';
 import 'cell_cursor_preview.dart';
 import 'cursor_preview.dart';
@@ -21,6 +20,7 @@ import 'decorate_placed_character.dart';
 import 'map_view_layout.dart';
 import 'object_part_picture.dart';
 import 'object_picture.dart';
+import 'room_texture_scope.dart';
 import 'window_picture.dart';
 
 const _numberFontSizeCellFraction = 0.4;
@@ -45,8 +45,8 @@ const _tappedCellsLayerKey = ValueKey('tapped cells layer');
 const _hoveredCellLayerKey = ValueKey('hovered cell layer');
 const _hoveredBorderEdgeLayerKey = ValueKey('hovered border edge layer');
 
-/// Draws a puzzle's map with square cells, area textures and borders,
-/// objects, row and column numbers, area labels, placed characters,
+/// Draws a puzzle's map with square cells, room textures and borders,
+/// objects, row and column numbers, room labels, placed characters,
 /// candidate marks, blocked cells and exclusion marks, as large as the
 /// bounded space allows.
 class MapView extends StatelessWidget {
@@ -157,8 +157,8 @@ class MapView extends StatelessWidget {
         rowCount: puzzle.rowCount,
       );
       final colorScheme = Theme.of(context).colorScheme;
-      final areas = computeAreas(puzzle);
-      final textureImages = AreaTextureScope.imagesOf(context);
+      final rooms = computeRooms(puzzle);
+      final textureImages = RoomTextureScope.imagesOf(context);
       final fallbackFillColor = colorScheme.surfaceContainerHighest;
       bool isSuppressed(CellPosition position, CursorPreviewVisual visual) =>
           cursorPreview.cells[position]?.erased.contains(visual) ?? false;
@@ -200,10 +200,10 @@ class MapView extends StatelessWidget {
         colorScheme: colorScheme,
       );
 
-      final omittedAreaFillCells = {
+      final omittedRoomFillCells = {
         for (final MapEntry(key: position, value: cellPreview)
             in cursorPreview.cells.entries)
-          if (cellPreview.erased.any((visual) => visual is AreaTextureVisual))
+          if (cellPreview.erased.any((visual) => visual is RoomTextureVisual))
             position,
       };
       return Align(
@@ -224,11 +224,11 @@ class MapView extends StatelessWidget {
                 child: CustomPaint(
                   painter: MapPainter(
                     puzzle: puzzle,
-                    areas: areas,
+                    rooms: rooms,
                     textureImages: textureImages,
                     fallbackFillColor: fallbackFillColor,
                     lineColor: colorScheme.onSurface,
-                    omittedAreaFillCells: omittedAreaFillCells,
+                    omittedRoomFillCells: omittedRoomFillCells,
                   ),
                 ),
               ),
@@ -289,17 +289,17 @@ class MapView extends StatelessWidget {
                   height: cellSize,
                   child: _buildNumber(row + 1, cellSize),
                 ),
-              for (final area in areas)
+              for (final room in rooms)
                 Positioned(
                   left:
                       cellSize *
-                      (area.labelCells.first.column + _numberBandCount),
+                      (room.labelCells.first.column + _numberBandCount),
                   top:
-                      cellSize * (area.labelCells.first.row + _numberBandCount),
-                  width: cellSize * area.labelCells.length,
+                      cellSize * (room.labelCells.first.row + _numberBandCount),
+                  width: cellSize * room.labelCells.length,
                   height: cellSize,
-                  child: AreaLabel(
-                    text: area.label,
+                  child: RoomLabel(
+                    text: room.label,
                     fontSize: cellSize * _labelFontSizeCellFraction,
                   ),
                 ),
@@ -508,14 +508,14 @@ class MapView extends StatelessWidget {
     double cellSize,
     CellPosition position, {
     required bool isErased,
-    required Map<AreaTexture, ui.Image> textureImages,
+    required Map<RoomTexture, ui.Image> textureImages,
     required Color fallbackFillColor,
     required ColorScheme colorScheme,
   }) => Opacity(
     opacity: _previewOpacity,
     child: switch (visual) {
-      AreaTextureVisual(:final areaDefinitionId) => _buildAreaTextureFill(
-        areaDefinitionId,
+      RoomTextureVisual(:final roomDefinitionId) => _buildRoomTextureFill(
+        roomDefinitionId,
         cellSize,
         textureImages: textureImages,
         fallbackFillColor: fallbackFillColor,
@@ -569,14 +569,14 @@ class MapView extends StatelessWidget {
     },
   );
 
-  Widget _buildAreaTextureFill(
-    int areaDefinitionId,
+  Widget _buildRoomTextureFill(
+    int roomDefinitionId,
     double cellSize, {
-    required Map<AreaTexture, ui.Image> textureImages,
+    required Map<RoomTexture, ui.Image> textureImages,
     required Color fallbackFillColor,
   }) {
-    final texture = puzzle.areaDefinitions
-        .firstWhereOrNull((definition) => definition.id == areaDefinitionId)
+    final texture = puzzle.roomDefinitions
+        .firstWhereOrNull((definition) => definition.id == roomDefinitionId)
         ?.texture;
     if (texture == null) return const SizedBox.shrink();
     final image = textureImages[texture];

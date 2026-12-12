@@ -1,15 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 
-const _bedroom = AreaDefinition(
+const _bedroom = RoomDefinition(
   id: 1,
   name: 'Schlafzimmer',
-  texture: AreaTexture.oakPlanks,
+  texture: RoomTexture.oakPlanks,
 );
-const _kitchen = AreaDefinition(
+const _kitchen = RoomDefinition(
   id: 2,
   name: 'Küche',
-  texture: AreaTexture.oakPlanks,
+  texture: RoomTexture.oakPlanks,
 );
 
 /// A puzzle drawn from [rows]: `B` is the bedroom, `K` the kitchen and `.` an
@@ -28,12 +28,12 @@ Puzzle _puzzleFromRows(
       for (final (columnIndex, symbol) in row.split('').indexed)
         cellOverrides[CellPosition(column: columnIndex, row: rowIndex)] ??
             switch (symbol) {
-              'B' => Cell(areaDefinitionId: _bedroom.id),
-              'K' => Cell(areaDefinitionId: _kitchen.id),
+              'B' => Cell(roomDefinitionId: _bedroom.id),
+              'K' => Cell(roomDefinitionId: _kitchen.id),
               _ => Cell.empty,
             },
   ],
-  areaDefinitions: const [_bedroom, _kitchen],
+  roomDefinitions: const [_bedroom, _kitchen],
   borderObjects: borderObjects,
   characters: const [],
   status: PuzzleStatus.unchecked,
@@ -42,9 +42,9 @@ Puzzle _puzzleFromRows(
 Cell _bedPart(
   int partIndex, {
   CardinalDirection orientation = CardinalDirection.south,
-  int areaDefinitionId = 1,
+  int roomDefinitionId = 1,
 }) => Cell(
-  areaDefinitionId: areaDefinitionId,
+  roomDefinitionId: roomDefinitionId,
   objectType: ObjectType.bed,
   objectOrientation: orientation,
   objectPartIndex: partIndex,
@@ -171,7 +171,7 @@ void main() {
       });
 
       test('standing on one bed is beside a different adjacent bed in the same '
-          'area', () {
+          'room', () {
         final sideBySide = MapFacts(
           _puzzleFromRows(
             ['BB', 'BB'],
@@ -204,16 +204,16 @@ void main() {
       });
 
       test(
-        'standing on a bed is not beside an adjacent bed in another area',
+        'standing on a bed is not beside an adjacent bed in another room',
         () {
           final facts = MapFacts(
             _puzzleFromRows(
               ['BK', 'BK'],
               cellOverrides: {
-                _at(0, 0): _bedPart(0, areaDefinitionId: _bedroom.id),
-                _at(0, 1): _bedPart(1, areaDefinitionId: _bedroom.id),
-                _at(1, 0): _bedPart(0, areaDefinitionId: _kitchen.id),
-                _at(1, 1): _bedPart(1, areaDefinitionId: _kitchen.id),
+                _at(0, 0): _bedPart(0, roomDefinitionId: _bedroom.id),
+                _at(0, 1): _bedPart(1, roomDefinitionId: _bedroom.id),
+                _at(1, 0): _bedPart(0, roomDefinitionId: _kitchen.id),
+                _at(1, 1): _bedPart(1, roomDefinitionId: _kitchen.id),
               },
             ),
           );
@@ -235,7 +235,7 @@ void main() {
             ['BB', 'BB'],
             cellOverrides: {
               _at(0, 0): Cell(
-                areaDefinitionId: _bedroom.id,
+                roomDefinitionId: _bedroom.id,
                 objectType: ObjectType.bed,
               ),
             },
@@ -346,40 +346,40 @@ void main() {
         expect(facts.borderEdgesOfObject(ObjectType.flower), isEmpty);
       });
 
-      test('an inner border object counts for both adjacent areas', () {
+      test('an inner border object counts for both adjacent rooms', () {
         expect(
-          innerFacts.areaContainsObject(_at(0, 0), ObjectType.window),
+          innerFacts.roomContainsObject(_at(0, 0), ObjectType.window),
           isTrue,
         );
         expect(
-          innerFacts.areaContainsObject(_at(0, 1), ObjectType.window),
+          innerFacts.roomContainsObject(_at(0, 1), ObjectType.window),
           isTrue,
         );
         expect(
-          innerFacts.areaContainsObject(_at(1, 0), ObjectType.window),
+          innerFacts.roomContainsObject(_at(1, 0), ObjectType.window),
           isTrue,
         );
         expect(
-          innerFacts.areaContainsObject(_at(1, 1), ObjectType.window),
+          innerFacts.roomContainsObject(_at(1, 1), ObjectType.window),
           isTrue,
         );
       });
 
-      test('an outer border object counts only for the area it borders', () {
+      test('an outer border object counts only for the room it borders', () {
         expect(
-          outerFacts.areaContainsObject(_at(0, 0), ObjectType.window),
+          outerFacts.roomContainsObject(_at(0, 0), ObjectType.window),
           isTrue,
         );
         expect(
-          outerFacts.areaContainsObject(_at(0, 1), ObjectType.window),
+          outerFacts.roomContainsObject(_at(0, 1), ObjectType.window),
           isTrue,
         );
         expect(
-          outerFacts.areaContainsObject(_at(1, 0), ObjectType.window),
+          outerFacts.roomContainsObject(_at(1, 0), ObjectType.window),
           isFalse,
         );
         expect(
-          outerFacts.areaContainsObject(_at(1, 1), ObjectType.window),
+          outerFacts.roomContainsObject(_at(1, 1), ObjectType.window),
           isFalse,
         );
       });
