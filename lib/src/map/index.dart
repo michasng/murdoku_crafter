@@ -18,4 +18,5 @@ export 'room_texture_scope.dart';
 export 'room_texture_swatch.dart';
 export 'skin_picture.dart';
 export 'skin_scope.dart';
+export 'standing_skin_picture.dart';
 export 'window_picture.dart';

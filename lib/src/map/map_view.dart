@@ -13,6 +13,7 @@ import '../internal/character_token.dart';
 import '../internal/map_painter.dart';
 import '../internal/room_label.dart';
 import '../internal/room_texture_image.dart';
+import '../internal/standing_character_token.dart';
 import 'blood_splash_picture.dart';
 import 'cell_cursor_preview.dart';
 import 'cursor_preview.dart';
@@ -158,6 +159,9 @@ class MapView extends StatelessWidget {
         rowCount: puzzle.rowCount,
       );
       final colorScheme = Theme.of(context).colorScheme;
+      final placementsByRow = placements.entries.sorted(
+        (a, b) => a.key.row.compareTo(b.key.row),
+      );
       final rooms = computeRooms(puzzle);
       final textureImages = RoomTextureScope.imagesOf(context);
       final fallbackFillColor = colorScheme.surfaceContainerHighest;
@@ -363,7 +367,7 @@ class MapView extends StatelessWidget {
                     ),
                   ),
               for (final MapEntry(key: position, value: character)
-                  in placements.entries)
+                  in placementsByRow)
                 if (!isSuppressed(position, PersonTokenVisual(character.id)))
                   _buildCellPositioned(
                     position,
@@ -371,7 +375,7 @@ class MapView extends StatelessWidget {
                     _decorate(
                       character,
                       cellSize,
-                      CharacterToken(
+                      StandingCharacterToken(
                         character: character,
                         cellSizePixels: cellSize,
                       ),
