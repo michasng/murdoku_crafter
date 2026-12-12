@@ -16,8 +16,14 @@ Map<CellPosition, Cell> computeWouldBeEdit(
     position,
     areaDefinitionId,
   ),
-  ObjectTool(:final objectType, :final orientation) =>
-    _wouldBeCellsAfterPlacingObject(puzzle, position, objectType, orientation),
+  ObjectTool(:final objectType, :final variant, :final orientation) =>
+    _wouldBeCellsAfterPlacingObject(
+      puzzle,
+      position,
+      objectType,
+      variant,
+      orientation,
+    ),
   CharacterTool(:final characterId) => _wouldBeCellsAfterPlacingCharacter(
     puzzle,
     position,
@@ -49,6 +55,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPaintingArea(
     position: Cell(
       areaDefinitionId: areaDefinitionId,
       objectType: cell.objectType,
+      objectVariant: cell.objectVariant,
       objectOrientation: cell.objectOrientation,
       objectPartIndex: cell.objectPartIndex,
       draftCharacterId: cell.draftCharacterId,
@@ -60,6 +67,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
   Puzzle puzzle,
   CellPosition position,
   ObjectType objectType,
+  ObjectVariant variant,
   CardinalDirection orientation,
 ) {
   if (objectType.isBorderObject) return const {};
@@ -74,6 +82,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
       position: Cell(
         areaDefinitionId: cell.areaDefinitionId,
         objectType: objectType,
+        objectVariant: objectType.storedVariant(variant),
         draftCharacterId: cell.draftCharacterId,
       ),
     };
@@ -166,6 +175,7 @@ Cell _cellAfterPlacingCharacter(
 ) => Cell(
   areaDefinitionId: cell.areaDefinitionId,
   objectType: cell.objectType,
+  objectVariant: cell.objectVariant,
   objectOrientation: cell.objectOrientation,
   objectPartIndex: cell.objectPartIndex,
   draftCharacterId: _draftCharacterIdAfterPlacing(
@@ -197,6 +207,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterErasing(
       position: Cell(
         areaDefinitionId: cell.areaDefinitionId,
         objectType: cell.objectType,
+        objectVariant: cell.objectVariant,
         objectOrientation: cell.objectOrientation,
         objectPartIndex: cell.objectPartIndex,
       ),

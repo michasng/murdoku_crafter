@@ -54,12 +54,13 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
   void _rotateSelectedObject(
     CardinalDirection Function(CardinalDirection) rotate,
   ) {
-    if (controller.selectedTool case ObjectTool(:final objectType)
+    if (controller.selectedTool
+        case ObjectTool(:final objectType, :final variant)
         when objectType.isMultiCell) {
       final nextOrientation = rotate(_objectOrientation);
       setState(() => _objectOrientation = nextOrientation);
       controller.selectTool(
-        ObjectTool(objectType, orientation: nextOrientation),
+        ObjectTool(objectType, variant: variant, orientation: nextOrientation),
       );
     }
   }

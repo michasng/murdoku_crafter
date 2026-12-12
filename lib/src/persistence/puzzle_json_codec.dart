@@ -174,6 +174,7 @@ final class PuzzleJsonCodec {
   Map<String, Object?> _encodeCell(Cell cell) => {
     'areaDefinitionId': cell.areaDefinitionId,
     'objectType': cell.objectType?.name,
+    if (cell.objectVariant case final variant?) 'objectVariant': variant.id,
     if (cell.objectOrientation case final orientation?)
       'orientation': orientation.name,
     'partIndex': ?cell.objectPartIndex,
@@ -198,6 +199,7 @@ final class PuzzleJsonCodec {
         return Cell(
           areaDefinitionId: areaDefinitionId,
           objectType: decodedObjectType,
+          objectVariant: _decodeObjectVariant(json, decodedObjectType),
           draftCharacterId: draftCharacterId,
         );
       }
@@ -208,12 +210,28 @@ final class PuzzleJsonCodec {
       return Cell(
         areaDefinitionId: areaDefinitionId,
         objectType: decodedObjectType,
+        objectVariant: _decodeObjectVariant(json, decodedObjectType),
         objectOrientation: orientation,
         objectPartIndex: partIndex,
         draftCharacterId: draftCharacterId,
       );
     }
     throw const FormatException('Not a cell');
+  }
+
+  ObjectVariant? _decodeObjectVariant(
+    Map<Object?, Object?> json,
+    ObjectType? objectType,
+  ) {
+    if (objectType == null || json['objectVariant'] == null) return null;
+    final id = json['objectVariant'];
+    final variant = id is String ? objectType.variantWithId(id) : null;
+    if (variant == null) {
+      throw FormatException(
+        'Unknown variant "$id" of object ${objectType.name}',
+      );
+    }
+    return objectType.storedVariant(variant);
   }
 
   ({CardinalDirection orientation, int partIndex}) _decodeMultiCellMetadata(

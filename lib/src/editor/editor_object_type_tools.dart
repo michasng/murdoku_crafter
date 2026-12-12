@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import 'editor_object_variant_picker.dart';
 import 'puzzle_editor_controller.dart';
 import 'resolve_editor_tool_visual.dart';
 import 'tool/index.dart';
@@ -26,28 +27,55 @@ class EditorObjectTypeTools extends StatelessWidget {
     _ => false,
   };
 
+  ObjectVariant _activeVariant(ObjectType objectType) =>
+      switch (controller.selectedTool) {
+        ObjectTool(objectType: final selected, :final variant)
+            when selected == objectType =>
+          variant,
+        _ => objectType.defaultVariant,
+      };
+
+  ObjectTool _toolFor(ObjectType objectType, ObjectVariant variant) =>
+      ObjectTool(
+        objectType,
+        variant: variant,
+        orientation: objectType.isMultiCell
+            ? objectOrientation
+            : ObjectType.defaultOrientation,
+      );
+
   Widget _buildTile(ObjectType objectType) {
-    final paletteTool = ObjectTool(objectType);
-    final selectedTool = ObjectTool(
-      objectType,
-      orientation: objectType.isMultiCell
-          ? objectOrientation
-          : ObjectType.defaultOrientation,
+    final visual = resolveEditorToolVisual(
+      ObjectTool(objectType),
+      controller.puzzle,
     );
-    final visual = resolveEditorToolVisual(paletteTool, controller.puzzle);
     return ListTile(
       leading: visual.tileLeading,
       title: Text(visual.label),
       selected: _isSelected(objectType),
-      onTap: () => controller.selectTool(selectedTool),
+      onTap: () => controller.selectTool(
+        _toolFor(objectType, _activeVariant(objectType)),
+      ),
     );
   }
+
+  Widget _buildVariantPicker(ObjectType objectType) =>
+      EditorObjectVariantPicker(
+        objectType: objectType,
+        selectedVariant: _activeVariant(objectType),
+        onVariantSelected: (variant) =>
+            controller.selectTool(_toolFor(objectType, variant)),
+      );
 
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      for (final objectType in ObjectType.values) _buildTile(objectType),
+      for (final objectType in ObjectType.values) ...[
+        _buildTile(objectType),
+        if (_isSelected(objectType) && objectType.variants.length > 1)
+          _buildVariantPicker(objectType),
+      ],
     ],
   );
 }

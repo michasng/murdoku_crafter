@@ -794,6 +794,77 @@ void main() {
       });
     });
 
+    group('when placing object variants', () {
+      const poppy = ObjectVariant('poppy');
+      const secondCell = CellPosition(column: 1, row: 0);
+
+      Finder variantThumbnail(String id) => find.byKey(ValueKey('variant-$id'));
+
+      Future<void> selectFlower(WidgetTester tester) async {
+        await tester.tap(find.widgetWithText(ListTile, 'Blume'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('given an object type with variants, then its picker opens '
+          'under the selected tile only', (tester) async {
+        await showEditor(tester);
+        expect(variantThumbnail('poppy'), findsNothing);
+
+        await selectFlower(tester);
+
+        expect(variantThumbnail('dandelion'), findsOneWidget);
+        expect(variantThumbnail('poppy'), findsOneWidget);
+
+        await tester.tap(find.widgetWithText(ListTile, 'Spinnennetz'));
+        await tester.pumpAndSettle();
+
+        expect(variantThumbnail('poppy'), findsNothing);
+      });
+
+      testWidgets('when a variant is picked, then the selection preview shows '
+          'it and different variants are placed on different cells', (
+        tester,
+      ) async {
+        await showEditor(tester);
+        await createArea(tester, 'Küche');
+        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tapAt(centerOf(tester, secondCell));
+        await selectFlower(tester);
+
+        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tap(variantThumbnail('poppy'));
+        await tester.pumpAndSettle();
+        await tester.tapAt(centerOf(tester, secondCell));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.descendant(
+            of: find.byType(EditorPreviewBadge),
+            matching: find.image(const AssetImage('assets/objects/poppy.png')),
+          ),
+          findsOneWidget,
+        );
+        expect(controller.puzzle.cellAt(_topLeft).objectVariant, isNull);
+        expect(controller.puzzle.cellAt(secondCell).objectVariant, poppy);
+      });
+
+      testWidgets('when another variant is picked, then tapping a placed '
+          'object swaps its variant in place', (tester) async {
+        await showEditor(tester);
+        await createArea(tester, 'Küche');
+        await tester.tapAt(centerOf(tester, _topLeft));
+        await selectFlower(tester);
+        await tester.tapAt(centerOf(tester, _topLeft));
+
+        await tester.tap(variantThumbnail('poppy'));
+        await tester.pumpAndSettle();
+        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.pumpAndSettle();
+
+        expect(controller.puzzle.cellAt(_topLeft).objectVariant, poppy);
+      });
+    });
+
     group('when placing beds', () {
       testWidgets('then the palette shows a composed full-bed icon and '
           'clicking places both halves', (tester) async {
@@ -1156,11 +1227,11 @@ void main() {
           'adjacent cell contents intact', (tester) async {
         const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
         controller
-          ..selectTool(const ObjectTool(ObjectType.flower))
+          ..selectTool(ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(_topLeft)
           ..selectTool(const CharacterTool(0))
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const ObjectTool(ObjectType.window))
+          ..selectTool(ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(topWall);
         final topLeftBefore = controller.puzzle.cellAt(_topLeft);
 
@@ -1209,11 +1280,11 @@ void main() {
           'blocked by the border object', (tester) async {
         const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
         controller
-          ..selectTool(const ObjectTool(ObjectType.flower))
+          ..selectTool(ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(_topLeft)
           ..selectTool(const CharacterTool(0))
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const ObjectTool(ObjectType.window))
+          ..selectTool(ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(topWall);
 
         await showEditor(tester);
@@ -1258,7 +1329,7 @@ void main() {
         controller
           ..createAreaDefinition(name: 'Flur', texture: AreaTexture.sand)
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const ObjectTool(ObjectType.window))
+          ..selectTool(ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(innerWall)
           ..selectTool(const AreaTool(0));
 

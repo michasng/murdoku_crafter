@@ -6,12 +6,16 @@ final class ObjectPictureVisual extends CursorPreviewVisual {
   /// Creates the visual of the object's picture.
   const ObjectPictureVisual(
     this.objectType, {
+    this.variant,
     this.orientation,
     this.partIndex,
   });
 
   /// The kind of object whose picture is drawn.
   final ObjectType objectType;
+
+  /// The variant drawn; null for the default variant of [objectType].
+  final ObjectVariant? variant;
 
   /// The orientation of a multi-cell object part, if any.
   final CardinalDirection? orientation;
@@ -23,9 +27,10 @@ final class ObjectPictureVisual extends CursorPreviewVisual {
   bool operator ==(Object other) =>
       other is ObjectPictureVisual &&
       other.objectType == objectType &&
+      other.variant == variant &&
       other.orientation == orientation &&
       other.partIndex == partIndex;
 
   @override
-  int get hashCode => Object.hash(objectType, orientation, partIndex);
+  int get hashCode => Object.hash(objectType, variant, orientation, partIndex);
 }

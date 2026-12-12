@@ -50,6 +50,7 @@ Set<CursorPreviewVisual> _placedVisualsOfCell(
     if (wouldBeCell.objectType == objectType)
       ObjectPictureVisual(
         objectType,
+        variant: wouldBeCell.objectVariant,
         orientation: wouldBeCell.objectOrientation,
         partIndex: wouldBeCell.objectPartIndex,
       ),
@@ -65,6 +66,7 @@ Set<CursorPreviewVisual> _removedVisualsOfCell(Cell cell, Cell wouldBeCell) => {
       when _isObjectRemoved(cell, wouldBeCell))
     ObjectPictureVisual(
       objectType,
+      variant: cell.objectVariant,
       orientation: cell.objectOrientation,
       partIndex: cell.objectPartIndex,
     ),
