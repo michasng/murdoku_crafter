@@ -6,6 +6,7 @@ import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
 import '../map_facts.dart';
+import '../room_definition.dart';
 import 'condition.dart';
 import 'room_reference.dart';
 import 'text_segment.dart';
@@ -48,6 +49,16 @@ final class InRoomCondition extends Condition {
 
   @override
   Set<int> get referencedRoomIds => {for (final room in rooms) room.id};
+
+  @override
+  InRoomCondition withRoomRenamed(RoomDefinition room) => InRoomCondition(
+    rooms: {
+      for (final reference in rooms)
+        reference.id == room.id ? RoomReference.of(room) : reference,
+    },
+    isUnique: isUnique,
+    isNegated: isNegated,
+  );
 
   @override
   Truth evaluateAffirmative({

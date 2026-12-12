@@ -280,7 +280,7 @@ void main() {
 
       Finder findPlacedSkins() => find.descendant(
         of: find.byType(MapView),
-        matching: find.byType(SkinPicture),
+        matching: find.byType(StandingSkinPicture),
       );
 
       testWidgets('when it is played, left and played again, then the game '

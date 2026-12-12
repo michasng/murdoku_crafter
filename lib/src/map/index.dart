@@ -20,4 +20,5 @@ export 'skin_catalog_scope.dart';
 export 'skin_full_picture.dart';
 export 'skin_picture.dart';
 export 'skin_scope.dart';
+export 'standing_skin_picture.dart';
 export 'window_picture.dart';

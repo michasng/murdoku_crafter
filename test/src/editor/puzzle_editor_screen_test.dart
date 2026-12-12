@@ -110,10 +110,15 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Finder deleteButtonOf(String roomName) => find.descendant(
-      of: find.widgetWithText(ListTile, roomName),
-      matching: find.byTooltip('Raum löschen'),
-    );
+    Future<void> openRoomEditor(WidgetTester tester, String roomName) async {
+      await tester.tap(
+        find.descendant(
+          of: find.widgetWithText(ListTile, roomName),
+          matching: find.byTooltip('Raum bearbeiten'),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
 
     testWidgets('when a room is created and a cell tapped, then it is shown', (
       tester,
@@ -200,11 +205,10 @@ void main() {
     ) async {
       await showEditor(tester);
 
-      final deleteButton = tester.widget<IconButton>(
-        find.ancestor(
-          of: deleteButtonOf('Wald'),
-          matching: find.byType(IconButton),
-        ),
+      await openRoomEditor(tester, 'Wald');
+
+      final deleteButton = tester.widget<TextButton>(
+        find.widgetWithText(TextButton, 'Löschen'),
       );
       expect(deleteButton.onPressed, isNull);
     });
@@ -215,10 +219,56 @@ void main() {
       await showEditor(tester);
       await createRoom(tester, 'Küche');
 
-      await tester.tap(deleteButtonOf('Küche'));
+      await openRoomEditor(tester, 'Küche');
+      await tester.tap(find.text('Löschen'));
       await tester.pumpAndSettle();
 
       expect(find.text('Küche'), findsNothing);
+    });
+
+    testWidgets('when a room is edited and saved, then it changes', (
+      tester,
+    ) async {
+      await showEditor(tester);
+      await createRoom(tester, 'Küche');
+
+      await openRoomEditor(tester, 'Küche');
+      expect(find.widgetWithText(TextFormField, 'Küche'), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField), 'Keller');
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Speichern'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(controller.puzzle.roomDefinitions.last.name, 'Keller');
+      expect(find.text('Küche'), findsNothing);
+    });
+
+    testWidgets('when a room edit is cancelled, then nothing changes', (
+      tester,
+    ) async {
+      await showEditor(tester);
+      await createRoom(tester, 'Küche');
+
+      await openRoomEditor(tester, 'Küche');
+      await tester.enterText(find.byType(TextFormField), 'Keller');
+      await tester.tap(find.text('Abbrechen'));
+      await tester.pumpAndSettle();
+
+      expect(controller.puzzle.roomDefinitions.last.name, 'Küche');
+    });
+
+    testWidgets('when a room is edited, then texture names are shown', (
+      tester,
+    ) async {
+      await showEditor(tester);
+
+      await openRoomEditor(tester, 'Wald');
+
+      expect(find.text('Wasser'), findsOneWidget);
     });
 
     testWidgets('then the cast is shown with the victim\'s clue', (

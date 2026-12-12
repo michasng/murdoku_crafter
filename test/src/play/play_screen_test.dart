@@ -349,7 +349,7 @@ void main() {
       double victimTurns(WidgetTester tester) => tester
           .widget<RotationTransition>(
             find.ancestor(
-              of: find.byType(SkinPicture),
+              of: find.byType(StandingSkinPicture),
               matching: find.byType(RotationTransition),
             ),
           )
@@ -466,7 +466,7 @@ void main() {
 
           expect(
             find.ancestor(
-              of: find.byType(SkinPicture),
+              of: find.byType(StandingSkinPicture),
               matching: find.byType(RotationTransition),
             ),
             findsOneWidget,
@@ -636,7 +636,8 @@ void main() {
                   of: find.byType(MapView),
                   matching: find.byWidgetPredicate(
                     (widget) =>
-                        widget is BloodSplashPicture || widget is SkinPicture,
+                        widget is BloodSplashPicture ||
+                        widget is StandingSkinPicture,
                   ),
                 ),
               )
@@ -644,7 +645,9 @@ void main() {
           expect(
             mapWidgetOrder.indexWhere((widget) => widget is BloodSplashPicture),
             lessThan(
-              mapWidgetOrder.indexWhere((widget) => widget is SkinPicture),
+              mapWidgetOrder.indexWhere(
+                (widget) => widget is StandingSkinPicture,
+              ),
             ),
           );
 

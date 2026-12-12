@@ -2,6 +2,7 @@ import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
 import '../map_facts.dart';
+import '../room_definition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
@@ -25,6 +26,10 @@ abstract class Condition {
 
   /// The IDs of the room definitions this condition names.
   Set<int> get referencedRoomIds => const {};
+
+  /// This condition naming [room] by its current name and gender, if it names
+  /// it at all.
+  Condition withRoomRenamed(RoomDefinition room) => this;
 
   /// Whether [owner] standing on [cell] meets this condition, given what is
   /// known about the map and every character's remaining [options]; changes

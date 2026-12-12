@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,6 +52,18 @@ final _puzzle = Puzzle(
 
 const _firstCell = CellPosition(column: 0, row: 0);
 const _secondRowThirdColumn = CellPosition(column: 2, row: 1);
+
+Future<ui.Image> _createImage(int width, int height) {
+  final completer = Completer<ui.Image>();
+  ui.decodeImageFromPixels(
+    Uint8List(width * height * 4),
+    width,
+    height,
+    ui.PixelFormat.rgba8888,
+    completer.complete,
+  );
+  return completer.future;
+}
 
 void main() {
   group('MapView', () {
@@ -251,12 +267,11 @@ void main() {
         );
       });
 
-      testWidgets('then each placed character shows its skin and initial', (
+      testWidgets('then each placed character shows its initial', (
         tester,
       ) async {
         await showFurnishedMap(tester);
 
-        expect(find.byType(SkinPicture), findsOneWidget);
         expect(find.text('A'), findsOneWidget);
       });
 
@@ -264,6 +279,75 @@ void main() {
         await showFurnishedMap(tester);
 
         expect(find.byIcon(Icons.close), findsNWidgets(2));
+      });
+    });
+
+    group('given placed persons standing on the map', () {
+      const anton = Character(
+        id: 0,
+        name: 'Anton',
+        gender: Gender.man,
+        skin: Skin.defaultSkin,
+        isVictim: false,
+      );
+      const berta = Character(
+        id: 1,
+        name: 'Berta',
+        gender: Gender.woman,
+        skin: Skin.defaultSkin,
+        isVictim: false,
+      );
+
+      Future<void> showStandingPersons(
+        WidgetTester tester,
+        Map<CellPosition, Character> placements,
+      ) async {
+        final image = (await tester.runAsync(() => _createImage(16, 32)))!;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SkinScope(
+              images: {Skin.defaultSkin: image},
+              child: Center(
+                child: SizedBox(
+                  width: 500,
+                  height: 300,
+                  child: MapView(puzzle: _puzzle, placements: placements),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      testWidgets('then a person is 1.8 cells tall, centered, with the feet '
+          '0.25 cell above the cell bottom', (tester) async {
+        await showStandingPersons(tester, {_firstCell: anton});
+
+        // The cell size is 75: 300 pixels over rows and number bands.
+        final firstColumnNumber = tester.getRect(find.text('1').first);
+        final person = tester.getRect(find.byType(StandingSkinPicture));
+        expect(person.height, closeTo(135, 0.01));
+        expect(person.width, closeTo(67.5, 0.01));
+        expect(person.center.dx, closeTo(firstColumnNumber.center.dx, 0.01));
+        expect(
+          person.bottom,
+          closeTo(firstColumnNumber.center.dy + 93.75, 0.01),
+        );
+      });
+
+      testWidgets('then a person of a front row is drawn over a person of a '
+          'back row', (tester) async {
+        await showStandingPersons(tester, {
+          _secondRowThirdColumn: berta,
+          _firstCell: anton,
+        });
+
+        final tops = [
+          for (final element in find.byType(StandingSkinPicture).evaluate())
+            tester.getTopLeft(find.byWidget(element.widget)).dy,
+        ];
+        expect(tops, hasLength(2));
+        expect(tops.first, lessThan(tops.last));
       });
     });
 
@@ -295,7 +379,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('Anton')),
-          matching: find.byType(SkinPicture),
+          matching: find.text('A'),
         ),
         findsOneWidget,
       );

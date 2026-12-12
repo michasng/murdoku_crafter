@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../map/index.dart';
-import 'new_room_definition_settings.dart';
+import 'room_definition_settings.dart';
 
 const _swatchSizePixels = 48.0;
 const _optionWidthPixels = 96.0;
@@ -13,23 +13,41 @@ const _selectedBorderWidthPixels = 3.0;
 const _fieldSpacingPixels = 16.0;
 const _swatchSpacingPixels = 8.0;
 
-/// Asks for the name, texture and gender of a new room definition; pops with
-/// [NewRoomDefinitionSettings] or `null` when cancelled.
-class CreateRoomDefinitionDialog extends StatefulWidget {
-  /// Creates the dialog.
-  const CreateRoomDefinitionDialog({super.key});
+/// Asks for the name, article and texture of a room definition, starting
+/// from [initialDefinition] when editing one; pops with
+/// [RoomDefinitionSettings] or `null` when cancelled.
+class RoomDefinitionDialog extends StatefulWidget {
+  /// Creates the dialog; it offers deleting only if [onDelete] is given.
+  const RoomDefinitionDialog({
+    super.key,
+    this.initialDefinition,
+    this.onDelete,
+    this.deleteBlockedReason,
+  });
+
+  /// The room definition being edited, or null when creating a new one.
+  final RoomDefinition? initialDefinition;
+
+  /// Called when the user deletes the room definition.
+  final VoidCallback? onDelete;
+
+  /// Why deleting is currently impossible, or null if it is possible.
+  final String? deleteBlockedReason;
 
   @override
-  State<CreateRoomDefinitionDialog> createState() =>
-      _CreateRoomDefinitionDialogState();
+  State<RoomDefinitionDialog> createState() => _RoomDefinitionDialogState();
 }
 
-class _CreateRoomDefinitionDialogState
-    extends State<CreateRoomDefinitionDialog> {
+class _RoomDefinitionDialogState extends State<RoomDefinitionDialog> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  RoomTexture? _selectedTexture;
-  GrammaticalGender _gender = GrammaticalGender.feminine;
+  late final _nameController = TextEditingController(
+    text: widget.initialDefinition?.name,
+  );
+  late RoomTexture? _selectedTexture = widget.initialDefinition?.texture;
+  late GrammaticalGender _gender =
+      widget.initialDefinition?.gender ?? GrammaticalGender.feminine;
+
+  bool get _isEditing => widget.initialDefinition != null;
 
   @override
   void dispose() {
@@ -46,7 +64,7 @@ class _CreateRoomDefinitionDialogState
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     Navigator.of(context).pop(
-      NewRoomDefinitionSettings(
+      RoomDefinitionSettings(
         name: _nameController.text.trim(),
         texture: _currentTexture,
         gender: _gender,
@@ -54,10 +72,15 @@ class _CreateRoomDefinitionDialogState
     );
   }
 
+  void _delete() {
+    widget.onDelete?.call();
+    Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) => AlertDialog(
     scrollable: true,
-    title: const Text('Neuer Raum'),
+    title: Text(_isEditing ? 'Raum bearbeiten' : 'Neuer Raum'),
     content: Form(
       key: _formKey,
       child: Column(
@@ -105,11 +128,25 @@ class _CreateRoomDefinitionDialogState
       ),
     ),
     actions: [
+      if (widget.onDelete != null)
+        Tooltip(
+          message: widget.deleteBlockedReason ?? '',
+          child: TextButton(
+            onPressed: widget.deleteBlockedReason == null ? _delete : null,
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
+            child: const Text('Löschen'),
+          ),
+        ),
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
         child: const Text('Abbrechen'),
       ),
-      FilledButton(onPressed: _submit, child: const Text('Erstellen')),
+      FilledButton(
+        onPressed: _submit,
+        child: Text(_isEditing ? 'Speichern' : 'Erstellen'),
+      ),
     ],
   );
 
