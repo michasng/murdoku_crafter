@@ -7,6 +7,7 @@ import '../condition/condition.dart';
 import '../condition/truth.dart';
 import '../condition/victim_condition.dart';
 import '../map_facts.dart';
+import '../room_definition.dart';
 
 /// Everything known about a person's position: conditions that must all hold.
 final class Clue {
@@ -31,6 +32,12 @@ final class Clue {
   Set<int> get referencedRoomIds => {
     for (final condition in conditions) ...condition.referencedRoomIds,
   };
+
+  /// This clue with every condition naming [room] by its current name and
+  /// gender.
+  Clue withRoomRenamed(RoomDefinition room) => Clue([
+    for (final condition in conditions) condition.withRoomRenamed(room),
+  ]);
 
   /// Whether [owner] standing on [cell] meets every condition, given what is
   /// known about the map and every character's remaining [options].

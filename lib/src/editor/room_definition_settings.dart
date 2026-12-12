@@ -1,9 +1,9 @@
 import '../domain/index.dart';
 
 /// The name, texture and gender chosen for a new room definition.
-final class NewRoomDefinitionSettings {
+final class RoomDefinitionSettings {
   /// Creates the settings.
-  const NewRoomDefinitionSettings({
+  const RoomDefinitionSettings({
     required this.name,
     required this.texture,
     required this.gender,

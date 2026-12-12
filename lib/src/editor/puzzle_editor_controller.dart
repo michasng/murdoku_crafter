@@ -273,6 +273,33 @@ final class PuzzleEditorController extends ChangeNotifier {
     );
   }
 
+  /// Replaces name, [texture] and [gender] of the room definition with [id].
+  void updateRoomDefinition(
+    int id, {
+    required String name,
+    required RoomTexture texture,
+    required GrammaticalGender gender,
+  }) {
+    final renamed = RoomDefinition(
+      id: id,
+      name: name,
+      texture: texture,
+      gender: gender,
+    );
+    _applyEdit(
+      _puzzle.copyWith(
+        roomDefinitions: [
+          for (final definition in _puzzle.roomDefinitions)
+            definition.id == id ? renamed : definition,
+        ],
+        characters: [
+          for (final character in _puzzle.characters)
+            character.copyWith(clue: character.clue.withRoomRenamed(renamed)),
+        ],
+      ),
+    );
+  }
+
   /// Adds a room definition named [name] with [texture] and [gender] and
   /// selects it as the tool.
   void createRoomDefinition({
