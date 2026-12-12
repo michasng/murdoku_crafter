@@ -33,23 +33,23 @@ _Avoid_: Room, zone
 A bold grid line between cells of different areas, or along the edge of the map.
 
 **Object (German: Objekt)**:
-Something shown on the map, such as a chair, plant, carpet, table or door; clues may refer to it. Either occupiable, non-occupiable, or a border object.
+Something shown on the map, such as a flower, rail, chest, furnace or window; clues may refer to it. Either occupiable, non-occupiable, or a border object.
 _Avoid_: Item, furniture, Gegenstand
 
 **Occupiable object (German: Besetzbares Objekt)**:
-An object whose cell can still hold a person, such as a chair, carpet or bed.
+An object whose cell can still hold a person, such as a flower, rail or bed.
 
 **Non-occupiable object (German: Nicht besetzbares Objekt)**:
-An object that makes its cell unusable for any person, such as a plant, table or shelf.
+An object that makes its cell unusable for any person, such as a chest, furnace or ore.
 
 **Border object (German: Grenzobjekt)**:
-An object that sits on an area border instead of a cell, such as a door or window; it cannot be occupied.
+An object that sits on an area border instead of a cell, such as a window; it cannot be occupied.
 
 **Multi-cell object (German: Mehrfeld-Objekt)**:
-An object that spans multiple adjacent cells in one area, such as a bed. Placed and erased as a whole, and treated as one object by clues.
+An object that spans multiple adjacent cells in one area, such as a bed or a large chest. Placed and erased as a whole, and treated as one object by clues.
 
-**Connected textures (German: Verbundene Texturen)**:
-A purely visual behavior of some object types: the texture shown on a cell is chosen by how its same-type neighbors sit — direct neighbors connect their shared sides, and a diagonal joins the shared corner only when both adjacent sides also connect, never on its own. Within an area the cells read as one continuous surface; walls (area borders) interrupt it. Never part of the puzzle logic.
+**Object variant (German: Objekt-Variante)**:
+A purely visual alternative appearance (and, for large chests, footprint) of an **Object** type, such as different ores or rail directions. Never distinguished by **Clues**.
 
 **Blocked cell (German: Gesperrtes Feld)**:
 A cell in a row or column where another person is already placed, so no further person can be placed there.
@@ -93,7 +93,7 @@ Everything known about a person's position: any number of conditions, all of whi
 _Avoid_: Hint
 
 **Condition (German: Bedingung)**:
-One independent statement in a clue about the person's position relative to areas, objects, walls or other persons; it may be unique and/or negated. Some conditions refer to several objects, areas or persons: where only one of them can apply at a time, one of them must hold ("auf einem Stuhl oder einem Teppich"); otherwise all of them ("neben einem Tisch und einer Pflanze"). Negated, none of them may hold ("nicht neben einem Tisch oder einer Pflanze"); a negated "allein mit" is the plain opposite of its affirmative statement. Some conditions can never be unique or never be negated.
+One independent statement in a clue about the person's position relative to areas, objects, walls or other persons; it may be unique and/or negated. Some conditions refer to several objects, areas or persons: where only one of them can apply at a time, one of them must hold ("auf einer Blume oder einer Schiene"); otherwise all of them ("neben einer Holztruhe und einem Ofen"). Negated, none of them may hold ("nicht neben einer Holztruhe oder einem Ofen"); a negated "allein mit" is the plain opposite of its affirmative statement. Some conditions can never be unique or never be negated.
 
 **Placement (German: Platzierung)**:
 Putting a person on a cell.
@@ -150,7 +150,7 @@ Any area border, including the edge of the map.
 A cell with walls on at least two perpendicular sides.
 
 **Not (German: Nicht)**:
-Negates one condition, e.g. "nicht auf einem Stuhl oder einem Teppich".
+Negates one condition, e.g. "nicht auf einer Blume oder einer Schiene".
 
 **A suspect (German: Ein Verdächtiger)**:
 Stands in for a named person in a clue: holds if it holds for at least one suspect other than the person themself.
@@ -173,6 +173,6 @@ _Avoid_: Ghost, hover preview
 - Every clue is a rule, never a hint; the map (areas, objects) is evidence.
 - An area may hold any number of persons, including none.
 - No person can be beside another person, since neighboring cells share a row or column; "beside" only ever refers to objects.
-- Clues refer to objects by type only: "a plant" means any plant on the map.
+- Clues refer to objects by type only: "an ore" means any ore on the map, regardless of variant.
 - The area with the victim holds exactly one other person: the murderer.
 - The murderer is found last, after the map is solved.
