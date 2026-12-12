@@ -190,7 +190,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
               ),
             ),
           if (result.murderer == character && knifeVisible)
-            KnifeSwingPicture(
+            IronSwordSwingPicture(
               sizePixels: cellSizePixels,
               turns: knifeSwingTurns(
                 windupProgress: _reveal.knifeWindupProgress(elapsed),
