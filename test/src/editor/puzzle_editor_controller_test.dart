@@ -567,6 +567,28 @@ void main() {
         );
       });
 
+      test('when it is updated, then its properties change in place', () {
+        final kitchenId = controller.puzzle.roomDefinitions.last.id;
+
+        controller.updateRoomDefinition(
+          kitchenId,
+          name: 'Keller',
+          texture: RoomTexture('lava'),
+          gender: GrammaticalGender.masculine,
+        );
+
+        expect(
+          controller.puzzle.roomDefinitions.last,
+          RoomDefinition(
+            id: kitchenId,
+            name: 'Keller',
+            texture: RoomTexture('lava'),
+            gender: GrammaticalGender.masculine,
+          ),
+        );
+        expect(controller.puzzle.roomDefinitions, hasLength(2));
+      });
+
       test('then it can be deleted', () {
         final kitchenId = controller.puzzle.roomDefinitions.last.id;
 
@@ -637,6 +659,21 @@ void main() {
         controller.deleteRoomDefinition(kitchen.id);
 
         expect(controller.puzzle.roomDefinitions, contains(kitchen));
+      });
+
+      test('when it is renamed, then the clue names it anew', () {
+        controller.updateRoomDefinition(
+          kitchen.id,
+          name: 'Keller',
+          texture: kitchen.texture,
+          gender: GrammaticalGender.masculine,
+        );
+
+        final condition =
+            controller.puzzle.characters.first.clue.conditions.single
+                as InRoomCondition;
+        expect(condition.rooms.single.name, 'Keller');
+        expect(condition.rooms.single.gender, GrammaticalGender.masculine);
       });
 
       test('when the clue is cleared, then it can be deleted', () {
