@@ -13,9 +13,7 @@ Future<Map<AreaTexture, List<ui.Image>>> loadAreaTextureImages() async => {
 };
 
 Future<List<ui.Image>> _loadTextureFrames(AreaTexture texture) async {
-  final data = await rootBundle.load(
-    'assets/textures/${texture.assetName}.png',
-  );
+  final data = await rootBundle.load('assets/rooms/${texture.assetName}.png');
   final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
   final sheet = (await codec.getNextFrame()).image;
   codec.dispose();

@@ -71,7 +71,7 @@ enum AreaTexture {
 
   const AreaTexture(this.assetName, {this.frameDuration});
 
-  /// The file name of the texture image in assets/textures, without extension.
+  /// The file name of the texture image in assets/rooms, without extension.
   final String assetName;
 
   /// How long each frame of an animated spritesheet shows; null for static
