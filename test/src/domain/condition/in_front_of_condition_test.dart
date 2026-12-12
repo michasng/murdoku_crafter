@@ -32,7 +32,7 @@ void main() {
       test('then an ArgumentError is thrown', () {
         expect(
           () => InFrontOfCondition(
-            objectTypes: const {ObjectType.chair},
+            objectTypes: const {ObjectType.flower},
             isUnique: false,
             isNegated: false,
           ),
@@ -42,19 +42,25 @@ void main() {
     });
 
     group('given border objects on inner and outer walls', () {
+      // Inner vertical wall between (0, 0) and (1, 0)
+      const innerWall = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
+      // Outer northern wall on (0, 0)
+      const outerWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
       final facts = mapFactsWithBorderObjects({
-        // Inner vertical wall between (0, 0) and (1, 0)
-        const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
-            ObjectType.door,
-        // Outer northern wall on (0, 0)
-        const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
-            ObjectType.window,
+        innerWall: ObjectType.window,
+        outerWall: ObjectType.window,
+      });
+      final innerFacts = mapFactsWithBorderObjects({
+        innerWall: ObjectType.window,
+      });
+      final outerFacts = mapFactsWithBorderObjects({
+        outerWall: ObjectType.window,
       });
 
       test('given a single border object on an inner wall, then both touching '
           'cells hold and other cells fail', () {
         final condition = InFrontOfCondition(
-          objectTypes: const {ObjectType.door},
+          objectTypes: const {ObjectType.window},
           isUnique: false,
           isNegated: false,
         );
@@ -63,7 +69,7 @@ void main() {
           evaluate(
             condition,
             cell: const CellPosition(column: 0, row: 0),
-            mapFacts: facts,
+            mapFacts: innerFacts,
           ),
           Truth.yes,
         );
@@ -71,7 +77,7 @@ void main() {
           evaluate(
             condition,
             cell: const CellPosition(column: 1, row: 0),
-            mapFacts: facts,
+            mapFacts: innerFacts,
           ),
           Truth.yes,
         );
@@ -79,7 +85,7 @@ void main() {
           evaluate(
             condition,
             cell: const CellPosition(column: 0, row: 1),
-            mapFacts: facts,
+            mapFacts: innerFacts,
           ),
           Truth.no,
         );
@@ -97,7 +103,7 @@ void main() {
           evaluate(
             condition,
             cell: const CellPosition(column: 0, row: 0),
-            mapFacts: facts,
+            mapFacts: outerFacts,
           ),
           Truth.yes,
         );
@@ -105,42 +111,16 @@ void main() {
           evaluate(
             condition,
             cell: const CellPosition(column: 1, row: 0),
-            mapFacts: facts,
+            mapFacts: outerFacts,
           ),
           Truth.no,
         );
       });
 
-      test('given multiple border objects affirmatively, then all of them must '
-          'touch the cell', () {
-        final condition = InFrontOfCondition(
-          objectTypes: const {ObjectType.window, ObjectType.door},
-          isUnique: false,
-          isNegated: false,
-        );
-
-        expect(
-          evaluate(
-            condition,
-            cell: const CellPosition(column: 0, row: 0),
-            mapFacts: facts,
-          ),
-          Truth.yes,
-        );
-        expect(
-          evaluate(
-            condition,
-            cell: const CellPosition(column: 1, row: 0),
-            mapFacts: facts,
-          ),
-          Truth.no,
-        );
-      });
-
-      test('given multiple border objects negated, then none of them may touch '
+      test('given border objects negated, then none of them may touch '
           'the cell', () {
         final condition = InFrontOfCondition(
-          objectTypes: const {ObjectType.window, ObjectType.door},
+          objectTypes: const {ObjectType.window},
           isUnique: false,
           isNegated: true,
         );
@@ -192,28 +172,10 @@ void main() {
         );
       });
 
-      test('given multiple border objects affirmatively, then they are joined '
-          'with "und"', () {
+      test('given border objects negated, then "nicht" precedes the '
+          'preposition', () {
         final condition = InFrontOfCondition(
-          objectTypes: const {ObjectType.window, ObjectType.door},
-          isUnique: false,
-          isNegated: false,
-        );
-
-        expect(
-          formatClueAsText(
-            Clue([condition]),
-            owner: woman,
-            characters: characters,
-          ),
-          'Sie war vor einem Fenster und einer Tür.',
-        );
-      });
-
-      test('given multiple border objects negated, then they are joined with '
-          '"oder"', () {
-        final condition = InFrontOfCondition(
-          objectTypes: const {ObjectType.window, ObjectType.door},
+          objectTypes: const {ObjectType.window},
           isUnique: false,
           isNegated: true,
         );
@@ -224,7 +186,7 @@ void main() {
             owner: owner,
             characters: characters,
           ),
-          'Er war nicht vor einem Fenster oder einer Tür.',
+          'Er war nicht vor einem Fenster.',
         );
       });
 
@@ -249,7 +211,7 @@ void main() {
     group('when serialized to and from JSON', () {
       test('then a valid condition round-trips unchanged', () {
         final condition = InFrontOfCondition(
-          objectTypes: const {ObjectType.window, ObjectType.door},
+          objectTypes: const {ObjectType.window},
           isUnique: true,
           isNegated: true,
         );
@@ -265,7 +227,7 @@ void main() {
         expect(
           () => InFrontOfCondition.fromJson(const {
             'type': 'inFrontOf',
-            'objectTypes': ['chair'],
+            'objectTypes': ['flower'],
             'isUnique': false,
             'isNegated': false,
           }),

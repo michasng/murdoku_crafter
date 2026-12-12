@@ -8,7 +8,7 @@ void main() {
     test('given a single-cell object, then it returns only the anchor', () {
       expect(
         objectFootprintPositions(
-          ObjectType.chair,
+          ObjectType.flower,
           anchor,
           CardinalDirection.south,
         ),

@@ -6,7 +6,10 @@ void main() {
   group('bloodSplashCells', () {
     const victimCell = CellPosition(column: 2, row: 2);
     const area = Cell(areaDefinitionId: 0);
-    const shelfCell = Cell(areaDefinitionId: 0, objectType: ObjectType.shelf);
+    const shelfCell = Cell(
+      areaDefinitionId: 0,
+      objectType: ObjectType.bookshelf,
+    );
     const emptyCell = Cell();
 
     Puzzle puzzleOf(List<List<Cell>> rows) => Puzzle(
@@ -87,7 +90,7 @@ void main() {
                 16 => shelfCell,
                 18 => const Cell(
                   areaDefinitionId: 0,
-                  objectType: ObjectType.carpet,
+                  objectType: ObjectType.rail,
                 ),
                 11 => emptyCell,
                 _ => area,

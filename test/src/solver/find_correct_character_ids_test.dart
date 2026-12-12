@@ -43,9 +43,9 @@ void main() {
         'are incorrect', () {
       final puzzle = buildTestPuzzle(
         areaRows: ['aab', 'aab', 'ccc'],
-        objects: {_middle: ObjectType.chair, _bottomRight: ObjectType.chair},
+        objects: {_middle: ObjectType.flower, _bottomRight: ObjectType.flower},
         characters: [
-          anton(onObjectClue(ObjectType.chair, isUnique: true)),
+          anton(onObjectClue(ObjectType.flower, isUnique: true)),
           bianka(),
           otto,
         ],

@@ -12,20 +12,20 @@ const _bottomLeft = CellPosition(column: 0, row: 1);
 const _bottomRight = CellPosition(column: 1, row: 1);
 
 final _tablesOffDiagonal = {
-  _topRight: ObjectType.table,
-  _bottomLeft: ObjectType.table,
+  _topRight: ObjectType.cactus,
+  _bottomLeft: ObjectType.cactus,
 };
 
 const _diagonal3By3Rows = ['abb', 'bbb', 'bbb'];
 const _middle = CellPosition(column: 1, row: 1);
 const _bottomRight3By3 = CellPosition(column: 2, row: 2);
 final _tablesOff3By3Diagonal = {
-  CellPosition(column: 1, row: 0): ObjectType.table,
-  CellPosition(column: 2, row: 0): ObjectType.table,
-  CellPosition(column: 0, row: 1): ObjectType.table,
-  CellPosition(column: 2, row: 1): ObjectType.table,
-  CellPosition(column: 0, row: 2): ObjectType.table,
-  CellPosition(column: 1, row: 2): ObjectType.table,
+  CellPosition(column: 1, row: 0): ObjectType.cactus,
+  CellPosition(column: 2, row: 0): ObjectType.cactus,
+  CellPosition(column: 0, row: 1): ObjectType.cactus,
+  CellPosition(column: 2, row: 1): ObjectType.cactus,
+  CellPosition(column: 0, row: 2): ObjectType.cactus,
+  CellPosition(column: 1, row: 2): ObjectType.cactus,
 };
 
 final _fullSizeCast = [
@@ -159,8 +159,8 @@ void main() {
         final result = solvePuzzle(
           buildTestPuzzle(
             areaRows: ['aa', 'aa'],
-            objects: {..._tablesOffDiagonal, _topLeft: ObjectType.chair},
-            characters: [anton(onObjectClue(ObjectType.chair)), otto],
+            objects: {..._tablesOffDiagonal, _topLeft: ObjectType.flower},
+            characters: [anton(onObjectClue(ObjectType.flower)), otto],
           ),
         );
 
@@ -175,12 +175,12 @@ void main() {
           buildTestPuzzle(
             areaRows: ['aa', 'aa'],
             objects: {
-              _topLeft: ObjectType.chair,
-              _topRight: ObjectType.chair,
-              _bottomRight: ObjectType.chair,
+              _topLeft: ObjectType.flower,
+              _topRight: ObjectType.flower,
+              _bottomRight: ObjectType.flower,
             },
             characters: [
-              anton(onObjectClue(ObjectType.chair, isUnique: true)),
+              anton(onObjectClue(ObjectType.flower, isUnique: true)),
               otto,
             ],
           ),
@@ -506,7 +506,7 @@ void main() {
 
     group('given Anton is in a direction of a plant', () {
       final plantAtCenter = {
-        const CellPosition(column: 1, row: 1): ObjectType.plant,
+        const CellPosition(column: 1, row: 1): ObjectType.craftingTable,
       };
       const topRight3By3 = CellPosition(column: 2, row: 0);
 
@@ -526,7 +526,7 @@ void main() {
           objectDirectionClue({
             CardinalDirection.north,
             CardinalDirection.east,
-          }, ObjectType.plant),
+          }, ObjectType.craftingTable),
         );
 
         expect(positions.toSet(), {topRight3By3});
@@ -534,7 +534,9 @@ void main() {
 
       test('single, then he is only below it', () {
         final positions = antonPositions(
-          objectDirectionClue({CardinalDirection.south}, ObjectType.plant),
+          objectDirectionClue({
+            CardinalDirection.south,
+          }, ObjectType.craftingTable),
         );
 
         expect(positions.map((position) => position?.row), everyElement(2));
@@ -549,7 +551,7 @@ void main() {
               anton(
                 objectDirectionClue(
                   {CardinalDirection.north, CardinalDirection.east},
-                  ObjectType.plant,
+                  ObjectType.craftingTable,
                   isUnique: true,
                 ),
               ),
@@ -557,7 +559,7 @@ void main() {
                 objectDirectionClue({
                   CardinalDirection.north,
                   CardinalDirection.east,
-                }, ObjectType.plant),
+                }, ObjectType.craftingTable),
               ),
               otto,
             ],
@@ -575,7 +577,7 @@ void main() {
               anton(
                 objectDirectionClue({
                   CardinalDirection.north,
-                }, ObjectType.plant),
+                }, ObjectType.craftingTable),
               ),
               otto,
             ],
@@ -588,17 +590,20 @@ void main() {
 
     group('given Anton is beside a plant', () {
       const plantRows = ['.aa', 'aaa'];
-      final plant = {CellPosition(column: 2, row: 1): ObjectType.plant};
+      final plant = {CellPosition(column: 2, row: 1): ObjectType.craftingTable};
 
       test('then he is directly beside it', () {
         final result = solvePuzzle(
           buildTestPuzzle(
             areaRows: ['..a', 'aaa'],
             objects: {
-              const CellPosition(column: 1, row: 1): ObjectType.table,
+              const CellPosition(column: 1, row: 1): ObjectType.cactus,
               ...plant,
             },
-            characters: [anton(besideObjectClue(ObjectType.plant)), otto],
+            characters: [
+              anton(besideObjectClue(ObjectType.craftingTable)),
+              otto,
+            ],
           ),
         );
 
@@ -614,8 +619,11 @@ void main() {
         final result = solvePuzzle(
           buildTestPuzzle(
             areaRows: ['ba', 'aa'],
-            objects: {_topLeft: ObjectType.plant},
-            characters: [anton(besideObjectClue(ObjectType.plant)), otto],
+            objects: {_topLeft: ObjectType.craftingTable},
+            characters: [
+              anton(besideObjectClue(ObjectType.craftingTable)),
+              otto,
+            ],
           ),
         );
 
@@ -628,7 +636,7 @@ void main() {
             areaRows: plantRows,
             objects: plant,
             characters: [
-              anton(besideObjectClue(ObjectType.plant, isUnique: true)),
+              anton(besideObjectClue(ObjectType.craftingTable, isUnique: true)),
               otto,
             ],
           ),
@@ -655,7 +663,7 @@ void main() {
                   anton(
                     Clue([
                       InFrontOfCondition(
-                        objectTypes: const {ObjectType.door},
+                        objectTypes: const {ObjectType.window},
                         isUnique: true,
                         isNegated: false,
                       ),
@@ -666,7 +674,7 @@ void main() {
               ).copyWith(
                 borderObjects: {
                   const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 1):
-                      ObjectType.door,
+                      ObjectType.window,
                 },
               );
 
@@ -683,8 +691,8 @@ void main() {
       const rows = ['aa', 'aa'];
       final chairAndCarpet = {
         ..._tablesOffDiagonal,
-        _topLeft: ObjectType.chair,
-        _bottomRight: ObjectType.carpet,
+        _topLeft: ObjectType.flower,
+        _bottomRight: ObjectType.rail,
       };
 
       List<Solution> solutionsOf(
@@ -702,7 +710,7 @@ void main() {
         final solutions = solutionsOf(
           Clue([
             OnCondition(
-              objectTypes: {ObjectType.chair, ObjectType.carpet},
+              objectTypes: {ObjectType.flower, ObjectType.rail},
               isUnique: false,
               isNegated: false,
             ),
@@ -717,7 +725,7 @@ void main() {
         final solutions = solutionsOf(
           Clue([
             OnCondition(
-              objectTypes: {ObjectType.chair, ObjectType.carpet},
+              objectTypes: {ObjectType.flower, ObjectType.rail},
               isUnique: false,
               isNegated: true,
             ),
@@ -731,7 +739,7 @@ void main() {
         final solutions = solutionsOf(
           Clue([
             OnCondition(
-              objectTypes: {ObjectType.chair},
+              objectTypes: {ObjectType.flower},
               isUnique: false,
               isNegated: true,
             ),
@@ -745,7 +753,7 @@ void main() {
         final solutions = solutionsOf(
           Clue([
             OnCondition(
-              objectTypes: {ObjectType.chair},
+              objectTypes: {ObjectType.flower},
               isUnique: true,
               isNegated: true,
             ),
@@ -757,9 +765,9 @@ void main() {
 
       group('beside several object types', () {
         final objects = {
-          const CellPosition(column: 1, row: 0): ObjectType.table,
-          const CellPosition(column: 2, row: 0): ObjectType.plant,
-          const CellPosition(column: 1, row: 1): ObjectType.table,
+          const CellPosition(column: 1, row: 0): ObjectType.cactus,
+          const CellPosition(column: 2, row: 0): ObjectType.craftingTable,
+          const CellPosition(column: 1, row: 1): ObjectType.cactus,
         };
 
         SolverResult solveBeside({
@@ -787,7 +795,7 @@ void main() {
         );
 
         test('then all of them must be beside', () {
-          const both = {ObjectType.table, ObjectType.plant};
+          const both = {ObjectType.cactus, ObjectType.craftingTable};
 
           expect(
             solveBeside(objectTypes: both, isNegated: false, column: 2).status,
@@ -800,7 +808,7 @@ void main() {
         });
 
         test('negated, then none of them may be beside', () {
-          const both = {ObjectType.table, ObjectType.plant};
+          const both = {ObjectType.cactus, ObjectType.craftingTable};
 
           expect(
             solveBeside(objectTypes: both, isNegated: true, column: 0).status,
@@ -808,7 +816,7 @@ void main() {
           );
           expect(
             solveBeside(
-              objectTypes: {ObjectType.plant},
+              objectTypes: {ObjectType.craftingTable},
               isNegated: true,
               column: 0,
             ).status,
@@ -819,11 +827,11 @@ void main() {
 
       group('row and column with object types', () {
         final objects = {
-          const CellPosition(column: 1, row: 0): ObjectType.table,
-          const CellPosition(column: 2, row: 0): ObjectType.plant,
-          const CellPosition(column: 0, row: 1): ObjectType.table,
+          const CellPosition(column: 1, row: 0): ObjectType.cactus,
+          const CellPosition(column: 2, row: 0): ObjectType.craftingTable,
+          const CellPosition(column: 0, row: 1): ObjectType.cactus,
         };
-        const both = {ObjectType.table, ObjectType.plant};
+        const both = {ObjectType.cactus, ObjectType.craftingTable};
 
         SolverResult solveWith(List<Condition> conditions) => solvePuzzle(
           buildTestPuzzle(
@@ -853,7 +861,7 @@ void main() {
         test('negated, then the column holds none of them', () {
           final result = solveWith([
             const ColumnWithCondition(
-              objectTypes: {ObjectType.plant},
+              objectTypes: {ObjectType.craftingTable},
               isUnique: false,
               isNegated: true,
             ),
@@ -890,11 +898,11 @@ void main() {
         List<Solution> solveWithObjects({
           required bool isUnique,
           required bool isNegated,
-          ObjectType objectType = ObjectType.table,
+          ObjectType objectType = ObjectType.cactus,
         }) => solvePuzzle(
           buildTestPuzzle(
             areaRows: ['aa', 'aa'],
-            objects: {_topRight: ObjectType.table},
+            objects: {_topRight: ObjectType.cactus},
             characters: [
               anton(
                 Clue([
@@ -923,7 +931,7 @@ void main() {
             solveWithObjects(
               isUnique: false,
               isNegated: true,
-              objectType: ObjectType.plant,
+              objectType: ObjectType.craftingTable,
             ),
             hasLength(2),
           );
@@ -1191,12 +1199,12 @@ void main() {
           buildTestPuzzle(
             areaRows: ['aa', 'aa'],
             objects: {
-              _topLeft: ObjectType.chair,
-              _topRight: ObjectType.chair,
-              _bottomRight: ObjectType.chair,
+              _topLeft: ObjectType.flower,
+              _topRight: ObjectType.flower,
+              _bottomRight: ObjectType.flower,
             },
             characters: [
-              anton(onObjectClue(ObjectType.chair, isUnique: true)),
+              anton(onObjectClue(ObjectType.flower, isUnique: true)),
               otto,
             ],
           ),
@@ -1208,10 +1216,10 @@ void main() {
         final result = solvePuzzle(
           buildTestPuzzle(
             areaRows: ['aab', 'aab'],
-            objects: {_topLeft: ObjectType.chair},
+            objects: {_topLeft: ObjectType.flower},
             characters: [
               anton(aloneClue()),
-              bianka(onObjectClue(ObjectType.chair)),
+              bianka(onObjectClue(ObjectType.flower)),
             ],
           ),
         );
@@ -1229,10 +1237,10 @@ void main() {
         final result = solvePuzzle(
           buildTestPuzzle(
             areaRows: ['aab', 'aab', 'aab'],
-            objects: {_bottomLeft: ObjectType.chair},
+            objects: {_bottomLeft: ObjectType.flower},
             characters: [
               anton(aloneWithClue(biankaId)),
-              bianka(onObjectClue(ObjectType.chair)),
+              bianka(onObjectClue(ObjectType.flower)),
               carla(inRowClue(0)),
             ],
           ),
@@ -1253,13 +1261,13 @@ void main() {
           buildTestPuzzle(
             areaRows: ['aab', 'aab', 'aab'],
             objects: {
-              _bottomLeft: ObjectType.chair,
-              const CellPosition(column: 2, row: 1): ObjectType.table,
-              const CellPosition(column: 2, row: 2): ObjectType.table,
+              _bottomLeft: ObjectType.flower,
+              const CellPosition(column: 2, row: 1): ObjectType.cactus,
+              const CellPosition(column: 2, row: 2): ObjectType.cactus,
             },
             characters: [
               anton(aloneWithGenderClue(Gender.woman)),
-              bianka(onObjectClue(ObjectType.chair)),
+              bianka(onObjectClue(ObjectType.flower)),
               carla(inRowClue(0)),
             ],
           ),
@@ -1285,8 +1293,8 @@ void main() {
         final result = solvePuzzle(
           buildTestPuzzle(
             areaRows: ['abb', 'abb'],
-            objects: {_topRight: ObjectType.chair},
-            characters: [anton(onObjectClue(ObjectType.chair)), otto],
+            objects: {_topRight: ObjectType.flower},
+            characters: [anton(onObjectClue(ObjectType.flower)), otto],
           ),
         );
 
@@ -1347,11 +1355,11 @@ void main() {
           buildTestPuzzle(
             areaRows: ['aaa', 'aaa'],
             objects: {
-              _topLeft: ObjectType.chair,
-              _bottomRight: ObjectType.chair,
+              _topLeft: ObjectType.flower,
+              _bottomRight: ObjectType.flower,
             },
             characters: [
-              anton(onObjectClue(ObjectType.chair)),
+              anton(onObjectClue(ObjectType.flower)),
               bianka(inColumnClue(1)),
             ],
           ),
@@ -1369,16 +1377,16 @@ void main() {
       group('given Anton and Bianka can only use rows 1 and 2', () {
         const lineRows = ['a.aa.a', '.a.a..', '.a....'];
         final lineObjects = {
-          _topLeft: ObjectType.chair,
-          const CellPosition(column: 3, row: 0): ObjectType.plant,
-          const CellPosition(column: 5, row: 0): ObjectType.carpet,
-          _middle: ObjectType.chair,
-          const CellPosition(column: 1, row: 2): ObjectType.carpet,
+          _topLeft: ObjectType.flower,
+          const CellPosition(column: 3, row: 0): ObjectType.craftingTable,
+          const CellPosition(column: 5, row: 0): ObjectType.rail,
+          _middle: ObjectType.flower,
+          const CellPosition(column: 1, row: 2): ObjectType.rail,
         };
         final lineCharacters = [
-          anton(onObjectClue(ObjectType.chair)),
-          bianka(besideObjectClue(ObjectType.plant)),
-          carla(onObjectClue(ObjectType.carpet)),
+          anton(onObjectClue(ObjectType.flower)),
+          bianka(besideObjectClue(ObjectType.craftingTable)),
+          carla(onObjectClue(ObjectType.rail)),
         ];
         final lineSolution = Solution({
           antonId: _topLeft,
@@ -1427,10 +1435,10 @@ void main() {
           buildTestPuzzle(
             areaRows: ['aa', 'aa'],
             objects: {
-              _topLeft: ObjectType.chair,
-              _bottomRight: ObjectType.chair,
+              _topLeft: ObjectType.flower,
+              _bottomRight: ObjectType.flower,
             },
-            characters: [otto, anton(onObjectClue(ObjectType.chair))],
+            characters: [otto, anton(onObjectClue(ObjectType.flower))],
           ),
         );
 
@@ -1533,7 +1541,7 @@ void main() {
             (1, 3),
             (3, 3),
           ])
-            CellPosition(column: column, row: row): ObjectType.table,
+            CellPosition(column: column, row: row): ObjectType.cactus,
         },
         characters: [
           anton(inColumnClue(1)),

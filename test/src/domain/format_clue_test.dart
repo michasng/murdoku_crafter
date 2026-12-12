@@ -74,21 +74,21 @@ void main() {
         format(
           _clue(
             ColumnWithCondition(
-              objectTypes: {ObjectType.chair},
+              objectTypes: {ObjectType.flower},
               isUnique: true,
               isNegated: false,
             ),
           ),
           owner: _bianka,
         ),
-        'Sie war die einzige Person in einer Spalte mit einem Stuhl.',
+        'Sie war die einzige Person in einer Spalte mit einer Blume.',
       );
     });
 
     test('given a unique negated on condition, then key terms are bold', () {
       final clue = _clue(
         OnCondition(
-          objectTypes: {ObjectType.chair},
+          objectTypes: {ObjectType.flower},
           isUnique: true,
           isNegated: true,
         ),
@@ -99,8 +99,8 @@ void main() {
         TextSegment.bold('einzige'),
         TextSegment.plain(' Person '),
         TextSegment.bold('nicht'),
-        TextSegment.plain(' auf einem '),
-        TextSegment.bold('Stuhl'),
+        TextSegment.plain(' auf einer '),
+        TextSegment.bold('Blume'),
         TextSegment.plain('.'),
       ]);
     });
@@ -108,13 +108,13 @@ void main() {
     test('given beside conditions, then several objects are joined', () {
       final clue = _clue(
         BesideCondition(
-          objectTypes: {ObjectType.table, ObjectType.plant},
+          objectTypes: {ObjectType.cactus, ObjectType.craftingTable},
           isUnique: false,
           isNegated: false,
         ),
       );
 
-      expect(format(clue), 'Er war neben einem Tisch und einer Pflanze.');
+      expect(format(clue), 'Er war neben einem Kaktus und einer Werkbank.');
     });
 
     test('given row and column conditions, then they read as in the spec', () {
@@ -122,38 +122,38 @@ void main() {
         format(
           _clue(
             RowWithCondition(
-              objectTypes: {ObjectType.table, ObjectType.plant},
+              objectTypes: {ObjectType.cactus, ObjectType.craftingTable},
               isUnique: false,
               isNegated: false,
             ),
           ),
         ),
-        'Er war in einer Zeile mit einem Tisch und einer Pflanze.',
+        'Er war in einer Zeile mit einem Kaktus und einer Werkbank.',
       );
       expect(
         format(
           _clue(
             ColumnWithCondition(
-              objectTypes: {ObjectType.chair},
+              objectTypes: {ObjectType.flower},
               isUnique: true,
               isNegated: false,
             ),
           ),
         ),
-        'Er war die einzige Person in einer Spalte mit einem Stuhl.',
+        'Er war die einzige Person in einer Spalte mit einer Blume.',
       );
       expect(
         format(
           _clue(
             RowWithCondition(
-              objectTypes: {ObjectType.table, ObjectType.plant},
+              objectTypes: {ObjectType.cactus, ObjectType.craftingTable},
               isUnique: true,
               isNegated: true,
             ),
           ),
         ),
-        'Er war die einzige Person nicht in einer Zeile mit einem Tisch oder '
-        'einer Pflanze.',
+        'Er war die einzige Person nicht in einer Zeile mit einem Kaktus oder '
+        'einer Werkbank.',
       );
     });
 
@@ -162,26 +162,26 @@ void main() {
         format(
           _clue(
             WithObjectsCondition(
-              objectTypes: {ObjectType.table, ObjectType.plant},
+              objectTypes: {ObjectType.cactus, ObjectType.craftingTable},
               isUnique: false,
               isNegated: false,
             ),
           ),
         ),
-        'Er war in einem Bereich mit einem Tisch und einer Pflanze.',
+        'Er war in einem Bereich mit einem Kaktus und einer Werkbank.',
       );
       expect(
         format(
           _clue(
             WithObjectsCondition(
-              objectTypes: {ObjectType.table, ObjectType.plant},
+              objectTypes: {ObjectType.cactus, ObjectType.craftingTable},
               isUnique: true,
               isNegated: true,
             ),
           ),
         ),
-        'Er war die einzige Person nicht in einem Bereich mit einem Tisch '
-        'oder einer Pflanze.',
+        'Er war die einzige Person nicht in einem Bereich mit einem Kaktus '
+        'oder einer Werkbank.',
       );
     });
 
@@ -190,13 +190,13 @@ void main() {
         format(
           _clue(
             BesideCondition(
-              objectTypes: {ObjectType.table, ObjectType.plant},
+              objectTypes: {ObjectType.cactus, ObjectType.craftingTable},
               isUnique: true,
               isNegated: true,
             ),
           ),
         ),
-        'Er war die einzige Person nicht neben einem Tisch oder einer Pflanze.',
+        'Er war die einzige Person nicht neben einem Kaktus oder einer Werkbank.',
       );
       expect(
         format(
@@ -213,13 +213,13 @@ void main() {
         format(
           _clue(
             OnCondition(
-              objectTypes: {ObjectType.chair, ObjectType.carpet},
+              objectTypes: {ObjectType.flower, ObjectType.rail},
               isUnique: false,
               isNegated: true,
             ),
           ),
         ),
-        'Er war nicht auf einem Stuhl oder einem Teppich.',
+        'Er war nicht auf einer Blume oder einer Schiene.',
       );
     });
 
@@ -389,12 +389,12 @@ void main() {
           _clue(
             const DirectionCondition(
               directions: {CardinalDirection.north, CardinalDirection.east},
-              objectType: ObjectType.plant,
+              objectType: ObjectType.craftingTable,
               isUnique: false,
             ),
           ),
         ),
-        'Er war nordöstlich von einer Pflanze.',
+        'Er war nordöstlich von einer Werkbank.',
       );
     });
 

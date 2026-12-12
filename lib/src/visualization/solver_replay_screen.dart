@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../connected_textures/index.dart';
 import '../internal/segments_text.dart';
 import '../layout/index.dart';
 import '../map/index.dart';
@@ -83,7 +82,6 @@ class SolverReplayScreen extends StatelessWidget {
             blockedCells: controller.blockedCells,
             exclusionMarks: controller.exclusionMarks,
             highlightedCells: controller.highlightedCells,
-            objectTexture: const ConnectedObjectTexture(),
           ),
         ),
         menuBuilder: _buildMenu,

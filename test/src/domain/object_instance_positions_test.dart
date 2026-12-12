@@ -47,7 +47,7 @@ void main() {
         overrides: {
           position: const Cell(
             areaDefinitionId: 0,
-            objectType: ObjectType.chair,
+            objectType: ObjectType.flower,
           ),
         },
       );

@@ -2,7 +2,7 @@ import 'character.dart';
 import 'clue/clue.dart';
 import 'format_clue.dart';
 
-/// The text of [clue] without styling, e.g. "Er war neben einer Pflanze.".
+/// The text of [clue] without styling, e.g. "Er war neben einer Blume.".
 String formatClueAsText(
   Clue clue, {
   required Character owner,

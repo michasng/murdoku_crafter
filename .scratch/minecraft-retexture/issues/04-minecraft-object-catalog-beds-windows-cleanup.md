@@ -4,7 +4,7 @@
 
 **Blocked by:** 02: Pixel-art area textures and scrollable texture picker (schema v4)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] All 21 object types exist with exact German nouns, grammatical genders, and occupiability:
   - Occupiable (`auf`): `Spinnennetz` (n), `Blume` (f), `Fackel` (f), `Schiene` (f), `Bett` (n).
@@ -17,3 +17,7 @@
 - [ ] Clues format grammatically accurate German text for all 21 object types and allow `auf` conditions only on occupiable types.
 - [ ] Schema v4 persistence round-trips all 21 object types, bed multi-cell metadata, and border windows.
 - [ ] Domain, clue, editor, map, print, and codec tests pass, `flutter analyze --fatal-infos` and `flutter test` are green, and the updated objects, beds, and windows are verified visually with `flutter-visual-check`.
+
+## Comments
+
+Resolved on `ticket/04`. `ObjectType.defaultTextureName` is the per-type default texture; `objectAssetPath`, `objectPartAssetPath` and `windowAssetPath` resolve assets. `tool/generate_connected_textures.dart` and its `tool/README.md` section had to be deleted because they imported the deleted connected-texture subsystem and broke `flutter analyze`. Visual check was a throwaway golden render (screenshot in `.scratch/screenshots/ticket-04-editor.png`) because `flutter-visual-check` cannot type a puzzle name.

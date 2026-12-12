@@ -53,7 +53,7 @@ abstract class Condition {
   });
 
   /// The sentence about [owner] as segments, e.g. "Er war **neben** einer
-  /// **Pflanze**", naming referenced characters from [characters]; without
+  /// **Blume**", naming referenced characters from [characters]; without
   /// the final period.
   List<TextSegment> describe({
     required Character owner,

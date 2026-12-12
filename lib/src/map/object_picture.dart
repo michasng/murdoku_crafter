@@ -1,11 +1,11 @@
 import 'dart:math';
 
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../internal/object_asset_path.dart';
 import 'object_part_picture.dart';
+import 'window_picture.dart';
 
 /// The picture of an object of [objectType], [sizePixels] wide and high.
 ///
@@ -31,12 +31,25 @@ class ObjectPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (objectType.isBorderObject) {
+      return SizedBox.square(
+        dimension: sizePixels,
+        child: Center(
+          child: WindowPicture(
+            orientation: BorderEdgeOrientation.horizontal,
+            cellSizePixels: sizePixels,
+          ),
+        ),
+      );
+    }
     if (!objectType.isMultiCell) {
-      return SvgPicture.asset(
+      return Image.asset(
         objectAssetPath(objectType),
         width: sizePixels,
         height: sizePixels,
-        semanticsLabel: objectType.germanNoun,
+        fit: BoxFit.fill,
+        filterQuality: FilterQuality.none,
+        semanticLabel: objectType.germanNoun,
       );
     }
     final rotatedOffsets = [

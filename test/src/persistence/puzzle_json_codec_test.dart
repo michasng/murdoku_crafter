@@ -14,10 +14,10 @@ void main() {
       columnCount: 2,
       rowCount: 2,
       cells: const [
-        Cell(areaDefinitionId: 0, objectType: ObjectType.plant),
+        Cell(areaDefinitionId: 0, objectType: ObjectType.craftingTable),
         Cell(areaDefinitionId: 1, draftCharacterId: 0),
         Cell.empty,
-        Cell(areaDefinitionId: 1, objectType: ObjectType.chair),
+        Cell(areaDefinitionId: 1, objectType: ObjectType.flower),
       ],
       areaDefinitions: const [
         AreaDefinition(id: 0, name: 'Raum', texture: AreaTexture.oakPlanks),
@@ -36,7 +36,7 @@ void main() {
           isVictim: false,
           clue: Clue([
             BesideCondition(
-              objectTypes: {ObjectType.plant, ObjectType.table},
+              objectTypes: {ObjectType.craftingTable, ObjectType.cactus},
               isUnique: true,
               isNegated: false,
             ),
@@ -50,12 +50,12 @@ void main() {
           isVictim: false,
           clue: Clue([
             OnCondition(
-              objectTypes: {ObjectType.chair},
+              objectTypes: {ObjectType.flower},
               isUnique: false,
               isNegated: true,
             ),
             WithObjectsCondition(
-              objectTypes: {ObjectType.table, ObjectType.plant},
+              objectTypes: {ObjectType.cactus, ObjectType.craftingTable},
               isUnique: true,
               isNegated: true,
             ),
@@ -85,7 +85,7 @@ void main() {
             InRowCondition(row: 1, isNegated: true),
             DirectionCondition(
               directions: {CardinalDirection.south},
-              objectType: ObjectType.plant,
+              objectType: ObjectType.craftingTable,
               isUnique: true,
             ),
           ]),
@@ -123,12 +123,12 @@ void main() {
           isVictim: false,
           clue: Clue([
             RowWithCondition(
-              objectTypes: {ObjectType.plant},
+              objectTypes: {ObjectType.craftingTable},
               isUnique: true,
               isNegated: false,
             ),
             ColumnWithCondition(
-              objectTypes: {ObjectType.chair, ObjectType.table},
+              objectTypes: {ObjectType.flower, ObjectType.cactus},
               isUnique: false,
               isNegated: true,
             ),
@@ -157,7 +157,7 @@ void main() {
             AtWallCondition(isUnique: true, isNegated: false),
             InCornerCondition(isUnique: false, isNegated: true),
             InFrontOfCondition(
-              objectTypes: const {ObjectType.window, ObjectType.door},
+              objectTypes: const {ObjectType.window},
               isUnique: true,
               isNegated: false,
             ),
@@ -410,7 +410,7 @@ void main() {
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
           ),
-          Cell(areaDefinitionId: 1, objectType: ObjectType.chair),
+          Cell(areaDefinitionId: 1, objectType: ObjectType.flower),
           Cell(
             areaDefinitionId: 0,
             objectType: ObjectType.bed,
@@ -435,11 +435,11 @@ void main() {
         'then it fails', () {
       final missingMetadata = codec
           .encode(puzzle)
-          .replaceFirst('"objectType":"plant"', '"objectType":"bed"');
+          .replaceFirst('"objectType":"craftingTable"', '"objectType":"bed"');
       final missingPartIndex = codec
           .encode(puzzle)
           .replaceFirst(
-            '"objectType":"plant"',
+            '"objectType":"craftingTable"',
             '"objectType":"bed","orientation":"south"',
           );
 
@@ -452,19 +452,19 @@ void main() {
       final invalidOrientation = codec
           .encode(puzzle)
           .replaceFirst(
-            '"objectType":"plant"',
+            '"objectType":"craftingTable"',
             '"objectType":"bed","orientation":"diagonal","partIndex":0',
           );
       final negativePartIndex = codec
           .encode(puzzle)
           .replaceFirst(
-            '"objectType":"plant"',
+            '"objectType":"craftingTable"',
             '"objectType":"bed","orientation":"south","partIndex":-1',
           );
       final tooLargePartIndex = codec
           .encode(puzzle)
           .replaceFirst(
-            '"objectType":"plant"',
+            '"objectType":"craftingTable"',
             '"objectType":"bed","orientation":"south","partIndex":2',
           );
 
@@ -478,15 +478,15 @@ void main() {
       final withExtraProperties = codec
           .encode(puzzle)
           .replaceFirst(
-            '"objectType":"plant"',
-            '"objectType":"plant","orientation":"north","partIndex":0,"extra":1',
+            '"objectType":"craftingTable"',
+            '"objectType":"craftingTable","orientation":"north","partIndex":0,"extra":1',
           );
 
       final decoded = codec.decode(withExtraProperties);
 
       expect(
         decoded.cellAt(const CellPosition(column: 0, row: 0)),
-        const Cell(areaDefinitionId: 0, objectType: ObjectType.plant),
+        const Cell(areaDefinitionId: 0, objectType: ObjectType.craftingTable),
       );
     });
 
@@ -496,7 +496,7 @@ void main() {
         final withPartialBed = codec
             .encode(puzzle)
             .replaceFirst(
-              '"objectType":"plant"',
+              '"objectType":"craftingTable"',
               '"objectType":"bed","orientation":"east","partIndex":1',
             );
 
@@ -530,7 +530,7 @@ void main() {
           const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
               ObjectType.window,
           const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
-              ObjectType.door,
+              ObjectType.window,
         },
       );
 
@@ -550,7 +550,7 @@ void main() {
             'orientation': 'vertical',
             'nextColumnIndex': 1,
             'rowIndex': 0,
-            'objectType': 'door',
+            'objectType': 'window',
           },
         ]),
       );
@@ -626,7 +626,7 @@ void main() {
                 'orientation': 'vertical',
                 'nextColumnIndex': 0,
                 'rowIndex': 2,
-                'objectType': 'door',
+                'objectType': 'window',
               },
             ]),
           ),
@@ -639,7 +639,7 @@ void main() {
                 'orientation': 'horizontal',
                 'columnIndex': 0,
                 'nextRowIndex': 0,
-                'objectType': 'chair',
+                'objectType': 'flower',
               },
             ]),
           ),
@@ -658,7 +658,7 @@ void main() {
                 'orientation': 'horizontal',
                 'columnIndex': 0,
                 'nextRowIndex': 0,
-                'objectType': 'door',
+                'objectType': 'window',
               },
             ]),
           ),
@@ -671,7 +671,7 @@ void main() {
                 'orientation': 'horizontal',
                 'columnIndex': 1,
                 'nextRowIndex': 1,
-                'objectType': 'door',
+                'objectType': 'window',
               },
             ]),
           ),
@@ -697,7 +697,10 @@ void main() {
         'fails', () {
       final json = codec
           .encode(puzzle)
-          .replaceFirst('"objectType":"plant"', '"objectType":"window"');
+          .replaceFirst(
+            '"objectType":"craftingTable"',
+            '"objectType":"window"',
+          );
 
       expect(() => codec.decode(json), throwsFormatException);
     });
