@@ -22,17 +22,17 @@ class RoomDefinitionDialog extends StatefulWidget {
     super.key,
     this.initialDefinition,
     this.onDelete,
-    this.deleteBlockedReason,
+    this.deleteBlockReason,
   });
 
   /// The room definition being edited, or null when creating a new one.
   final RoomDefinition? initialDefinition;
 
-  /// Called when the user deletes the room definition.
+  /// Called after the dialog closed to delete the room definition.
   final VoidCallback? onDelete;
 
   /// Why deleting is currently impossible, or null if it is possible.
-  final String? deleteBlockedReason;
+  final String? deleteBlockReason;
 
   @override
   State<RoomDefinitionDialog> createState() => _RoomDefinitionDialogState();
@@ -58,8 +58,13 @@ class _RoomDefinitionDialogState extends State<RoomDefinitionDialog> {
   List<RoomTexture> get _textures =>
       RoomTextureCatalogScope.texturesOf(context);
 
-  RoomTexture get _currentTexture =>
-      _selectedTexture ?? _textures.firstOrNull ?? RoomTexture.defaultTexture;
+  RoomTexture get _currentTexture {
+    final selected = _selectedTexture;
+    if (selected == null) {
+      return _textures.firstOrNull ?? RoomTexture.defaultTexture;
+    }
+    return _textures.contains(selected) ? selected : RoomTexture.defaultTexture;
+  }
 
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
@@ -73,8 +78,8 @@ class _RoomDefinitionDialogState extends State<RoomDefinitionDialog> {
   }
 
   void _delete() {
-    widget.onDelete?.call();
     Navigator.of(context).pop();
+    widget.onDelete?.call();
   }
 
   @override
@@ -130,9 +135,9 @@ class _RoomDefinitionDialogState extends State<RoomDefinitionDialog> {
     actions: [
       if (widget.onDelete != null)
         Tooltip(
-          message: widget.deleteBlockedReason ?? '',
+          message: widget.deleteBlockReason ?? '',
           child: TextButton(
-            onPressed: widget.deleteBlockedReason == null ? _delete : null,
+            onPressed: widget.deleteBlockReason == null ? _delete : null,
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.error,
             ),

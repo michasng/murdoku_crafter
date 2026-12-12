@@ -669,6 +669,7 @@ void main() {
           gender: GrammaticalGender.masculine,
         );
 
+        // The clue's single condition is known to be an InRoomCondition.
         final condition =
             controller.puzzle.characters.first.clue.conditions.single
                 as InRoomCondition;

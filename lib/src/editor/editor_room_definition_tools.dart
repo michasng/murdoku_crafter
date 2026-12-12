@@ -39,7 +39,7 @@ class EditorRoomDefinitionTools extends StatelessWidget {
       builder: (context) => RoomDefinitionDialog(
         initialDefinition: definition,
         onDelete: () => controller.deleteRoomDefinition(definition.id),
-        deleteBlockedReason: _deleteBlockedReason(definition.id),
+        deleteBlockReason: _deleteBlockReason(definition.id),
       ),
     );
     if (settings == null) return;
@@ -51,7 +51,7 @@ class EditorRoomDefinitionTools extends StatelessWidget {
     );
   }
 
-  String? _deleteBlockedReason(int id) {
+  String? _deleteBlockReason(int id) {
     if (controller.isRoomDefinitionDeletable(id)) return null;
     return controller.roomDefinitionNamingReason(id) ??
         'Wird auf der Karte verwendet';

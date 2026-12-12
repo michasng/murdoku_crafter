@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
-import '../map/standing_skin_picture.dart';
+import '../map/index.dart';
 import 'character_badge.dart';
 
 const _heightCellFraction = 1.8;
