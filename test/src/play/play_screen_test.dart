@@ -359,7 +359,7 @@ void main() {
       double knifeTurns(WidgetTester tester) => tester
           .widget<RotationTransition>(
             find.ancestor(
-              of: find.byType(KnifePicture),
+              of: find.byType(IronSwordPicture),
               matching: find.byType(RotationTransition),
             ),
           )
@@ -407,10 +407,10 @@ void main() {
           await submit(tester);
           await revealAllVerdicts(tester);
           expect(find.textContaining('Der Mörder ist'), findsNothing);
-          expect(find.byType(KnifePicture), findsNothing);
+          expect(find.byType(IronSwordPicture), findsNothing);
 
           await swingKnife(tester);
-          expect(find.byType(KnifePicture), findsOneWidget);
+          expect(find.byType(IronSwordPicture), findsOneWidget);
 
           await tester.pump(victimFallDuration ~/ 2);
           expect(victimTurns(tester), closeTo(-0.0625, 0.01));
@@ -419,7 +419,7 @@ void main() {
           // eighth of a turn counter-clockwise, not the fixed quarter turn.
           await tester.pump(victimFallDuration ~/ 2);
           expect(victimTurns(tester), closeTo(-0.125, 0.01));
-          expect(find.byType(KnifePicture), findsOneWidget);
+          expect(find.byType(IronSwordPicture), findsOneWidget);
           await tester.pump(murderSceneDuration - victimFallDuration);
           expect(find.text('Der Mörder ist Anton'), findsOneWidget);
         });
@@ -432,7 +432,7 @@ void main() {
 
           await tester.pump(knifeWindupDuration ~/ 2);
 
-          expect(find.byType(KnifePicture), findsOneWidget);
+          expect(find.byType(IronSwordPicture), findsOneWidget);
           expect(knifeTurns(tester), lessThan(-0.125));
           expect(victimTurns(tester), 0);
         });
@@ -451,7 +451,7 @@ void main() {
 
           await tester.pump(victimFallDuration);
           expect(knifeTurns(tester), closeTo(-0.125, 0.001));
-          expect(find.byType(KnifePicture), findsOneWidget);
+          expect(find.byType(IronSwordPicture), findsOneWidget);
         });
 
         testWidgets('when the knife swings, then only the victim\'s token '
@@ -543,20 +543,24 @@ void main() {
           final murdererCellCenter =
               mapRectOf(tester).topLeft +
               const Offset(1.5, 1.5) * cellSizePixels;
-          final knife = find.byType(KnifePicture);
+          final knife = find.byType(IronSwordPicture);
           expect(
-            tester.widget<KnifePicture>(knife).sizePixels,
+            tester.widget<IronSwordPicture>(knife).sizePixels,
             closeTo(cellSizePixels, 0.01),
           );
+          final swordImage = tester.widget<Image>(
+            find.descendant(of: knife, matching: find.byType(Image)),
+          );
+          expect(swordImage.filterQuality, FilterQuality.none);
           // The pommel — the tip of the handle — is planted on the
           // murderer's cell center and stays there through the swing.
           final pivot = find.descendant(
-            of: find.byType(KnifeSwingPicture),
+            of: find.byType(IronSwordSwingPicture),
             matching: find.byWidgetPredicate((widget) {
               if (widget is! SizedBox) return false;
               final width = widget.width;
               final height = widget.height;
-              return width != null && height != null && height > width;
+              return width == cellSizePixels * 2 && height == width;
             }),
           );
           expect(
@@ -567,7 +571,7 @@ void main() {
           // The paint transform carries the swing's rotation, so the
           // knife's painted center comes from its render object.
           final knifeObject = tester.renderObject<RenderBox>(
-            find.byType(KnifePicture),
+            find.byType(IronSwordPicture),
           );
           final knifeCenter = knifeObject.localToGlobal(
             knifeObject.size.center(Offset.zero),
@@ -740,7 +744,7 @@ void main() {
 
           expect(find.bySemanticsLabel('Falsch'), findsNWidgets(2));
           expect(find.bySemanticsLabel('Richtig'), findsOneWidget);
-          expect(find.byType(KnifePicture), findsNothing);
+          expect(find.byType(IronSwordPicture), findsNothing);
           expect(find.textContaining('Der Mörder ist'), findsNothing);
           expect(find.text('Zum Menü'), findsOneWidget);
         });
@@ -754,7 +758,7 @@ void main() {
           await tester.pump(victimFallDuration);
 
           expect(victimTurns(tester), 0);
-          expect(find.byType(KnifePicture), findsNothing);
+          expect(find.byType(IronSwordPicture), findsNothing);
           expect(find.byType(BloodSplashPicture), findsNothing);
         });
 
