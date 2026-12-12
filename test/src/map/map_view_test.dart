@@ -1,8 +1,6 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:murdoku_maker/src/connected_textures/index.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/map/index.dart';
 import 'package:murdoku_maker/src/view/index.dart';
@@ -13,6 +11,18 @@ const _bedroom = AreaDefinition(
   texture: AreaTexture.oakPlanks,
 );
 const _hall = AreaDefinition(id: 2, name: 'Flur', texture: AreaTexture.sand);
+
+final _horizontalWindowFinder = find.image(
+  const AssetImage('assets/objects/window_horizontal.png'),
+);
+final _verticalWindowFinder = find.image(
+  const AssetImage('assets/objects/window_vertical.png'),
+);
+
+String _assetNameOf(Image picture) => switch (picture.image) {
+  AssetImage(:final assetName) => assetName,
+  _ => throw StateError('Not an asset image.'),
+};
 
 /// A 4 by 2 puzzle with two bedroom patches split by a hall column and one
 /// empty cell.
@@ -172,11 +182,11 @@ void main() {
         final cells = [..._puzzle.cells];
         cells[0] = const Cell(
           areaDefinitionId: 1,
-          objectType: ObjectType.chair,
+          objectType: ObjectType.flower,
         );
         cells[1] = const Cell(
           areaDefinitionId: 2,
-          objectType: ObjectType.plant,
+          objectType: ObjectType.craftingTable,
         );
         return tester.pumpWidget(
           MaterialApp(
@@ -204,7 +214,7 @@ void main() {
             .map((picture) => picture.objectType);
         expect(
           objectTypes,
-          unorderedEquals([ObjectType.chair, ObjectType.plant]),
+          unorderedEquals([ObjectType.flower, ObjectType.craftingTable]),
         );
       });
 
@@ -387,7 +397,7 @@ void main() {
 
     group('given a cursor preview on objects', () {
       /// A one-bedroom puzzle drawn from [rows]: `1` a bedroom floor
-      /// cell, `T` a table, `C` a carpet, `S` a chair.
+      /// cell, `T` a cactus, `S` a flower.
       Puzzle puzzleFromRows(List<String> rows) => Puzzle(
         id: 'id',
         name: 'Villa',
@@ -399,15 +409,11 @@ void main() {
               switch (symbol) {
                 'T' => Cell(
                   areaDefinitionId: _bedroom.id,
-                  objectType: ObjectType.table,
-                ),
-                'C' => Cell(
-                  areaDefinitionId: _bedroom.id,
-                  objectType: ObjectType.carpet,
+                  objectType: ObjectType.cactus,
                 ),
                 'S' => Cell(
                   areaDefinitionId: _bedroom.id,
-                  objectType: ObjectType.chair,
+                  objectType: ObjectType.flower,
                 ),
                 _ => Cell(areaDefinitionId: _bedroom.id),
               },
@@ -428,105 +434,70 @@ void main() {
             child: SizedBox(
               width: 500,
               height: 300,
-              child: MapView(
-                puzzle: puzzle,
-                cursorPreview: cursorPreview,
-                objectTexture: const ConnectedObjectTexture(),
-              ),
+              child: MapView(puzzle: puzzle, cursorPreview: cursorPreview),
             ),
           ),
         ),
       );
 
-      Iterable<BytesLoader> assetLoaders(WidgetTester tester) => tester
-          .widgetList<SvgPicture>(find.byType(SvgPicture))
-          .map((picture) => picture.bytesLoader);
+      Iterable<String> shownAssetNames(WidgetTester tester) =>
+          tester.widgetList<Image>(find.byType(Image)).map(_assetNameOf);
+
+      Iterable<String> previewAssetNames(WidgetTester tester) => tester
+          .widgetList<Image>(
+            find.descendant(
+              of: find.byType(Opacity),
+              matching: find.byType(Image),
+            ),
+          )
+          .map(_assetNameOf);
 
       const hovered = CellPosition(column: 1, row: 1);
       const westOfHovered = CellPosition(column: 0, row: 1);
 
-      testWidgets('given a table west of the hovered cell, then the '
-          'preview shows the hovered table\'s west variant while the '
-          'neighbor keeps its east variant', (tester) async {
+      testWidgets('given a cactus at the hovered cell, then the erase '
+          'preview shows its picture', (tester) async {
         await showMap(
           tester,
           puzzle: puzzleFromRows(['111', 'TT1', '111']),
           cursorPreview: CursorPreview({
             hovered: CellCursorPreview(
-              erased: {const ObjectPictureVisual(ObjectType.table)},
+              erased: {const ObjectPictureVisual(ObjectType.cactus)},
             ),
           }),
         );
 
         expect(
-          assetLoaders(tester),
+          shownAssetNames(tester),
           unorderedEquals([
-            const SvgAssetLoader('assets/objects/table/01000000.svg'),
-            const SvgAssetLoader('assets/objects/table/00010000.svg'),
+            'assets/objects/cactus.png',
+            'assets/objects/cactus.png',
           ]),
         );
-      });
-
-      testWidgets('given a carpet west of the hovered cell, then the '
-          'preview shows the hovered carpet\'s west variant', (tester) async {
-        await showMap(
-          tester,
-          puzzle: puzzleFromRows(['111', 'CC1', '111']),
-          cursorPreview: CursorPreview({
-            hovered: CellCursorPreview(
-              erased: {const ObjectPictureVisual(ObjectType.carpet)},
-            ),
-          }),
-        );
-
         expect(
-          assetLoaders(tester),
-          unorderedEquals([
-            const SvgAssetLoader('assets/objects/carpet/01000000.svg'),
-            const SvgAssetLoader('assets/objects/carpet/00010000.svg'),
-          ]),
+          previewAssetNames(tester),
+          unorderedEquals(['assets/objects/cactus.png']),
         );
       });
 
-      testWidgets('given a chair at the hovered cell, then the preview '
-          'shows the chair\'s plain picture', (tester) async {
-        await showMap(
-          tester,
-          puzzle: puzzleFromRows(['111', 'SS1', '111']),
-          cursorPreview: CursorPreview({
-            hovered: CellCursorPreview(
-              erased: {const ObjectPictureVisual(ObjectType.chair)},
-            ),
-          }),
-        );
-
-        expect(
-          assetLoaders(tester),
-          unorderedEquals([
-            const SvgAssetLoader('assets/objects/chair.svg'),
-            const SvgAssetLoader('assets/objects/chair.svg'),
-          ]),
-        );
-      });
-
-      testWidgets('given a place preview, then the preview keeps showing '
-          'the plain per-type picture', (tester) async {
+      testWidgets('given a place preview, then the preview shows the '
+          'placed object\'s picture over the existing one', (tester) async {
         await showMap(
           tester,
           puzzle: puzzleFromRows(['111', 'TS1', '111']),
           cursorPreview: CursorPreview({
             hovered: CellCursorPreview(
-              placed: {const ObjectPictureVisual(ObjectType.table)},
+              placed: {const ObjectPictureVisual(ObjectType.cactus)},
             ),
           }),
         );
 
         expect(
-          assetLoaders(tester),
+          shownAssetNames(tester),
           unorderedEquals([
-            const SvgAssetLoader('assets/objects/table/00000000.svg'),
-            const SvgAssetLoader('assets/objects/chair.svg'),
-            const SvgAssetLoader('assets/objects/table/00000000.svg'),
+            'assets/objects/cactus.png',
+            'assets/objects/dandelion.png',
+            'assets/objects/cactus.png',
           ]),
         );
       });
@@ -538,10 +509,10 @@ void main() {
           puzzle: puzzleFromRows(['111', '111', '111']),
           cursorPreview: CursorPreview({
             westOfHovered: CellCursorPreview(
-              placed: {const ObjectPictureVisual(ObjectType.chair)},
+              placed: {const ObjectPictureVisual(ObjectType.flower)},
             ),
             hovered: CellCursorPreview(
-              placed: {const ObjectPictureVisual(ObjectType.plant)},
+              placed: {const ObjectPictureVisual(ObjectType.craftingTable)},
             ),
           }),
         );
@@ -562,22 +533,17 @@ void main() {
               (position.column + 0.5) * mapRect.width / 3,
               (position.row + 0.5) * mapRect.height / 3,
             );
-        BytesLoader loaderAt(CellPosition position) => tester
-            .widgetList<SvgPicture>(find.byType(SvgPicture))
-            .singleWhere(
-              (picture) => tester
-                  .getRect(find.byWidget(picture))
-                  .contains(centerOf(position)),
-            )
-            .bytesLoader;
-        expect(
-          loaderAt(westOfHovered),
-          const SvgAssetLoader('assets/objects/chair.svg'),
+        String assetNameAt(CellPosition position) => _assetNameOf(
+          tester
+              .widgetList<Image>(find.byType(Image))
+              .singleWhere(
+                (picture) => tester
+                    .getRect(find.byWidget(picture))
+                    .contains(centerOf(position)),
+              ),
         );
-        expect(
-          loaderAt(hovered),
-          const SvgAssetLoader('assets/objects/plant.svg'),
-        );
+        expect(assetNameAt(westOfHovered), 'assets/objects/dandelion.png');
+        expect(assetNameAt(hovered), 'assets/objects/crafting_table.png');
       });
 
       testWidgets('given a multi-cell erase preview, then every erased cell '
@@ -589,35 +555,27 @@ void main() {
           puzzle: puzzleFromRows(['111', 'TT1', '11S']),
           cursorPreview: CursorPreview({
             westOfHovered: CellCursorPreview(
-              erased: {const ObjectPictureVisual(ObjectType.table)},
+              erased: {const ObjectPictureVisual(ObjectType.cactus)},
             ),
             hovered: CellCursorPreview(
-              erased: {const ObjectPictureVisual(ObjectType.table)},
+              erased: {const ObjectPictureVisual(ObjectType.cactus)},
             ),
           }),
         );
 
-        final previewPictures = tester
-            .widgetList<SvgPicture>(
-              find.descendant(
-                of: find.byType(Opacity),
-                matching: find.byType(SvgPicture),
-              ),
-            )
-            .map((picture) => picture.bytesLoader);
         expect(
-          previewPictures,
+          previewAssetNames(tester),
           unorderedEquals([
-            const SvgAssetLoader('assets/objects/table/01000000.svg'),
-            const SvgAssetLoader('assets/objects/table/00010000.svg'),
+            'assets/objects/cactus.png',
+            'assets/objects/cactus.png',
           ]),
         );
         expect(
-          assetLoaders(tester),
+          shownAssetNames(tester),
           unorderedEquals([
-            const SvgAssetLoader('assets/objects/table/01000000.svg'),
-            const SvgAssetLoader('assets/objects/table/00010000.svg'),
-            const SvgAssetLoader('assets/objects/chair.svg'),
+            'assets/objects/cactus.png',
+            'assets/objects/cactus.png',
+            'assets/objects/dandelion.png',
           ]),
         );
       });
@@ -632,108 +590,24 @@ void main() {
           puzzle: puzzleFromRows(['111', 'TT1', '111']),
           cursorPreview: CursorPreview({
             westOfHovered: CellCursorPreview(
-              erased: {const ObjectPictureVisual(ObjectType.table)},
+              erased: {const ObjectPictureVisual(ObjectType.cactus)},
             ),
             hovered: CellCursorPreview(
-              placed: {const ObjectPictureVisual(ObjectType.chair)},
-              erased: {const ObjectPictureVisual(ObjectType.table)},
+              placed: {const ObjectPictureVisual(ObjectType.flower)},
+              erased: {const ObjectPictureVisual(ObjectType.cactus)},
             ),
           }),
         );
 
-        final previewPictures = tester
-            .widgetList<SvgPicture>(
-              find.descendant(
-                of: find.byType(Opacity),
-                matching: find.byType(SvgPicture),
-              ),
-            )
-            .map((picture) => picture.bytesLoader);
         expect(
-          previewPictures,
+          previewAssetNames(tester),
           unorderedEquals([
-            const SvgAssetLoader('assets/objects/table/01000000.svg'),
-            const SvgAssetLoader('assets/objects/table/00010000.svg'),
-            const SvgAssetLoader('assets/objects/chair.svg'),
+            'assets/objects/cactus.png',
+            'assets/objects/cactus.png',
+            'assets/objects/dandelion.png',
           ]),
         );
-        expect(assetLoaders(tester), hasLength(3));
-      });
-
-      testWidgets('when the erase cursor moves to another cell, then the '
-          'preview shows that cell\'s variant', (tester) async {
-        final puzzle = puzzleFromRows(['111', 'TT1', '111']);
-        CellPosition? hoveredCell;
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Align(
-              alignment: Alignment.topLeft,
-              child: SizedBox(
-                width: 500,
-                height: 300,
-                child: StatefulBuilder(
-                  builder: (context, setState) => MapView(
-                    puzzle: puzzle,
-                    cursorPreview: switch (hoveredCell) {
-                      null => CursorPreview.none,
-                      final cell => switch (puzzle.cellAt(cell).objectType) {
-                        null => CursorPreview.none,
-                        final objectType => CursorPreview({
-                          cell: CellCursorPreview(
-                            erased: {ObjectPictureVisual(objectType)},
-                          ),
-                        }),
-                      },
-                    },
-                    objectTexture: const ConnectedObjectTexture(),
-                    onHoveredCell: (cell) => setState(() => hoveredCell = cell),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-        await mouse.addPointer();
-        addTearDown(mouse.removePointer);
-
-        Rect mapRect() => tester.getRect(
-          find.descendant(
-            of: find.byType(MapView),
-            matching: find.byType(CustomPaint),
-          ),
-        );
-        Offset centerOf(CellPosition position) =>
-            mapRect().topLeft +
-            Offset(
-              (position.column + 0.5) * mapRect().width / 3,
-              (position.row + 0.5) * mapRect().height / 3,
-            );
-
-        BytesLoader previewLoaderAt(CellPosition position) => tester
-            .widgetList<SvgPicture>(find.byType(SvgPicture))
-            .singleWhere(
-              (picture) => tester
-                  .getRect(find.byWidget(picture))
-                  .contains(centerOf(position)),
-            )
-            .bytesLoader;
-
-        await mouse.moveTo(centerOf(hovered));
-        await tester.pump();
-
-        expect(
-          previewLoaderAt(hovered),
-          const SvgAssetLoader('assets/objects/table/00010000.svg'),
-        );
-
-        await mouse.moveTo(centerOf(const CellPosition(column: 0, row: 1)));
-        await tester.pump();
-
-        expect(
-          previewLoaderAt(const CellPosition(column: 0, row: 1)),
-          const SvgAssetLoader('assets/objects/table/01000000.svg'),
-        );
+        expect(shownAssetNames(tester), hasLength(3));
       });
     });
 
@@ -1038,58 +912,58 @@ void main() {
     });
 
     group('given beds on the map', () {
-      testWidgets('given a placed bed facing south, then both part SVGs are '
-          'rendered', (tester) async {
-        final puzzle = _puzzle.copyWith(
-          cells: [
-            const Cell(
-              areaDefinitionId: 1,
-              objectType: ObjectType.bed,
-              objectOrientation: CardinalDirection.south,
-              objectPartIndex: 0,
-            ),
-            const Cell(areaDefinitionId: 1),
-            const Cell(areaDefinitionId: 1),
-            const Cell(areaDefinitionId: 1),
-            const Cell(
-              areaDefinitionId: 1,
-              objectType: ObjectType.bed,
-              objectOrientation: CardinalDirection.south,
-              objectPartIndex: 1,
-            ),
-            const Cell(areaDefinitionId: 1),
-            const Cell(areaDefinitionId: 1),
-            Cell.empty,
-          ],
-        );
+      testWidgets(
+        'given a placed bed facing south, then both part textures are '
+        'rendered',
+        (tester) async {
+          final puzzle = _puzzle.copyWith(
+            cells: [
+              const Cell(
+                areaDefinitionId: 1,
+                objectType: ObjectType.bed,
+                objectOrientation: CardinalDirection.south,
+                objectPartIndex: 0,
+              ),
+              const Cell(areaDefinitionId: 1),
+              const Cell(areaDefinitionId: 1),
+              const Cell(areaDefinitionId: 1),
+              const Cell(
+                areaDefinitionId: 1,
+                objectType: ObjectType.bed,
+                objectOrientation: CardinalDirection.south,
+                objectPartIndex: 1,
+              ),
+              const Cell(areaDefinitionId: 1),
+              const Cell(areaDefinitionId: 1),
+              Cell.empty,
+            ],
+          );
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: SizedBox(
-              width: 500,
-              height: 300,
-              child: MapView(
-                puzzle: puzzle,
-                objectTexture: const ConnectedObjectTexture(),
+          await tester.pumpWidget(
+            MaterialApp(
+              home: SizedBox(
+                width: 500,
+                height: 300,
+                child: MapView(puzzle: puzzle),
               ),
             ),
-          ),
-        );
+          );
 
-        final loaders = tester
-            .widgetList<SvgPicture>(find.byType(SvgPicture))
-            .map((picture) => picture.bytesLoader);
-        expect(
-          loaders,
-          unorderedEquals([
-            const SvgAssetLoader('assets/objects/bed/south_0.svg'),
-            const SvgAssetLoader('assets/objects/bed/south_1.svg'),
-          ]),
-        );
-      });
+          final assetNames = tester
+              .widgetList<Image>(find.byType(Image))
+              .map(_assetNameOf);
+          expect(
+            assetNames,
+            unorderedEquals([
+              'assets/objects/red_bed_head_south.png',
+              'assets/objects/red_bed_foot_south.png',
+            ]),
+          );
+        },
+      );
 
-      testWidgets('given a placed bed facing west, then east part SVGs are '
-          'mirrored horizontally', (tester) async {
+      testWidgets('given a placed bed facing west, then its dedicated west '
+          'textures are drawn without mirroring', (tester) async {
         final puzzle = _puzzle.copyWith(
           cells: [
             const Cell(
@@ -1118,97 +992,94 @@ void main() {
             home: SizedBox(
               width: 500,
               height: 300,
-              child: MapView(
-                puzzle: puzzle,
-                objectTexture: const ConnectedObjectTexture(),
-              ),
+              child: MapView(puzzle: puzzle),
             ),
           ),
         );
 
-        final loaders = tester
-            .widgetList<SvgPicture>(find.byType(SvgPicture))
-            .map((picture) => picture.bytesLoader);
+        final assetNames = tester
+            .widgetList<Image>(find.byType(Image))
+            .map(_assetNameOf);
         expect(
-          loaders,
+          assetNames,
           unorderedEquals([
-            const SvgAssetLoader('assets/objects/bed/east_0.svg'),
-            const SvgAssetLoader('assets/objects/bed/east_1.svg'),
+            'assets/objects/red_bed_head_west.png',
+            'assets/objects/red_bed_foot_west.png',
           ]),
         );
-        final flippedTransforms = tester
-            .widgetList<Transform>(find.byType(Transform))
-            .where((transform) => transform.transform.storage[0] == -1.0);
-        expect(flippedTransforms, hasLength(2));
+        expect(find.byType(Transform), findsNothing);
       });
 
-      testWidgets('given a bed placement cursor preview, then both part SVGs '
-          'are shown at half opacity', (tester) async {
-        const head = CellPosition(column: 0, row: 0);
-        const foot = CellPosition(column: 0, row: 1);
+      testWidgets(
+        'given a bed placement cursor preview, then both part textures '
+        'are shown at half opacity',
+        (tester) async {
+          const head = CellPosition(column: 0, row: 0);
+          const foot = CellPosition(column: 0, row: 1);
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: SizedBox(
-              width: 500,
-              height: 300,
-              child: MapView(
-                puzzle: _puzzle,
-                cursorPreview: CursorPreview({
-                  head: CellCursorPreview(
-                    placed: {
-                      const ObjectPictureVisual(
-                        ObjectType.bed,
-                        orientation: CardinalDirection.south,
-                        partIndex: 0,
-                      ),
-                    },
-                  ),
-                  foot: CellCursorPreview(
-                    placed: {
-                      const ObjectPictureVisual(
-                        ObjectType.bed,
-                        orientation: CardinalDirection.south,
-                        partIndex: 1,
-                      ),
-                    },
-                  ),
-                }),
-              ),
-            ),
-          ),
-        );
-
-        final previewLoaders = tester
-            .widgetList<SvgPicture>(
-              find.descendant(
-                of: find.byWidgetPredicate(
-                  (widget) => widget is Opacity && widget.opacity == 0.5,
+          await tester.pumpWidget(
+            MaterialApp(
+              home: SizedBox(
+                width: 500,
+                height: 300,
+                child: MapView(
+                  puzzle: _puzzle,
+                  cursorPreview: CursorPreview({
+                    head: CellCursorPreview(
+                      placed: {
+                        const ObjectPictureVisual(
+                          ObjectType.bed,
+                          orientation: CardinalDirection.south,
+                          partIndex: 0,
+                        ),
+                      },
+                    ),
+                    foot: CellCursorPreview(
+                      placed: {
+                        const ObjectPictureVisual(
+                          ObjectType.bed,
+                          orientation: CardinalDirection.south,
+                          partIndex: 1,
+                        ),
+                      },
+                    ),
+                  }),
                 ),
-                matching: find.byType(SvgPicture),
               ),
-            )
-            .map((picture) => picture.bytesLoader);
-        expect(
-          previewLoaders,
-          unorderedEquals([
-            const SvgAssetLoader('assets/objects/bed/south_0.svg'),
-            const SvgAssetLoader('assets/objects/bed/south_1.svg'),
-          ]),
-        );
-      });
+            ),
+          );
+
+          final previewAssetNames = tester
+              .widgetList<Image>(
+                find.descendant(
+                  of: find.byWidgetPredicate(
+                    (widget) => widget is Opacity && widget.opacity == 0.5,
+                  ),
+                  matching: find.byType(Image),
+                ),
+              )
+              .map(_assetNameOf);
+          expect(
+            previewAssetNames,
+            unorderedEquals([
+              'assets/objects/red_bed_head_south.png',
+              'assets/objects/red_bed_foot_south.png',
+            ]),
+          );
+        },
+      );
     });
 
     group('given border objects on the map', () {
-      testWidgets('given a horizontal window and a vertical door, then both '
-          'are centered on their wall edges and the vertical door is rotated '
-          '90 degrees', (tester) async {
+      testWidgets('given a horizontal and a vertical window, then each is '
+          'centered on its wall edge, an eighth of a cell thick and not '
+          'rotated', (tester) async {
         final puzzle = _puzzle.copyWith(
           borderObjects: {
             const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
                 ObjectType.window,
             const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
-                ObjectType.door,
+                ObjectType.window,
           },
         );
 
@@ -1230,42 +1101,27 @@ void main() {
         );
         final cellSize = mapRect.width / puzzle.columnCount;
 
-        final windowFinder = find.byWidgetPredicate(
-          (widget) =>
-              widget is SvgPicture &&
-              widget.bytesLoader ==
-                  const SvgAssetLoader('assets/objects/window.svg'),
-        );
-        final doorFinder = find.byWidgetPredicate(
-          (widget) =>
-              widget is SvgPicture &&
-              widget.bytesLoader ==
-                  const SvgAssetLoader('assets/objects/door.svg'),
-        );
+        expect(_horizontalWindowFinder, findsOneWidget);
+        expect(_verticalWindowFinder, findsOneWidget);
 
-        expect(windowFinder, findsOneWidget);
-        expect(doorFinder, findsOneWidget);
-
-        final windowRect = tester.getRect(windowFinder);
+        final horizontalRect = tester.getRect(_horizontalWindowFinder);
         expect(
-          windowRect.center.dx,
+          horizontalRect.center.dx,
           closeTo(mapRect.left + 0.5 * cellSize, 0.1),
         );
-        expect(windowRect.center.dy, closeTo(mapRect.top, 0.1));
-        expect(windowRect.width, closeTo(cellSize, 0.1));
-        expect(
-          find.ancestor(of: windowFinder, matching: find.byType(RotatedBox)),
-          findsNothing,
-        );
+        expect(horizontalRect.center.dy, closeTo(mapRect.top, 0.1));
+        expect(horizontalRect.width, closeTo(cellSize, 0.1));
+        expect(horizontalRect.height, closeTo(cellSize / 8, 0.1));
 
-        final doorRect = tester.getRect(doorFinder);
-        expect(doorRect.center.dx, closeTo(mapRect.left + cellSize, 0.1));
-        expect(doorRect.center.dy, closeTo(mapRect.top + 0.5 * cellSize, 0.1));
-        expect(doorRect.height, closeTo(cellSize, 0.1));
-        final rotatedBox = tester.widget<RotatedBox>(
-          find.ancestor(of: doorFinder, matching: find.byType(RotatedBox)),
+        final verticalRect = tester.getRect(_verticalWindowFinder);
+        expect(verticalRect.center.dx, closeTo(mapRect.left + cellSize, 0.1));
+        expect(
+          verticalRect.center.dy,
+          closeTo(mapRect.top + 0.5 * cellSize, 0.1),
         );
-        expect(rotatedBox.quarterTurns, 1);
+        expect(verticalRect.width, closeTo(cellSize / 8, 0.1));
+        expect(verticalRect.height, closeTo(cellSize, 0.1));
+        expect(find.byType(RotatedBox), findsNothing);
       });
 
       testWidgets('given a border object alongside a cell object, then the '
@@ -1275,13 +1131,13 @@ void main() {
         final cells = [..._puzzle.cells];
         cells[0] = const Cell(
           areaDefinitionId: 1,
-          objectType: ObjectType.chair,
+          objectType: ObjectType.flower,
         );
         final puzzle = _puzzle.copyWith(
           cells: cells,
           borderObjects: {
             const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
-                ObjectType.door,
+                ObjectType.window,
           },
         );
 
@@ -1317,30 +1173,27 @@ void main() {
         final wallsIndex = stackChildren.indexWhere(
           (child) => containsWidget(child, (widget) => widget is CustomPaint),
         );
-        final doorIndex = stackChildren.indexWhere(
-          (child) => containsWidget(
-            child,
-            (widget) =>
-                widget is ObjectPicture && widget.objectType == ObjectType.door,
-          ),
+        final windowIndex = stackChildren.indexWhere(
+          (child) => containsWidget(child, (widget) => widget is WindowPicture),
         );
-        final chairIndex = stackChildren.indexWhere(
+        final flowerIndex = stackChildren.indexWhere(
           (child) => containsWidget(
             child,
             (widget) =>
                 widget is ObjectPicture &&
-                widget.objectType == ObjectType.chair,
+                widget.objectType == ObjectType.flower,
           ),
         );
 
         expect(wallsIndex, greaterThanOrEqualTo(0));
-        expect(doorIndex, greaterThan(wallsIndex));
-        expect(chairIndex, greaterThan(doorIndex));
+        expect(windowIndex, greaterThan(wallsIndex));
+        expect(flowerIndex, greaterThan(windowIndex));
       });
 
       testWidgets('given horizontal and vertical border edge placement cursor '
-          'previews, then both are shown at half opacity and the vertical one '
-          'is rotated 90 degrees', (tester) async {
+          'previews, then both are shown at half opacity without rotation', (
+        tester,
+      ) async {
         const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
         const innerWall = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
 
@@ -1358,7 +1211,7 @@ void main() {
                       placed: ObjectType.window,
                     ),
                     innerWall: const BorderEdgeCursorPreview(
-                      placed: ObjectType.door,
+                      placed: ObjectType.window,
                     ),
                   },
                 ),
@@ -1370,35 +1223,15 @@ void main() {
         final halfOpacity = find.byWidgetPredicate(
           (widget) => widget is Opacity && widget.opacity == 0.5,
         );
-        final windowPreview = find.descendant(
-          of: halfOpacity,
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is SvgPicture &&
-                widget.bytesLoader ==
-                    const SvgAssetLoader('assets/objects/window.svg'),
-          ),
-        );
-        final doorPreview = find.descendant(
-          of: halfOpacity,
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is SvgPicture &&
-                widget.bytesLoader ==
-                    const SvgAssetLoader('assets/objects/door.svg'),
-          ),
-        );
-
-        expect(windowPreview, findsOneWidget);
-        expect(doorPreview, findsOneWidget);
         expect(
-          find.ancestor(of: windowPreview, matching: find.byType(RotatedBox)),
-          findsNothing,
+          find.descendant(of: halfOpacity, matching: _horizontalWindowFinder),
+          findsOneWidget,
         );
-        final rotatedBox = tester.widget<RotatedBox>(
-          find.ancestor(of: doorPreview, matching: find.byType(RotatedBox)),
+        expect(
+          find.descendant(of: halfOpacity, matching: _verticalWindowFinder),
+          findsOneWidget,
         );
-        expect(rotatedBox.quarterTurns, 1);
+        expect(find.byType(RotatedBox), findsNothing);
       });
 
       testWidgets('given a border edge replacement cursor preview, then the '
@@ -1420,7 +1253,7 @@ void main() {
                   const {},
                   borderEdges: {
                     wall: const BorderEdgeCursorPreview(
-                      placed: ObjectType.door,
+                      placed: ObjectType.window,
                       erased: ObjectType.window,
                     ),
                   },
@@ -1430,26 +1263,13 @@ void main() {
           ),
         );
 
-        expect(
-          find.byWidgetPredicate(
-            (widget) =>
-                widget is SvgPicture &&
-                widget.bytesLoader ==
-                    const SvgAssetLoader('assets/objects/window.svg'),
-          ),
-          findsNothing,
-        );
+        expect(_horizontalWindowFinder, findsOneWidget);
         expect(
           find.descendant(
             of: find.byWidgetPredicate(
               (widget) => widget is Opacity && widget.opacity == 0.5,
             ),
-            matching: find.byWidgetPredicate(
-              (widget) =>
-                  widget is SvgPicture &&
-                  widget.bytesLoader ==
-                      const SvgAssetLoader('assets/objects/door.svg'),
-            ),
+            matching: _horizontalWindowFinder,
           ),
           findsOneWidget,
         );
@@ -1543,11 +1363,11 @@ void main() {
         final cells = [..._puzzle.cells];
         cells[0] = const Cell(
           areaDefinitionId: 1,
-          objectType: ObjectType.chair,
+          objectType: ObjectType.flower,
         );
         final puzzle = _puzzle.copyWith(
           cells: cells,
-          borderObjects: {wall: ObjectType.door},
+          borderObjects: {wall: ObjectType.window},
         );
 
         await tester.pumpWidget(
@@ -1561,7 +1381,7 @@ void main() {
                   const {},
                   borderEdges: {
                     wall: const BorderEdgeCursorPreview(
-                      erased: ObjectType.door,
+                      erased: ObjectType.window,
                     ),
                   },
                 ),
@@ -1570,30 +1390,21 @@ void main() {
           ),
         );
 
-        final doorFinder = find.byWidgetPredicate(
-          (widget) =>
-              widget is SvgPicture &&
-              widget.bytesLoader ==
-                  const SvgAssetLoader('assets/objects/door.svg'),
-        );
         final halfOpacity = find.byWidgetPredicate(
           (widget) => widget is Opacity && widget.opacity == 0.5,
         );
-        final chairFinder = find.byWidgetPredicate(
-          (widget) =>
-              widget is SvgPicture &&
-              widget.bytesLoader ==
-                  const SvgAssetLoader('assets/objects/chair.svg'),
+        final flowerFinder = find.image(
+          const AssetImage('assets/objects/dandelion.png'),
         );
 
-        expect(doorFinder, findsOneWidget);
+        expect(_verticalWindowFinder, findsOneWidget);
         expect(
-          find.descendant(of: halfOpacity, matching: doorFinder),
+          find.descendant(of: halfOpacity, matching: _verticalWindowFinder),
           findsOneWidget,
         );
-        expect(chairFinder, findsOneWidget);
+        expect(flowerFinder, findsOneWidget);
         expect(
-          find.descendant(of: halfOpacity, matching: chairFinder),
+          find.descendant(of: halfOpacity, matching: flowerFinder),
           findsNothing,
         );
       });
@@ -1601,12 +1412,12 @@ void main() {
       testWidgets('given occupied border edges and cells can both be targeted, '
           'then hovering and clicking within the narrow edge zone targets the '
           'border object while cell interiors target cells', (tester) async {
-        const innerDoorEdge = BorderEdge.vertical(
+        const innerWindowEdge = BorderEdge.vertical(
           nextColumnIndex: 1,
           rowIndex: 0,
         );
         final puzzle = _puzzle.copyWith(
-          borderObjects: {innerDoorEdge: ObjectType.door},
+          borderObjects: {innerWindowEdge: ObjectType.window},
         );
         final hoveredEdges = <BorderEdge?>[];
         final hoveredCells = <CellPosition?>[];
@@ -1650,7 +1461,7 @@ void main() {
         await mouse.moveTo(mapTopLeft + const Offset(50, 50));
         await tester.pump();
 
-        expect(hoveredEdges, [innerDoorEdge, null]);
+        expect(hoveredEdges, [innerWindowEdge, null]);
         expect(hoveredCells, [const CellPosition(column: 0, row: 0)]);
 
         // Click on the occupied edge and drag into the cell interior: only the
@@ -1661,7 +1472,7 @@ void main() {
         await edgeDrag.moveTo(mapTopLeft + const Offset(50, 50));
         await edgeDrag.up();
 
-        expect(pointedEdges, [innerDoorEdge]);
+        expect(pointedEdges, [innerWindowEdge]);
         expect(pointedCells, isEmpty);
 
         // Click in cell interior and drag to neighboring cell: cells are
@@ -1672,7 +1483,7 @@ void main() {
         await cellDrag.moveTo(mapTopLeft + const Offset(150, 50));
         await cellDrag.up();
 
-        expect(pointedEdges, [innerDoorEdge]);
+        expect(pointedEdges, [innerWindowEdge]);
         expect(pointedCells, [
           const CellPosition(column: 0, row: 0),
           const CellPosition(column: 1, row: 0),

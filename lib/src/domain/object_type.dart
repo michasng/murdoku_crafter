@@ -6,44 +6,36 @@ const _singleCellFootprint = [CellOffset.zero];
 
 /// A kind of object placed on the map.
 enum ObjectType {
-  /// A chair (occupiable).
-  chair(
-    germanNoun: 'Stuhl',
-    gender: .masculine,
-    isOccupiable: true,
-    hasConnectedTextures: false,
-  ),
-
-  /// A carpet (occupiable, with connected textures).
-  carpet(
-    germanNoun: 'Teppich',
-    gender: .masculine,
-    isOccupiable: true,
-    hasConnectedTextures: true,
-  ),
-
-  /// A table (non-occupiable, with connected textures).
-  table(
-    germanNoun: 'Tisch',
-    gender: .masculine,
-    isOccupiable: false,
-    hasConnectedTextures: true,
-  ),
-
-  /// A plant (non-occupiable).
-  plant(
-    germanNoun: 'Pflanze',
-    gender: .feminine,
-    isOccupiable: false,
-    hasConnectedTextures: false,
-  ),
-
-  /// A shelf (non-occupiable).
-  shelf(
-    germanNoun: 'Regal',
+  /// A cobweb (occupiable).
+  cobweb(
+    germanNoun: 'Spinnennetz',
     gender: .neuter,
-    isOccupiable: false,
-    hasConnectedTextures: false,
+    isOccupiable: true,
+    defaultTextureName: 'cobweb',
+  ),
+
+  /// A flower (occupiable).
+  flower(
+    germanNoun: 'Blume',
+    gender: .feminine,
+    isOccupiable: true,
+    defaultTextureName: 'dandelion',
+  ),
+
+  /// A torch (occupiable).
+  torch(
+    germanNoun: 'Fackel',
+    gender: .feminine,
+    isOccupiable: true,
+    defaultTextureName: 'torch',
+  ),
+
+  /// A rail (occupiable).
+  rail(
+    germanNoun: 'Schiene',
+    gender: .feminine,
+    isOccupiable: true,
+    defaultTextureName: 'rail_north_south',
   ),
 
   /// A bed (occupiable, spanning two adjacent cells: head at the anchor and
@@ -52,8 +44,128 @@ enum ObjectType {
     germanNoun: 'Bett',
     gender: .neuter,
     isOccupiable: true,
-    hasConnectedTextures: false,
+    defaultTextureName: 'red_bed_head_south',
     footprint: [CellOffset.zero, CellOffset(columnDelta: 0, rowDelta: 1)],
+  ),
+
+  /// A barrel (non-occupiable).
+  barrel(
+    germanNoun: 'Fass',
+    gender: .neuter,
+    isOccupiable: false,
+    defaultTextureName: 'barrel',
+  ),
+
+  /// A cactus (non-occupiable).
+  cactus(
+    germanNoun: 'Kaktus',
+    gender: .masculine,
+    isOccupiable: false,
+    defaultTextureName: 'cactus',
+  ),
+
+  /// A cake (non-occupiable).
+  cake(
+    germanNoun: 'Kuchen',
+    gender: .masculine,
+    isOccupiable: false,
+    defaultTextureName: 'cake',
+  ),
+
+  /// A bookshelf (non-occupiable).
+  bookshelf(
+    germanNoun: 'Bücherregal',
+    gender: .neuter,
+    isOccupiable: false,
+    defaultTextureName: 'bookshelf',
+  ),
+
+  /// A crafting table (non-occupiable).
+  craftingTable(
+    germanNoun: 'Werkbank',
+    gender: .feminine,
+    isOccupiable: false,
+    defaultTextureName: 'crafting_table',
+  ),
+
+  /// A furnace (non-occupiable).
+  furnace(
+    germanNoun: 'Ofen',
+    gender: .masculine,
+    isOccupiable: false,
+    defaultTextureName: 'furnace',
+  ),
+
+  /// A glowstone (non-occupiable).
+  glowstone(
+    germanNoun: 'Leuchtstein',
+    gender: .masculine,
+    isOccupiable: false,
+    defaultTextureName: 'glowstone',
+  ),
+
+  /// A piston (non-occupiable).
+  piston(
+    germanNoun: 'Kolben',
+    gender: .masculine,
+    isOccupiable: false,
+    defaultTextureName: 'piston',
+  ),
+
+  /// A redstone block (non-occupiable).
+  redstoneBlock(
+    germanNoun: 'Redstone-Block',
+    gender: .masculine,
+    isOccupiable: false,
+    defaultTextureName: 'redstone_block',
+  ),
+
+  /// A redstone lamp (non-occupiable).
+  redstoneLamp(
+    germanNoun: 'Redstone-Lampe',
+    gender: .feminine,
+    isOccupiable: false,
+    defaultTextureName: 'redstone_lamp',
+  ),
+
+  /// A TNT block (non-occupiable).
+  tnt(
+    germanNoun: 'TNT',
+    gender: .neuter,
+    isOccupiable: false,
+    defaultTextureName: 'tnt',
+  ),
+
+  /// An ore (non-occupiable).
+  ore(
+    germanNoun: 'Erz',
+    gender: .neuter,
+    isOccupiable: false,
+    defaultTextureName: 'coal_ore',
+  ),
+
+  /// A wooden chest (non-occupiable).
+  chest(
+    germanNoun: 'Holztruhe',
+    gender: .feminine,
+    isOccupiable: false,
+    defaultTextureName: 'chest',
+  ),
+
+  /// A Christmas chest (non-occupiable).
+  christmasChest(
+    germanNoun: 'Weihnachtstruhe',
+    gender: .feminine,
+    isOccupiable: false,
+    defaultTextureName: 'christmas_chest',
+  ),
+
+  /// An ender chest (non-occupiable).
+  enderChest(
+    germanNoun: 'Endertruhe',
+    gender: .feminine,
+    isOccupiable: false,
+    defaultTextureName: 'ender_chest',
   ),
 
   /// A window (border object sitting on a wall, non-occupiable).
@@ -61,16 +173,7 @@ enum ObjectType {
     germanNoun: 'Fenster',
     gender: .neuter,
     isOccupiable: false,
-    hasConnectedTextures: false,
-    isBorderObject: true,
-  ),
-
-  /// A door (border object sitting on a wall, non-occupiable).
-  door(
-    germanNoun: 'Tür',
-    gender: .feminine,
-    isOccupiable: false,
-    hasConnectedTextures: false,
+    defaultTextureName: 'window_horizontal',
     isBorderObject: true,
   );
 
@@ -78,7 +181,7 @@ enum ObjectType {
     required this.germanNoun,
     required this.gender,
     required this.isOccupiable,
-    required this.hasConnectedTextures,
+    required this.defaultTextureName,
     this.isBorderObject = false,
     this.footprint = _singleCellFootprint,
   });
@@ -86,7 +189,7 @@ enum ObjectType {
   /// The default orientation in which every object's [footprint] is defined.
   static const defaultOrientation = CardinalDirection.south;
 
-  /// The German noun shown in the app, e.g. "Stuhl".
+  /// The German noun shown in the app, e.g. "Fass".
   final String germanNoun;
 
   /// The grammatical gender of [germanNoun].
@@ -95,9 +198,9 @@ enum ObjectType {
   /// Whether a character may stand on a cell holding this object.
   final bool isOccupiable;
 
-  /// Whether neighboring cells holding this object type are drawn as one
-  /// continuous surface.
-  final bool hasConnectedTextures;
+  /// The file name, without extension, of the PNG texture shown for this
+  /// object type unless a more specific one applies.
+  final String defaultTextureName;
 
   /// Whether this object sits on a wall edge instead of inside a cell.
   final bool isBorderObject;

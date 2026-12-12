@@ -15,3 +15,4 @@ export 'map_view.dart';
 export 'map_view_layout.dart';
 export 'object_part_picture.dart';
 export 'object_picture.dart';
+export 'window_picture.dart';

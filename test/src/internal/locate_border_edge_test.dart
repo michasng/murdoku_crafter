@@ -105,7 +105,7 @@ void main() {
     });
 
     group('given only occupied border edges are targeted', () {
-      const innerDoorEdge = BorderEdge.vertical(
+      const innerWindowEdge = BorderEdge.vertical(
         nextColumnIndex: 1,
         rowIndex: 0,
       );
@@ -115,7 +115,7 @@ void main() {
       );
       final puzzleWithBorderObjects = _puzzle.copyWith(
         borderObjects: {
-          innerDoorEdge: ObjectType.door,
+          innerWindowEdge: ObjectType.window,
           outerWindowEdge: ObjectType.window,
         },
       );
@@ -129,8 +129,8 @@ void main() {
 
       test('when hovering within the narrow hit zone of an inner or outer '
           'border object, then that edge is found', () {
-        expect(locateOccupied(const Offset(90, 50)), innerDoorEdge);
-        expect(locateOccupied(const Offset(110, 50)), innerDoorEdge);
+        expect(locateOccupied(const Offset(90, 50)), innerWindowEdge);
+        expect(locateOccupied(const Offset(110, 50)), innerWindowEdge);
         expect(locateOccupied(const Offset(50, 10)), outerWindowEdge);
         expect(locateOccupied(const Offset(50, -10)), outerWindowEdge);
       });

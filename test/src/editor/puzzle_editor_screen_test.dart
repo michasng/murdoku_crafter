@@ -1,6 +1,5 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
@@ -44,7 +43,7 @@ void main() {
 
     Future<void> showEditor(
       WidgetTester tester, {
-      Size size = const Size(1200, 1600),
+      Size size = const Size(1200, 3600),
     }) async {
       tester.view
         ..physicalSize = size
@@ -283,7 +282,7 @@ void main() {
     ) async {
       await showEditor(tester);
 
-      await tester.tap(find.text('Pflanze'));
+      await tester.tap(find.text('Werkbank'));
       await tester.tapAt(centerOf(tester, _topLeft));
       await tester.pumpAndSettle();
 
@@ -468,7 +467,7 @@ void main() {
       testWidgets('when the editor is reopened, then the view starts at the '
           'default view transform', (tester) async {
         tester.view
-          ..physicalSize = const Size(1200, 1600)
+          ..physicalSize = const Size(1200, 3600)
           ..devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         Future<void> openEditor() async {
@@ -802,18 +801,17 @@ void main() {
 
         final bedTile = find.widgetWithText(ListTile, 'Bett');
         expect(bedTile, findsOneWidget);
-        final paletteLoaders = tester
-            .widgetList<SvgPicture>(
-              find.descendant(of: bedTile, matching: find.byType(SvgPicture)),
-            )
-            .map((picture) => picture.bytesLoader);
-        expect(
-          paletteLoaders,
-          unorderedEquals([
-            const SvgAssetLoader('assets/objects/bed/south_0.svg'),
-            const SvgAssetLoader('assets/objects/bed/south_1.svg'),
-          ]),
-        );
+        for (final part in ['head', 'foot']) {
+          expect(
+            find.descendant(
+              of: bedTile,
+              matching: find.image(
+                AssetImage('assets/objects/red_bed_${part}_south.png'),
+              ),
+            ),
+            findsOneWidget,
+          );
+        }
 
         await tester.tap(bedTile);
         await tester.pumpAndSettle();
@@ -1061,86 +1059,68 @@ void main() {
             Offset(columnOffset * cellSize, rowOffset * cellSize);
       }
 
-      testWidgets('then window and door appear in the palette, hovering near '
-          'an outer wall from outside shows a preview, and clicking places and '
-          'replaces them', (tester) async {
-        const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
-        await showEditor(tester);
+      testWidgets(
+        'then the window appears in the palette, hovering near '
+        'an outer wall from outside shows a preview, and clicking places it',
+        (tester) async {
+          const topWall = BorderEdge.horizontal(
+            columnIndex: 0,
+            nextRowIndex: 0,
+          );
+          await showEditor(tester);
 
-        final windowTile = find.widgetWithText(ListTile, 'Fenster');
-        final doorTile = find.widgetWithText(ListTile, 'Tür');
-        expect(windowTile, findsOneWidget);
-        expect(doorTile, findsOneWidget);
-        expect(
-          tester
-              .widget<SvgPicture>(
-                find.descendant(
-                  of: windowTile,
-                  matching: find.byType(SvgPicture),
-                ),
-              )
-              .bytesLoader,
-          const SvgAssetLoader('assets/objects/window.svg'),
-        );
-        expect(
-          tester
-              .widget<SvgPicture>(
-                find.descendant(
-                  of: doorTile,
-                  matching: find.byType(SvgPicture),
-                ),
-              )
-              .bytesLoader,
-          const SvgAssetLoader('assets/objects/door.svg'),
-        );
-
-        await tester.tap(windowTile);
-        await tester.pumpAndSettle();
-
-        expect(find.byIcon(Icons.rotate_left_rounded), findsNothing);
-        expect(find.byIcon(Icons.rotate_right_rounded), findsNothing);
-
-        final outsideTopWall = pointOnMap(
-          tester,
-          columnOffset: 0.5,
-          rowOffset: -0.15,
-        );
-        final hover = await tester.createGesture(kind: PointerDeviceKind.mouse);
-        await hover.addPointer(location: Offset.zero);
-        addTearDown(hover.removePointer);
-        await hover.moveTo(outsideTopWall);
-        await tester.pumpAndSettle();
-
-        expect(
-          find.descendant(
-            of: find.descendant(
-              of: find.byType(MapView),
-              matching: find.byWidgetPredicate(
-                (widget) => widget is Opacity && widget.opacity == 0.5,
+          final windowTile = find.widgetWithText(ListTile, 'Fenster');
+          expect(windowTile, findsOneWidget);
+          expect(
+            find.descendant(
+              of: windowTile,
+              matching: find.image(
+                const AssetImage('assets/objects/window_horizontal.png'),
               ),
             ),
-            matching: find.byWidgetPredicate(
-              (widget) =>
-                  widget is SvgPicture &&
-                  widget.bytesLoader ==
-                      const SvgAssetLoader('assets/objects/window.svg'),
+            findsOneWidget,
+          );
+
+          await tester.tap(windowTile);
+          await tester.pumpAndSettle();
+
+          expect(find.byIcon(Icons.rotate_left_rounded), findsNothing);
+          expect(find.byIcon(Icons.rotate_right_rounded), findsNothing);
+
+          final outsideTopWall = pointOnMap(
+            tester,
+            columnOffset: 0.5,
+            rowOffset: -0.15,
+          );
+          final hover = await tester.createGesture(
+            kind: PointerDeviceKind.mouse,
+          );
+          await hover.addPointer(location: Offset.zero);
+          addTearDown(hover.removePointer);
+          await hover.moveTo(outsideTopWall);
+          await tester.pumpAndSettle();
+
+          expect(
+            find.descendant(
+              of: find.descendant(
+                of: find.byType(MapView),
+                matching: find.byWidgetPredicate(
+                  (widget) => widget is Opacity && widget.opacity == 0.5,
+                ),
+              ),
+              matching: find.image(
+                const AssetImage('assets/objects/window_horizontal.png'),
+              ),
             ),
-          ),
-          findsOneWidget,
-        );
+            findsOneWidget,
+          );
 
-        await tester.tapAt(outsideTopWall);
-        await tester.pumpAndSettle();
+          await tester.tapAt(outsideTopWall);
+          await tester.pumpAndSettle();
 
-        expect(controller.puzzle.borderObjects, {topWall: ObjectType.window});
-
-        await tester.tap(doorTile);
-        await tester.pumpAndSettle();
-        await tester.tapAt(outsideTopWall);
-        await tester.pumpAndSettle();
-
-        expect(controller.puzzle.borderObjects, {topWall: ObjectType.door});
-      });
+          expect(controller.puzzle.borderObjects, {topWall: ObjectType.window});
+        },
+      );
 
       testWidgets('when dragging across multiple walls with a border object '
           'tool, then only the initially clicked wall gets the border object', (
@@ -1176,7 +1156,7 @@ void main() {
           'adjacent cell contents intact', (tester) async {
         const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
         controller
-          ..selectTool(const ObjectTool(ObjectType.chair))
+          ..selectTool(const ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(_topLeft)
           ..selectTool(const CharacterTool(0))
           ..applySelectedToolAt(_topLeft)
@@ -1201,11 +1181,8 @@ void main() {
 
         final mapWindowFinder = find.descendant(
           of: find.byType(MapView),
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is SvgPicture &&
-                widget.bytesLoader ==
-                    const SvgAssetLoader('assets/objects/window.svg'),
+          matching: find.image(
+            const AssetImage('assets/objects/window_horizontal.png'),
           ),
         );
         final halfOpacity = find.descendant(
@@ -1232,7 +1209,7 @@ void main() {
           'blocked by the border object', (tester) async {
         const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
         controller
-          ..selectTool(const ObjectTool(ObjectType.chair))
+          ..selectTool(const ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(_topLeft)
           ..selectTool(const CharacterTool(0))
           ..applySelectedToolAt(_topLeft)
@@ -1247,7 +1224,10 @@ void main() {
         await tester.tapAt(cellCenter);
         await tester.pumpAndSettle();
         expect(controller.puzzle.cellAt(_topLeft).draftCharacterId, isNull);
-        expect(controller.puzzle.cellAt(_topLeft).objectType, ObjectType.chair);
+        expect(
+          controller.puzzle.cellAt(_topLeft).objectType,
+          ObjectType.flower,
+        );
 
         await tester.tapAt(cellCenter);
         await tester.pumpAndSettle();
@@ -1278,7 +1258,7 @@ void main() {
         controller
           ..createAreaDefinition(name: 'Flur', texture: AreaTexture.sand)
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const ObjectTool(ObjectType.door))
+          ..selectTool(const ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(innerWall)
           ..selectTool(const AreaTool(0));
 
@@ -1299,7 +1279,7 @@ void main() {
         await tester.tapAt(cellCenter);
         await tester.pumpAndSettle();
         expect(controller.puzzle.cellAt(_topLeft).areaDefinitionId, 1);
-        expect(controller.puzzle.borderObjects, {innerWall: ObjectType.door});
+        expect(controller.puzzle.borderObjects, {innerWall: ObjectType.window});
       });
     });
   });

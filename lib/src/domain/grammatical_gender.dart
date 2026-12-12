@@ -31,7 +31,7 @@ enum GrammaticalGender {
   final String definiteArticle;
 
   /// The indefinite article in the dative case, e.g. "einem" as in
-  /// "neben einem Stuhl".
+  /// "neben einem Kaktus".
   final String indefiniteDativeArticle;
 
   /// The preposition with the definite dative article, e.g. "im" as in "im

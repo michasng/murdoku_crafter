@@ -2,4 +2,4 @@
 const objectPicturesDirectory = 'assets/objects';
 
 /// The file extension of the object pictures.
-const objectPictureFileExtension = '.svg';
+const objectPictureFileExtension = '.png';

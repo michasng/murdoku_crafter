@@ -1,7 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../connected_textures/index.dart';
 import '../domain/index.dart';
 import '../map/index.dart';
 import '../solver/index.dart';
@@ -69,7 +68,6 @@ class VerificationResultDialog extends StatelessWidget {
         dimension: _solutionMapSizePixels,
         child: MapView(
           puzzle: puzzle,
-          objectTexture: const ConnectedObjectTexture(),
           placements: {
             for (final MapEntry(key: characterId, value: position)
                 in solution.positionsByCharacterId.entries)

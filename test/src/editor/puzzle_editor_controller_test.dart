@@ -134,7 +134,7 @@ void main() {
           givenTopLeftCell(
             const Cell(
               areaDefinitionId: 0,
-              objectType: ObjectType.chair,
+              objectType: ObjectType.flower,
               draftCharacterId: 0,
             ),
           );
@@ -147,7 +147,7 @@ void main() {
           ];
 
           expect(erasedCells, [
-            const Cell(areaDefinitionId: 0, objectType: ObjectType.chair),
+            const Cell(areaDefinitionId: 0, objectType: ObjectType.flower),
             const Cell(areaDefinitionId: 0),
             Cell.empty,
           ]);
@@ -169,7 +169,7 @@ void main() {
         givenTopLeftCell(
           const Cell(
             areaDefinitionId: 0,
-            objectType: ObjectType.chair,
+            objectType: ObjectType.flower,
             draftCharacterId: 0,
           ),
         );
@@ -187,14 +187,14 @@ void main() {
         'picture is previewed for removal',
         () {
           givenTopLeftCell(
-            const Cell(areaDefinitionId: 0, objectType: ObjectType.chair),
+            const Cell(areaDefinitionId: 0, objectType: ObjectType.flower),
           );
 
           expect(
             controller.cursorPreviewAt(_topLeft),
             CursorPreview({
               _topLeft: CellCursorPreview(
-                erased: {const ObjectPictureVisual(ObjectType.chair)},
+                erased: {const ObjectPictureVisual(ObjectType.flower)},
               ),
             }),
           );
@@ -222,31 +222,36 @@ void main() {
     });
 
     group('when an object tool is selected', () {
-      setUp(() => controller.selectTool(const ObjectTool(ObjectType.plant)));
+      setUp(
+        () => controller.selectTool(const ObjectTool(ObjectType.craftingTable)),
+      );
 
       test('when a cell is tapped, then the object is placed there', () {
         controller.applySelectedToolAt(_topLeft);
 
         expect(
           controller.puzzle.cellAt(_topLeft),
-          const Cell(areaDefinitionId: 0, objectType: ObjectType.plant),
+          const Cell(areaDefinitionId: 0, objectType: ObjectType.craftingTable),
         );
       });
 
       test('given a furnished cell, then its object is replaced', () {
         controller
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const ObjectTool(ObjectType.chair))
+          ..selectTool(const ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(_topLeft);
 
-        expect(controller.puzzle.cellAt(_topLeft).objectType, ObjectType.chair);
+        expect(
+          controller.puzzle.cellAt(_topLeft).objectType,
+          ObjectType.flower,
+        );
       });
 
       test('given an empty cell, then nothing is placed', () {
         controller
           ..selectTool(const EraserTool())
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const ObjectTool(ObjectType.plant))
+          ..selectTool(const ObjectTool(ObjectType.craftingTable))
           ..applySelectedToolAt(_topLeft);
 
         expect(controller.puzzle.cellAt(_topLeft), Cell.empty);
@@ -256,7 +261,7 @@ void main() {
         controller
           ..selectTool(const CharacterTool(0))
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const ObjectTool(ObjectType.plant))
+          ..selectTool(const ObjectTool(ObjectType.craftingTable))
           ..applySelectedToolAt(_topLeft);
 
         expect(controller.puzzle.cellAt(_topLeft).objectType, isNull);
@@ -266,14 +271,14 @@ void main() {
         controller
           ..selectTool(const CharacterTool(0))
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const ObjectTool(ObjectType.chair))
+          ..selectTool(const ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(_topLeft);
 
         expect(
           controller.puzzle.cellAt(_topLeft),
           const Cell(
             areaDefinitionId: 0,
-            objectType: ObjectType.chair,
+            objectType: ObjectType.flower,
             draftCharacterId: 0,
           ),
         );
@@ -285,7 +290,7 @@ void main() {
           controller.cursorPreviewAt(_topLeft),
           CursorPreview({
             _topLeft: CellCursorPreview(
-              placed: {const ObjectPictureVisual(ObjectType.plant)},
+              placed: {const ObjectPictureVisual(ObjectType.craftingTable)},
             ),
           }),
         );
@@ -294,15 +299,15 @@ void main() {
       test('given another object, when the cell is hovered, then the object\'s '
           'picture is previewed', () {
         controller
-          ..selectTool(const ObjectTool(ObjectType.chair))
+          ..selectTool(const ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const ObjectTool(ObjectType.plant));
+          ..selectTool(const ObjectTool(ObjectType.craftingTable));
 
         expect(
           controller.cursorPreviewAt(_topLeft),
           CursorPreview({
             _topLeft: CellCursorPreview(
-              placed: {const ObjectPictureVisual(ObjectType.plant)},
+              placed: {const ObjectPictureVisual(ObjectType.craftingTable)},
             ),
           }),
         );
@@ -356,7 +361,7 @@ void main() {
 
       test('given a plant, then nothing is placed', () {
         controller
-          ..selectTool(const ObjectTool(ObjectType.plant))
+          ..selectTool(const ObjectTool(ObjectType.craftingTable))
           ..applySelectedToolAt(_topLeft)
           ..selectTool(const CharacterTool(0))
           ..applySelectedToolAt(_topLeft);
@@ -387,7 +392,7 @@ void main() {
         'given a plant, when its cell is hovered, then nothing is previewed',
         () {
           controller
-            ..selectTool(const ObjectTool(ObjectType.plant))
+            ..selectTool(const ObjectTool(ObjectType.craftingTable))
             ..applySelectedToolAt(_topLeft)
             ..selectTool(const CharacterTool(0));
 
@@ -731,7 +736,7 @@ void main() {
           0,
           Clue([
             OnCondition(
-              objectTypes: {ObjectType.table},
+              objectTypes: {ObjectType.cactus},
               isUnique: false,
               isNegated: false,
             ),
@@ -1205,13 +1210,13 @@ void main() {
 
       test('when a single-cell object hovers a bed cell, then the new object '
           'and removal of both bed halves are previewed', () {
-        controller.selectTool(const ObjectTool(ObjectType.plant));
+        controller.selectTool(const ObjectTool(ObjectType.craftingTable));
 
         expect(
           controller.cursorPreviewAt(_topLeft),
           CursorPreview({
             _topLeft: CellCursorPreview(
-              placed: {const ObjectPictureVisual(ObjectType.plant)},
+              placed: {const ObjectPictureVisual(ObjectType.craftingTable)},
               erased: {
                 const ObjectPictureVisual(
                   ObjectType.bed,
@@ -1236,12 +1241,12 @@ void main() {
       test('when a single-cell object is placed on a bed cell, then the whole '
           'bed is removed before placing the object', () {
         controller
-          ..selectTool(const ObjectTool(ObjectType.plant))
+          ..selectTool(const ObjectTool(ObjectType.craftingTable))
           ..applySelectedToolAt(_topLeft);
 
         expect(
           controller.puzzle.cellAt(_topLeft),
-          const Cell(areaDefinitionId: 0, objectType: ObjectType.plant),
+          const Cell(areaDefinitionId: 0, objectType: ObjectType.craftingTable),
         );
         expect(
           controller.puzzle.cellAt(belowTopLeft),
@@ -1461,13 +1466,13 @@ void main() {
 
       test('when the broken bed is overwritten with a plant, then only it is '
           'replaced and the neighboring bed stays intact', () {
-        controller.selectTool(const ObjectTool(ObjectType.plant));
+        controller.selectTool(const ObjectTool(ObjectType.craftingTable));
 
         expect(
           controller.cursorPreviewAt(_topLeft),
           CursorPreview({
             _topLeft: CellCursorPreview(
-              placed: {const ObjectPictureVisual(ObjectType.plant)},
+              placed: {const ObjectPictureVisual(ObjectType.craftingTable)},
               erased: {
                 const ObjectPictureVisual(
                   ObjectType.bed,
@@ -1483,7 +1488,7 @@ void main() {
 
         expect(
           controller.puzzle.cellAt(_topLeft),
-          const Cell(areaDefinitionId: 0, objectType: ObjectType.plant),
+          const Cell(areaDefinitionId: 0, objectType: ObjectType.craftingTable),
         );
         expect(
           controller.puzzle.cellAt(belowTopLeft),
@@ -1580,10 +1585,10 @@ void main() {
         controller
           ..createAreaDefinition(name: 'Flur', texture: AreaTexture.sand)
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const ObjectTool(ObjectType.door))
+          ..selectTool(const ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(innerEdge);
 
-        expect(controller.puzzle.borderObjects, {innerEdge: ObjectType.door});
+        expect(controller.puzzle.borderObjects, {innerEdge: ObjectType.window});
       });
 
       test('when the same border object is already on the wall, then hovering '
@@ -1594,30 +1599,6 @@ void main() {
         expect(controller.cursorPreviewAtEdge(outerWall), CursorPreview.none);
         controller.applySelectedToolAtEdge(outerWall);
         expect(controller.puzzle, before);
-      });
-
-      test('when a different border object is on the wall, then hovering '
-          'previews replacing it and clicking replaces it', () {
-        controller
-          ..applySelectedToolAtEdge(outerWall)
-          ..selectTool(const ObjectTool(ObjectType.door));
-
-        expect(
-          controller.cursorPreviewAtEdge(outerWall),
-          CursorPreview(
-            const {},
-            borderEdges: {
-              outerWall: const BorderEdgeCursorPreview(
-                placed: ObjectType.door,
-                erased: ObjectType.window,
-              ),
-            },
-          ),
-        );
-
-        controller.applySelectedToolAtEdge(outerWall);
-
-        expect(controller.puzzle.borderObjects, {outerWall: ObjectType.door});
       });
 
       test('when hovering or clicking a non-wall edge, then nothing is '
@@ -1661,7 +1642,7 @@ void main() {
         columnIndex: 0,
         nextRowIndex: 0,
       );
-      const innerDoorEdge = BorderEdge.vertical(
+      const innerWindowEdge = BorderEdge.vertical(
         nextColumnIndex: 1,
         rowIndex: 0,
       );
@@ -1673,8 +1654,8 @@ void main() {
           ..applySelectedToolAt(_topLeft)
           ..selectTool(const ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(outerWindowEdge)
-          ..selectTool(const ObjectTool(ObjectType.door))
-          ..applySelectedToolAtEdge(innerDoorEdge);
+          ..selectTool(const ObjectTool(ObjectType.window))
+          ..applySelectedToolAtEdge(innerWindowEdge);
       });
 
       test('when the eraser hovers an edge with a border object, then erasing '
@@ -1682,12 +1663,12 @@ void main() {
         controller.selectTool(const EraserTool());
 
         expect(
-          controller.cursorPreviewAtEdge(innerDoorEdge),
+          controller.cursorPreviewAtEdge(innerWindowEdge),
           CursorPreview(
             const {},
             borderEdges: {
-              innerDoorEdge: const BorderEdgeCursorPreview(
-                erased: ObjectType.door,
+              innerWindowEdge: const BorderEdgeCursorPreview(
+                erased: ObjectType.window,
               ),
             },
           ),
@@ -1709,17 +1690,17 @@ void main() {
           'that border object is removed and adjacent cell contents stay '
           'intact', () {
         controller
-          ..selectTool(const ObjectTool(ObjectType.chair))
+          ..selectTool(const ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(_topLeft)
           ..selectTool(const CharacterTool(0))
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const ObjectTool(ObjectType.plant))
+          ..selectTool(const ObjectTool(ObjectType.craftingTable))
           ..applySelectedToolAt(topRightNeighbor)
           ..selectTool(const EraserTool());
         final topLeftBefore = controller.puzzle.cellAt(_topLeft);
         final neighborBefore = controller.puzzle.cellAt(topRightNeighbor);
 
-        controller.applySelectedToolAtEdge(innerDoorEdge);
+        controller.applySelectedToolAtEdge(innerWindowEdge);
 
         expect(controller.puzzle.borderObjects, {
           outerWindowEdge: ObjectType.window,
@@ -1758,7 +1739,7 @@ void main() {
         expect(controller.puzzle.cellAt(_topLeft).areaDefinitionId, kitchenId);
         expect(controller.puzzle.borderObjects, {
           outerWindowEdge: ObjectType.window,
-          innerDoorEdge: ObjectType.door,
+          innerWindowEdge: ObjectType.window,
         });
       });
 
@@ -1790,7 +1771,7 @@ void main() {
 
         expect(controller.puzzle.cellAt(_topLeft), Cell.empty);
         expect(controller.puzzle.borderObjects, {
-          innerDoorEdge: ObjectType.door,
+          innerWindowEdge: ObjectType.window,
         });
 
         final afterFirstErase = controller.puzzle;
@@ -1805,7 +1786,7 @@ void main() {
       test('when erasing a person or cell object on a cell next to a border '
           'object, then it still succeeds', () {
         controller
-          ..selectTool(const ObjectTool(ObjectType.chair))
+          ..selectTool(const ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(_topLeft)
           ..selectTool(const CharacterTool(0))
           ..applySelectedToolAt(_topLeft)
@@ -1813,7 +1794,10 @@ void main() {
 
         controller.applySelectedToolAt(_topLeft);
         expect(controller.puzzle.cellAt(_topLeft).draftCharacterId, isNull);
-        expect(controller.puzzle.cellAt(_topLeft).objectType, ObjectType.chair);
+        expect(
+          controller.puzzle.cellAt(_topLeft).objectType,
+          ObjectType.flower,
+        );
 
         controller.applySelectedToolAt(_topLeft);
         expect(controller.puzzle.cellAt(_topLeft).objectType, isNull);

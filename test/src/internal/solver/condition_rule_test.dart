@@ -15,7 +15,7 @@ void main() {
     SolverContext contextOf(List<Character> characters) => SolverContext(
       buildTestPuzzle(
         areaRows: ['aa', 'aa'],
-        objects: {chairCell: ObjectType.chair},
+        objects: {chairCell: ObjectType.flower},
         characters: characters,
       ),
     );
@@ -23,7 +23,7 @@ void main() {
     test('given a clue that fails on a cell, then that cell is ruled out '
         'for its owner', () {
       final context = contextOf([
-        anton(onObjectClue(ObjectType.chair)),
+        anton(onObjectClue(ObjectType.flower)),
         bianka(),
       ]);
 
@@ -40,7 +40,7 @@ void main() {
     test('given a clue that fails, then the texts name its owner in bold '
         'without cells', () {
       final context = contextOf([
-        anton(onObjectClue(ObjectType.chair)),
+        anton(onObjectClue(ObjectType.flower)),
         bianka(),
       ]);
 
@@ -60,7 +60,7 @@ void main() {
     test('given a clue of a woman, then the title starts with "Sie war"', () {
       final context = contextOf([
         anton(),
-        bianka(onObjectClue(ObjectType.chair)),
+        bianka(onObjectClue(ObjectType.flower)),
       ]);
 
       final deduction = rule.deduce(context, {
@@ -85,7 +85,7 @@ void main() {
     test('given a clue that holds on every option, then nothing is ruled '
         'out', () {
       final context = contextOf([
-        anton(onObjectClue(ObjectType.chair)),
+        anton(onObjectClue(ObjectType.flower)),
         bianka(),
       ]);
 

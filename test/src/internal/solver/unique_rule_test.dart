@@ -15,7 +15,7 @@ void main() {
     SolverContext contextOf(Clue antonClue) => SolverContext(
       buildTestPuzzle(
         areaRows: ['aa', 'aa'],
-        objects: {chairCell: ObjectType.chair},
+        objects: {chairCell: ObjectType.flower},
         characters: [anton(antonClue), bianka(), otto],
       ),
     );
@@ -28,7 +28,9 @@ void main() {
 
     test('given a unique condition, then every other person is ruled out '
         'where it holds', () {
-      final context = contextOf(onObjectClue(ObjectType.chair, isUnique: true));
+      final context = contextOf(
+        onObjectClue(ObjectType.flower, isUnique: true),
+      );
 
       final deductions = rule.deduce(context, options);
 
@@ -42,14 +44,16 @@ void main() {
     });
 
     test('given a unique condition, then the texts name its owner', () {
-      final context = contextOf(onObjectClue(ObjectType.chair, isUnique: true));
+      final context = contextOf(
+        onObjectClue(ObjectType.flower, isUnique: true),
+      );
 
       final deduction = rule.deduce(context, options).first;
 
       expect(deduction.title.first, const TextSegment.bold('Anton'));
       expect(
         segmentsAsText(deduction.title),
-        'Anton: Er war die einzige Person auf einem Stuhl',
+        'Anton: Er war die einzige Person auf einer Blume',
       );
       expect(
         segmentsAsText(deduction.subtitle),
@@ -59,7 +63,7 @@ void main() {
 
     test('given a condition that is not unique, then nothing is ruled '
         'out', () {
-      final context = contextOf(onObjectClue(ObjectType.chair));
+      final context = contextOf(onObjectClue(ObjectType.flower));
 
       expect(rule.deduce(context, options), isEmpty);
     });

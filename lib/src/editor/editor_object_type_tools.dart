@@ -5,7 +5,7 @@ import 'puzzle_editor_controller.dart';
 import 'resolve_editor_tool_visual.dart';
 import 'tool/index.dart';
 
-/// The tools of every object type, from the chair to the bed.
+/// The tools of every object type, in catalog order.
 class EditorObjectTypeTools extends StatelessWidget {
   /// Creates the section for [controller], selecting multi-cell objects with
   /// [objectOrientation].

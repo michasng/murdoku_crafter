@@ -1,8 +1,7 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
-import '../internal/resolve_object_part_asset.dart';
+import '../internal/object_part_asset_path.dart';
 
 /// The picture of part [partIndex] of multi-cell [objectType] facing
 /// [orientation], [sizePixels] wide and high.
@@ -34,20 +33,13 @@ class ObjectPartPicture extends StatelessWidget {
   final bool excludeFromSemantics;
 
   @override
-  Widget build(BuildContext context) {
-    final (:assetPath, :isMirroredHorizontally) = resolveObjectPartAsset(
-      objectType,
-      orientation,
-      partIndex,
-    );
-    final picture = SvgPicture.asset(
-      assetPath,
-      width: sizePixels,
-      height: sizePixels,
-      excludeFromSemantics: excludeFromSemantics,
-      semanticsLabel: excludeFromSemantics ? null : objectType.germanNoun,
-    );
-    if (!isMirroredHorizontally) return picture;
-    return Transform.flip(flipX: true, child: picture);
-  }
+  Widget build(BuildContext context) => Image.asset(
+    objectPartAssetPath(objectType, orientation, partIndex),
+    width: sizePixels,
+    height: sizePixels,
+    fit: BoxFit.fill,
+    filterQuality: FilterQuality.none,
+    excludeFromSemantics: excludeFromSemantics,
+    semanticLabel: excludeFromSemantics ? null : objectType.germanNoun,
+  );
 }

@@ -339,7 +339,7 @@ void main() {
           base.copyWith(
             borderObjects: {
               const BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 2):
-                  ObjectType.door,
+                  ObjectType.window,
             },
           ),
         );
@@ -348,7 +348,7 @@ void main() {
           evaluateBorderDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 1),
-            objectType: ObjectType.door,
+            objectType: ObjectType.window,
             directions: const {CardinalDirection.north},
           ),
           Truth.yes,
@@ -357,7 +357,7 @@ void main() {
           evaluateBorderDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 1),
-            objectType: ObjectType.door,
+            objectType: ObjectType.window,
             directions: const {CardinalDirection.west},
           ),
           Truth.no,
@@ -366,7 +366,7 @@ void main() {
           evaluateBorderDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 1),
-            objectType: ObjectType.door,
+            objectType: ObjectType.window,
             directions: const {CardinalDirection.east},
           ),
           Truth.no,
@@ -375,7 +375,7 @@ void main() {
           evaluateBorderDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 2),
-            objectType: ObjectType.door,
+            objectType: ObjectType.window,
             directions: const {CardinalDirection.south},
           ),
           Truth.yes,
@@ -384,7 +384,7 @@ void main() {
           evaluateBorderDirection(
             facts: facts,
             cell: const CellPosition(column: 2, row: 1),
-            objectType: ObjectType.door,
+            objectType: ObjectType.window,
             directions: const {CardinalDirection.north, CardinalDirection.east},
           ),
           Truth.yes,
@@ -393,7 +393,7 @@ void main() {
           evaluateBorderDirection(
             facts: facts,
             cell: const CellPosition(column: 0, row: 2),
-            objectType: ObjectType.door,
+            objectType: ObjectType.window,
             directions: const {CardinalDirection.south, CardinalDirection.west},
           ),
           Truth.yes,
@@ -402,7 +402,7 @@ void main() {
           evaluateBorderDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 1),
-            objectType: ObjectType.door,
+            objectType: ObjectType.window,
             directions: const {CardinalDirection.north, CardinalDirection.east},
           ),
           Truth.no,
@@ -420,7 +420,7 @@ void main() {
           base.copyWith(
             borderObjects: {
               const BorderEdge.vertical(nextColumnIndex: 2, rowIndex: 1):
-                  ObjectType.door,
+                  ObjectType.window,
             },
           ),
         );
@@ -429,7 +429,7 @@ void main() {
           evaluateBorderDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 1),
-            objectType: ObjectType.door,
+            objectType: ObjectType.window,
             directions: const {CardinalDirection.west},
           ),
           Truth.yes,
@@ -438,7 +438,7 @@ void main() {
           evaluateBorderDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 1),
-            objectType: ObjectType.door,
+            objectType: ObjectType.window,
             directions: const {CardinalDirection.north},
           ),
           Truth.no,
@@ -447,7 +447,7 @@ void main() {
           evaluateBorderDirection(
             facts: facts,
             cell: const CellPosition(column: 2, row: 1),
-            objectType: ObjectType.door,
+            objectType: ObjectType.window,
             directions: const {CardinalDirection.east},
           ),
           Truth.yes,
@@ -456,7 +456,7 @@ void main() {
           evaluateBorderDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 0),
-            objectType: ObjectType.door,
+            objectType: ObjectType.window,
             directions: const {CardinalDirection.north, CardinalDirection.west},
           ),
           Truth.yes,
@@ -465,7 +465,7 @@ void main() {
           evaluateBorderDirection(
             facts: facts,
             cell: const CellPosition(column: 2, row: 2),
-            objectType: ObjectType.door,
+            objectType: ObjectType.window,
             directions: const {CardinalDirection.south, CardinalDirection.east},
           ),
           Truth.yes,
@@ -483,8 +483,14 @@ void main() {
             borderObjects: {
               const BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 0):
                   ObjectType.window,
+            },
+          ),
+        );
+        final verticalFacts = MapFacts(
+          base.copyWith(
+            borderObjects: {
               const BorderEdge.vertical(nextColumnIndex: 0, rowIndex: 1):
-                  ObjectType.door,
+                  ObjectType.window,
             },
           ),
         );
@@ -518,27 +524,27 @@ void main() {
         );
         expect(
           evaluateBorderDirection(
-            facts: facts,
+            facts: verticalFacts,
             cell: const CellPosition(column: 0, row: 1),
-            objectType: ObjectType.door,
+            objectType: ObjectType.window,
             directions: const {CardinalDirection.east},
           ),
           Truth.yes,
         );
         expect(
           evaluateBorderDirection(
-            facts: facts,
+            facts: verticalFacts,
             cell: const CellPosition(column: 0, row: 1),
-            objectType: ObjectType.door,
+            objectType: ObjectType.window,
             directions: const {CardinalDirection.west},
           ),
           Truth.no,
         );
         expect(
           evaluateBorderDirection(
-            facts: facts,
+            facts: verticalFacts,
             cell: const CellPosition(column: 0, row: 0),
-            objectType: ObjectType.door,
+            objectType: ObjectType.window,
             directions: const {CardinalDirection.north, CardinalDirection.east},
           ),
           Truth.yes,

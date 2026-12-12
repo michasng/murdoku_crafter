@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../connected_textures/index.dart';
 import '../domain/index.dart';
 import '../internal/character_grid.dart';
 import '../map/index.dart';
@@ -59,11 +58,7 @@ class PuzzleSheet extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: MapView(
-                puzzle: puzzle,
-                objectTexture: const ConnectedObjectTexture(),
-                alignment: Alignment.topCenter,
-              ),
+              child: MapView(puzzle: puzzle, alignment: Alignment.topCenter),
             ),
           ],
         ),

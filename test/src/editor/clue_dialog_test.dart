@@ -254,7 +254,7 @@ void main() {
           await tester.tap(find.widgetWithText(FilterChip, direction));
           await tester.pumpAndSettle();
         }
-        await choose(tester, 'Objekt', 'Pflanze');
+        await choose(tester, 'Objekt', 'Werkbank');
         await confirmCondition(tester);
         await tester.tap(find.text('Übernehmen'));
         await tester.pumpAndSettle();
@@ -264,7 +264,7 @@ void main() {
           const Clue([
             DirectionCondition(
               directions: {CardinalDirection.east, CardinalDirection.south},
-              objectType: ObjectType.plant,
+              objectType: ObjectType.craftingTable,
               isUnique: false,
             ),
           ]),
@@ -316,28 +316,28 @@ void main() {
         await addCondition(tester);
         await choose(tester, 'Bedingung', 'Objekttest');
 
-        await tester.tap(find.widgetWithText(FilterChip, 'Pflanze'));
-        await tester.tap(find.widgetWithText(FilterChip, 'Stuhl'));
+        await tester.tap(find.widgetWithText(FilterChip, 'Werkbank'));
+        await tester.tap(find.widgetWithText(FilterChip, 'Blume'));
         await tester.pumpAndSettle();
 
         await tester.tap(find.text('Besetzbar'));
         await tester.pumpAndSettle();
 
-        expect(find.widgetWithText(FilterChip, 'Pflanze'), findsNothing);
-        expect(find.widgetWithText(FilterChip, 'Stuhl'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, 'Werkbank'), findsNothing);
+        expect(find.widgetWithText(FilterChip, 'Blume'), findsOneWidget);
 
         await tester.tap(find.text('Alle'));
         await tester.pumpAndSettle();
 
         expect(
           tester
-              .widget<FilterChip>(find.widgetWithText(FilterChip, 'Pflanze'))
+              .widget<FilterChip>(find.widgetWithText(FilterChip, 'Werkbank'))
               .selected,
           isFalse,
         );
         expect(
           tester
-              .widget<FilterChip>(find.widgetWithText(FilterChip, 'Stuhl'))
+              .widget<FilterChip>(find.widgetWithText(FilterChip, 'Blume'))
               .selected,
           isTrue,
         );
@@ -752,12 +752,12 @@ void main() {
           const InRowCondition(row: 1, isNegated: true),
           const InColumnCondition(column: 2, isNegated: false),
           const RowWithCondition(
-            objectTypes: {ObjectType.plant},
+            objectTypes: {ObjectType.craftingTable},
             isUnique: true,
             isNegated: false,
           ),
           const ColumnWithCondition(
-            objectTypes: {ObjectType.chair, ObjectType.table},
+            objectTypes: {ObjectType.flower, ObjectType.cactus},
             isUnique: false,
             isNegated: true,
           ),
@@ -767,22 +767,22 @@ void main() {
             isNegated: false,
           ),
           const WithObjectsCondition(
-            objectTypes: {ObjectType.plant},
+            objectTypes: {ObjectType.craftingTable},
             isUnique: false,
             isNegated: true,
           ),
           const BesideCondition(
-            objectTypes: {ObjectType.table},
+            objectTypes: {ObjectType.cactus},
             isUnique: true,
             isNegated: false,
           ),
           OnCondition(
-            objectTypes: {ObjectType.chair, ObjectType.carpet},
+            objectTypes: {ObjectType.flower, ObjectType.rail},
             isUnique: false,
             isNegated: true,
           ),
           InFrontOfCondition(
-            objectTypes: const {ObjectType.window, ObjectType.door},
+            objectTypes: const {ObjectType.window},
             isUnique: true,
             isNegated: false,
           ),
@@ -804,7 +804,7 @@ void main() {
           ),
           const DirectionCondition(
             directions: {CardinalDirection.south},
-            objectType: ObjectType.plant,
+            objectType: ObjectType.craftingTable,
             isUnique: false,
           ),
           const AtWallCondition(isUnique: true, isNegated: true),
@@ -888,38 +888,33 @@ void main() {
         await choose(tester, 'Bedingung', 'Mit Objekten');
 
         // Im gleichen Bereich: includes cell objects and border objects.
-        expect(find.widgetWithText(FilterChip, 'Stuhl'), findsOneWidget);
-        expect(find.widgetWithText(FilterChip, 'Tisch'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, 'Blume'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, 'Kaktus'), findsOneWidget);
         expect(find.widgetWithText(FilterChip, 'Fenster'), findsOneWidget);
-        expect(find.widgetWithText(FilterChip, 'Tür'), findsOneWidget);
 
         // Neben: excludes border objects.
         await tester.tap(find.text('Neben'));
         await tester.pumpAndSettle();
-        expect(find.widgetWithText(FilterChip, 'Stuhl'), findsOneWidget);
-        expect(find.widgetWithText(FilterChip, 'Tisch'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, 'Blume'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, 'Kaktus'), findsOneWidget);
         expect(find.widgetWithText(FilterChip, 'Fenster'), findsNothing);
-        expect(find.widgetWithText(FilterChip, 'Tür'), findsNothing);
 
         // Auf: occupiable only (excludes non-occupiable and border objects).
         await tester.tap(find.text('Auf'));
         await tester.pumpAndSettle();
-        expect(find.widgetWithText(FilterChip, 'Stuhl'), findsOneWidget);
-        expect(find.widgetWithText(FilterChip, 'Tisch'), findsNothing);
+        expect(find.widgetWithText(FilterChip, 'Blume'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, 'Kaktus'), findsNothing);
         expect(find.widgetWithText(FilterChip, 'Fenster'), findsNothing);
-        expect(find.widgetWithText(FilterChip, 'Tür'), findsNothing);
 
         // Vor: border objects only, with "Alle davon" / "Keines davon".
         await tester.tap(find.text('Vor'));
         await tester.pumpAndSettle();
         expect(find.widgetWithText(FilterChip, 'Fenster'), findsOneWidget);
-        expect(find.widgetWithText(FilterChip, 'Tür'), findsOneWidget);
-        expect(find.widgetWithText(FilterChip, 'Stuhl'), findsNothing);
-        expect(find.widgetWithText(FilterChip, 'Tisch'), findsNothing);
+        expect(find.widgetWithText(FilterChip, 'Blume'), findsNothing);
+        expect(find.widgetWithText(FilterChip, 'Kaktus'), findsNothing);
         expect(find.text('Alle davon'), findsOneWidget);
 
         await tester.tap(find.widgetWithText(FilterChip, 'Fenster'));
-        await tester.tap(find.widgetWithText(FilterChip, 'Tür'));
         await tester.tap(find.text('Einzigartig'));
         await tester.tap(find.text('Nicht'));
         await tester.pumpAndSettle();
@@ -933,7 +928,7 @@ void main() {
           (await editedClue)?.clue,
           Clue([
             InFrontOfCondition(
-              objectTypes: const {ObjectType.window, ObjectType.door},
+              objectTypes: const {ObjectType.window},
               isUnique: true,
               isNegated: true,
             ),
@@ -942,102 +937,97 @@ void main() {
       },
     );
 
-    testWidgets(
-      'when adding conditions in the default dialog, then windows and doors '
-      'are selectable for Im gleichen Bereich, Zeile / Spalte, and '
-      'Himmelsrichtung',
-      (tester) async {
-        tester.view.physicalSize = const Size(800, 1600);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Builder(
-              builder: (context) => TextButton(
-                onPressed: () => editedClue = showDialog<EditedClue>(
-                  context: context,
-                  builder: (context) => ClueDialog(
-                    character: _anton,
-                    characters: const [_anton, _bianka, _otto],
-                    columnCount: 5,
-                    rowCount: 4,
-                    areaDefinitions: const [_kitchen, _hall],
-                  ),
+    testWidgets('when adding conditions in the default dialog, then windows '
+        'are selectable for Im gleichen Bereich, Zeile / Spalte, and '
+        'Himmelsrichtung', (tester) async {
+      tester.view.physicalSize = const Size(800, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => editedClue = showDialog<EditedClue>(
+                context: context,
+                builder: (context) => ClueDialog(
+                  character: _anton,
+                  characters: const [_anton, _bianka, _otto],
+                  columnCount: 5,
+                  rowCount: 4,
+                  areaDefinitions: const [_kitchen, _hall],
                 ),
-                child: const Text('Öffnen'),
               ),
+              child: const Text('Öffnen'),
             ),
           ),
-        );
-        await tester.tap(find.text('Öffnen'));
-        await tester.pumpAndSettle();
+        ),
+      );
+      await tester.tap(find.text('Öffnen'));
+      await tester.pumpAndSettle();
 
-        await addCondition(tester);
-        await choose(tester, 'Bedingung', 'Mit Objekten');
-        await tester.tap(find.widgetWithText(FilterChip, 'Fenster'));
-        await tester.tap(find.widgetWithText(FilterChip, 'Tür'));
-        await tester.pumpAndSettle();
-        await confirmCondition(tester);
+      await addCondition(tester);
+      await choose(tester, 'Bedingung', 'Mit Objekten');
+      await tester.tap(find.widgetWithText(FilterChip, 'Fenster'));
+      await tester.pumpAndSettle();
+      await confirmCondition(tester);
 
-        await addCondition(tester);
-        await choose(tester, 'Bedingung', 'Zeile / Spalte');
-        await tester.tap(find.text('Objekte'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilterChip, 'Tür'));
-        await tester.pumpAndSettle();
-        await confirmCondition(tester);
+      await addCondition(tester);
+      await choose(tester, 'Bedingung', 'Zeile / Spalte');
+      await tester.tap(find.text('Objekte'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterChip, 'Fenster'));
+      await tester.pumpAndSettle();
+      await confirmCondition(tester);
 
-        await addCondition(tester);
-        await choose(tester, 'Bedingung', 'Zeile / Spalte');
-        await tester.tap(find.text('Spalte'));
-        await tester.tap(find.text('Objekte'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilterChip, 'Fenster'));
-        await tester.pumpAndSettle();
-        await confirmCondition(tester);
+      await addCondition(tester);
+      await choose(tester, 'Bedingung', 'Zeile / Spalte');
+      await tester.tap(find.text('Spalte'));
+      await tester.tap(find.text('Objekte'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterChip, 'Fenster'));
+      await tester.pumpAndSettle();
+      await confirmCondition(tester);
 
-        await addCondition(tester);
-        await choose(tester, 'Bedingung', 'Himmelsrichtung');
-        await tester.tap(find.text('Objekt'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilterChip, 'Norden'));
-        await tester.pumpAndSettle();
-        await openOptions(tester, 'Objekt');
-        expect(find.text('Fenster'), findsOneWidget);
-        expect(find.text('Tür'), findsOneWidget);
-        await tester.tap(find.text('Fenster').last);
-        await tester.pumpAndSettle();
-        await confirmCondition(tester);
+      await addCondition(tester);
+      await choose(tester, 'Bedingung', 'Himmelsrichtung');
+      await tester.tap(find.text('Objekt'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterChip, 'Norden'));
+      await tester.pumpAndSettle();
+      await openOptions(tester, 'Objekt');
+      expect(find.text('Fenster'), findsOneWidget);
+      await tester.tap(find.text('Fenster').last);
+      await tester.pumpAndSettle();
+      await confirmCondition(tester);
 
-        await tester.tap(find.text('Übernehmen'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
 
-        expect(
-          (await editedClue)?.clue,
-          const Clue([
-            WithObjectsCondition(
-              objectTypes: {ObjectType.window, ObjectType.door},
-              isUnique: false,
-              isNegated: false,
-            ),
-            RowWithCondition(
-              objectTypes: {ObjectType.door},
-              isUnique: false,
-              isNegated: false,
-            ),
-            ColumnWithCondition(
-              objectTypes: {ObjectType.window},
-              isUnique: false,
-              isNegated: false,
-            ),
-            DirectionCondition(
-              directions: {CardinalDirection.north},
-              objectType: ObjectType.window,
-              isUnique: false,
-            ),
-          ]),
-        );
-      },
-    );
+      expect(
+        (await editedClue)?.clue,
+        const Clue([
+          WithObjectsCondition(
+            objectTypes: {ObjectType.window},
+            isUnique: false,
+            isNegated: false,
+          ),
+          RowWithCondition(
+            objectTypes: {ObjectType.window},
+            isUnique: false,
+            isNegated: false,
+          ),
+          ColumnWithCondition(
+            objectTypes: {ObjectType.window},
+            isUnique: false,
+            isNegated: false,
+          ),
+          DirectionCondition(
+            directions: {CardinalDirection.north},
+            objectType: ObjectType.window,
+            isUnique: false,
+          ),
+        ]),
+      );
+    });
   });
 }

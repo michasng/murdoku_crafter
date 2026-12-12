@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../connected_textures/index.dart';
 import '../domain/index.dart';
 import '../internal/area_label.dart';
 import '../internal/border_edge_hover_listener.dart';
@@ -22,6 +21,7 @@ import 'decorate_placed_character.dart';
 import 'map_view_layout.dart';
 import 'object_part_picture.dart';
 import 'object_picture.dart';
+import 'window_picture.dart';
 
 const _numberFontSizeCellFraction = 0.4;
 const _labelFontSizeCellFraction = 0.25;
@@ -33,7 +33,6 @@ const _blockedCellShadeOpacity = 0.25;
 const _highlightedCellOpacity = 0.4;
 const _previewOpacity = 0.5;
 const _halfCellFraction = 0.5;
-const _verticalBorderQuarterTurns = 1;
 
 // The interactive layers need stable keys: the cursor preview comes and
 // goes as children of the same stack, and without keys a preview change
@@ -56,8 +55,7 @@ class MapView extends StatelessWidget {
   /// [exclusionMarks] and [bloodSplashCells] that reports
   /// cells tapped or dragged over to [onCellPointed], cells tapped or
   /// held to [onCellTapped] and [onCellHeld] and the hovered cell to
-  /// [onHoveredCell], if given, and draws [cursorPreview]; placed objects
-  /// are drawn by [objectTexture]; placed characters
+  /// [onHoveredCell], if given, and draws [cursorPreview]; placed characters
   /// are wrapped by [decoratePlacedCharacter], if given; the map sits at
   /// [alignment] in surplus space.
   const MapView({
@@ -79,7 +77,6 @@ class MapView extends StatelessWidget {
     this.onHoveredCell,
     this.onHoveredBorderEdge,
     this.decoratePlacedCharacter,
-    this.objectTexture = const PlainObjectTexture(),
     this.alignment = Alignment.center,
   });
 
@@ -105,9 +102,7 @@ class MapView extends StatelessWidget {
   final Set<CellPosition> bloodSplashCells;
 
   /// What a click would add or remove across one or more cells, drawn at
-  /// half opacity with the solid rendering of removed visuals omitted;
-  /// a removed object is drawn as [objectTexture] shows it on the
-  /// current map.
+  /// half opacity with the solid rendering of removed visuals omitted.
   final CursorPreview cursorPreview;
 
   /// Called with each cell a pressed pointer enters; `null` for a map that
@@ -147,11 +142,6 @@ class MapView extends StatelessWidget {
   /// Wraps each placed character's token; `null` to show tokens as they
   /// are.
   final DecoratePlacedCharacter? decoratePlacedCharacter;
-
-  /// Decides the picture shown for each placed object and for each
-  /// object an erase preview removes; plain standalone pictures by
-  /// default.
-  final ObjectTexture objectTexture;
 
   /// Where the map sits in a space larger than the map; centered by
   /// default.
@@ -245,14 +235,12 @@ class MapView extends StatelessWidget {
               for (final MapEntry(key: edge, value: objectType)
                   in puzzle.borderObjects.entries)
                 if (cursorPreview.borderEdges[edge]?.erased != objectType)
-                  _buildBorderObjectPositioned(edge, objectType, cellSize),
+                  _buildBorderObjectPositioned(edge, cellSize),
               for (final MapEntry(key: edge, value: edgePreview)
                   in cursorPreview.borderEdges.entries)
-                if ((edgePreview.placed ?? edgePreview.erased)
-                    case final previewObjectType?)
+                if ((edgePreview.placed ?? edgePreview.erased) != null)
                   _buildBorderObjectPositioned(
                     edge,
-                    previewObjectType,
                     cellSize,
                     opacity: _previewOpacity,
                   ),
@@ -270,11 +258,11 @@ class MapView extends StatelessWidget {
                       _buildCellPositioned(
                         position,
                         cellSize,
-                        objectTexture.pictureOf(
-                          puzzle: puzzle,
-                          objectType: objectType,
-                          position: position,
-                          sizePixels: cellSize,
+                        _buildObjectPicture(
+                          objectType,
+                          cell.objectOrientation,
+                          cell.objectPartIndex,
+                          cellSize,
                         ),
                       ),
               for (final position in bloodSplashCells)
@@ -530,30 +518,21 @@ class MapView extends StatelessWidget {
         textureImages: textureImages,
         fallbackFillColor: fallbackFillColor,
       ),
-      // An object the click would remove is shown as [objectTexture]
-      // draws it on the current map; an object it would add keeps the
-      // plain per-type picture (or oriented part picture for multi-cell
-      // objects).
+      // An object the click would remove is shown as it is on the current
+      // map.
       ObjectPictureVisual(
         :final objectType,
         :final orientation,
         :final partIndex,
       ) =>
         isErased
-            ? objectTexture.pictureOf(
-                puzzle: puzzle,
-                objectType: objectType,
-                position: position,
-                sizePixels: cellSize,
+            ? _buildObjectPicture(
+                objectType,
+                puzzle.cellAt(position).objectOrientation,
+                puzzle.cellAt(position).objectPartIndex,
+                cellSize,
               )
-            : objectType.isMultiCell
-            ? ObjectPartPicture(
-                objectType: objectType,
-                orientation: orientation ?? ObjectType.defaultOrientation,
-                partIndex: partIndex ?? 0,
-                sizePixels: cellSize,
-              )
-            : ObjectPicture(objectType: objectType, sizePixels: cellSize),
+            : _buildObjectPicture(objectType, orientation, partIndex, cellSize),
       PersonTokenVisual(:final characterId) => switch (puzzle.characters
           .firstWhereOrNull((character) => character.id == characterId)) {
         null => const SizedBox.shrink(),
@@ -605,38 +584,50 @@ class MapView extends StatelessWidget {
     );
   }
 
+  Widget _buildObjectPicture(
+    ObjectType objectType,
+    CardinalDirection? orientation,
+    int? partIndex,
+    double cellSize,
+  ) => objectType.isMultiCell
+      ? ObjectPartPicture(
+          objectType: objectType,
+          orientation: orientation ?? ObjectType.defaultOrientation,
+          partIndex: partIndex ?? 0,
+          sizePixels: cellSize,
+        )
+      : ObjectPicture(objectType: objectType, sizePixels: cellSize);
+
+  // Only windows are border objects, drawn centered on the wall line.
   Widget _buildBorderObjectPositioned(
     BorderEdge edge,
-    ObjectType objectType,
     double cellSize, {
     double? opacity,
   }) {
-    Widget picture = ObjectPicture(
-      objectType: objectType,
-      sizePixels: cellSize,
+    final window = WindowPicture(
+      orientation: edge.orientation,
+      cellSizePixels: cellSize,
     );
-    if (edge.orientation == BorderEdgeOrientation.vertical) {
-      picture = RotatedBox(
-        quarterTurns: _verticalBorderQuarterTurns,
-        child: picture,
-      );
-    }
-    if (opacity != null) {
-      picture = Opacity(opacity: opacity, child: picture);
-    }
+    final Widget picture = opacity == null
+        ? window
+        : Opacity(opacity: opacity, child: window);
     return switch (edge.orientation) {
       BorderEdgeOrientation.horizontal => Positioned(
         left: cellSize * (edge.column + _numberBandCount),
-        top: cellSize * (edge.row + _numberBandCount - _halfCellFraction),
-        width: cellSize,
-        height: cellSize,
+        top:
+            cellSize * (edge.row + _numberBandCount) -
+            window.heightPixels * _halfCellFraction,
+        width: window.widthPixels,
+        height: window.heightPixels,
         child: picture,
       ),
       BorderEdgeOrientation.vertical => Positioned(
-        left: cellSize * (edge.column + _numberBandCount - _halfCellFraction),
+        left:
+            cellSize * (edge.column + _numberBandCount) -
+            window.widthPixels * _halfCellFraction,
         top: cellSize * (edge.row + _numberBandCount),
-        width: cellSize,
-        height: cellSize,
+        width: window.widthPixels,
+        height: window.heightPixels,
         child: picture,
       ),
     };
