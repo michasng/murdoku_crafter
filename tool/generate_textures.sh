@@ -81,3 +81,6 @@ dart run tool/generate_object_texture.dart --top=red_bed_head_up.png --out=red_b
 dart run tool/generate_object_texture.dart --top=red_bed_foot_up.png --front=red_bed_foot_south.png --out=red_bed_foot_south.png --valign=top --outline=outside --skip-bottom-outline --skip-top-outline
 dart run tool/generate_object_texture.dart --top=red_bed_head_up.png --front=bed_head_north.png --out=red_bed_head_north.png --rotations=2 --valign=top --outline=outside --skip-bottom-outline --skip-top-outline
 dart run tool/generate_object_texture.dart --top=red_bed_foot_up.png --rotations=2 --out=red_bed_foot_north.png --valign=bottom --outline=outside --skip-bottom-outline
+
+# persons
+dart run tool/generate_person_textures.dart

@@ -1,0 +1,243 @@
+import 'package:image/image.dart' as img;
+
+/// Whether a Minecraft skin uses the classic (4-pixel arm) or slim
+/// (3-pixel arm) model.
+enum SkinModel {
+  /// Classic Steve model with 4x12 front arms.
+  wide,
+
+  /// Slim Alex model with 3x12 front arms.
+  slim,
+}
+
+/// Minimum width and height of a Minecraft skin sprite sheet, in pixels.
+const minPersonSpriteSheetSize = 64;
+
+/// Width of the generated 2D front-view person texture, in pixels.
+const personOutputTextureWidth = 16;
+
+/// Height of the generated 2D front-view person texture, in pixels.
+const personOutputTextureHeight = 32;
+
+const _rgbaChannelCount = 4;
+const _maxChannelValue = 255;
+const _wideArmWidth = 4;
+const _slimArmWidth = 3;
+const _bodyTargetX = 4;
+const _armAndBodyTargetY = 8;
+const _leftArmTargetX = 12;
+
+typedef _SkinPart = ({
+  int baseX,
+  int baseY,
+  int overlayX,
+  int overlayY,
+  int width,
+  int height,
+  int targetX,
+  int targetY,
+});
+
+const _sharedParts = <_SkinPart>[
+  // Head
+  (
+    baseX: 8,
+    baseY: 8,
+    overlayX: 40,
+    overlayY: 8,
+    width: 8,
+    height: 8,
+    targetX: 4,
+    targetY: 0,
+  ),
+  // Body
+  (
+    baseX: 20,
+    baseY: 20,
+    overlayX: 20,
+    overlayY: 36,
+    width: 8,
+    height: 12,
+    targetX: _bodyTargetX,
+    targetY: _armAndBodyTargetY,
+  ),
+  // Right leg (viewer's left)
+  (
+    baseX: 4,
+    baseY: 20,
+    overlayX: 4,
+    overlayY: 36,
+    width: 4,
+    height: 12,
+    targetX: 4,
+    targetY: 20,
+  ),
+  // Left leg (viewer's right)
+  (
+    baseX: 20,
+    baseY: 52,
+    overlayX: 4,
+    overlayY: 52,
+    width: 4,
+    height: 12,
+    targetX: 8,
+    targetY: 20,
+  ),
+];
+
+typedef _PixelRect = ({int x, int y, int width, int height});
+
+const _wideOnlyArmBackRegions = <_PixelRect>[
+  // Right arm back columns used only by 4-pixel-wide arms
+  (x: 54, y: 20, width: 2, height: 12),
+  // Left arm back columns used only by 4-pixel-wide arms
+  (x: 46, y: 52, width: 2, height: 12),
+];
+
+/// Composes a 16x32 2D front-view texture from a 64x64 Minecraft skin
+/// [spriteSheet], including the outer overlay layer.
+///
+/// When [model] is omitted, it is inferred from the wide-only back-arm regions
+/// (`x = 54..55, y = 20..31` and `x = 46..47, y = 52..63`): if both are fully
+/// transparent, [SkinModel.slim] is used; otherwise [SkinModel.wide] is used.
+///
+/// Both [SkinModel.wide] and [SkinModel.slim] skins are centered on a 16x32
+/// transparent canvas; slim skins leave a 1-pixel transparent margin on the
+/// left and right edges.
+img.Image buildPersonTexture(img.Image spriteSheet, {SkinModel? model}) {
+  if (spriteSheet.width < minPersonSpriteSheetSize ||
+      spriteSheet.height < minPersonSpriteSheetSize) {
+    throw ArgumentError(
+      'Skin sprite sheet must be at least '
+      '${minPersonSpriteSheetSize}x$minPersonSpriteSheetSize pixels '
+      '(got ${spriteSheet.width}x${spriteSheet.height}).',
+    );
+  }
+
+  final normalized = spriteSheet.convert(
+    format: img.Format.uint8,
+    numChannels: _rgbaChannelCount,
+  );
+  final resolvedModel = model ?? _detectSkinModel(normalized);
+  final canvas = img.Image(
+    width: personOutputTextureWidth,
+    height: personOutputTextureHeight,
+    numChannels: _rgbaChannelCount,
+  );
+
+  final armWidth = switch (resolvedModel) {
+    SkinModel.wide => _wideArmWidth,
+    SkinModel.slim => _slimArmWidth,
+  };
+  final armParts = <_SkinPart>[
+    // Right arm (viewer's left)
+    (
+      baseX: 44,
+      baseY: 20,
+      overlayX: 44,
+      overlayY: 36,
+      width: armWidth,
+      height: 12,
+      targetX: _bodyTargetX - armWidth,
+      targetY: _armAndBodyTargetY,
+    ),
+    // Left arm (viewer's right)
+    (
+      baseX: 36,
+      baseY: 52,
+      overlayX: 52,
+      overlayY: 52,
+      width: armWidth,
+      height: 12,
+      targetX: _leftArmTargetX,
+      targetY: _armAndBodyTargetY,
+    ),
+  ];
+
+  for (final part in [..._sharedParts, ...armParts]) {
+    _compositeRegion(
+      source: normalized,
+      target: canvas,
+      sourceX: part.baseX,
+      sourceY: part.baseY,
+      width: part.width,
+      height: part.height,
+      targetX: part.targetX,
+      targetY: part.targetY,
+    );
+    _compositeRegion(
+      source: normalized,
+      target: canvas,
+      sourceX: part.overlayX,
+      sourceY: part.overlayY,
+      width: part.width,
+      height: part.height,
+      targetX: part.targetX,
+      targetY: part.targetY,
+    );
+  }
+
+  return canvas;
+}
+
+void _compositeRegion({
+  required img.Image source,
+  required img.Image target,
+  required int sourceX,
+  required int sourceY,
+  required int width,
+  required int height,
+  required int targetX,
+  required int targetY,
+}) {
+  for (var y = 0; y < height; y++) {
+    for (var x = 0; x < width; x++) {
+      final src = source.getPixel(sourceX + x, sourceY + y);
+      final srcA = src.a.toInt();
+      if (srcA == 0) continue;
+
+      final dstX = targetX + x;
+      final dstY = targetY + y;
+      if (srcA == _maxChannelValue) {
+        target.setPixelRgba(dstX, dstY, src.r, src.g, src.b, srcA);
+        continue;
+      }
+
+      final dst = target.getPixel(dstX, dstY);
+      final dstA = dst.a.toInt();
+      if (dstA == 0) {
+        target.setPixelRgba(dstX, dstY, src.r, src.g, src.b, srcA);
+        continue;
+      }
+
+      final srcAlpha = srcA / _maxChannelValue;
+      final dstAlpha = dstA / _maxChannelValue;
+      final inverseSrcAlpha = 1.0 - srcAlpha;
+      final outAlpha = srcAlpha + dstAlpha * inverseSrcAlpha;
+      final outR =
+          ((src.r * srcAlpha + dst.r * dstAlpha * inverseSrcAlpha) / outAlpha)
+              .round();
+      final outG =
+          ((src.g * srcAlpha + dst.g * dstAlpha * inverseSrcAlpha) / outAlpha)
+              .round();
+      final outB =
+          ((src.b * srcAlpha + dst.b * dstAlpha * inverseSrcAlpha) / outAlpha)
+              .round();
+      final outA = (outAlpha * _maxChannelValue).round();
+      target.setPixelRgba(dstX, dstY, outR, outG, outB, outA);
+    }
+  }
+}
+
+SkinModel _detectSkinModel(img.Image spriteSheet) {
+  for (final region in _wideOnlyArmBackRegions) {
+    for (var y = region.y; y < region.y + region.height; y++) {
+      for (var x = region.x; x < region.x + region.width; x++) {
+        if (spriteSheet.getPixel(x, y).a > 0) {
+          return SkinModel.wide;
+        }
+      }
+    }
+  }
+  return SkinModel.slim;
+}

@@ -24,11 +24,21 @@ Each object type's design lives in its `_TextureProfile` constant in the script.
 
 ## `generate_textures.sh`
 
-Generates all connected, chest source, and object textures in one run.
+Generates all chest source, object, and person textures in one run.
 
 ```sh
 ./tool/generate_textures.sh
 ```
+
+## `generate_person_textures.dart`
+
+Composes 16x32 2D front-view person textures (including the outer overlay layer) into `assets/persons/` from 64x64 Minecraft skins in `asset_sources/persons/`, automatically detecting wide vs. slim arm models.
+
+```sh
+dart run tool/generate_person_textures.dart
+```
+
+Texture composition logic lives in `build_person_texture.dart`.
 
 ## `generate_chest_textures.dart`
 
