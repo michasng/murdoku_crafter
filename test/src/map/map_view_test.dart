@@ -8,9 +8,9 @@ import 'package:murdoku_maker/src/view/index.dart';
 const _bedroom = RoomDefinition(
   id: 1,
   name: 'Schlafzimmer',
-  texture: RoomTexture.bretterEiche,
+  texture: RoomTexture('bretter_eiche'),
 );
-const _hall = RoomDefinition(id: 2, name: 'Flur', texture: RoomTexture.sand);
+const _hall = RoomDefinition(id: 2, name: 'Flur', texture: RoomTexture('sand'));
 
 final _horizontalWindowFinder = find.image(
   const AssetImage('assets/objects/window_horizontal.png'),

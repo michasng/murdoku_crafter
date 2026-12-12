@@ -18,6 +18,10 @@ import '../random_stub.dart';
 import '../solver/puzzle_solver_stub.dart';
 
 const _topLeft = CellPosition(column: 0, row: 0);
+final _textures = [
+  const RoomTexture('wasser'),
+  for (var index = 0; index < 40; index++) RoomTexture('textur_$index'),
+];
 
 const _textureScrollStepPixels = 100.0;
 
@@ -50,11 +54,14 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(
-          home: PuzzleEditorScreen(
-            controller: controller,
-            createReplayController: (puzzle, result) =>
-                SolverReplayController(puzzle: puzzle, result: result),
+        RoomTextureCatalogScope(
+          textures: _textures,
+          child: MaterialApp(
+            home: PuzzleEditorScreen(
+              controller: controller,
+              createReplayController: (puzzle, result) =>
+                  SolverReplayController(puzzle: puzzle, result: result),
+            ),
           ),
         ),
       );
@@ -90,9 +97,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), name);
       await tester.ensureVisible(
-        find.byKey(const ValueKey(RoomTexture.wasser)),
+        find.byKey(const ValueKey(RoomTexture('wasser'))),
       );
-      await tester.tap(find.byKey(const ValueKey(RoomTexture.wasser)));
+      await tester.tap(find.byKey(const ValueKey(RoomTexture('wasser'))));
       await tester.tap(find.text('Erstellen'));
       await tester.pumpAndSettle();
     }
@@ -117,7 +124,7 @@ void main() {
       );
       expect(
         controller.puzzle.roomDefinitions.last.texture,
-        RoomTexture.wasser,
+        RoomTexture('wasser'),
       );
     });
 
@@ -129,7 +136,7 @@ void main() {
         await tester.tap(find.text('Neuer Raum'));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextFormField), 'Keller');
-        final lastTexture = find.byKey(ValueKey(RoomTexture.values.last));
+        final lastTexture = find.byKey(ValueKey(_textures.last));
         expect(lastTexture, findsNothing);
 
         await tester.scrollUntilVisible(
@@ -142,14 +149,16 @@ void main() {
               )
               .first,
         );
+        await tester.drag(
+          find.byType(GridView),
+          const Offset(0, -_textureScrollStepPixels),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(lastTexture);
         await tester.tap(find.text('Erstellen'));
         await tester.pumpAndSettle();
 
-        expect(
-          controller.puzzle.roomDefinitions.last.texture,
-          RoomTexture.values.last,
-        );
+        expect(controller.puzzle.roomDefinitions.last.texture, _textures.last);
       },
     );
 
@@ -1359,7 +1368,7 @@ void main() {
           'nothing', (tester) async {
         const innerWall = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
         controller
-          ..createRoomDefinition(name: 'Flur', texture: RoomTexture.sand)
+          ..createRoomDefinition(name: 'Flur', texture: RoomTexture('sand'))
           ..applySelectedToolAt(_topLeft)
           ..selectTool(ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(innerWall)

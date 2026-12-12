@@ -51,8 +51,8 @@ class _AnimatedRoomTextureScopeState extends State<AnimatedRoomTextureScope>
   };
 
   int _frameIndexAt(Duration elapsed, RoomTexture texture, int frameCount) {
+    if (frameCount == 1) return 0;
     final frameDuration = texture.frameDuration;
-    if (frameDuration == null) return 0;
     return elapsed.inMicroseconds ~/ frameDuration.inMicroseconds % frameCount;
   }
 

@@ -43,21 +43,21 @@ void main() {
       setUp(() {
         controller.createRoomDefinition(
           name: 'Küche',
-          texture: RoomTexture.wasser,
+          texture: RoomTexture('wasser'),
         );
       });
 
       test('then it is added and selected as the tool', () {
         final kitchen = controller.puzzle.roomDefinitions.last;
         expect(kitchen.name, 'Küche');
-        expect(kitchen.texture, RoomTexture.wasser);
+        expect(kitchen.texture, RoomTexture('wasser'));
         expect(controller.selectedTool, RoomTool(kitchen.id));
       });
 
       test('then its ID differs from every other room definition', () {
         controller.createRoomDefinition(
           name: 'Bad',
-          texture: RoomTexture.wasser,
+          texture: RoomTexture('wasser'),
         );
 
         final ids = controller.puzzle.roomDefinitions.map((room) => room.id);
@@ -558,7 +558,7 @@ void main() {
       setUp(() {
         controller.createRoomDefinition(
           name: 'Küche',
-          texture: RoomTexture.wasser,
+          texture: RoomTexture('wasser'),
         );
       });
 
@@ -596,7 +596,7 @@ void main() {
       setUp(() {
         controller.createRoomDefinition(
           name: 'Küche',
-          texture: RoomTexture.wasser,
+          texture: RoomTexture('wasser'),
           gender: GrammaticalGender.feminine,
         );
         kitchen = controller.puzzle.roomDefinitions.last;
@@ -693,7 +693,7 @@ void main() {
         () {
           controller.createRoomDefinition(
             name: 'Bad',
-            texture: RoomTexture.sand,
+            texture: RoomTexture('sand'),
           );
 
           expect(controller.puzzle.status, PuzzleStatus.unchecked);
@@ -1001,7 +1001,7 @@ void main() {
       test('when the second part is in a different room, then placement is '
           'refused', () {
         controller
-          ..createRoomDefinition(name: 'Flur', texture: RoomTexture.sand)
+          ..createRoomDefinition(name: 'Flur', texture: RoomTexture('sand'))
           ..applySelectedToolAt(rightOfTopLeft)
           ..selectTool(ObjectTool(ObjectType.chest, variant: largeChest));
         final before = controller.puzzle;
@@ -1168,7 +1168,7 @@ void main() {
       test('when the foot cell is in a different room, then placement is '
           'refused', () {
         controller
-          ..createRoomDefinition(name: 'Flur', texture: RoomTexture.sand)
+          ..createRoomDefinition(name: 'Flur', texture: RoomTexture('sand'))
           ..applySelectedToolAt(belowTopLeft)
           ..selectTool(ObjectTool(ObjectType.bed));
         final before = controller.puzzle;
@@ -1573,7 +1573,7 @@ void main() {
             'refused and the bed stays intact', () {
           controller.createRoomDefinition(
             name: 'Flur',
-            texture: RoomTexture.sand,
+            texture: RoomTexture('sand'),
           );
           final before = controller.puzzle;
 
@@ -1723,7 +1723,7 @@ void main() {
           'room changes without removing the broken bed', () {
         controller.createRoomDefinition(
           name: 'Flur',
-          texture: RoomTexture.sand,
+          texture: RoomTexture('sand'),
         );
         final hallId = controller.puzzle.roomDefinitions.last.id;
 
@@ -1792,7 +1792,7 @@ void main() {
       test('when applied on an inner wall between different rooms, then the '
           'border object is placed', () {
         controller
-          ..createRoomDefinition(name: 'Flur', texture: RoomTexture.sand)
+          ..createRoomDefinition(name: 'Flur', texture: RoomTexture('sand'))
           ..applySelectedToolAt(_topLeft)
           ..selectTool(ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(innerEdge);
@@ -1859,7 +1859,7 @@ void main() {
 
       setUp(() {
         controller
-          ..createRoomDefinition(name: 'Flur', texture: RoomTexture.sand)
+          ..createRoomDefinition(name: 'Flur', texture: RoomTexture('sand'))
           ..applySelectedToolAt(_topLeft)
           ..selectTool(ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(outerWindowEdge)
@@ -1932,7 +1932,7 @@ void main() {
           'on a wall, then it succeeds and keeps the border objects', () {
         controller.createRoomDefinition(
           name: 'Küche',
-          texture: RoomTexture.ziegel,
+          texture: RoomTexture('ziegel'),
         );
         final kitchenId = controller.puzzle.roomDefinitions.last.id;
 

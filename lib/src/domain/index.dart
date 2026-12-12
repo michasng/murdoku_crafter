@@ -20,6 +20,7 @@ export 'format_clue_as_text.dart';
 export 'gender.dart';
 export 'generate_random_puzzle_id.dart';
 export 'grammatical_gender.dart';
+export 'list_room_textures.dart';
 export 'map_facts.dart';
 export 'name_source.dart';
 export 'object_footprint_positions.dart';

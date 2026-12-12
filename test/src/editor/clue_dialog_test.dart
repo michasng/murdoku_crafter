@@ -30,13 +30,13 @@ const _kitchen = RoomDefinition(
   id: 1,
   name: 'Küche',
   gender: GrammaticalGender.feminine,
-  texture: RoomTexture.steinziegel,
+  texture: RoomTexture('steinziegel'),
 );
 const _hall = RoomDefinition(
   id: 2,
   name: 'Flur',
   gender: GrammaticalGender.masculine,
-  texture: RoomTexture.bretterEiche,
+  texture: RoomTexture('bretter_eiche'),
 );
 
 void main() {

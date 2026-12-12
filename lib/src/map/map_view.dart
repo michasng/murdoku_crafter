@@ -12,6 +12,7 @@ import '../internal/cell_pointer_listener.dart';
 import '../internal/character_token.dart';
 import '../internal/map_painter.dart';
 import '../internal/room_label.dart';
+import '../internal/room_texture_image.dart';
 import 'blood_splash_picture.dart';
 import 'cell_cursor_preview.dart';
 import 'cursor_preview.dart';
@@ -579,7 +580,7 @@ class MapView extends StatelessWidget {
         .firstWhereOrNull((definition) => definition.id == roomDefinitionId)
         ?.texture;
     if (texture == null) return const SizedBox.shrink();
-    final image = textureImages[texture];
+    final image = roomTextureImage(textureImages, texture);
     return SizedBox.square(
       dimension: cellSize,
       child: image == null

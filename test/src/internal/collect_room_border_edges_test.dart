@@ -2,11 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 import 'package:murdoku_maker/src/internal/collect_room_border_edges.dart';
 
-const _hall = RoomDefinition(id: 1, name: 'Flur', texture: RoomTexture.sand);
+const _hall = RoomDefinition(id: 1, name: 'Flur', texture: RoomTexture('sand'));
 const _kitchen = RoomDefinition(
   id: 2,
   name: 'Küche',
-  texture: RoomTexture.sand,
+  texture: RoomTexture('sand'),
 );
 
 /// A puzzle of a single row of cells with the given room definition IDs.

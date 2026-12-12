@@ -185,7 +185,7 @@ Puzzle buildTestPuzzle({
         RoomDefinition(
           id: _roomDefinitionIdOf(symbol),
           name: symbol,
-          texture: RoomTexture.values.first,
+          texture: RoomTexture.defaultTexture,
         ),
     ],
     characters: characters,

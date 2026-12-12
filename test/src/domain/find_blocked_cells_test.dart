@@ -11,7 +11,7 @@ final _puzzle = Puzzle(
   rowCount: 3,
   cells: [_room, _room, Cell.empty, _room, _room, _room, _room, _room, _room],
   roomDefinitions: [
-    const RoomDefinition(id: 0, name: 'Raum', texture: RoomTexture.sand),
+    const RoomDefinition(id: 0, name: 'Raum', texture: RoomTexture('sand')),
   ],
   characters: [],
   status: PuzzleStatus.unchecked,

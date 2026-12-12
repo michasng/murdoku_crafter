@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import 'collect_room_border_edges.dart';
+import 'room_texture_image.dart';
 
 const _gridLineWidthCellFraction = 0.02;
 const _borderLineWidthCellFraction = 0.08;
@@ -63,7 +64,7 @@ class MapPainter extends CustomPainter {
   }
 
   Paint _texturePaint(RoomTexture texture, double cellSize) {
-    final image = textureImages[texture];
+    final image = roomTextureImage(textureImages, texture);
     if (image == null) return Paint()..color = fallbackFillColor;
     final scale = cellSize / image.width;
     return Paint()

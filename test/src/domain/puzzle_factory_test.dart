@@ -36,7 +36,7 @@ void main() {
           RoomDefinition(
             id: 0,
             name: 'Wald',
-            texture: RoomTexture.grasWald,
+            texture: RoomTexture('gras_wald'),
             gender: GrammaticalGender.masculine,
           ),
         ]);

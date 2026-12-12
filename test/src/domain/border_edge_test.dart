@@ -4,9 +4,9 @@ import 'package:murdoku_maker/src/domain/index.dart';
 const _bedroom = RoomDefinition(
   id: 1,
   name: 'Schlafzimmer',
-  texture: RoomTexture.bretterEiche,
+  texture: RoomTexture('bretter_eiche'),
 );
-const _hall = RoomDefinition(id: 2, name: 'Flur', texture: RoomTexture.sand);
+const _hall = RoomDefinition(id: 2, name: 'Flur', texture: RoomTexture('sand'));
 
 /// A 3x2 map:
 ///   col 0   col 1   col 2

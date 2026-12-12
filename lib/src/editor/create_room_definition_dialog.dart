@@ -5,6 +5,9 @@ import '../map/index.dart';
 import 'new_room_definition_settings.dart';
 
 const _swatchSizePixels = 48.0;
+const _optionWidthPixels = 96.0;
+const _optionLabelMaxLines = 2;
+const _optionHeightPixels = 80.0;
 const _pickerHeightPixels = 200.0;
 const _selectedBorderWidthPixels = 3.0;
 const _fieldSpacingPixels = 16.0;
@@ -25,7 +28,7 @@ class _CreateRoomDefinitionDialogState
     extends State<CreateRoomDefinitionDialog> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  RoomTexture _texture = RoomTexture.values.first;
+  RoomTexture? _selectedTexture;
   GrammaticalGender _gender = GrammaticalGender.feminine;
 
   @override
@@ -34,12 +37,18 @@ class _CreateRoomDefinitionDialogState
     super.dispose();
   }
 
+  List<RoomTexture> get _textures =>
+      RoomTextureCatalogScope.texturesOf(context);
+
+  RoomTexture get _currentTexture =>
+      _selectedTexture ?? _textures.firstOrNull ?? RoomTexture.defaultTexture;
+
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     Navigator.of(context).pop(
       NewRoomDefinitionSettings(
         name: _nameController.text.trim(),
-        texture: _texture,
+        texture: _currentTexture,
         gender: _gender,
       ),
     );
@@ -82,11 +91,12 @@ class _CreateRoomDefinitionDialogState
             width: double.maxFinite,
             height: _pickerHeightPixels,
             child: GridView.extent(
-              maxCrossAxisExtent: _swatchSizePixels,
+              maxCrossAxisExtent: _optionWidthPixels,
+              mainAxisExtent: _optionHeightPixels,
               mainAxisSpacing: _swatchSpacingPixels,
               crossAxisSpacing: _swatchSpacingPixels,
               children: [
-                for (final texture in RoomTexture.values)
+                for (final texture in _textures)
                   _buildTextureOption(context, texture),
               ],
             ),
@@ -104,24 +114,35 @@ class _CreateRoomDefinitionDialogState
   );
 
   Widget _buildTextureOption(BuildContext context, RoomTexture texture) {
-    final isSelected = texture == _texture;
+    final isSelected = texture == _currentTexture;
     return InkWell(
       key: ValueKey(texture),
-      onTap: () => setState(() => _texture = texture),
-      child: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: isSelected
-                ? Theme.of(context).colorScheme.primary
-                : Colors.transparent,
-            width: _selectedBorderWidthPixels,
+      onTap: () => setState(() => _selectedTexture = texture),
+      child: Column(
+        children: [
+          DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: isSelected
+                    ? Theme.of(context).colorScheme.primary
+                    : Colors.transparent,
+                width: _selectedBorderWidthPixels,
+              ),
+            ),
+            child: RoomTextureSwatch(
+              texture: texture,
+              sizePixels: _swatchSizePixels,
+            ),
           ),
-        ),
-        child: RoomTextureSwatch(
-          texture: texture,
-          sizePixels: _swatchSizePixels,
-        ),
+          Text(
+            texture.displayName,
+            maxLines: _optionLabelMaxLines,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.labelSmall,
+          ),
+        ],
       ),
     );
   }

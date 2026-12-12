@@ -29,9 +29,9 @@ void main() {
     ) => tester.pumpWidget(
       AnimatedRoomTextureScope(
         frames: {
-          RoomTexture.wasser: waterFrames,
-          RoomTexture.magma: magmaFrames,
-          RoomTexture.bretterEiche: [oakFrame],
+          RoomTexture('wasser'): waterFrames,
+          RoomTexture('magma'): magmaFrames,
+          RoomTexture('bretter_eiche'): [oakFrame],
         },
         child: Builder(
           builder: (context) {
@@ -49,8 +49,8 @@ void main() {
 
       await pumpScope(tester, seen);
 
-      expect(seen.last[RoomTexture.wasser], same(waterFrames[0]));
-      expect(seen.last[RoomTexture.magma], same(magmaFrames[0]));
+      expect(seen.last[RoomTexture('wasser')], same(waterFrames[0]));
+      expect(seen.last[RoomTexture('magma')], same(magmaFrames[0]));
     });
 
     testWidgets('given 0.1 seconds elapsed, then water advances but magma '
@@ -61,8 +61,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(seen.last[RoomTexture.wasser], same(waterFrames[1]));
-      expect(seen.last[RoomTexture.magma], same(magmaFrames[0]));
+      expect(seen.last[RoomTexture('wasser')], same(waterFrames[1]));
+      expect(seen.last[RoomTexture('magma')], same(magmaFrames[0]));
     });
 
     testWidgets('given 0.4 seconds elapsed, then magma advances one frame', (
@@ -74,7 +74,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
 
-      expect(seen.last[RoomTexture.magma], same(magmaFrames[1]));
+      expect(seen.last[RoomTexture('magma')], same(magmaFrames[1]));
     });
 
     testWidgets('given the last frame is passed, then it loops back to the '
@@ -85,7 +85,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(seen.last[RoomTexture.wasser], same(waterFrames[0]));
+      expect(seen.last[RoomTexture('wasser')], same(waterFrames[0]));
     });
 
     testWidgets('given a static texture, then it keeps its only frame', (
@@ -97,7 +97,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 5));
 
-      expect(seen.last[RoomTexture.bretterEiche], same(oakFrame));
+      expect(seen.last[RoomTexture('bretter_eiche')], same(oakFrame));
     });
   });
 }

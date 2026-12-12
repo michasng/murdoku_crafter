@@ -20,9 +20,9 @@ Puzzle _puzzleWithCells({
     RoomDefinition(
       id: 0,
       name: 'Schlafzimmer',
-      texture: RoomTexture.bretterEiche,
+      texture: RoomTexture('bretter_eiche'),
     ),
-    RoomDefinition(id: 1, name: 'Flur', texture: RoomTexture.sand),
+    RoomDefinition(id: 1, name: 'Flur', texture: RoomTexture('sand')),
   ],
   characters: const [],
   status: PuzzleStatus.unchecked,

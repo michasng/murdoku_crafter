@@ -97,7 +97,7 @@ void main() {
 
       controller.createRoomDefinition(
         name: 'Küche',
-        texture: RoomTexture.wasser,
+        texture: RoomTexture('wasser'),
       );
       await tester.pump();
 
@@ -109,7 +109,7 @@ void main() {
         'shown', (tester) async {
       controller.createRoomDefinition(
         name: 'Küche',
-        texture: RoomTexture.wasser,
+        texture: RoomTexture('wasser'),
       );
       await showBadge(tester);
       expect(find.text('Küche'), findsOneWidget);

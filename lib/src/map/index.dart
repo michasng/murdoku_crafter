@@ -13,6 +13,7 @@ export 'map_view.dart';
 export 'map_view_layout.dart';
 export 'object_part_picture.dart';
 export 'object_picture.dart';
+export 'room_texture_catalog_scope.dart';
 export 'room_texture_scope.dart';
 export 'room_texture_swatch.dart';
 export 'window_picture.dart';

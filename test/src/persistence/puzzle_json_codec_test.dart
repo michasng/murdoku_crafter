@@ -20,8 +20,16 @@ void main() {
         Cell(roomDefinitionId: 1, objectType: ObjectType.flower),
       ],
       roomDefinitions: const [
-        RoomDefinition(id: 0, name: 'Raum', texture: RoomTexture.bretterEiche),
-        RoomDefinition(id: 1, name: 'Garten', texture: RoomTexture.grasEbene),
+        RoomDefinition(
+          id: 0,
+          name: 'Raum',
+          texture: RoomTexture('bretter_eiche'),
+        ),
+        RoomDefinition(
+          id: 1,
+          name: 'Garten',
+          texture: RoomTexture('gras_ebene'),
+        ),
       ],
       characters: [
         Character(
@@ -229,8 +237,11 @@ void main() {
       expect(() => codec.decode(json), throwsFormatException);
     });
 
-    test('given every room texture, when round-tripped, then it is kept', () {
-      for (final texture in RoomTexture.values) {
+    test('given room textures, when round-tripped, then they are kept', () {
+      for (final texture in [
+        const RoomTexture('wasser'),
+        const RoomTexture('bretter_eiche'),
+      ]) {
         final textured = puzzle.copyWith(
           roomDefinitions: [
             RoomDefinition(id: 0, name: 'Raum', texture: texture),
@@ -250,7 +261,7 @@ void main() {
           const RoomDefinition(
             id: 0,
             name: 'Raum',
-            texture: RoomTexture.bruchsteinBemoost,
+            texture: RoomTexture('bruchstein_bemoost'),
           ),
           puzzle.roomDefinitions.last,
         ],
@@ -260,7 +271,7 @@ void main() {
     });
 
     test(
-      'given an unknown room texture, when decoded, then it is forest grass',
+      'given a texture without image, when decoded, then its name is kept',
       () {
         final json = codec
             .encode(puzzle)
@@ -268,7 +279,10 @@ void main() {
 
         final decoded = codec.decode(json);
 
-        expect(decoded.roomDefinitions.first.texture, RoomTexture.grasWald);
+        expect(
+          decoded.roomDefinitions.first.texture,
+          const RoomTexture('oak_planks'),
+        );
       },
     );
 
@@ -427,7 +441,7 @@ void main() {
           RoomDefinition(
             id: 0,
             name: 'Keller',
-            texture: RoomTexture.bretterEiche,
+            texture: RoomTexture('bretter_eiche'),
             gender: GrammaticalGender.masculine,
           ),
         ],

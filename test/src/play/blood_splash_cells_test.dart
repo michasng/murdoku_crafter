@@ -22,7 +22,7 @@ void main() {
         RoomDefinition(
           id: 0,
           name: 'Wohnzimmer',
-          texture: RoomTexture.grasEbene,
+          texture: RoomTexture('gras_ebene'),
         ),
       ],
       characters: const [],

@@ -4,16 +4,19 @@ import 'package:flutter/services.dart';
 
 import '../domain/index.dart';
 
-/// Decodes every room texture's PNG asset to its ordered square frames;
+/// Decodes the PNG asset of each of [textures] to its ordered square frames;
 /// vertical spritesheets are sliced into one frame per square, static
 /// textures have a single frame.
-Future<Map<RoomTexture, List<ui.Image>>> loadRoomTextureImages() async => {
-  for (final texture in RoomTexture.values)
-    texture: await _loadTextureFrames(texture),
+Future<Map<RoomTexture, List<ui.Image>>> loadRoomTextureImages(
+  List<RoomTexture> textures,
+) async => {
+  for (final texture in textures) texture: await _loadTextureFrames(texture),
 };
 
 Future<List<ui.Image>> _loadTextureFrames(RoomTexture texture) async {
-  final data = await rootBundle.load('assets/rooms/${texture.assetName}.png');
+  final data = await rootBundle.load(
+    '${RoomTexture.assetFolder}/${texture.fileName}.png',
+  );
   final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
   final sheet = (await codec.getNextFrame()).image;
   codec.dispose();

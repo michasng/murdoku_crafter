@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/app/index.dart';
+import 'src/assets/index.dart';
 import 'src/domain/index.dart';
 import 'src/editor/index.dart';
 import 'src/file_exchange/index.dart';
@@ -21,7 +22,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final random = Random();
   final nameSource = await AssetNameSource.load();
-  final textureFrames = await loadRoomTextureImages();
+  final textures = await listRoomTextures(BundleAssetPathSource());
+  final textureFrames = await loadRoomTextureImages(textures);
   final repository = SharedPreferencesPuzzleRepository(
     preferences: SharedPreferencesAsync(),
     codec: const PuzzleJsonCodec(),
@@ -33,39 +35,43 @@ Future<void> main() async {
   );
   await themeController.loadPalette();
   runApp(
-    AnimatedRoomTextureScope(
-      frames: textureFrames,
-      child: MurdokuApp(
-        menuController: PuzzleMenuController(
-          repository: repository,
-          puzzleFactory: PuzzleFactory(
+    RoomTextureCatalogScope(
+      textures: textures,
+      child: AnimatedRoomTextureScope(
+        frames: textureFrames,
+        child: MurdokuApp(
+          menuController: PuzzleMenuController(
+            repository: repository,
+            puzzleFactory: PuzzleFactory(
+              nameGenerator: CharacterNameGenerator(
+                random: random,
+                nameSource: nameSource,
+              ),
+              generatePuzzleId: () => generateRandomPuzzleId(random),
+            ),
+            codec: const PuzzleJsonCodec(),
+            fileExchange: const FileSelectorFileExchange(),
+            printer: PrintingPuzzlePrinter(
+              textureFrames: textureFrames,
+              activeTheme: () => buildTheme(themeController.palette),
+            ),
+            generatePuzzleId: () => generateRandomPuzzleId(random),
+          ),
+          createEditorController: (puzzle) => PuzzleEditorController(
+            repository: repository,
             nameGenerator: CharacterNameGenerator(
               random: random,
               nameSource: nameSource,
             ),
-            generatePuzzleId: () => generateRandomPuzzleId(random),
+            solver: (puzzle) => compute(solvePuzzle, puzzle),
+            puzzle: puzzle,
           ),
-          codec: const PuzzleJsonCodec(),
-          fileExchange: const FileSelectorFileExchange(),
-          printer: PrintingPuzzlePrinter(
-            textureFrames: textureFrames,
-            activeTheme: () => buildTheme(themeController.palette),
-          ),
-          generatePuzzleId: () => generateRandomPuzzleId(random),
+          createReplayController: (puzzle, result) =>
+              SolverReplayController(puzzle: puzzle, result: result),
+          createPlayController: (puzzle) =>
+              PlaySessionController(puzzle: puzzle),
+          themeController: themeController,
         ),
-        createEditorController: (puzzle) => PuzzleEditorController(
-          repository: repository,
-          nameGenerator: CharacterNameGenerator(
-            random: random,
-            nameSource: nameSource,
-          ),
-          solver: (puzzle) => compute(solvePuzzle, puzzle),
-          puzzle: puzzle,
-        ),
-        createReplayController: (puzzle, result) =>
-            SolverReplayController(puzzle: puzzle, result: result),
-        createPlayController: (puzzle) => PlaySessionController(puzzle: puzzle),
-        themeController: themeController,
       ),
     ),
   );

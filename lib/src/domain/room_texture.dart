@@ -1,79 +1,37 @@
-const _liquidFrameDuration = Duration(milliseconds: 100);
-const _magmaFrameDuration = Duration(milliseconds: 400);
+import '../assets/index.dart';
 
-/// A tileable texture that fills a room on the map, ordered by material
-/// family.
-enum RoomTexture {
-  bretterEiche('bretter_eiche'),
-  bretterFichte('bretter_fichte'),
-  bretterBirke('bretter_birke'),
-  bretterTropen('bretter_tropen'),
-  bretterAkazie('bretter_akazie'),
-  bretterSchwarzeiche('bretter_schwarzeiche'),
-  bretterMangrove('bretter_mangrove'),
-  bretterBambus('bretter_bambus'),
-  bretterPappel('bretter_pappel'),
-  bretterWirr('bretter_wirr'),
-  stein('stein'),
-  bruchstein('bruchstein'),
-  bruchsteinBemoost('bruchstein_bemoost'),
-  steinziegel('steinziegel'),
-  steinziegelBemoost('steinziegel_bemoost'),
-  steinziegelRissig('steinziegel_rissig'),
-  andesit('andesit'),
-  diorit('diorit'),
-  granit('granit'),
-  tuff('tuff'),
-  tiefenschiefer('tiefenschiefer'),
-  tiefenschieferfliesen('tiefenschieferfliesen'),
-  schwarzstein('schwarzstein'),
-  ziegel('ziegel'),
-  lehmziegel('lehmziegel'),
-  grundgestein('grundgestein'),
-  grasEbene('gras_ebene'),
-  grasWald('gras_wald'),
-  grasLichterWald('gras_lichter_wald'),
-  grasDschungel('gras_dschungel'),
-  grasBleicherGarten('gras_bleicher_garten'),
-  grasSavanne('gras_savanne'),
-  grasSumpf('gras_sumpf'),
-  grasTaiga('gras_taiga'),
-  wasser('wasser', frameDuration: _liquidFrameDuration),
-  wasserSumpf('wasser_sumpf', frameDuration: _liquidFrameDuration),
+const _defaultFrameDuration = Duration(milliseconds: 100);
+const _frameDurationByFileName = {'magma': Duration(milliseconds: 400)};
 
-  wasserTropen('wasser_tropen', frameDuration: _liquidFrameDuration),
-  lava('lava', frameDuration: _liquidFrameDuration),
-  magma('magma', frameDuration: _magmaFrameDuration),
-  erde('erde'),
-  trampelpfad('trampelpfad'),
-  schlamm('schlamm'),
-  ton('ton'),
-  kies('kies'),
-  sand('sand'),
-  schnee('schnee'),
-  packeis('packeis'),
-  netherrack('netherrack'),
-  netherziegel('netherziegel'),
-  netherziegelRissig('netherziegel_rissig'),
-  seelensand('seelensand'),
-  wirrnylium('wirrnylium'),
-  obsidian('obsidian'),
-  endstein('endstein'),
-  endsteinziegel('endsteinziegel'),
-  myzel('myzel'),
-  schwamm('schwamm'),
-  heuballen('heuballen'),
-  honig('honig');
+/// A tileable texture that fills a room on the map, identified by the file
+/// name of its image in assets/rooms, without extension.
+class RoomTexture {
+  /// Creates the texture of the image named [fileName].
+  const RoomTexture(this.fileName);
 
-  /// The texture used for new rooms and as fallback for unknown IDs.
-  static const defaultTexture = grasWald;
+  /// The texture used for new rooms and as fallback for unknown textures.
+  static const defaultTexture = RoomTexture('gras_wald');
 
-  const RoomTexture(this.assetName, {this.frameDuration});
+  /// The folder holding the texture images.
+  static const assetFolder = 'assets/rooms';
 
-  /// The file name of the texture image in assets/rooms, without extension.
-  final String assetName;
+  /// The file name of the texture image, without extension.
+  final String fileName;
 
-  /// How long each frame of an animated spritesheet shows; null for static
-  /// textures.
-  final Duration? frameDuration;
+  /// The name shown to users, e.g. "Bretter Eiche".
+  String get displayName => formatAssetName(fileName);
+
+  /// How long each frame of an animated spritesheet shows.
+  Duration get frameDuration =>
+      _frameDurationByFileName[fileName] ?? _defaultFrameDuration;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RoomTexture && other.fileName == fileName;
+
+  @override
+  int get hashCode => fileName.hashCode;
+
+  @override
+  String toString() => 'RoomTexture($fileName)';
 }
