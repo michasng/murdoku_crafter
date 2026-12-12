@@ -25,12 +25,12 @@ A horizontal line of cells on the map; a vertical border object belongs to the r
 **Column (German: Spalte)**:
 A vertical line of cells on the map; a horizontal border object belongs to the column it spans, while a vertical border object belongs to no column.
 
-**Area (German: Bereich)**:
-A named region of the map, such as a room, that groups cells and shows a colored texture.
-_Avoid_: Room, zone
+**Room (German: Raum)**:
+A named region of the map that groups cells and shows a texture; it may represent a place on the outside, such as a forest.
+_Avoid_: Area, zone, Bereich
 
-**Area border (German: Bereichsgrenze)**:
-A bold grid line between cells of different areas, or along the edge of the map.
+**Room border (German: Raumgrenze)**:
+A bold grid line between cells of different rooms, or along the edge of the map.
 
 **Object (German: Objekt)**:
 Something shown on the map, such as a flower, rail, chest, furnace or window; clues may refer to it. Either occupiable, non-occupiable, or a border object.
@@ -43,10 +43,10 @@ An object whose cell can still hold a person, such as a flower, rail or bed.
 An object that makes its cell unusable for any person, such as a chest, furnace or ore.
 
 **Border object (German: Grenzobjekt)**:
-An object that sits on an area border instead of a cell, such as a window; it cannot be occupied.
+An object that sits on a room border instead of a cell, such as a window; it cannot be occupied.
 
 **Multi-cell object (German: Mehrfeld-Objekt)**:
-An object that spans multiple adjacent cells in one area, such as a bed or a large chest. Placed and erased as a whole, and treated as one object by clues.
+An object that spans multiple adjacent cells in one room, such as a bed or a large chest. Placed and erased as a whole, and treated as one object by clues.
 
 **Object variant (German: Objekt-Variante)**:
 A purely visual alternative appearance (and, for large chests, footprint) of an **Object** type, such as different ores or rail directions. Never distinguished by **Clues**.
@@ -61,8 +61,9 @@ _Avoid_: Occupied cell
 Someone who must be placed on the map; a person has exactly one clue and exactly one gender, chosen randomly when the person is created.
 _Avoid_: Character, figure, player
 
-**Avatar (German: Avatar)**:
-The picture representing a person.
+**Skin (German: Skin)**:
+The pixel-art image of a person, identified by its file name; shown as a square cutout of its top in menus and print, and in full when the person stands on the map. A person without a skin (old maps) wears the Steve skin.
+_Avoid_: Avatar
 
 **Gender (German: Geschlecht)**:
 Whether a person is a man or a woman; the victim has one too. Re-rolling a person flips it and picks a new name of the new gender.
@@ -83,7 +84,7 @@ Any person other than the victim.
 The person who was killed; placed on the map like any other person; their clue is fixed to the single condition "allein mit einem Verdächtigen", written "allein mit dem Mörder".
 
 **Murderer (German: Mörder)**:
-The suspect who ends up alone with the victim in the same area once the puzzle is solved.
+The suspect who ends up alone with the victim in the same room once the puzzle is solved.
 _Avoid_: Killer, culprit
 
 ## Solving
@@ -93,7 +94,7 @@ Everything known about a person's position: any number of conditions, all of whi
 _Avoid_: Hint
 
 **Condition (German: Bedingung)**:
-One independent statement in a clue about the person's position relative to areas, objects, walls or other persons; it may be unique and/or negated. Some conditions refer to several objects, areas or persons: where only one of them can apply at a time, one of them must hold ("auf einer Blume oder einer Schiene"); otherwise all of them ("neben einer Holztruhe und einem Ofen"). Negated, none of them may hold ("nicht neben einer Holztruhe oder einem Ofen"); a negated "allein mit" is the plain opposite of its affirmative statement. Some conditions can never be unique or never be negated.
+One independent statement in a clue about the person's position relative to rooms, objects, walls or other persons; it may be unique and/or negated. Some conditions refer to several objects, rooms or persons: where only one of them can apply at a time, one of them must hold ("auf einer Blume oder einer Schiene"); otherwise all of them ("neben einer Holztruhe und einem Ofen"). Negated, none of them may hold ("nicht neben einer Holztruhe oder einem Ofen"); a negated "allein mit" is the plain opposite of its affirmative statement. Some conditions can never be unique or never be negated.
 
 **Placement (German: Platzierung)**:
 Putting a person on a cell.
@@ -126,7 +127,7 @@ Showing the murderer once a submission is correct.
 ## Key terms (German: Schlüsselwörter)
 
 **Beside (German: Neben)**:
-Directly adjacent up, down, left or right, and in the same area. A person on a multi-cell object is not beside that same object.
+Directly adjacent up, down, left or right, and in the same room. A person on a multi-cell object is not beside that same object.
 _Avoid_: Next to, diagonal
 
 **In front of (German: Vor)**:
@@ -141,10 +142,10 @@ No other person meets the same condition; written "die einzige Person ...".
 _Avoid_: Only person
 
 **Alone (German: Allein)**:
-No other person is in the person's area. Unless the person is "alone with" other persons, in which case there are no additional persons that are not mentioned.
+No other person is in the person's room. Unless the person is "alone with" other persons, in which case there are no additional persons that are not mentioned.
 
 **Wall (German: Wand)**:
-Any area border, including the edge of the map.
+Any room border, including the edge of the map.
 
 **Corner (German: Ecke)**:
 A cell with walls on at least two perpendicular sides.
@@ -161,18 +162,18 @@ Stands in for a named person in a clue: holds for at least one other person of t
 ## App
 
 **Selection Preview (German: Auswahl-Vorschau)**:
-The badge over the map in the editor and play screens showing the image and name of the selected tool — an area, an object, a person or the eraser.
+The badge over the map in the editor and play screens showing the image and name of the selected tool — a room, an object, a person or the eraser.
 
 **Cursor preview (German: Cursor-Vorschau)**:
-The semi-transparent image on the map at the hovered cell, showing exactly what a click would add or remove — the selected area, object, person or mark, or whatever the eraser would erase. Never shown when a click would change nothing.
+The semi-transparent image on the map at the hovered cell, showing exactly what a click would add or remove — the selected room, object, person or mark, or whatever the eraser would erase. Never shown when a click would change nothing.
 _Avoid_: Ghost, hover preview
 
 ## Rules
 
 - Each row and each column holds at most one person, the victim included.
-- Every clue is a rule, never a hint; the map (areas, objects) is evidence.
-- An area may hold any number of persons, including none.
+- Every clue is a rule, never a hint; the map (rooms, objects) is evidence.
+- A room may hold any number of persons, including none.
 - No person can be beside another person, since neighboring cells share a row or column; "beside" only ever refers to objects.
 - Clues refer to objects by type only: "an ore" means any ore on the map, regardless of variant.
-- The area with the victim holds exactly one other person: the murderer.
+- The room with the victim holds exactly one other person: the murderer.
 - The murderer is found last, after the map is solved.
