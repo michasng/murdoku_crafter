@@ -5,7 +5,7 @@ import 'package:murdoku_maker/src/internal/locate_border_edge.dart';
 const _roomA = RoomDefinition(
   id: 1,
   name: 'Raum A',
-  texture: RoomTexture.oakPlanks,
+  texture: RoomTexture.bretterEiche,
 );
 const _roomB = RoomDefinition(id: 2, name: 'Raum B', texture: RoomTexture.sand);
 

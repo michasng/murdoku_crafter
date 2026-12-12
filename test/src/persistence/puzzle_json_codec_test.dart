@@ -20,12 +20,8 @@ void main() {
         Cell(roomDefinitionId: 1, objectType: ObjectType.flower),
       ],
       roomDefinitions: const [
-        RoomDefinition(id: 0, name: 'Raum', texture: RoomTexture.oakPlanks),
-        RoomDefinition(
-          id: 1,
-          name: 'Garten',
-          texture: RoomTexture.grassBlockTopPlains,
-        ),
+        RoomDefinition(id: 0, name: 'Raum', texture: RoomTexture.bretterEiche),
+        RoomDefinition(id: 1, name: 'Garten', texture: RoomTexture.grasEbene),
       ],
       characters: [
         Character(
@@ -210,14 +206,6 @@ void main() {
       expect(() => codec.decode(json), throwsFormatException);
     });
 
-    test('given an unknown room texture, when decoded, then it fails', () {
-      final json = codec
-          .encode(puzzle)
-          .replaceFirst('"texture":"oakPlanks"', '"texture":"woodPlanks"');
-
-      expect(() => codec.decode(json), throwsFormatException);
-    });
-
     test('given an unknown object variant, when decoded, then it fails', () {
       final largeChest = ObjectType.christmasChest.otherVariants.single;
       final withLargeChest = puzzle.copyWith(
@@ -255,6 +243,34 @@ void main() {
         expect(decoded.roomDefinitions.first.texture, texture);
       }
     });
+
+    test('given a room texture, when encoded, then its file name is used', () {
+      final textured = puzzle.copyWith(
+        roomDefinitions: [
+          const RoomDefinition(
+            id: 0,
+            name: 'Raum',
+            texture: RoomTexture.bruchsteinBemoost,
+          ),
+          puzzle.roomDefinitions.last,
+        ],
+      );
+
+      expect(codec.encode(textured), contains('"bruchstein_bemoost"'));
+    });
+
+    test(
+      'given an unknown room texture, when decoded, then it is forest grass',
+      () {
+        final json = codec
+            .encode(puzzle)
+            .replaceFirst('"bretter_eiche"', '"oak_planks"');
+
+        final decoded = codec.decode(json);
+
+        expect(decoded.roomDefinitions.first.texture, RoomTexture.grasWald);
+      },
+    );
 
     test(
       'given a valid puzzle without difficulty, when decoded, then it fails',
@@ -411,7 +427,7 @@ void main() {
           RoomDefinition(
             id: 0,
             name: 'Keller',
-            texture: RoomTexture.oakPlanks,
+            texture: RoomTexture.bretterEiche,
             gender: GrammaticalGender.masculine,
           ),
         ],

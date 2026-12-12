@@ -17,10 +17,10 @@ void main() {
         'frames', (tester) async {
       final frames = await tester.runAsync(loadRoomTextureImages) ?? {};
 
-      expect(frames[RoomTexture.waterStill]?.length, 32);
-      expect(frames[RoomTexture.waterStillSwamp]?.length, 32);
-      expect(frames[RoomTexture.waterStillTropical]?.length, 32);
-      expect(frames[RoomTexture.lavaStill]?.length, 20);
+      expect(frames[RoomTexture.wasser]?.length, 32);
+      expect(frames[RoomTexture.wasserSumpf]?.length, 32);
+      expect(frames[RoomTexture.wasserTropen]?.length, 32);
+      expect(frames[RoomTexture.lava]?.length, 20);
       expect(frames[RoomTexture.magma]?.length, 3);
     });
 
@@ -29,8 +29,8 @@ void main() {
     ) async {
       final frames = await tester.runAsync(loadRoomTextureImages) ?? {};
 
-      expect(frames[RoomTexture.oakPlanks]?.length, 1);
-      expect(frames[RoomTexture.oakPlanks]?.single.height, 16);
+      expect(frames[RoomTexture.bretterEiche]?.length, 1);
+      expect(frames[RoomTexture.bretterEiche]?.single.height, 16);
     });
   });
 }

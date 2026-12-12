@@ -8,7 +8,7 @@ import 'package:murdoku_maker/src/view/index.dart';
 const _bedroom = RoomDefinition(
   id: 1,
   name: 'Schlafzimmer',
-  texture: RoomTexture.oakPlanks,
+  texture: RoomTexture.bretterEiche,
 );
 const _hall = RoomDefinition(id: 2, name: 'Flur', texture: RoomTexture.sand);
 

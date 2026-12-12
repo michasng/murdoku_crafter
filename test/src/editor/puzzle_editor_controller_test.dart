@@ -43,21 +43,21 @@ void main() {
       setUp(() {
         controller.createRoomDefinition(
           name: 'Küche',
-          texture: RoomTexture.waterStill,
+          texture: RoomTexture.wasser,
         );
       });
 
       test('then it is added and selected as the tool', () {
         final kitchen = controller.puzzle.roomDefinitions.last;
         expect(kitchen.name, 'Küche');
-        expect(kitchen.texture, RoomTexture.waterStill);
+        expect(kitchen.texture, RoomTexture.wasser);
         expect(controller.selectedTool, RoomTool(kitchen.id));
       });
 
       test('then its ID differs from every other room definition', () {
         controller.createRoomDefinition(
           name: 'Bad',
-          texture: RoomTexture.waterStill,
+          texture: RoomTexture.wasser,
         );
 
         final ids = controller.puzzle.roomDefinitions.map((room) => room.id);
@@ -68,7 +68,7 @@ void main() {
         controller.applySelectedToolAt(_topLeft);
 
         final rooms = computeRooms(controller.puzzle);
-        expect(rooms.map((room) => room.label), ['Küche', 'Raum']);
+        expect(rooms.map((room) => room.label), ['Küche', 'Wald']);
         expect(rooms.first.cells, {_topLeft});
       });
 
@@ -81,7 +81,7 @@ void main() {
 
           expect(computeRooms(controller.puzzle).map((room) => room.label), [
             'Küche 1',
-            'Raum',
+            'Wald',
             'Küche 2',
           ]);
         },
@@ -558,7 +558,7 @@ void main() {
       setUp(() {
         controller.createRoomDefinition(
           name: 'Küche',
-          texture: RoomTexture.waterStill,
+          texture: RoomTexture.wasser,
         );
       });
 
@@ -574,7 +574,7 @@ void main() {
         controller.deleteRoomDefinition(kitchenId);
 
         expect(controller.puzzle.roomDefinitions.map((room) => room.name), [
-          'Raum',
+          'Wald',
         ]);
       });
 
@@ -596,7 +596,7 @@ void main() {
       setUp(() {
         controller.createRoomDefinition(
           name: 'Küche',
-          texture: RoomTexture.waterStill,
+          texture: RoomTexture.wasser,
           gender: GrammaticalGender.feminine,
         );
         kitchen = controller.puzzle.roomDefinitions.last;
@@ -1932,7 +1932,7 @@ void main() {
           'on a wall, then it succeeds and keeps the border objects', () {
         controller.createRoomDefinition(
           name: 'Küche',
-          texture: RoomTexture.bricks,
+          texture: RoomTexture.ziegel,
         );
         final kitchenId = controller.puzzle.roomDefinitions.last.id;
 

@@ -4,6 +4,7 @@ import 'avatar.dart';
 import 'cell.dart';
 import 'character.dart';
 import 'character_name_generator.dart';
+import 'grammatical_gender.dart';
 import 'puzzle.dart';
 import 'puzzle_status.dart';
 import 'room_definition.dart';
@@ -67,8 +68,9 @@ final class PuzzleFactory {
       roomDefinitions: [
         RoomDefinition(
           id: _defaultRoomDefinitionId,
-          name: 'Raum',
-          texture: RoomTexture.values.first,
+          name: 'Wald',
+          texture: RoomTexture.defaultTexture,
+          gender: GrammaticalGender.masculine,
         ),
       ],
       characters: [

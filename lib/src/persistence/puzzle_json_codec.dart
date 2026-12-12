@@ -265,7 +265,7 @@ final class PuzzleJsonCodec {
   Map<String, Object?> _encodeRoomDefinition(RoomDefinition definition) => {
     'id': definition.id,
     'name': definition.name,
-    'texture': definition.texture.name,
+    'texture': definition.texture.assetName,
     'gender': definition.gender.name,
   };
 
@@ -279,7 +279,10 @@ final class PuzzleJsonCodec {
       return RoomDefinition(
         id: id,
         name: name,
-        texture: decodeEnum(RoomTexture.values, texture),
+        texture: RoomTexture.values.firstWhere(
+          (candidate) => candidate.assetName == texture,
+          orElse: () => RoomTexture.defaultTexture,
+        ),
         gender: decodeEnum(GrammaticalGender.values, gender),
       );
     }

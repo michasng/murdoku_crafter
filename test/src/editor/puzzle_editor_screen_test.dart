@@ -90,9 +90,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), name);
       await tester.ensureVisible(
-        find.byKey(const ValueKey(RoomTexture.waterStill)),
+        find.byKey(const ValueKey(RoomTexture.wasser)),
       );
-      await tester.tap(find.byKey(const ValueKey(RoomTexture.waterStill)));
+      await tester.tap(find.byKey(const ValueKey(RoomTexture.wasser)));
       await tester.tap(find.text('Erstellen'));
       await tester.pumpAndSettle();
     }
@@ -117,7 +117,7 @@ void main() {
       );
       expect(
         controller.puzzle.roomDefinitions.last.texture,
-        RoomTexture.waterStill,
+        RoomTexture.wasser,
       );
     });
 
@@ -187,7 +187,7 @@ void main() {
 
       final deleteButton = tester.widget<IconButton>(
         find.ancestor(
-          of: deleteButtonOf('Raum'),
+          of: deleteButtonOf('Wald'),
           matching: find.byType(IconButton),
         ),
       );

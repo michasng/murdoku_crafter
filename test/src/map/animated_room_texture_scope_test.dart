@@ -29,9 +29,9 @@ void main() {
     ) => tester.pumpWidget(
       AnimatedRoomTextureScope(
         frames: {
-          RoomTexture.waterStill: waterFrames,
+          RoomTexture.wasser: waterFrames,
           RoomTexture.magma: magmaFrames,
-          RoomTexture.oakPlanks: [oakFrame],
+          RoomTexture.bretterEiche: [oakFrame],
         },
         child: Builder(
           builder: (context) {
@@ -49,7 +49,7 @@ void main() {
 
       await pumpScope(tester, seen);
 
-      expect(seen.last[RoomTexture.waterStill], same(waterFrames[0]));
+      expect(seen.last[RoomTexture.wasser], same(waterFrames[0]));
       expect(seen.last[RoomTexture.magma], same(magmaFrames[0]));
     });
 
@@ -61,7 +61,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(seen.last[RoomTexture.waterStill], same(waterFrames[1]));
+      expect(seen.last[RoomTexture.wasser], same(waterFrames[1]));
       expect(seen.last[RoomTexture.magma], same(magmaFrames[0]));
     });
 
@@ -85,7 +85,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(seen.last[RoomTexture.waterStill], same(waterFrames[0]));
+      expect(seen.last[RoomTexture.wasser], same(waterFrames[0]));
     });
 
     testWidgets('given a static texture, then it keeps its only frame', (
@@ -97,7 +97,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 5));
 
-      expect(seen.last[RoomTexture.oakPlanks], same(oakFrame));
+      expect(seen.last[RoomTexture.bretterEiche], same(oakFrame));
     });
   });
 }

@@ -6,7 +6,7 @@ import 'package:murdoku_maker/src/map/index.dart';
 const _bedroom = RoomDefinition(
   id: 1,
   name: 'Schlafzimmer',
-  texture: RoomTexture.oakPlanks,
+  texture: RoomTexture.bretterEiche,
 );
 
 Cell _part(ObjectType type, int partIndex) => Cell(

@@ -34,7 +34,7 @@ void main() {
         'shown', (tester) async {
       await showBadge(tester);
 
-      expect(find.text('Raum'), findsOneWidget);
+      expect(find.text('Wald'), findsOneWidget);
       expect(find.byType(RoomTextureSwatch), findsOneWidget);
     });
 
@@ -68,13 +68,13 @@ void main() {
     testWidgets('when the selection changes, then the badge shows the newly '
         'selected tool', (tester) async {
       await showBadge(tester);
-      expect(find.text('Raum'), findsOneWidget);
+      expect(find.text('Wald'), findsOneWidget);
 
       controller.selectTool(const EraserTool());
       await tester.pump();
 
       expect(find.text('Radierer'), findsOneWidget);
-      expect(find.text('Raum'), findsNothing);
+      expect(find.text('Wald'), findsNothing);
     });
 
     testWidgets('when the selected person is re-rolled, then the new name '
@@ -97,19 +97,19 @@ void main() {
 
       controller.createRoomDefinition(
         name: 'Küche',
-        texture: RoomTexture.waterStill,
+        texture: RoomTexture.wasser,
       );
       await tester.pump();
 
       expect(find.text('Küche'), findsOneWidget);
-      expect(find.text('Raum'), findsNothing);
+      expect(find.text('Wald'), findsNothing);
     });
 
     testWidgets('given the selected room is deleted, then the eraser is '
         'shown', (tester) async {
       controller.createRoomDefinition(
         name: 'Küche',
-        texture: RoomTexture.waterStill,
+        texture: RoomTexture.wasser,
       );
       await showBadge(tester);
       expect(find.text('Küche'), findsOneWidget);
