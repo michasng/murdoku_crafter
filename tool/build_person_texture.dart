@@ -13,6 +13,10 @@ enum SkinModel {
 /// Minimum width and height of a Minecraft skin sprite sheet, in pixels.
 const minPersonSpriteSheetSize = 64;
 
+/// Height of a legacy Minecraft skin sprite sheet, in pixels. Legacy skins
+/// have no outer body overlay and mirror the right limbs onto the left ones.
+const legacyPersonSpriteSheetHeight = 32;
+
 /// Width of the generated 2D front-view person texture, in pixels.
 const personOutputTextureWidth = 16;
 
@@ -21,6 +25,7 @@ const personOutputTextureHeight = 32;
 
 const _rgbaChannelCount = 4;
 const _maxChannelValue = 255;
+const _limbHeight = 12;
 const _wideArmWidth = 4;
 const _slimArmWidth = 3;
 const _bodyTargetX = 4;
@@ -105,20 +110,28 @@ const _wideOnlyArmBackRegions = <_PixelRect>[
 /// transparent canvas; slim skins leave a 1-pixel transparent margin on the
 /// left and right edges.
 img.Image buildPersonTexture(img.Image spriteSheet, {SkinModel? model}) {
-  if (spriteSheet.width < minPersonSpriteSheetSize ||
-      spriteSheet.height < minPersonSpriteSheetSize) {
+  final isLegacy =
+      spriteSheet.width >= minPersonSpriteSheetSize &&
+      spriteSheet.height == legacyPersonSpriteSheetHeight;
+  if (!isLegacy &&
+      (spriteSheet.width < minPersonSpriteSheetSize ||
+          spriteSheet.height < minPersonSpriteSheetSize)) {
     throw ArgumentError(
       'Skin sprite sheet must be at least '
-      '${minPersonSpriteSheetSize}x$minPersonSpriteSheetSize pixels '
+      '${minPersonSpriteSheetSize}x$minPersonSpriteSheetSize pixels, or '
+      '${minPersonSpriteSheetSize}x$legacyPersonSpriteSheetHeight for legacy '
+      'skins '
       '(got ${spriteSheet.width}x${spriteSheet.height}).',
     );
   }
 
-  final normalized = spriteSheet.convert(
+  final converted = spriteSheet.convert(
     format: img.Format.uint8,
     numChannels: _rgbaChannelCount,
   );
-  final resolvedModel = model ?? _detectSkinModel(normalized);
+  final normalized = isLegacy ? _upgradeLegacySheet(converted) : converted;
+  final resolvedModel =
+      model ?? (isLegacy ? SkinModel.wide : _detectSkinModel(normalized));
   final canvas = img.Image(
     width: personOutputTextureWidth,
     height: personOutputTextureHeight,
@@ -178,6 +191,34 @@ img.Image buildPersonTexture(img.Image spriteSheet, {SkinModel? model}) {
   }
 
   return canvas;
+}
+
+// Legacy skins only store the right limbs; the left ones are mirrored copies.
+img.Image _upgradeLegacySheet(img.Image legacy) {
+  final upgraded = img.Image(
+    width: legacy.width,
+    height: minPersonSpriteSheetSize,
+    numChannels: _rgbaChannelCount,
+  );
+  img.compositeImage(upgraded, legacy);
+  _copyMirrored(upgraded, fromX: 4, fromY: 20, toX: 20, toY: 52);
+  _copyMirrored(upgraded, fromX: 44, fromY: 20, toX: 36, toY: 52);
+  return upgraded;
+}
+
+void _copyMirrored(
+  img.Image image, {
+  required int fromX,
+  required int fromY,
+  required int toX,
+  required int toY,
+}) {
+  for (var y = 0; y < _limbHeight; y++) {
+    for (var x = 0; x < _wideArmWidth; x++) {
+      final pixel = image.getPixel(fromX + _wideArmWidth - 1 - x, fromY + y);
+      image.setPixel(toX + x, toY + y, pixel);
+    }
+  }
 }
 
 void _compositeRegion({

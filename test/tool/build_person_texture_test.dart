@@ -239,12 +239,44 @@ void main() {
       expect(_rgbaAt(slimTexture, 14, 8), [40, 220, 40, 255]);
     });
 
-    test('when the sprite sheet is smaller than 64x64, then an ArgumentError '
-        'is thrown', () {
+    test('when the sprite sheet is a legacy 64x32 skin, then left limbs '
+        'mirror the right limbs', () {
       final legacySheet = img.Image(width: 64, height: 32, numChannels: 4);
+      _paintRect(
+        legacySheet,
+        x: 4,
+        y: 20,
+        width: 1,
+        height: 12,
+        red: 10,
+        green: 20,
+        blue: 30,
+      );
+      _paintRect(
+        legacySheet,
+        x: 44,
+        y: 20,
+        width: 1,
+        height: 12,
+        red: 40,
+        green: 50,
+        blue: 60,
+      );
+
+      final texture = buildPersonTexture(legacySheet);
+
+      expect(_rgbaAt(texture, 4, 20), [10, 20, 30, 255]);
+      expect(_rgbaAt(texture, 11, 20), [10, 20, 30, 255]);
+      expect(_rgbaAt(texture, 0, 8), [40, 50, 60, 255]);
+      expect(_rgbaAt(texture, 15, 8), [40, 50, 60, 255]);
+    });
+
+    test('when the sprite sheet is smaller than 64x32, then an ArgumentError '
+        'is thrown', () {
+      final tinySheet = img.Image(width: 32, height: 32, numChannels: 4);
 
       expect(
-        () => buildPersonTexture(legacySheet, model: SkinModel.wide),
+        () => buildPersonTexture(tinySheet, model: SkinModel.wide),
         throwsArgumentError,
       );
     });
