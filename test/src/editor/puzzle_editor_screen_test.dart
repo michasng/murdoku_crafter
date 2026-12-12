@@ -10,6 +10,7 @@ import 'package:murdoku_maker/src/view/index.dart';
 import 'package:murdoku_maker/src/visualization/index.dart';
 
 import '../create_test_puzzle.dart';
+import '../create_test_skin_picker.dart';
 import '../domain/name_source_fake.dart';
 import '../map_rect_of.dart';
 import '../pan_and_zoom_map.dart';
@@ -37,6 +38,7 @@ void main() {
       controller = PuzzleEditorController(
         repository: repository,
         solver: solver.solve,
+        skinPicker: createTestSkinPicker(),
         nameGenerator: CharacterNameGenerator(
           random: RandomStub(0),
           nameSource: const NameSourceFake(),
@@ -638,6 +640,7 @@ void main() {
           repository: repository,
           solver: solver.solve,
           nameGenerator: controller.nameGenerator,
+          skinPicker: controller.skinPicker,
           puzzle: puzzle.copyWith(
             roomDefinitions: [
               room,
@@ -1128,6 +1131,7 @@ void main() {
         controller = PuzzleEditorController(
           repository: repository,
           solver: solver.solve,
+          skinPicker: createTestSkinPicker(),
           nameGenerator: CharacterNameGenerator(
             random: RandomStub(0),
             nameSource: const NameSourceFake(),

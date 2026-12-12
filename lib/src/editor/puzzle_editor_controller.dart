@@ -22,6 +22,7 @@ final class PuzzleEditorController extends ChangeNotifier {
   PuzzleEditorController({
     required this.repository,
     required this.nameGenerator,
+    required this.skinPicker,
     required this.solver,
     required Puzzle puzzle,
   }) : _puzzle = puzzle,
@@ -32,6 +33,9 @@ final class PuzzleEditorController extends ChangeNotifier {
 
   /// Picks new persons for re-rolled characters.
   final CharacterNameGenerator nameGenerator;
+
+  /// Picks the skins of new suspects.
+  final SkinPicker skinPicker;
 
   /// Finds out how many solutions the puzzle has.
   final PuzzleSolver solver;
@@ -129,8 +133,9 @@ final class PuzzleEditorController extends ChangeNotifier {
     return 'Wird im Hinweis von ${namingCharacter.name} erwähnt';
   }
 
-  /// Adds a suspect with a fresh ID, a random gender and name, the standard
-  /// avatar and no clue just before the victim; does nothing at the maximum.
+  /// Adds a suspect with a fresh ID, a random gender and name, a
+  /// random skin, unused if possible, and no clue just before the victim; does
+  /// nothing at the maximum.
   void addCharacter() {
     if (!canAddCharacter) return;
     final characters = _puzzle.characters;
@@ -146,7 +151,9 @@ final class PuzzleEditorController extends ChangeNotifier {
       id: characters.map((character) => character.id).max + 1,
       name: person.name,
       gender: person.gender,
-      avatar: Avatar.standard,
+      skin: skinPicker.pick(
+        unavailable: characters.map((character) => character.skin),
+      ),
       isVictim: false,
     );
     _applyEdit(

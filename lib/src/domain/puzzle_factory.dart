@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'avatar.dart';
 import 'cell.dart';
 import 'character.dart';
 import 'character_name_generator.dart';
@@ -9,6 +8,7 @@ import 'puzzle.dart';
 import 'puzzle_status.dart';
 import 'room_definition.dart';
 import 'room_texture.dart';
+import 'skin_picker.dart';
 import 'suspect_initials.dart';
 import 'victim_initial.dart';
 
@@ -18,6 +18,7 @@ final class PuzzleFactory {
   /// identifies puzzles with [generatePuzzleId].
   const PuzzleFactory({
     required this.nameGenerator,
+    required this.skinPicker,
     required this.generatePuzzleId,
   });
 
@@ -31,6 +32,9 @@ final class PuzzleFactory {
 
   /// Picks the characters' names.
   final CharacterNameGenerator nameGenerator;
+
+  /// Picks the characters' skins.
+  final SkinPicker skinPicker;
 
   /// Returns a fresh puzzle ID on every call.
   final String Function() generatePuzzleId;
@@ -73,23 +77,29 @@ final class PuzzleFactory {
           gender: GrammaticalGender.masculine,
         ),
       ],
-      characters: [
-        for (var index = 0; index < suspectCount; index++)
-          _createCharacter(id: index, initial: suspectInitials[index]),
-        _createCharacter(id: suspectCount, initial: victimInitial),
-      ],
+      characters: _createCharacters(suspectCount),
       status: PuzzleStatus.unchecked,
     );
   }
 
-  Character _createCharacter({required int id, required String initial}) {
-    final person = nameGenerator.pickPerson(initial);
-    return Character(
-      id: id,
-      name: person.name,
-      gender: person.gender,
-      avatar: Avatar.standard,
-      isVictim: initial == victimInitial,
-    );
+  List<Character> _createCharacters(int suspectCount) {
+    final characters = <Character>[];
+    for (var id = 0; id <= suspectCount; id++) {
+      final isVictim = id == suspectCount;
+      final initial = isVictim ? victimInitial : suspectInitials[id];
+      final person = nameGenerator.pickPerson(initial);
+      characters.add(
+        Character(
+          id: id,
+          name: person.name,
+          gender: person.gender,
+          skin: skinPicker.pick(
+            unavailable: characters.map((character) => character.skin),
+          ),
+          isVictim: isVictim,
+        ),
+      );
+    }
+    return characters;
   }
 }

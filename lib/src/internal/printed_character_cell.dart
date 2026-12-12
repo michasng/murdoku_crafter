@@ -4,11 +4,11 @@ import '../domain/index.dart';
 import '../map/index.dart';
 import 'clue_text.dart';
 
-const _avatarSizePoints = 48.0;
+const _skinSizePoints = 48.0;
 const _gapPoints = 2.0;
 const _paddingPoints = 4.0;
 
-/// One character on the printed puzzle: avatar, bold name and clue text,
+/// One character on the printed puzzle: skin, bold name and clue text,
 /// stacked and centered.
 class PrintedCharacterCell extends StatelessWidget {
   /// Creates the cell of [character]; clues name others from [characters].
@@ -34,10 +34,7 @@ class PrintedCharacterCell extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: _gapPoints,
         children: [
-          AvatarPicture(
-            avatar: character.avatar,
-            sizePixels: _avatarSizePoints,
-          ),
+          SkinPicture(skin: character.skin, sizePixels: _skinSizePoints),
           Text(
             formatCharacterName(character),
             textAlign: TextAlign.center,

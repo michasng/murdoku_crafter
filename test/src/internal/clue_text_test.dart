@@ -7,14 +7,14 @@ const _manVictim = Character(
   id: 0,
   name: 'Chris',
   gender: Gender.man,
-  avatar: Avatar.standard,
+  skin: Skin.defaultSkin,
   isVictim: true,
 );
 const _womanVictim = Character(
   id: 1,
   name: 'Eva',
   gender: Gender.woman,
-  avatar: Avatar.standard,
+  skin: Skin.defaultSkin,
   isVictim: true,
 );
 

@@ -313,7 +313,7 @@ void main() {
         id: 0,
         name: 'Anton',
         gender: Gender.man,
-        avatar: Avatar.standard,
+        skin: Skin.defaultSkin,
         isVictim: false,
       );
       final facts = MapFacts(

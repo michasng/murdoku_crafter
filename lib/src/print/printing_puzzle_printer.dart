@@ -23,15 +23,20 @@ const _pageSize = Size(PuzzleSheet.widthPoints, PuzzleSheet.heightPoints);
 /// rasterized A4 page, including its background, colored with the theme
 /// active at print time.
 class PrintingPuzzlePrinter implements PuzzlePrinter {
-  /// Creates a printer that draws room textures with [textureFrames] and
+  /// Creates a printer that draws room textures with [textureFrames], skins
+  /// with [skinImages] and
   /// colors the page with the theme [activeTheme] returns on every print.
   const PrintingPuzzlePrinter({
     required this.textureFrames,
+    required this.skinImages,
     required this.activeTheme,
   });
 
   /// The frames of each room texture; only the first is printed.
   final Map<RoomTexture, List<ui.Image>> textureFrames;
+
+  /// The image of each skin.
+  final Map<Skin, ui.Image> skinImages;
 
   /// Returns the theme the app is currently colored with.
   final ThemeData Function() activeTheme;
@@ -56,9 +61,12 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
                   in textureFrames.entries)
                 if (frames.isNotEmpty) texture: frames.first,
             },
-            child: Material(
-              color: theme.scaffoldBackgroundColor,
-              child: PuzzleSheet(puzzle: puzzle),
+            child: SkinScope(
+              images: skinImages,
+              child: Material(
+                color: theme.scaffoldBackgroundColor,
+                child: PuzzleSheet(puzzle: puzzle),
+              ),
             ),
           ),
         ),

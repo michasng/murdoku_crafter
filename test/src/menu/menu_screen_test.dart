@@ -12,6 +12,7 @@ import 'package:murdoku_maker/src/theme/index.dart';
 import 'package:murdoku_maker/src/visualization/index.dart';
 
 import '../create_test_puzzle.dart';
+import '../create_test_skin_picker.dart';
 import '../domain/name_source_fake.dart';
 import '../file_exchange/file_exchange_fake.dart';
 import '../persistence/puzzle_repository_fake.dart';
@@ -40,6 +41,7 @@ void main() {
             controller: PuzzleMenuController(
               repository: repository,
               puzzleFactory: PuzzleFactory(
+                skinPicker: createTestSkinPicker(),
                 nameGenerator: CharacterNameGenerator(
                   random: RandomStub(0),
                   nameSource: const NameSourceFake(),
@@ -53,6 +55,7 @@ void main() {
             ),
             createEditorController: (puzzle) => PuzzleEditorController(
               repository: repository,
+              skinPicker: createTestSkinPicker(),
               nameGenerator: CharacterNameGenerator(
                 random: RandomStub(0),
                 nameSource: const NameSourceFake(),
@@ -275,9 +278,9 @@ void main() {
         );
       });
 
-      Finder findPlacedAvatars() => find.descendant(
+      Finder findPlacedSkins() => find.descendant(
         of: find.byType(MapView),
-        matching: find.byType(AvatarPicture),
+        matching: find.byType(SkinPicture),
       );
 
       testWidgets('when it is played, left and played again, then the game '
@@ -298,13 +301,13 @@ void main() {
           ),
         );
         await tester.pump();
-        expect(findPlacedAvatars(), findsOneWidget);
+        expect(findPlacedSkins(), findsOneWidget);
         await tester.pageBack();
         await tester.pumpAndSettle();
         await choosePuzzleAction(tester, find.text('Spielen'));
 
         expect(find.byType(PlayScreen), findsOneWidget);
-        expect(findPlacedAvatars(), findsNothing);
+        expect(findPlacedSkins(), findsNothing);
       });
     });
 

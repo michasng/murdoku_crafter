@@ -1,7 +1,7 @@
 part of 'play_tool_visual.dart';
 
 /// A tool visual whose image is a picture drawn at any size, such as a
-/// person's avatar.
+/// person's skin.
 final class PlayToolPictureVisual extends PlayToolVisual {
   /// Creates the visual of the [picture] with the [label].
   const PlayToolPictureVisual({required this.picture, required this.label});

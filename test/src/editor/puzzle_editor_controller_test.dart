@@ -31,6 +31,10 @@ void main() {
       controller = PuzzleEditorController(
         repository: repository,
         solver: solver.solve,
+        skinPicker: SkinPicker(
+          random: Random(1),
+          skins: const [Skin.defaultSkin, Skin('alex')],
+        ),
         nameGenerator: CharacterNameGenerator(
           random: Random(1),
           nameSource: const NameSourceFake(),
@@ -118,6 +122,7 @@ void main() {
           repository: repository,
           solver: solver.solve,
           nameGenerator: controller.nameGenerator,
+          skinPicker: controller.skinPicker,
           puzzle: controller.puzzle.copyWith(cells: cells),
         )..selectTool(const EraserTool());
       }
@@ -663,6 +668,7 @@ void main() {
           repository: repository,
           solver: solver.solve,
           nameGenerator: controller.nameGenerator,
+          skinPicker: controller.skinPicker,
           puzzle: controller.puzzle.copyWith(
             status: PuzzleStatus.valid,
             solution: () => const Solution({}),
@@ -708,6 +714,7 @@ void main() {
             repository: repository,
             solver: solver.solve,
             nameGenerator: controller.nameGenerator,
+            skinPicker: controller.skinPicker,
             puzzle: controller.puzzle.copyWith(
               characters: [
                 first.copyWith(name: 'Zacharias'),
@@ -857,6 +864,7 @@ void main() {
           final added = controller.puzzle.characters[2];
           expect(added.clue, Clue.none);
           expect(added.isVictim, isFalse);
+          expect(added.skin, const Skin('alex'));
           expect(
             const NameSourceFake().namesFor(added.initial, added.gender),
             contains(added.name),
@@ -1624,6 +1632,7 @@ void main() {
           repository: repository,
           solver: solver.solve,
           nameGenerator: controller.nameGenerator,
+          skinPicker: controller.skinPicker,
           puzzle: controller.puzzle.copyWith(cells: cells),
         );
       });

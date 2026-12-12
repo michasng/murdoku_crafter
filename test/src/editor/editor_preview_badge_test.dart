@@ -5,6 +5,7 @@ import 'package:murdoku_maker/src/editor/index.dart';
 import 'package:murdoku_maker/src/map/index.dart';
 
 import '../create_test_puzzle.dart';
+import '../create_test_skin_picker.dart';
 import '../domain/name_source_fake.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../random_stub.dart';
@@ -19,6 +20,7 @@ void main() {
       controller = PuzzleEditorController(
         repository: PuzzleRepositoryFake(),
         solver: PuzzleSolverStub().solve,
+        skinPicker: createTestSkinPicker(),
         nameGenerator: CharacterNameGenerator(
           random: RandomStub(0),
           nameSource: const NameSourceFake(),
@@ -48,12 +50,12 @@ void main() {
     });
 
     testWidgets('given the selected person, then the formatted name and '
-        'avatar are shown', (tester) async {
+        'skin are shown', (tester) async {
       controller.selectTool(const CharacterTool(0));
       await showBadge(tester);
 
       expect(find.text('Anton (Er)'), findsOneWidget);
-      expect(find.byType(AvatarPicture), findsOneWidget);
+      expect(find.byType(SkinPicture), findsOneWidget);
     });
 
     testWidgets('given the selected eraser, then its name and icon are '

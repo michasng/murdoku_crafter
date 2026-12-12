@@ -34,9 +34,9 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/avatars/
     - assets/names/
     - assets/objects/
+    - assets/persons/
     - assets/reveal/
     - assets/rooms/
 

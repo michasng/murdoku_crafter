@@ -1,6 +1,6 @@
-import 'avatar.dart';
 import 'clue/index.dart';
 import 'gender.dart';
+import 'skin.dart';
 
 /// A person who must be placed on the map.
 final class Character {
@@ -9,7 +9,7 @@ final class Character {
     required this.id,
     required this.name,
     required this.gender,
-    required this.avatar,
+    required this.skin,
     required this.isVictim,
     Clue clue = Clue.none,
   }) : clue = isVictim ? Clue.victim : clue;
@@ -23,8 +23,8 @@ final class Character {
   /// Whether the person is a man or a woman.
   final Gender gender;
 
-  /// The picture shown for this character.
-  final Avatar avatar;
+  /// The skin worn by this character.
+  final Skin skin;
 
   /// Whether this character is the victim, whose clue is fixed.
   final bool isVictim;
@@ -37,7 +37,7 @@ final class Character {
     id: id,
     name: name ?? this.name,
     gender: gender ?? this.gender,
-    avatar: avatar,
+    skin: skin,
     isVictim: isVictim,
     clue: clue ?? this.clue,
   );
@@ -51,10 +51,10 @@ final class Character {
       other.id == id &&
       other.name == name &&
       other.gender == gender &&
-      other.avatar == avatar &&
+      other.skin == skin &&
       other.isVictim == isVictim &&
       other.clue == clue;
 
   @override
-  int get hashCode => Object.hash(id, name, gender, avatar, isVictim, clue);
+  int get hashCode => Object.hash(id, name, gender, skin, isVictim, clue);
 }

@@ -30,7 +30,7 @@ PlayToolVisual _characterToolVisual(Puzzle puzzle, int characterId) {
   );
   return PlayToolPictureVisual(
     picture: (sizePixels) =>
-        AvatarPicture(avatar: character.avatar, sizePixels: sizePixels),
+        SkinPicture(skin: character.skin, sizePixels: sizePixels),
     label: formatCharacterName(character),
   );
 }

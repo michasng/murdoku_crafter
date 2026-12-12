@@ -4,7 +4,7 @@ import '../domain/index.dart';
 import '../internal/clue_text.dart';
 import 'editor_tool_visual.dart';
 
-/// A character of the cast with avatar, name and clue; offers re-rolling the
+/// A character of the cast with skin, name and clue; offers re-rolling the
 /// person and, for suspects, editing the clue.
 class CharacterListTile extends StatelessWidget {
   /// Creates the tile of [character] with its [visual], highlighted when

@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import '../create_test_skin_picker.dart';
 import '../domain/name_source_fake.dart';
 import '../file_exchange/file_exchange_fake.dart';
 import '../print/puzzle_printer_spy.dart';
@@ -37,6 +38,7 @@ void main() {
         menuController: PuzzleMenuController(
           repository: repository,
           puzzleFactory: PuzzleFactory(
+            skinPicker: createTestSkinPicker(),
             nameGenerator: CharacterNameGenerator(
               random: RandomStub(0),
               nameSource: const NameSourceFake(),
@@ -50,6 +52,7 @@ void main() {
         ),
         createEditorController: (puzzle) => PuzzleEditorController(
           repository: repository,
+          skinPicker: createTestSkinPicker(),
           nameGenerator: CharacterNameGenerator(
             random: RandomStub(0),
             nameSource: const NameSourceFake(),

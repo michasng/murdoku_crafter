@@ -7,7 +7,7 @@ void main() {
       id: 0,
       name: name,
       gender: Gender.man,
-      avatar: Avatar.values.first,
+      skin: Skin.defaultSkin,
       isVictim: false,
     );
 
@@ -41,7 +41,7 @@ void main() {
         expect(rerolled.name, 'Anna');
         expect(rerolled.gender, Gender.woman);
         expect(rerolled.id, character.id);
-        expect(rerolled.avatar, character.avatar);
+        expect(rerolled.skin, character.skin);
         expect(rerolled.isVictim, character.isVictim);
         expect(rerolled.clue, character.clue);
       },

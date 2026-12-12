@@ -36,7 +36,7 @@ void main() {
           id: 0,
           name: 'Anton',
           gender: Gender.man,
-          avatar: Avatar.standard,
+          skin: Skin.defaultSkin,
           isVictim: false,
           clue: Clue([
             BesideCondition(
@@ -50,7 +50,7 @@ void main() {
           id: 1,
           name: 'Berta',
           gender: Gender.woman,
-          avatar: Avatar.standard,
+          skin: Skin.defaultSkin,
           isVictim: false,
           clue: Clue([
             OnCondition(
@@ -69,7 +69,7 @@ void main() {
           id: 2,
           name: 'Chris',
           gender: Gender.man,
-          avatar: Avatar.standard,
+          skin: Skin.defaultSkin,
           isVictim: false,
           clue: Clue([
             DirectionCondition(
@@ -83,7 +83,7 @@ void main() {
           id: 3,
           name: 'Dora',
           gender: Gender.woman,
-          avatar: Avatar.standard,
+          skin: Skin.defaultSkin,
           isVictim: false,
           clue: Clue([
             InRowCondition(row: 1, isNegated: true),
@@ -98,7 +98,7 @@ void main() {
           id: 4,
           name: 'Emil',
           gender: Gender.man,
-          avatar: Avatar.standard,
+          skin: Skin.defaultSkin,
           isVictim: false,
           clue: Clue([
             InColumnCondition(column: 0, isNegated: false),
@@ -113,7 +113,7 @@ void main() {
           id: 5,
           name: 'Frieda',
           gender: Gender.woman,
-          avatar: Avatar.standard,
+          skin: Skin.defaultSkin,
           isVictim: false,
           clue: Clue([
             AloneWithCountCondition(count: 2, isUnique: true, isNegated: false),
@@ -123,7 +123,7 @@ void main() {
           id: 8,
           name: 'Hanna',
           gender: Gender.woman,
-          avatar: Avatar.standard,
+          skin: Skin.defaultSkin,
           isVictim: false,
           clue: Clue([
             RowWithCondition(
@@ -142,7 +142,7 @@ void main() {
           id: 6,
           name: 'Gustav',
           gender: Gender.man,
-          avatar: Avatar.standard,
+          skin: Skin.defaultSkin,
           isVictim: false,
           clue: Clue([
             AloneWithCondition(
@@ -155,7 +155,7 @@ void main() {
           id: 8,
           name: 'Hanna',
           gender: Gender.woman,
-          avatar: Avatar.standard,
+          skin: Skin.defaultSkin,
           isVictim: false,
           clue: Clue([
             AtWallCondition(isUnique: true, isNegated: false),
@@ -171,7 +171,7 @@ void main() {
           id: 7,
           name: 'Otto',
           gender: Gender.man,
-          avatar: Avatar.standard,
+          skin: Skin.defaultSkin,
           isVictim: true,
         ),
       ],
@@ -268,6 +268,38 @@ void main() {
       );
 
       expect(codec.encode(textured), contains('"bruchstein_bemoost"'));
+    });
+
+    test('given a skin, when round-tripped, then it is kept by file name', () {
+      final skinned = puzzle.copyWith(
+        characters: [
+          Character(
+            id: 0,
+            name: 'Anton',
+            gender: Gender.man,
+            skin: const Skin('zuri'),
+            isVictim: false,
+          ),
+          ...puzzle.characters.skip(1),
+        ],
+      );
+
+      final json = codec.encode(skinned);
+
+      expect(json, contains('"zuri"'));
+      expect(codec.decode(json).characters.first.skin, const Skin('zuri'));
+    });
+
+    test('given a character without a skin, when decoded, then it wears '
+        'the default skin', () {
+      final json = codec
+          .encode(puzzle.copyWith(characters: [puzzle.characters.first]))
+          .replaceAll(RegExp(r'"skin":"[^"]*",'), '');
+
+      final decoded = codec.decode(json);
+
+      expect(json, isNot(contains('"skin"')));
+      expect(decoded.characters.single.skin, Skin.defaultSkin);
     });
 
     test(
@@ -376,7 +408,7 @@ void main() {
             id: 0,
             name: 'Anton',
             gender: Gender.man,
-            avatar: Avatar.standard,
+            skin: Skin.defaultSkin,
             isVictim: false,
             clue: Clue([
               InRoomCondition(
@@ -411,7 +443,7 @@ void main() {
             id: 0,
             name: 'Anton',
             gender: Gender.man,
-            avatar: Avatar.standard,
+            skin: Skin.defaultSkin,
             isVictim: false,
             clue: Clue([
               AloneWithCondition(

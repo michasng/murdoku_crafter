@@ -290,7 +290,7 @@ final class PuzzleJsonCodec {
     'id': character.id,
     'name': character.name,
     'gender': character.gender.name,
-    'avatar': character.avatar.name,
+    'skin': character.skin.fileName,
     'isVictim': character.isVictim,
     'clue': character.isVictim
         ? const <Object?>[]
@@ -303,7 +303,6 @@ final class PuzzleJsonCodec {
           'id': final int id,
           'name': final String name,
           'gender': final String gender,
-          'avatar': final String avatar,
           'isVictim': final bool isVictim,
           'clue': final Object? clue,
         }
@@ -312,13 +311,18 @@ final class PuzzleJsonCodec {
         id: id,
         name: name,
         gender: decodeEnum(Gender.values, gender),
-        avatar: decodeEnum(Avatar.values, avatar),
+        skin: _decodeSkin(json),
         isVictim: isVictim,
         clue: isVictim ? Clue.victim : _decodeClue(clue),
       );
     }
     throw const FormatException('Not a character');
   }
+
+  Skin _decodeSkin(Object? characterJson) => switch (characterJson) {
+    {'skin': final String fileName} => Skin(fileName),
+    _ => Skin.defaultSkin,
+  };
 
   List<Map<String, Object?>> _encodeClue(Clue clue) => [
     for (final condition in clue.conditions) condition.toJson(),

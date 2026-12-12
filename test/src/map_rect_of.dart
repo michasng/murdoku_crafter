@@ -5,5 +5,7 @@ import 'package:murdoku_maker/src/map/index.dart';
 /// The rect the map's cells currently occupy on screen, moved and scaled by
 /// the view transform.
 Rect mapRectOf(WidgetTester tester) => tester.getRect(
-  find.descendant(of: find.byType(MapView), matching: find.byType(CustomPaint)),
+  find
+      .descendant(of: find.byType(MapView), matching: find.byType(CustomPaint))
+      .first,
 );

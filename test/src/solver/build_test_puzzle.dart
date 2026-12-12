@@ -23,7 +23,7 @@ Character anton([Clue clue = Clue.none]) => Character(
   id: antonId,
   name: 'Anton',
   gender: Gender.man,
-  avatar: Avatar.standard,
+  skin: Skin.defaultSkin,
   isVictim: false,
   clue: clue,
 );
@@ -33,7 +33,7 @@ Character bianka([Clue clue = Clue.none]) => Character(
   id: biankaId,
   name: 'Bianka',
   gender: Gender.woman,
-  avatar: Avatar.standard,
+  skin: Skin.defaultSkin,
   isVictim: false,
   clue: clue,
 );
@@ -43,7 +43,7 @@ Character carla([Clue clue = Clue.none]) => Character(
   id: carlaId,
   name: 'Carla',
   gender: Gender.woman,
-  avatar: Avatar.standard,
+  skin: Skin.defaultSkin,
   isVictim: false,
   clue: clue,
 );
@@ -53,7 +53,7 @@ Character dora([Clue clue = Clue.none]) => Character(
   id: doraId,
   name: 'Dora',
   gender: Gender.woman,
-  avatar: Avatar.standard,
+  skin: Skin.defaultSkin,
   isVictim: false,
   clue: clue,
 );
@@ -63,7 +63,7 @@ const otto = Character(
   id: ottoId,
   name: 'Otto',
   gender: Gender.man,
-  avatar: Avatar.standard,
+  skin: Skin.defaultSkin,
   isVictim: true,
 );
 

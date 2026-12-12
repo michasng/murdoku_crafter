@@ -174,7 +174,7 @@ void main() {
         id: 0,
         name: 'Anton',
         gender: Gender.man,
-        avatar: Avatar.standard,
+        skin: Skin.defaultSkin,
         isVictim: false,
       );
 
@@ -251,12 +251,12 @@ void main() {
         );
       });
 
-      testWidgets('then each placed character shows its avatar and initial', (
+      testWidgets('then each placed character shows its skin and initial', (
         tester,
       ) async {
         await showFurnishedMap(tester);
 
-        expect(find.byType(AvatarPicture), findsOneWidget);
+        expect(find.byType(SkinPicture), findsOneWidget);
         expect(find.text('A'), findsOneWidget);
       });
 
@@ -273,7 +273,7 @@ void main() {
         id: 0,
         name: 'Anton',
         gender: Gender.man,
-        avatar: .standard,
+        skin: .defaultSkin,
         isVictim: false,
       );
 
@@ -295,7 +295,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('Anton')),
-          matching: find.byType(AvatarPicture),
+          matching: find.byType(SkinPicture),
         ),
         findsOneWidget,
       );
@@ -309,14 +309,14 @@ void main() {
           id: 0,
           name: 'Anton',
           gender: Gender.man,
-          avatar: .standard,
+          skin: .defaultSkin,
           isVictim: false,
         ),
         Character(
           id: 1,
           name: 'Bianka',
           gender: Gender.woman,
-          avatar: .standard,
+          skin: .defaultSkin,
           isVictim: false,
         ),
       ];
@@ -336,7 +336,7 @@ void main() {
 
       expect(find.text('A'), findsOneWidget);
       expect(find.text('B'), findsOneWidget);
-      expect(find.byType(AvatarPicture), findsNothing);
+      expect(find.byType(SkinPicture), findsNothing);
     });
 
     group('given a candidate mark place preview', () {
@@ -344,14 +344,14 @@ void main() {
         id: 0,
         name: 'Anton',
         gender: Gender.man,
-        avatar: Avatar.standard,
+        skin: Skin.defaultSkin,
         isVictim: false,
       );
       const bianka = Character(
         id: 1,
         name: 'Bianka',
         gender: Gender.woman,
-        avatar: Avatar.standard,
+        skin: Skin.defaultSkin,
         isVictim: false,
       );
       final puzzle = _puzzle.copyWith(characters: [anton, bianka]);
@@ -844,7 +844,7 @@ void main() {
         id: 0,
         name: 'Anton',
         gender: Gender.man,
-        avatar: Avatar.standard,
+        skin: Skin.defaultSkin,
         isVictim: false,
       );
       final puzzle = _puzzle.copyWith(characters: [anton]);

@@ -3,12 +3,14 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_maker/src/domain/index.dart';
 
+import '../create_test_skin_picker.dart';
 import '../random_stub.dart';
 import 'name_source_fake.dart';
 
 void main() {
   group('PuzzleFactory', () {
     final factory = PuzzleFactory(
+      skinPicker: createTestSkinPicker(),
       nameGenerator: CharacterNameGenerator(
         random: RandomStub(0),
         nameSource: const NameSourceFake(),
@@ -64,11 +66,7 @@ void main() {
         );
       });
 
-      test('then all characters share one avatar and have no clue', () {
-        expect(
-          puzzle.characters.map((character) => character.avatar),
-          everyElement(Avatar.standard),
-        );
+      test('then all suspects have no clue', () {
         expect(
           puzzle.characters
               .where((character) => !character.isVictim)
@@ -80,6 +78,7 @@ void main() {
       test('then every character has a gender and a name of it', () {
         const nameSource = NameSourceFake();
         final puzzle = PuzzleFactory(
+          skinPicker: createTestSkinPicker(),
           nameGenerator: CharacterNameGenerator(
             random: Random(1),
             nameSource: nameSource,
@@ -95,6 +94,33 @@ void main() {
           );
         }
       });
+
+      test(
+        'given enough skins, then every character gets a different skin',
+        () {
+          const skins = [
+            Skin('a'),
+            Skin('b'),
+            Skin('c'),
+            Skin('d'),
+            Skin('e'),
+            Skin('f'),
+          ];
+          final puzzle = PuzzleFactory(
+            skinPicker: SkinPicker(random: Random(1), skins: skins),
+            nameGenerator: CharacterNameGenerator(
+              random: Random(1),
+              nameSource: const NameSourceFake(),
+            ),
+            generatePuzzleId: () => 'new-id',
+          ).createPuzzle(name: 'Villa', columnCount: 5, rowCount: 7);
+
+          expect(
+            puzzle.characters.map((character) => character.skin).toSet(),
+            hasLength(5),
+          );
+        },
+      );
 
       test('then it is unchecked and has no solution', () {
         expect(puzzle.status, PuzzleStatus.unchecked);

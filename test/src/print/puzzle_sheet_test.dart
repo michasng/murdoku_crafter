@@ -27,7 +27,7 @@ void main() {
           id: 0,
           name: 'Anna',
           gender: Gender.woman,
-          avatar: Avatar.standard,
+          skin: Skin.defaultSkin,
           isVictim: false,
           clue: const Clue([InRowCondition(row: 1, isNegated: false)]),
         ),
@@ -35,14 +35,14 @@ void main() {
           id: 1,
           name: 'Bert',
           gender: Gender.man,
-          avatar: Avatar.standard,
+          skin: Skin.defaultSkin,
           isVictim: false,
         ),
         Character(
           id: 2,
           name: 'Cora',
           gender: Gender.woman,
-          avatar: Avatar.standard,
+          skin: Skin.defaultSkin,
           isVictim: true,
         ),
       ],
@@ -70,7 +70,7 @@ void main() {
           id: id,
           name: 'Name$id',
           gender: Gender.man,
-          avatar: Avatar.standard,
+          skin: Skin.defaultSkin,
           isVictim: false,
           clue: clue,
         ),
@@ -124,7 +124,7 @@ void main() {
         find.text('Sie war allein mit dem Mörder.', findRichText: true),
         findsOneWidget,
       );
-      expect(find.byType(AvatarPicture), findsNWidgets(3));
+      expect(find.byType(SkinPicture), findsNWidgets(3));
     });
 
     testWidgets('given five characters, then four share the first row', (
@@ -181,7 +181,7 @@ void main() {
                 id: id,
                 name: 'VeryLongName' * 12,
                 gender: Gender.man,
-                avatar: Avatar.standard,
+                skin: Skin.defaultSkin,
                 isVictim: false,
               ),
           ],

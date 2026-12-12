@@ -9,21 +9,21 @@ const _anton = Character(
   id: 0,
   name: 'Anton',
   gender: Gender.man,
-  avatar: Avatar.standard,
+  skin: Skin.defaultSkin,
   isVictim: false,
 );
 const _bianka = Character(
   id: 1,
   name: 'Bianka',
   gender: Gender.woman,
-  avatar: Avatar.standard,
+  skin: Skin.defaultSkin,
   isVictim: false,
 );
 const _otto = Character(
   id: 2,
   name: 'Otto',
   gender: Gender.man,
-  avatar: Avatar.standard,
+  skin: Skin.defaultSkin,
   isVictim: true,
 );
 const _kitchen = RoomDefinition(
@@ -62,7 +62,7 @@ void main() {
                     id: _anton.id,
                     name: _anton.name,
                     gender: _anton.gender,
-                    avatar: _anton.avatar,
+                    skin: _anton.skin,
                     isVictim: false,
                     clue: clue,
                   ),
@@ -826,7 +826,7 @@ void main() {
                         id: _anton.id,
                         name: _anton.name,
                         gender: _anton.gender,
-                        avatar: _anton.avatar,
+                        skin: _anton.skin,
                         isVictim: false,
                         clue: Clue([condition]),
                       ),

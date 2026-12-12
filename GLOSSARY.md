@@ -63,7 +63,6 @@ _Avoid_: Character, figure, player
 
 **Skin (German: Skin)**:
 The pixel-art image of a person, identified by its file name; shown as a square cutout of its top in menus and print, and in full when the person stands on the map. A person without a skin (old maps) wears the Steve skin.
-_Avoid_: Avatar
 
 **Gender (German: Geschlecht)**:
 Whether a person is a man or a woman; the victim has one too. Re-rolling a person flips it and picks a new name of the new gender.

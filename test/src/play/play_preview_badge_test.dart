@@ -20,12 +20,12 @@ void main() {
     Future<void> showBadge(WidgetTester tester) =>
         showPreviewBadge(tester, PlayPreviewBadge(controller: controller));
 
-    testWidgets('given the selected person, then the name and avatar are '
+    testWidgets('given the selected person, then the name and skin are '
         'shown', (tester) async {
       await showBadge(tester);
 
       expect(find.text('Anton'), findsOneWidget);
-      expect(find.byType(AvatarPicture), findsOneWidget);
+      expect(find.byType(SkinPicture), findsOneWidget);
     });
 
     testWidgets('given the exclusion tool, then its name and icon are shown', (

@@ -51,7 +51,7 @@ EditorToolVisual _characterToolVisual(Puzzle puzzle, int characterId) {
   );
   return EditorToolPictureVisual(
     picture: (sizePixels) =>
-        AvatarPicture(avatar: character.avatar, sizePixels: sizePixels),
+        SkinPicture(skin: character.skin, sizePixels: sizePixels),
     label: formatCharacterName(character),
   );
 }

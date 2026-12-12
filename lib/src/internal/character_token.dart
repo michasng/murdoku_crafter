@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
-import '../map/avatar_picture.dart';
+import '../map/skin_picture.dart';
 
-const _avatarSizeFraction = 0.8;
+const _skinSizeFraction = 0.8;
 const _badgeSizeFraction = 0.4;
 const _badgeFontSizeFraction = 0.7;
 
-/// A character placed on a cell: its avatar with its initial on a badge.
+/// A character placed on a cell: its skin with its initial on a badge.
 class CharacterToken extends StatelessWidget {
   /// Creates the token of [character] filling a cell of [cellSizePixels].
   const CharacterToken({
@@ -29,9 +29,9 @@ class CharacterToken extends StatelessWidget {
     return Stack(
       alignment: Alignment.center,
       children: [
-        AvatarPicture(
-          avatar: character.avatar,
-          sizePixels: cellSizePixels * _avatarSizeFraction,
+        SkinPicture(
+          skin: character.skin,
+          sizePixels: cellSizePixels * _skinSizeFraction,
         ),
         Positioned(
           right: 0,

@@ -5,28 +5,28 @@ const _anton = Character(
   id: 0,
   name: 'Anton',
   gender: Gender.man,
-  avatar: Avatar.standard,
+  skin: Skin.defaultSkin,
   isVictim: false,
 );
 const _bianka = Character(
   id: 1,
   name: 'Bianka',
   gender: Gender.woman,
-  avatar: Avatar.standard,
+  skin: Skin.defaultSkin,
   isVictim: false,
 );
 const _chris = Character(
   id: 2,
   name: 'Chris',
   gender: Gender.man,
-  avatar: Avatar.standard,
+  skin: Skin.defaultSkin,
   isVictim: true,
 );
 const _eva = Character(
   id: 3,
   name: 'Eva',
   gender: Gender.woman,
-  avatar: Avatar.standard,
+  skin: Skin.defaultSkin,
   isVictim: true,
 );
 const _characters = [_anton, _bianka, _chris];
