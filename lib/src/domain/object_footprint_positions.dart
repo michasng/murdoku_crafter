@@ -1,16 +1,16 @@
 import 'cardinal_direction.dart';
 import 'cell_offset.dart';
 import 'cell_position.dart';
-import 'object_type.dart';
+import 'object_variant.dart';
 
-/// The cell positions occupied by each part of [objectType] when its anchor
+/// The cell positions occupied by each part of [variant] when its anchor
 /// sits at [anchor] facing [orientation], ordered by zero-based part index.
 List<CellPosition> objectFootprintPositions(
-  ObjectType objectType,
+  ObjectVariant variant,
   CellPosition anchor,
   CardinalDirection orientation,
 ) => [
-  for (final offset in objectType.footprint)
+  for (final offset in variant.footprint)
     _offsetPosition(anchor, offset.rotated(orientation)),
 ];
 

@@ -3,7 +3,10 @@ import 'cell_offset.dart';
 import 'grammatical_gender.dart';
 import 'object_variant.dart';
 
-const _singleCellFootprint = [CellOffset.zero];
+const _largeChestFootprint = [
+  CellOffset.zero,
+  CellOffset(columnDelta: 1, rowDelta: 0),
+];
 
 /// A kind of object placed on the map.
 enum ObjectType {
@@ -54,7 +57,11 @@ enum ObjectType {
     gender: .neuter,
     isOccupiable: true,
     defaultTextureName: 'red_bed_head_south',
-    footprint: [CellOffset.zero, CellOffset(columnDelta: 0, rowDelta: 1)],
+    defaultFootprint: [
+      CellOffset.zero,
+      CellOffset(columnDelta: 0, rowDelta: 1),
+    ],
+    isRotatable: true,
   ),
 
   /// A barrel (non-occupiable).
@@ -181,6 +188,13 @@ enum ObjectType {
     gender: .feminine,
     isOccupiable: false,
     defaultTextureName: 'chest',
+    otherVariants: [
+      ObjectVariant(
+        'large_chest',
+        footprint: _largeChestFootprint,
+        partTextureNames: ['large_chest_left', 'large_chest_right'],
+      ),
+    ],
   ),
 
   /// A Christmas chest (non-occupiable).
@@ -189,6 +203,16 @@ enum ObjectType {
     gender: .feminine,
     isOccupiable: false,
     defaultTextureName: 'christmas_chest',
+    otherVariants: [
+      ObjectVariant(
+        'large_christmas_chest',
+        footprint: _largeChestFootprint,
+        partTextureNames: [
+          'large_christmas_chest_left',
+          'large_christmas_chest_right',
+        ],
+      ),
+    ],
   ),
 
   /// An ender chest (non-occupiable).
@@ -215,7 +239,8 @@ enum ObjectType {
     required this.defaultTextureName,
     this.otherVariants = const [],
     this.isBorderObject = false,
-    this.footprint = _singleCellFootprint,
+    this.defaultFootprint = const [CellOffset.zero],
+    this.isRotatable = false,
   });
 
   /// The default orientation in which every object's [footprint] is defined.
@@ -240,15 +265,17 @@ enum ObjectType {
   /// Whether this object sits on a wall edge instead of inside a cell.
   final bool isBorderObject;
 
-  /// The local cell offsets of each part in [defaultOrientation], with index 0
-  /// as the anchor cell.
-  final List<CellOffset> footprint;
+  /// The local cell offsets of each part of the [defaultVariant] in
+  /// [defaultOrientation], with index 0 as the anchor cell.
+  final List<CellOffset> defaultFootprint;
 
-  /// Whether this object spans more than one cell.
-  bool get isMultiCell => footprint.length > 1;
+  /// Whether the user may rotate this object's multi-cell variants; others
+  /// always face [defaultOrientation].
+  final bool isRotatable;
 
   /// The variant a newly placed object has unless another is chosen.
-  ObjectVariant get defaultVariant => ObjectVariant(defaultTextureName);
+  ObjectVariant get defaultVariant =>
+      ObjectVariant(defaultTextureName, footprint: defaultFootprint);
 
   /// Every variant in picker order, starting with the [defaultVariant].
   List<ObjectVariant> get variants => [defaultVariant, ...otherVariants];

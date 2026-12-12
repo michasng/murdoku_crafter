@@ -195,22 +195,25 @@ final class PuzzleJsonCodec {
           'Border object ${decodedObjectType.name} cannot sit on a cell',
         );
       }
-      if (decodedObjectType == null || !decodedObjectType.isMultiCell) {
+      final objectVariant = _decodeObjectVariant(json, decodedObjectType);
+      if (decodedObjectType == null ||
+          !(objectVariant ?? decodedObjectType.defaultVariant).isMultiCell) {
         return Cell(
           areaDefinitionId: areaDefinitionId,
           objectType: decodedObjectType,
-          objectVariant: _decodeObjectVariant(json, decodedObjectType),
+          objectVariant: objectVariant,
           draftCharacterId: draftCharacterId,
         );
       }
       final (:orientation, :partIndex) = _decodeMultiCellMetadata(
         json,
         decodedObjectType,
+        objectVariant ?? decodedObjectType.defaultVariant,
       );
       return Cell(
         areaDefinitionId: areaDefinitionId,
         objectType: decodedObjectType,
-        objectVariant: _decodeObjectVariant(json, decodedObjectType),
+        objectVariant: objectVariant,
         objectOrientation: orientation,
         objectPartIndex: partIndex,
         draftCharacterId: draftCharacterId,
@@ -237,6 +240,7 @@ final class PuzzleJsonCodec {
   ({CardinalDirection orientation, int partIndex}) _decodeMultiCellMetadata(
     Object json,
     ObjectType objectType,
+    ObjectVariant variant,
   ) {
     if (json case {
       'orientation': final String orientation,
@@ -246,7 +250,7 @@ final class PuzzleJsonCodec {
         CardinalDirection.values,
         orientation,
       );
-      if (partIndex < 0 || partIndex >= objectType.footprint.length) {
+      if (partIndex < 0 || partIndex >= variant.footprint.length) {
         throw FormatException(
           'Part index $partIndex out of range for ${objectType.name}',
         );

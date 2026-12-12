@@ -55,6 +55,43 @@ void main() {
       expect(objectInstancePositions(puzzle, position), {position});
     });
 
+    test('given two adjacent large chests, then each part resolves only its '
+        'own chest', () {
+      final largeChest = ObjectType.chest.otherVariants.single;
+      Cell part(int partIndex) => Cell(
+        areaDefinitionId: 0,
+        objectType: ObjectType.chest,
+        objectVariant: largeChest,
+        objectOrientation: ObjectType.defaultOrientation,
+        objectPartIndex: partIndex,
+      );
+      const positions = [
+        CellPosition(column: 0, row: 0),
+        CellPosition(column: 1, row: 0),
+        CellPosition(column: 2, row: 0),
+        CellPosition(column: 3, row: 0),
+      ];
+      final puzzle = _puzzleWithCells(
+        columnCount: 4,
+        rowCount: 1,
+        overrides: {
+          positions[0]: part(0),
+          positions[1]: part(1),
+          positions[2]: part(0),
+          positions[3]: part(1),
+        },
+      );
+
+      expect(objectInstancePositions(puzzle, positions[1]), {
+        positions[0],
+        positions[1],
+      });
+      expect(objectInstancePositions(puzzle, positions[2]), {
+        positions[2],
+        positions[3],
+      });
+    });
+
     test('given a bed, then querying either half returns both cells', () {
       const head = CellPosition(column: 1, row: 0);
       const foot = CellPosition(column: 1, row: 1);

@@ -211,6 +211,35 @@ void main() {
       expect(clockwiseTaps, 1);
     });
 
+    testWidgets('given a large chest, then it is composed from its parts '
+        'without rotation buttons', (tester) async {
+      controller.selectTool(
+        ObjectTool(
+          ObjectType.chest,
+          variant: ObjectType.chest.otherVariants.single,
+        ),
+      );
+      await showPreviewBadge(
+        tester,
+        EditorPreviewBadge(
+          controller: controller,
+          onRotateCounterClockwise: () {},
+          onRotateClockwise: () {},
+        ),
+      );
+
+      expect(
+        find.image(const AssetImage('assets/objects/large_chest_left.png')),
+        findsOneWidget,
+      );
+      expect(
+        find.image(const AssetImage('assets/objects/large_chest_right.png')),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.rotate_left_rounded), findsNothing);
+      expect(find.byIcon(Icons.rotate_right_rounded), findsNothing);
+    });
+
     for (final (label, tool) in [
       ('an area', const AreaTool(0)),
       ('a single-cell object', ObjectTool(ObjectType.craftingTable)),

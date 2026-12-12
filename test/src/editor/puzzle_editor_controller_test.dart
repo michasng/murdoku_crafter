@@ -934,6 +934,117 @@ void main() {
       expect(controller.puzzle.characters.last, victim);
     });
 
+    group('when a large chest is selected', () {
+      const rightOfTopLeft = CellPosition(column: 1, row: 0);
+      final largeChest = ObjectType.chest.otherVariants.single;
+
+      Cell part(int partIndex) => Cell(
+        areaDefinitionId: 0,
+        objectType: ObjectType.chest,
+        objectVariant: largeChest,
+        objectOrientation: ObjectType.defaultOrientation,
+        objectPartIndex: partIndex,
+      );
+
+      setUp(
+        () => controller.selectTool(
+          ObjectTool(ObjectType.chest, variant: largeChest),
+        ),
+      );
+
+      test('when applied on valid cells, then both parts are placed with the '
+          'variant', () {
+        controller.applySelectedToolAt(_topLeft);
+
+        expect(controller.puzzle.cellAt(_topLeft), part(0));
+        expect(controller.puzzle.cellAt(rightOfTopLeft), part(1));
+      });
+
+      test('when hovering valid cells, then both parts are previewed', () {
+        expect(
+          controller.cursorPreviewAt(_topLeft),
+          CursorPreview({
+            _topLeft: CellCursorPreview(
+              placed: {
+                ObjectPictureVisual(
+                  ObjectType.chest,
+                  variant: largeChest,
+                  orientation: ObjectType.defaultOrientation,
+                  partIndex: 0,
+                ),
+              },
+            ),
+            rightOfTopLeft: CellCursorPreview(
+              placed: {
+                ObjectPictureVisual(
+                  ObjectType.chest,
+                  variant: largeChest,
+                  orientation: ObjectType.defaultOrientation,
+                  partIndex: 1,
+                ),
+              },
+            ),
+          }),
+        );
+      });
+
+      test('when the second part would fall off the map, then placement is '
+          'refused', () {
+        const lastColumn = CellPosition(column: 3, row: 0);
+        final before = controller.puzzle;
+
+        expect(controller.cursorPreviewAt(lastColumn), CursorPreview.none);
+        controller.applySelectedToolAt(lastColumn);
+        expect(controller.puzzle, before);
+      });
+
+      test('when the second part is in a different area, then placement is '
+          'refused', () {
+        controller
+          ..createAreaDefinition(name: 'Flur', texture: AreaTexture.sand)
+          ..applySelectedToolAt(rightOfTopLeft)
+          ..selectTool(ObjectTool(ObjectType.chest, variant: largeChest));
+        final before = controller.puzzle;
+
+        expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
+        controller.applySelectedToolAt(_topLeft);
+        expect(controller.puzzle, before);
+      });
+
+      test('when erasing either part, then both parts are erased', () {
+        controller
+          ..applySelectedToolAt(_topLeft)
+          ..selectTool(const EraserTool())
+          ..applySelectedToolAt(rightOfTopLeft);
+
+        expect(
+          controller.puzzle.cellAt(_topLeft),
+          const Cell(areaDefinitionId: 0),
+        );
+        expect(
+          controller.puzzle.cellAt(rightOfTopLeft),
+          const Cell(areaDefinitionId: 0),
+        );
+      });
+
+      test('when placed over half of another large chest, then the other '
+          'chest is removed entirely', () {
+        controller
+          ..applySelectedToolAt(_topLeft)
+          ..applySelectedToolAt(rightOfTopLeft);
+
+        expect(
+          controller.puzzle.cellAt(_topLeft),
+          const Cell(areaDefinitionId: 0),
+        );
+        expect(controller.puzzle.cellAt(rightOfTopLeft), part(0));
+        expect(
+          controller.puzzle.cellAt(const CellPosition(column: 2, row: 0)),
+          part(1),
+        );
+      });
+    });
+
     group('when a bed is selected', () {
       const belowTopLeft = CellPosition(column: 0, row: 1);
 

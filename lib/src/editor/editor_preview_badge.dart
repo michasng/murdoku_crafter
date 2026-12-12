@@ -28,7 +28,8 @@ class EditorPreviewBadge extends StatelessWidget {
   final VoidCallback? onRotateClockwise;
 
   bool get _isRotatableSelection => switch (controller.selectedTool) {
-    ObjectTool(:final objectType) => objectType.isMultiCell,
+    ObjectTool(:final objectType, :final variant) =>
+      objectType.isRotatable && variant.isMultiCell,
     _ => false,
   };
 

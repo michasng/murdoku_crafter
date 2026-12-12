@@ -39,7 +39,7 @@ class EditorObjectTypeTools extends StatelessWidget {
       ObjectTool(
         objectType,
         variant: variant,
-        orientation: objectType.isMultiCell
+        orientation: objectType.isRotatable
             ? objectOrientation
             : ObjectType.defaultOrientation,
       );

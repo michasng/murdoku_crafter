@@ -9,7 +9,7 @@ import 'window_picture.dart';
 
 /// The picture of an object of [objectType], [sizePixels] wide and high.
 ///
-/// For multi-cell objects, composes all parts facing [orientation] scaled to
+/// For multi-cell variants, composes all parts facing [orientation] scaled to
 /// fit centered inside the square.
 class ObjectPicture extends StatelessWidget {
   /// Creates the picture of [objectType].
@@ -27,7 +27,7 @@ class ObjectPicture extends StatelessWidget {
   /// The width and height of the picture.
   final double sizePixels;
 
-  /// The variant of a single-cell [objectType] drawn; null for its default.
+  /// The variant of [objectType] drawn; null for its default.
   final ObjectVariant? variant;
 
   /// The orientation in which a multi-cell object is composed.
@@ -46,9 +46,10 @@ class ObjectPicture extends StatelessWidget {
         ),
       );
     }
-    if (!objectType.isMultiCell) {
+    final drawnVariant = variant ?? objectType.defaultVariant;
+    if (!drawnVariant.isMultiCell) {
       return Image.asset(
-        objectAssetPath(variant ?? objectType.defaultVariant),
+        objectAssetPath(drawnVariant),
         width: sizePixels,
         height: sizePixels,
         fit: BoxFit.fill,
@@ -57,7 +58,7 @@ class ObjectPicture extends StatelessWidget {
       );
     }
     final rotatedOffsets = [
-      for (final offset in objectType.footprint) offset.rotated(orientation),
+      for (final offset in drawnVariant.footprint) offset.rotated(orientation),
     ];
     final minColumn = rotatedOffsets
         .map((offset) => offset.columnDelta)
@@ -88,6 +89,7 @@ class ObjectPicture extends StatelessWidget {
                     height: partSizePixels,
                     child: ObjectPartPicture(
                       objectType: objectType,
+                      variant: drawnVariant,
                       orientation: orientation,
                       partIndex: partIndex,
                       sizePixels: partSizePixels,
