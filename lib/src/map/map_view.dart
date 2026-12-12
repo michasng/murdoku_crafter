@@ -251,6 +251,7 @@ class MapView extends StatelessWidget {
                       position,
                       ObjectPictureVisual(
                         objectType,
+                        variant: cell.objectVariant,
                         orientation: cell.objectOrientation,
                         partIndex: cell.objectPartIndex,
                       ),
@@ -260,6 +261,7 @@ class MapView extends StatelessWidget {
                         cellSize,
                         _buildObjectPicture(
                           objectType,
+                          cell.objectVariant,
                           cell.objectOrientation,
                           cell.objectPartIndex,
                           cellSize,
@@ -522,17 +524,25 @@ class MapView extends StatelessWidget {
       // map.
       ObjectPictureVisual(
         :final objectType,
+        :final variant,
         :final orientation,
         :final partIndex,
       ) =>
         isErased
             ? _buildObjectPicture(
                 objectType,
+                puzzle.cellAt(position).objectVariant,
                 puzzle.cellAt(position).objectOrientation,
                 puzzle.cellAt(position).objectPartIndex,
                 cellSize,
               )
-            : _buildObjectPicture(objectType, orientation, partIndex, cellSize),
+            : _buildObjectPicture(
+                objectType,
+                variant,
+                orientation,
+                partIndex,
+                cellSize,
+              ),
       PersonTokenVisual(:final characterId) => switch (puzzle.characters
           .firstWhereOrNull((character) => character.id == characterId)) {
         null => const SizedBox.shrink(),
@@ -586,6 +596,7 @@ class MapView extends StatelessWidget {
 
   Widget _buildObjectPicture(
     ObjectType objectType,
+    ObjectVariant? variant,
     CardinalDirection? orientation,
     int? partIndex,
     double cellSize,
@@ -596,7 +607,11 @@ class MapView extends StatelessWidget {
           partIndex: partIndex ?? 0,
           sizePixels: cellSize,
         )
-      : ObjectPicture(objectType: objectType, sizePixels: cellSize);
+      : ObjectPicture(
+          objectType: objectType,
+          variant: variant,
+          sizePixels: cellSize,
+        );
 
   // Only windows are border objects, drawn centered on the wall line.
   Widget _buildBorderObjectPositioned(

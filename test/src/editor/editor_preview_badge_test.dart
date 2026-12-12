@@ -40,7 +40,7 @@ void main() {
 
     testWidgets('given the selected object, then its noun and picture are '
         'shown', (tester) async {
-      controller.selectTool(const ObjectTool(ObjectType.craftingTable));
+      controller.selectTool(ObjectTool(ObjectType.craftingTable));
       await showBadge(tester);
 
       expect(find.text('Werkbank'), findsOneWidget);
@@ -179,7 +179,7 @@ void main() {
       var counterClockwiseTaps = 0;
       var clockwiseTaps = 0;
       controller.selectTool(
-        const ObjectTool(ObjectType.bed, orientation: CardinalDirection.west),
+        ObjectTool(ObjectType.bed, orientation: CardinalDirection.west),
       );
       await showPreviewBadge(
         tester,
@@ -213,8 +213,8 @@ void main() {
 
     for (final (label, tool) in [
       ('an area', const AreaTool(0)),
-      ('a single-cell object', const ObjectTool(ObjectType.craftingTable)),
-      ('a window', const ObjectTool(ObjectType.window)),
+      ('a single-cell object', ObjectTool(ObjectType.craftingTable)),
+      ('a window', ObjectTool(ObjectType.window)),
       ('a person', const CharacterTool(0)),
       ('the eraser', const EraserTool()),
     ]) {
@@ -238,7 +238,7 @@ void main() {
 
     testWidgets('given window, then its noun and horizontal picture are shown '
         'without rotation', (tester) async {
-      controller.selectTool(const ObjectTool(ObjectType.window));
+      controller.selectTool(ObjectTool(ObjectType.window));
       await showBadge(tester);
 
       expect(find.text('Fenster'), findsOneWidget);

@@ -14,10 +14,11 @@ EditorToolVisual resolveEditorToolVisual(EditorTool tool, Puzzle puzzle) =>
         puzzle,
         areaDefinitionId,
       ),
-      ObjectTool(:final objectType, :final orientation) =>
+      ObjectTool(:final objectType, :final variant, :final orientation) =>
         EditorToolPictureVisual(
           picture: (sizePixels) => ObjectPicture(
             objectType: objectType,
+            variant: variant,
             sizePixels: sizePixels,
             orientation: orientation,
           ),

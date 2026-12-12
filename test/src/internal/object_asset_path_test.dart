@@ -7,10 +7,22 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('objectAssetPath', () {
-    test('given any object type, then its picture is bundled', () async {
-      for (final objectType in ObjectType.values) {
-        await rootBundle.load(objectAssetPath(objectType));
-      }
+    test(
+      'given any variant of any object type, then its picture is bundled',
+      () async {
+        for (final objectType in ObjectType.values) {
+          for (final variant in objectType.variants) {
+            await rootBundle.load(objectAssetPath(variant));
+          }
+        }
+      },
+    );
+
+    test('given a variant, then its path is named after its ID', () {
+      expect(
+        objectAssetPath(const ObjectVariant('sticky_piston')),
+        'assets/objects/sticky_piston.png',
+      );
     });
   });
 }

@@ -206,6 +206,39 @@ void main() {
         );
       }
 
+      testWidgets('given a cell with an object variant, then its own picture '
+          'is drawn', (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SizedBox(
+              width: 500,
+              height: 300,
+              child: MapView(
+                puzzle: _puzzle.copyWith(
+                  cells: [
+                    const Cell(
+                      areaDefinitionId: 1,
+                      objectType: ObjectType.flower,
+                      objectVariant: ObjectVariant('poppy'),
+                    ),
+                    ..._puzzle.cells.skip(1),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(
+          find.image(const AssetImage('assets/objects/poppy.png')),
+          findsOneWidget,
+        );
+        expect(
+          find.image(const AssetImage('assets/objects/dandelion.png')),
+          findsNothing,
+        );
+      });
+
       testWidgets('then each object is drawn', (tester) async {
         await showFurnishedMap(tester);
 

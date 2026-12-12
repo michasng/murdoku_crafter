@@ -181,6 +181,7 @@ final class PuzzleEditorController extends ChangeNotifier {
                 ? Cell(
                     areaDefinitionId: cell.areaDefinitionId,
                     objectType: cell.objectType,
+                    objectVariant: cell.objectVariant,
                     objectOrientation: cell.objectOrientation,
                     objectPartIndex: cell.objectPartIndex,
                   )

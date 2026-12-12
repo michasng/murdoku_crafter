@@ -17,6 +17,7 @@ class ObjectPicture extends StatelessWidget {
     super.key,
     required this.objectType,
     required this.sizePixels,
+    this.variant,
     this.orientation = ObjectType.defaultOrientation,
   });
 
@@ -25,6 +26,9 @@ class ObjectPicture extends StatelessWidget {
 
   /// The width and height of the picture.
   final double sizePixels;
+
+  /// The variant of a single-cell [objectType] drawn; null for its default.
+  final ObjectVariant? variant;
 
   /// The orientation in which a multi-cell object is composed.
   final CardinalDirection orientation;
@@ -44,7 +48,7 @@ class ObjectPicture extends StatelessWidget {
     }
     if (!objectType.isMultiCell) {
       return Image.asset(
-        objectAssetPath(objectType),
+        objectAssetPath(variant ?? objectType.defaultVariant),
         width: sizePixels,
         height: sizePixels,
         fit: BoxFit.fill,

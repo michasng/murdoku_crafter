@@ -28,6 +28,7 @@ export 'name_source.dart';
 export 'object_footprint_positions.dart';
 export 'object_instance_positions.dart';
 export 'object_type.dart';
+export 'object_variant.dart';
 export 'puzzle.dart';
 export 'puzzle_factory.dart';
 export 'puzzle_status.dart';
