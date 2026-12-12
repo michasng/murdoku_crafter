@@ -529,11 +529,9 @@ class MapView extends StatelessWidget {
         :final partIndex,
       ) =>
         isErased
-            ? _buildObjectPicture(
+            ? _buildErasedObjectPicture(
                 objectType,
-                puzzle.cellAt(position).objectVariant,
-                puzzle.cellAt(position).objectOrientation,
-                puzzle.cellAt(position).objectPartIndex,
+                puzzle.cellAt(position),
                 cellSize,
               )
             : _buildObjectPicture(
@@ -594,25 +592,40 @@ class MapView extends StatelessWidget {
     );
   }
 
+  Widget _buildErasedObjectPicture(
+    ObjectType objectType,
+    Cell cell,
+    double cellSize,
+  ) => _buildObjectPicture(
+    objectType,
+    cell.objectVariant,
+    cell.objectOrientation,
+    cell.objectPartIndex,
+    cellSize,
+  );
+
   Widget _buildObjectPicture(
     ObjectType objectType,
     ObjectVariant? variant,
     CardinalDirection? orientation,
     int? partIndex,
     double cellSize,
-  ) => (variant ?? objectType.defaultVariant).isMultiCell
-      ? ObjectPartPicture(
-          objectType: objectType,
-          variant: variant ?? objectType.defaultVariant,
-          orientation: orientation ?? ObjectType.defaultOrientation,
-          partIndex: partIndex ?? 0,
-          sizePixels: cellSize,
-        )
-      : ObjectPicture(
-          objectType: objectType,
-          variant: variant,
-          sizePixels: cellSize,
-        );
+  ) {
+    final resolvedVariant = variant ?? objectType.defaultVariant;
+    return resolvedVariant.isMultiCell
+        ? ObjectPartPicture(
+            objectType: objectType,
+            variant: resolvedVariant,
+            orientation: orientation ?? ObjectType.defaultOrientation,
+            partIndex: partIndex ?? 0,
+            sizePixels: cellSize,
+          )
+        : ObjectPicture(
+            objectType: objectType,
+            variant: variant,
+            sizePixels: cellSize,
+          );
+  }
 
   // Only windows are border objects, drawn centered on the wall line.
   Widget _buildBorderObjectPositioned(

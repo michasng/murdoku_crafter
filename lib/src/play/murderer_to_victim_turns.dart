@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import '../domain/index.dart';
 
 /// Returns the murderer-to-victim direction as fractional turns clockwise
-/// from pointing up: the rotation that aims a knife drawn pointing up at
+/// from pointing up: the rotation that aims an iron sword drawn pointing up at
 /// the victim.
 double murdererToVictimTurns({
   required CellPosition murdererCell,

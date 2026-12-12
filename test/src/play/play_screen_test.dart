@@ -328,9 +328,9 @@ void main() {
         }
       }
 
-      Future<void> swingKnife(WidgetTester tester) async {
-        await tester.pump(knifeWindupDuration);
-        await tester.pump(knifeSweepDuration);
+      Future<void> swingIronSword(WidgetTester tester) async {
+        await tester.pump(ironSwordWindupDuration);
+        await tester.pump(ironSwordSweepDuration);
       }
 
       /// How long the murder scene takes after the impact: the victim's
@@ -342,7 +342,7 @@ void main() {
 
       Future<void> revealMurderScene(WidgetTester tester) async {
         await revealAllVerdicts(tester);
-        await swingKnife(tester);
+        await swingIronSword(tester);
         await tester.pump(murderSceneDuration);
       }
 
@@ -356,7 +356,7 @@ void main() {
           .turns
           .value;
 
-      double knifeTurns(WidgetTester tester) => tester
+      double ironSwordTurns(WidgetTester tester) => tester
           .widget<RotationTransition>(
             find.ancestor(
               of: find.byType(IronSwordPicture),
@@ -399,62 +399,66 @@ void main() {
           expect(find.bySemanticsLabel('Falsch'), findsNothing);
         });
 
-        testWidgets('when every verdict is shown, then the victim topples '
-            'away from the murderer, the murderer gets a knife and is named', (
-          tester,
-        ) async {
-          await showPlayScreen(tester, size: wideSize);
-          await submit(tester);
-          await revealAllVerdicts(tester);
-          expect(find.textContaining('Der Mörder ist'), findsNothing);
-          expect(find.byType(IronSwordPicture), findsNothing);
+        testWidgets(
+          'when every verdict is shown, then the victim topples '
+          'away from the murderer, the murderer gets a ironSword and is named',
+          (tester) async {
+            await showPlayScreen(tester, size: wideSize);
+            await submit(tester);
+            await revealAllVerdicts(tester);
+            expect(find.textContaining('Der Mörder ist'), findsNothing);
+            expect(find.byType(IronSwordPicture), findsNothing);
 
-          await swingKnife(tester);
-          expect(find.byType(IronSwordPicture), findsOneWidget);
+            await swingIronSword(tester);
+            expect(find.byType(IronSwordPicture), findsOneWidget);
 
-          await tester.pump(victimFallDuration ~/ 2);
-          expect(victimTurns(tester), closeTo(-0.0625, 0.01));
+            await tester.pump(victimFallDuration ~/ 2);
+            expect(victimTurns(tester), closeTo(-0.0625, 0.01));
 
-          // Anton stands down-right of Otto, so Otto topples up-left: an
-          // eighth of a turn counter-clockwise, not the fixed quarter turn.
-          await tester.pump(victimFallDuration ~/ 2);
-          expect(victimTurns(tester), closeTo(-0.125, 0.01));
-          expect(find.byType(IronSwordPicture), findsOneWidget);
-          await tester.pump(murderSceneDuration - victimFallDuration);
-          expect(find.text('Der Mörder ist Anton'), findsOneWidget);
-        });
+            // Anton stands down-right of Otto, so Otto topples up-left: an
+            // eighth of a turn counter-clockwise, not the fixed quarter turn.
+            await tester.pump(victimFallDuration ~/ 2);
+            expect(victimTurns(tester), closeTo(-0.125, 0.01));
+            expect(find.byType(IronSwordPicture), findsOneWidget);
+            await tester.pump(murderSceneDuration - victimFallDuration);
+            expect(find.text('Der Mörder ist Anton'), findsOneWidget);
+          },
+        );
 
-        testWidgets('when the knife winds up, then it appears rotated back '
+        testWidgets('when the ironSword winds up, then it appears rotated back '
             'from the victim axis and the victim still stands', (tester) async {
           await showPlayScreen(tester, size: wideSize);
           await submit(tester);
           await revealAllVerdicts(tester);
 
-          await tester.pump(knifeWindupDuration ~/ 2);
+          await tester.pump(ironSwordWindupDuration ~/ 2);
 
           expect(find.byType(IronSwordPicture), findsOneWidget);
-          expect(knifeTurns(tester), lessThan(-0.125));
+          expect(ironSwordTurns(tester), lessThan(-0.125));
           expect(victimTurns(tester), 0);
         });
 
-        testWidgets('when the knife sweeps, then it strikes onto the victim '
-            'axis and holds it', (tester) async {
-          await showPlayScreen(tester, size: wideSize);
-          await submit(tester);
-          await revealAllVerdicts(tester);
+        testWidgets(
+          'when the ironSword sweeps, then it strikes onto the victim '
+          'axis and holds it',
+          (tester) async {
+            await showPlayScreen(tester, size: wideSize);
+            await submit(tester);
+            await revealAllVerdicts(tester);
 
-          await tester.pump(knifeWindupDuration);
-          expect(knifeTurns(tester), closeTo(-0.375, 0.001));
+            await tester.pump(ironSwordWindupDuration);
+            expect(ironSwordTurns(tester), closeTo(-0.375, 0.001));
 
-          await tester.pump(knifeSweepDuration);
-          expect(knifeTurns(tester), closeTo(-0.125, 0.001));
+            await tester.pump(ironSwordSweepDuration);
+            expect(ironSwordTurns(tester), closeTo(-0.125, 0.001));
 
-          await tester.pump(victimFallDuration);
-          expect(knifeTurns(tester), closeTo(-0.125, 0.001));
-          expect(find.byType(IronSwordPicture), findsOneWidget);
-        });
+            await tester.pump(victimFallDuration);
+            expect(ironSwordTurns(tester), closeTo(-0.125, 0.001));
+            expect(find.byType(IronSwordPicture), findsOneWidget);
+          },
+        );
 
-        testWidgets('when the knife swings, then only the victim\'s token '
+        testWidgets('when the ironSword swings, then only the victim\'s token '
             'rotates', (tester) async {
           await showPlayScreen(tester, size: wideSize);
           await submit(tester);
@@ -469,43 +473,49 @@ void main() {
           );
         });
 
-        testWidgets('when the knife hits, then the screen splashes over the '
-            'map and hide the banner until they have faded', (tester) async {
-          await showPlayScreen(tester, size: wideSize);
-          await submit(tester);
-          await revealAllVerdicts(tester);
-          await swingKnife(tester);
+        testWidgets(
+          'when the ironSword hits, then the screen splashes over the '
+          'map and hide the banner until they have faded',
+          (tester) async {
+            await showPlayScreen(tester, size: wideSize);
+            await submit(tester);
+            await revealAllVerdicts(tester);
+            await swingIronSword(tester);
 
-          expect(find.byType(ScreenSplash), findsOneWidget);
-          expect(find.byType(SubmissionResultBanner), findsNothing);
-
-          await tester.pump(screenSplashFadeDuration ~/ 2);
-          expect(
-            tester.widget<ScreenSplash>(find.byType(ScreenSplash)).opacity,
-            closeTo(0.5, 0.01),
-          );
-
-          await tester.pump(screenSplashFadeDuration ~/ 2);
-          expect(find.byType(ScreenSplash), findsNothing);
-
-          // The banner waits until the later of the fade and the fall
-          // is done.
-          final sceneRemainder = murderSceneDuration - screenSplashFadeDuration;
-          if (sceneRemainder > Duration.zero) {
-            await tester.pump(sceneRemainder - const Duration(milliseconds: 1));
+            expect(find.byType(ScreenSplash), findsOneWidget);
             expect(find.byType(SubmissionResultBanner), findsNothing);
-            await tester.pump(const Duration(milliseconds: 1));
-          }
-          expect(find.byType(ScreenSplash), findsNothing);
-          expect(find.byType(SubmissionResultBanner), findsOneWidget);
-        });
+
+            await tester.pump(screenSplashFadeDuration ~/ 2);
+            expect(
+              tester.widget<ScreenSplash>(find.byType(ScreenSplash)).opacity,
+              closeTo(0.5, 0.01),
+            );
+
+            await tester.pump(screenSplashFadeDuration ~/ 2);
+            expect(find.byType(ScreenSplash), findsNothing);
+
+            // The banner waits until the later of the fade and the fall
+            // is done.
+            final sceneRemainder =
+                murderSceneDuration - screenSplashFadeDuration;
+            if (sceneRemainder > Duration.zero) {
+              await tester.pump(
+                sceneRemainder - const Duration(milliseconds: 1),
+              );
+              expect(find.byType(SubmissionResultBanner), findsNothing);
+              await tester.pump(const Duration(milliseconds: 1));
+            }
+            expect(find.byType(ScreenSplash), findsNothing);
+            expect(find.byType(SubmissionResultBanner), findsOneWidget);
+          },
+        );
 
         testWidgets('when the player starts over mid-reveal, then the screen '
             'splashes are gone', (tester) async {
           await showPlayScreen(tester, size: wideSize);
           await submit(tester);
           await revealAllVerdicts(tester);
-          await swingKnife(tester);
+          await swingIronSword(tester);
           expect(find.byType(ScreenSplash), findsOneWidget);
 
           controller.startOver();
@@ -519,7 +529,7 @@ void main() {
           await showPlayScreen(tester, size: wideSize);
           await submit(tester);
           await revealAllVerdicts(tester);
-          await swingKnife(tester);
+          await swingIronSword(tester);
           expect(find.byType(SubmissionResultBanner), findsNothing);
 
           await tester.pump(victimFallDuration ~/ 2);
@@ -530,68 +540,71 @@ void main() {
           expect(find.byType(SubmissionResultBanner), findsOneWidget);
         });
 
-        testWidgets('when the murderer holds the knife, then it is cell-sized '
-            'and pivots on the murderer', (tester) async {
-          await showPlayScreen(tester, size: wideSize);
-          await submit(tester);
-          await revealAllVerdicts(tester);
-          await swingKnife(tester);
-          await tester.pump(victimFallDuration ~/ 2);
+        testWidgets(
+          'when the murderer holds the ironSword, then it is cell-sized '
+          'and pivots on the murderer',
+          (tester) async {
+            await showPlayScreen(tester, size: wideSize);
+            await submit(tester);
+            await revealAllVerdicts(tester);
+            await swingIronSword(tester);
+            await tester.pump(victimFallDuration ~/ 2);
 
-          final cellSizePixels =
-              mapRectOf(tester).width / solvedTestPuzzle.columnCount;
-          final murdererCellCenter =
-              mapRectOf(tester).topLeft +
-              const Offset(1.5, 1.5) * cellSizePixels;
-          final knife = find.byType(IronSwordPicture);
-          expect(
-            tester.widget<IronSwordPicture>(knife).sizePixels,
-            closeTo(cellSizePixels, 0.01),
-          );
-          final swordImage = tester.widget<Image>(
-            find.descendant(of: knife, matching: find.byType(Image)),
-          );
-          expect(swordImage.filterQuality, FilterQuality.none);
-          // The pommel — the tip of the handle — is planted on the
-          // murderer's cell center and stays there through the swing.
-          final pivot = find.descendant(
-            of: find.byType(IronSwordSwingPicture),
-            matching: find.byWidgetPredicate((widget) {
-              if (widget is! SizedBox) return false;
-              final width = widget.width;
-              final height = widget.height;
-              return width == cellSizePixels * 2 && height == width;
-            }),
-          );
-          expect(
-            tester.getCenter(pivot),
-            offsetMoreOrLessEquals(murdererCellCenter, epsilon: 0.01),
-          );
-          // The blade extends from the murderer toward Otto, up-left.
-          // The paint transform carries the swing's rotation, so the
-          // knife's painted center comes from its render object.
-          final knifeObject = tester.renderObject<RenderBox>(
-            find.byType(IronSwordPicture),
-          );
-          final knifeCenter = knifeObject.localToGlobal(
-            knifeObject.size.center(Offset.zero),
-          );
-          expect(knifeCenter.dx, lessThan(murdererCellCenter.dx));
-          expect(knifeCenter.dy, lessThan(murdererCellCenter.dy));
-          expect(knifeTurns(tester), closeTo(-0.125, 0.001));
-        });
+            final cellSizePixels =
+                mapRectOf(tester).width / solvedTestPuzzle.columnCount;
+            final murdererCellCenter =
+                mapRectOf(tester).topLeft +
+                const Offset(1.5, 1.5) * cellSizePixels;
+            final ironSword = find.byType(IronSwordPicture);
+            expect(
+              tester.widget<IronSwordPicture>(ironSword).sizePixels,
+              closeTo(cellSizePixels, 0.01),
+            );
+            final swordImage = tester.widget<Image>(
+              find.descendant(of: ironSword, matching: find.byType(Image)),
+            );
+            expect(swordImage.filterQuality, FilterQuality.none);
+            // The pommel — the tip of the handle — is planted on the
+            // murderer's cell center and stays there through the swing.
+            final pivot = find.descendant(
+              of: find.byType(IronSwordSwingPicture),
+              matching: find.byWidgetPredicate((widget) {
+                if (widget is! SizedBox) return false;
+                final width = widget.width;
+                final height = widget.height;
+                return width == cellSizePixels * 2 && height == width;
+              }),
+            );
+            expect(
+              tester.getCenter(pivot),
+              offsetMoreOrLessEquals(murdererCellCenter, epsilon: 0.01),
+            );
+            // The blade extends from the murderer toward Otto, up-left.
+            // The paint transform carries the swing's rotation, so the
+            // ironSword's painted center comes from its render object.
+            final ironSwordObject = tester.renderObject<RenderBox>(
+              find.byType(IronSwordPicture),
+            );
+            final ironSwordCenter = ironSwordObject.localToGlobal(
+              ironSwordObject.size.center(Offset.zero),
+            );
+            expect(ironSwordCenter.dx, lessThan(murdererCellCenter.dx));
+            expect(ironSwordCenter.dy, lessThan(murdererCellCenter.dy));
+            expect(ironSwordTurns(tester), closeTo(-0.125, 0.001));
+          },
+        );
 
-        testWidgets('when the knife hits, then blood splashes across the '
+        testWidgets('when the ironSword hits, then blood splashes across the '
             "victim's cell and cells beside it, and it stays", (tester) async {
           await showPlayScreen(tester, size: wideSize);
           await submit(tester);
           await revealAllVerdicts(tester);
 
-          await tester.pump(knifeWindupDuration ~/ 2);
+          await tester.pump(ironSwordWindupDuration ~/ 2);
           expect(find.byType(BloodSplashPicture), findsNothing);
 
-          await tester.pump(knifeWindupDuration ~/ 2);
-          await tester.pump(knifeSweepDuration);
+          await tester.pump(ironSwordWindupDuration ~/ 2);
+          await tester.pump(ironSwordSweepDuration);
           expect(find.byType(BloodSplashPicture), findsWidgets);
 
           final mapRect = mapRectOf(tester);
@@ -738,8 +751,8 @@ void main() {
         testWidgets('then misplaced characters are marked incorrect and the '
             'murderer stays hidden', (tester) async {
           await submitAndRevealVerdicts(tester);
-          await tester.pump(knifeWindupDuration);
-          await tester.pump(knifeSweepDuration);
+          await tester.pump(ironSwordWindupDuration);
+          await tester.pump(ironSwordSweepDuration);
           await tester.pump(victimFallDuration);
 
           expect(find.bySemanticsLabel('Falsch'), findsNWidgets(2));
@@ -749,12 +762,12 @@ void main() {
           expect(find.text('Zum Menü'), findsOneWidget);
         });
 
-        testWidgets('then the victim stays upright and no knife appears', (
+        testWidgets('then the victim stays upright and no ironSword appears', (
           tester,
         ) async {
           await submitAndRevealVerdicts(tester);
-          await tester.pump(knifeWindupDuration);
-          await tester.pump(knifeSweepDuration);
+          await tester.pump(ironSwordWindupDuration);
+          await tester.pump(ironSwordSweepDuration);
           await tester.pump(victimFallDuration);
 
           expect(victimTurns(tester), 0);
@@ -764,8 +777,8 @@ void main() {
 
         testWidgets('then the screen never splashes', (tester) async {
           await submitAndRevealVerdicts(tester);
-          await tester.pump(knifeWindupDuration);
-          await tester.pump(knifeSweepDuration);
+          await tester.pump(ironSwordWindupDuration);
+          await tester.pump(ironSwordSweepDuration);
           await tester.pump(victimFallDuration);
 
           expect(find.byType(ScreenSplash), findsNothing);

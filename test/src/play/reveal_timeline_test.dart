@@ -16,8 +16,8 @@ void main() {
       expect(
         timeline.totalDuration,
         verdictDuration * 3 +
-            knifeWindupDuration +
-            knifeSweepDuration +
+            ironSwordWindupDuration +
+            ironSwordSweepDuration +
             fallOrFade,
       );
     });
@@ -66,27 +66,37 @@ void main() {
     });
 
     test('given a correct submission, '
-        'then the knife winds up after the verdicts '
+        'then the ironSword winds up after the verdicts '
         'and the sweep ends at the impact moment', () {
       const timeline = RevealTimeline(
         verdictCount: 2,
         includesMurderScene: true,
       );
       final verdictsDone = verdictDuration * 2;
-      expect(timeline.knifeWindupProgress(verdictsDone), 0);
+      expect(timeline.ironSwordWindupProgress(verdictsDone), 0);
       expect(
-        timeline.knifeWindupProgress(verdictsDone + knifeWindupDuration ~/ 2),
+        timeline.ironSwordWindupProgress(
+          verdictsDone + ironSwordWindupDuration ~/ 2,
+        ),
         0.5,
       );
-      expect(timeline.knifeWindupProgress(timeline.knifeImpactElapsed), 1);
+      expect(
+        timeline.ironSwordWindupProgress(timeline.ironSwordImpactElapsed),
+        1,
+      );
 
-      final sweepStart = verdictsDone + knifeWindupDuration;
-      expect(timeline.knifeSweepProgress(sweepStart), 0);
+      final sweepStart = verdictsDone + ironSwordWindupDuration;
+      expect(timeline.ironSwordSweepProgress(sweepStart), 0);
       expect(
-        timeline.knifeSweepProgress(sweepStart + knifeSweepDuration ~/ 2),
+        timeline.ironSwordSweepProgress(
+          sweepStart + ironSwordSweepDuration ~/ 2,
+        ),
         0.5,
       );
-      expect(timeline.knifeImpactElapsed, sweepStart + knifeSweepDuration);
+      expect(
+        timeline.ironSwordImpactElapsed,
+        sweepStart + ironSwordSweepDuration,
+      );
     });
 
     test('given a correct submission, '
@@ -97,22 +107,25 @@ void main() {
         includesMurderScene: true,
       );
       expect(
-        timeline.knifeImpactProgress(
-          timeline.knifeImpactElapsed - const Duration(milliseconds: 1),
+        timeline.ironSwordImpactProgress(
+          timeline.ironSwordImpactElapsed - const Duration(milliseconds: 1),
         ),
         0,
       );
-      expect(timeline.knifeImpactProgress(timeline.knifeImpactElapsed), 1);
-      expect(timeline.knifeImpactProgress(timeline.totalDuration), 1);
+      expect(
+        timeline.ironSwordImpactProgress(timeline.ironSwordImpactElapsed),
+        1,
+      );
+      expect(timeline.ironSwordImpactProgress(timeline.totalDuration), 1);
     });
 
     test('given a wrong submission, '
-        'then the knife never hits', () {
+        'then the ironSword never hits', () {
       const timeline = RevealTimeline(
         verdictCount: 2,
         includesMurderScene: false,
       );
-      expect(timeline.knifeImpactProgress(const Duration(minutes: 1)), 0);
+      expect(timeline.ironSwordImpactProgress(const Duration(minutes: 1)), 0);
     });
 
     test('given a correct submission, '
@@ -122,10 +135,10 @@ void main() {
         verdictCount: 2,
         includesMurderScene: true,
       );
-      expect(timeline.victimFallProgress(timeline.knifeImpactElapsed), 0);
+      expect(timeline.victimFallProgress(timeline.ironSwordImpactElapsed), 0);
       expect(
         timeline.victimFallProgress(
-          timeline.knifeImpactElapsed + victimFallDuration ~/ 2,
+          timeline.ironSwordImpactElapsed + victimFallDuration ~/ 2,
         ),
         0.5,
       );
@@ -151,10 +164,10 @@ void main() {
         includesMurderScene: true,
       );
       expect(timeline.screenSplashOpacity(verdictDuration * 2), 0);
-      expect(timeline.screenSplashOpacity(timeline.knifeImpactElapsed), 1);
+      expect(timeline.screenSplashOpacity(timeline.ironSwordImpactElapsed), 1);
       expect(
         timeline.screenSplashOpacity(
-          timeline.knifeImpactElapsed + screenSplashFadeDuration ~/ 2,
+          timeline.ironSwordImpactElapsed + screenSplashFadeDuration ~/ 2,
         ),
         closeTo(0.5, 0.001),
       );
@@ -185,7 +198,7 @@ void main() {
         verdictCount: 2,
         includesMurderScene: true,
       );
-      final fallEnd = timeline.knifeImpactElapsed + victimFallDuration;
+      final fallEnd = timeline.ironSwordImpactElapsed + victimFallDuration;
       final laterEnd = fallEnd > timeline.screenSplashFadeEndElapsed
           ? fallEnd
           : timeline.screenSplashFadeEndElapsed;
@@ -193,14 +206,14 @@ void main() {
     });
 
     test('given a wrong submission, '
-        'then the knife never swings and the victim never falls', () {
+        'then the ironSword never swings and the victim never falls', () {
       const timeline = RevealTimeline(
         verdictCount: 2,
         includesMurderScene: false,
       );
       final elapsed = const Duration(minutes: 1);
-      expect(timeline.knifeWindupProgress(elapsed), 0);
-      expect(timeline.knifeSweepProgress(elapsed), 0);
+      expect(timeline.ironSwordWindupProgress(elapsed), 0);
+      expect(timeline.ironSwordSweepProgress(elapsed), 0);
       expect(timeline.victimFallProgress(elapsed), 0);
     });
   });

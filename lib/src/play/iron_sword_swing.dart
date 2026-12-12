@@ -1,19 +1,19 @@
 /// How far the blade winds up away from the victim axis, in fractional
 /// turns.
-const knifeWindupBackTurns = 0.25;
+const ironSwordWindupBackTurns = 0.25;
 
-/// Returns the knife's rotation in fractional clockwise turns during the
-/// murder swing: the first [knifeWindupProgress] share of the swing eases
+/// Returns the ironSword's rotation in fractional clockwise turns during the
+/// murder swing: the first [ironSwordWindupProgress] share of the swing eases
 /// the blade back from the victim axis [aimTurns], then the
-/// [knifeSweepProgress] share strikes it back onto the axis, where it
+/// [ironSwordSweepProgress] share strikes it back onto the axis, where it
 /// stays.
-double knifeSwingTurns({
+double ironSwordSwingTurns({
   required double windupProgress,
   required double sweepProgress,
   required double aimTurns,
 }) =>
     aimTurns -
-    knifeWindupBackTurns *
+    ironSwordWindupBackTurns *
         (_easeOutCubic(windupProgress) - _easeInCubic(sweepProgress));
 
 double _easeOutCubic(double progress) {
