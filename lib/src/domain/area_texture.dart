@@ -1,3 +1,6 @@
+const _liquidFrameDuration = Duration(milliseconds: 100);
+const _magmaFrameDuration = Duration(milliseconds: 400);
+
 /// A tileable texture that fills an area on the map, ordered by material
 /// family.
 enum AreaTexture {
@@ -108,19 +111,22 @@ enum AreaTexture {
 
   //
   /// Water still.
-  waterStill('water_still'),
+  waterStill('water_still', frameDuration: _liquidFrameDuration),
 
   /// Water still swamp.
-  waterStillSwamp('water_still_swamp'),
+  waterStillSwamp('water_still_swamp', frameDuration: _liquidFrameDuration),
 
   /// Water still tropical.
-  waterStillTropical('water_still_tropical'),
+  waterStillTropical(
+    'water_still_tropical',
+    frameDuration: _liquidFrameDuration,
+  ),
 
   /// Lava still.
-  lavaStill('lava_still'),
+  lavaStill('lava_still', frameDuration: _liquidFrameDuration),
 
   /// Magma.
-  magma('magma'),
+  magma('magma', frameDuration: _magmaFrameDuration),
 
   //
   /// Dirt.
@@ -184,8 +190,12 @@ enum AreaTexture {
   /// Honey block top.
   honeyBlockTop('honey_block_top');
 
-  const AreaTexture(this.assetName);
+  const AreaTexture(this.assetName, {this.frameDuration});
 
   /// The file name of the texture image in assets/textures, without extension.
   final String assetName;
+
+  /// How long each frame of an animated spritesheet shows; null for static
+  /// textures.
+  final Duration? frameDuration;
 }
