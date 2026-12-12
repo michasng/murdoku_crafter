@@ -79,8 +79,9 @@ bool _isObjectRemoved(Cell cell, Cell wouldBeCell) {
   final objectType = cell.objectType;
   if (objectType == null) return false;
   if (wouldBeCell.objectType == null) return true;
-  if (!objectType.isMultiCell) return false;
+  if (!(cell.resolvedObjectVariant?.isMultiCell ?? false)) return false;
   return wouldBeCell.objectType != objectType ||
+      wouldBeCell.resolvedObjectVariant != cell.resolvedObjectVariant ||
       wouldBeCell.objectOrientation != cell.objectOrientation ||
       wouldBeCell.objectPartIndex != cell.objectPartIndex;
 }

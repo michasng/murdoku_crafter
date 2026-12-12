@@ -600,9 +600,10 @@ class MapView extends StatelessWidget {
     CardinalDirection? orientation,
     int? partIndex,
     double cellSize,
-  ) => objectType.isMultiCell
+  ) => (variant ?? objectType.defaultVariant).isMultiCell
       ? ObjectPartPicture(
           objectType: objectType,
+          variant: variant ?? objectType.defaultVariant,
           orientation: orientation ?? ObjectType.defaultOrientation,
           partIndex: partIndex ?? 0,
           sizePixels: cellSize,

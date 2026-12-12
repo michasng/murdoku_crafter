@@ -71,7 +71,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
   CardinalDirection orientation,
 ) {
   if (objectType.isBorderObject) return const {};
-  if (!objectType.isMultiCell) {
+  if (!variant.isMultiCell) {
     final cell = puzzle.cellAt(position);
     final isRefused =
         cell.isEmpty ||
@@ -87,7 +87,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
       ),
     };
   }
-  final footprint = objectFootprintPositions(objectType, position, orientation);
+  final footprint = objectFootprintPositions(variant, position, orientation);
   final anchorCell = puzzle.cellAt(position);
   if (anchorCell.isEmpty) return const {};
   for (final partPosition in footprint) {
@@ -107,6 +107,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
       partPosition: Cell(
         areaDefinitionId: puzzle.cellAt(partPosition).areaDefinitionId,
         objectType: objectType,
+        objectVariant: objectType.storedVariant(variant),
         objectOrientation: orientation,
         objectPartIndex: partIndex,
         draftCharacterId: puzzle.cellAt(partPosition).draftCharacterId,
@@ -119,7 +120,7 @@ Map<CellPosition, Cell> _clearedMultiCellObjectsAt(
   Iterable<CellPosition> positions,
 ) => {
   for (final position in positions)
-    if (puzzle.cellAt(position).objectType?.isMultiCell ?? false)
+    if (puzzle.cellAt(position).resolvedObjectVariant?.isMultiCell ?? false)
       for (final instancePosition in objectInstancePositions(puzzle, position))
         instancePosition: _cellWithoutObject(puzzle.cellAt(instancePosition)),
 };

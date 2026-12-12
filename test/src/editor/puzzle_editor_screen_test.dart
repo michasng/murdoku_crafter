@@ -865,6 +865,38 @@ void main() {
       });
     });
 
+    group('when placing large chests', () {
+      const secondCell = CellPosition(column: 1, row: 0);
+
+      Future<void> selectLargeChest(WidgetTester tester) async {
+        await tester.tap(find.widgetWithText(ListTile, 'Holztruhe'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('variant-large_chest')));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('when clicking a cell, then both parts are placed, and '
+          'rotating via R changes nothing', (tester) async {
+        await showEditor(tester);
+        await createArea(tester, 'Küche');
+        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tapAt(centerOf(tester, secondCell));
+        await selectLargeChest(tester);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyR);
+        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.pumpAndSettle();
+
+        expect(controller.puzzle.cellAt(_topLeft).objectPartIndex, 0);
+        expect(controller.puzzle.cellAt(secondCell).objectPartIndex, 1);
+        expect(
+          controller.puzzle.cellAt(_topLeft).objectOrientation,
+          ObjectType.defaultOrientation,
+        );
+        expect(find.byIcon(Icons.rotate_right_rounded), findsNothing);
+      });
+    });
+
     group('when placing beds', () {
       testWidgets('then the palette shows a composed full-bed icon and '
           'clicking places both halves', (tester) async {

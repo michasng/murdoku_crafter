@@ -56,7 +56,7 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
   ) {
     if (controller.selectedTool
         case ObjectTool(:final objectType, :final variant)
-        when objectType.isMultiCell) {
+        when objectType.isRotatable && variant.isMultiCell) {
       final nextOrientation = rotate(_objectOrientation);
       setState(() => _objectOrientation = nextOrientation);
       controller.selectTool(
@@ -166,7 +166,7 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
       };
 
   bool get _isMultiCellObjectTool => switch (controller.selectedTool) {
-    ObjectTool(:final objectType) => objectType.isMultiCell,
+    ObjectTool(:final variant) => variant.isMultiCell,
     _ => false,
   };
 

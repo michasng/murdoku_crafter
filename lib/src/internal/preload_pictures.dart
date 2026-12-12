@@ -14,8 +14,11 @@ Future<void> preloadPictures() async {
   ];
   final objectAssetPaths = <String>{
     for (final objectType in ObjectType.values) ...[
-      for (final variant in objectType.variants) objectAssetPath(variant),
-      if (objectType.isMultiCell) ...multiCellObjectAssetPaths(objectType),
+      for (final variant in objectType.variants)
+        if (variant.isMultiCell)
+          ...multiCellObjectAssetPaths(objectType, variant)
+        else
+          objectAssetPath(variant),
     ],
     for (final orientation in BorderEdgeOrientation.values)
       windowAssetPath(orientation),

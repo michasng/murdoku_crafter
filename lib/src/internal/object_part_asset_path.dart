@@ -3,14 +3,19 @@ import 'object_pictures_directory.dart';
 
 const _bedPartNames = ['head', 'foot'];
 
-/// The asset path of the texture of part [partIndex] of multi-cell
-/// [objectType] facing [orientation].
+/// The asset path of the texture of part [partIndex] of multi-cell [variant]
+/// of [objectType] facing [orientation].
 ///
-/// Every orientation has its own texture, so none is rotated or mirrored.
+/// Rotatable objects have a texture per orientation, so none is rotated or
+/// mirrored; other objects have one texture per part.
 String objectPartAssetPath(
   ObjectType objectType,
+  ObjectVariant variant,
   CardinalDirection orientation,
   int partIndex,
-) =>
-    '$objectPicturesDirectory/red_bed_${_bedPartNames[partIndex]}_'
-    '${orientation.name}$objectPictureFileExtension';
+) {
+  final textureName = objectType.isRotatable
+      ? 'red_bed_${_bedPartNames[partIndex]}_${orientation.name}'
+      : variant.partTextureNames[partIndex];
+  return '$objectPicturesDirectory/$textureName$objectPictureFileExtension';
+}

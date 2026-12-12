@@ -7,16 +7,15 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('objectAssetPath', () {
-    test(
-      'given any variant of any object type, then its picture is bundled',
-      () async {
-        for (final objectType in ObjectType.values) {
-          for (final variant in objectType.variants) {
-            await rootBundle.load(objectAssetPath(variant));
-          }
+    test('given any variant of any object type, then its single-cell picture is bundled', () async {
+      for (final objectType in ObjectType.values) {
+        for (final variant in objectType.variants.where(
+          (variant) => !variant.isMultiCell,
+        )) {
+          await rootBundle.load(objectAssetPath(variant));
         }
-      },
-    );
+      }
+    });
 
     test('given a variant, then its path is named after its ID', () {
       expect(

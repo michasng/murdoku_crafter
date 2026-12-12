@@ -431,6 +431,25 @@ void main() {
       expect(codec.decode(encoded), withBed);
     });
 
+    test('given a puzzle with a large chest, when encoded and decoded, then '
+        'variant and placement metadata round-trip', () {
+      final largeChest = ObjectType.christmasChest.otherVariants.single;
+      Cell part(int partIndex) => Cell(
+        areaDefinitionId: 0,
+        objectType: ObjectType.christmasChest,
+        objectVariant: largeChest,
+        objectOrientation: ObjectType.defaultOrientation,
+        objectPartIndex: partIndex,
+      );
+      final withLargeChest = puzzle.copyWith(
+        cells: [part(0), part(1), Cell.empty, Cell.empty],
+      );
+
+      final encoded = codec.encode(withLargeChest);
+
+      expect(codec.decode(encoded), withLargeChest);
+    });
+
     test('given a bed cell missing orientation or partIndex, when decoded, '
         'then it fails', () {
       final missingMetadata = codec

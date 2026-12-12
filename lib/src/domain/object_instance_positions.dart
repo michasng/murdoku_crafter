@@ -2,6 +2,7 @@ import 'cardinal_direction.dart';
 import 'cell_position.dart';
 import 'object_footprint_positions.dart';
 import 'object_type.dart';
+import 'object_variant.dart';
 import 'puzzle.dart';
 
 /// All cell positions on [puzzle] belonging to the same object instance as
@@ -16,21 +17,22 @@ Set<CellPosition> objectInstancePositions(
   final cell = puzzle.cellAt(position);
   final objectType = cell.objectType;
   if (objectType == null) return const {};
-  if (!objectType.isMultiCell) return {position};
+  final variant = cell.resolvedObjectVariant;
+  if (variant == null || !variant.isMultiCell) return {position};
   final orientation = cell.objectOrientation;
   final partIndex = cell.objectPartIndex;
   if (orientation == null ||
       partIndex == null ||
       partIndex < 0 ||
-      partIndex >= objectType.footprint.length) {
+      partIndex >= variant.footprint.length) {
     return {position};
   }
-  final partOffset = objectType.footprint[partIndex].rotated(orientation);
+  final partOffset = variant.footprint[partIndex].rotated(orientation);
   final anchor = CellPosition(
     column: position.column - partOffset.columnDelta,
     row: position.row - partOffset.rowDelta,
   );
-  final footprint = objectFootprintPositions(objectType, anchor, orientation);
+  final footprint = objectFootprintPositions(variant, anchor, orientation);
   return {
     for (final (index, candidatePosition) in footprint.indexed)
       if (_matchesInstancePart(
@@ -38,6 +40,7 @@ Set<CellPosition> objectInstancePositions(
         candidatePosition,
         areaDefinitionId: cell.areaDefinitionId,
         objectType: objectType,
+        variant: variant,
         orientation: orientation,
         partIndex: index,
       ))
@@ -50,6 +53,7 @@ bool _matchesInstancePart(
   CellPosition position, {
   required int? areaDefinitionId,
   required ObjectType objectType,
+  required ObjectVariant variant,
   required CardinalDirection orientation,
   required int partIndex,
 }) {
@@ -62,6 +66,7 @@ bool _matchesInstancePart(
   final candidate = puzzle.cellAt(position);
   return candidate.areaDefinitionId == areaDefinitionId &&
       candidate.objectType == objectType &&
+      candidate.resolvedObjectVariant == variant &&
       candidate.objectOrientation == orientation &&
       candidate.objectPartIndex == partIndex;
 }

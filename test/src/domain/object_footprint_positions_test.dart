@@ -8,7 +8,7 @@ void main() {
     test('given a single-cell object, then it returns only the anchor', () {
       expect(
         objectFootprintPositions(
-          ObjectType.flower,
+          ObjectType.flower.defaultVariant,
           anchor,
           CardinalDirection.south,
         ),
@@ -21,7 +21,7 @@ void main() {
       () {
         expect(
           objectFootprintPositions(
-            ObjectType.bed,
+            ObjectType.bed.defaultVariant,
             anchor,
             CardinalDirection.south,
           ),
@@ -38,7 +38,7 @@ void main() {
       () {
         expect(
           objectFootprintPositions(
-            ObjectType.bed,
+            ObjectType.bed.defaultVariant,
             anchor,
             CardinalDirection.north,
           ),
@@ -55,7 +55,7 @@ void main() {
       () {
         expect(
           objectFootprintPositions(
-            ObjectType.bed,
+            ObjectType.bed.defaultVariant,
             anchor,
             CardinalDirection.east,
           ),
@@ -72,7 +72,7 @@ void main() {
       () {
         expect(
           objectFootprintPositions(
-            ObjectType.bed,
+            ObjectType.bed.defaultVariant,
             anchor,
             CardinalDirection.west,
           ),
