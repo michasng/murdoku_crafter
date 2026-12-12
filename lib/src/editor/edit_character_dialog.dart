@@ -73,6 +73,13 @@ class _EditCharacterDialogState extends State<EditCharacterDialog> {
     });
   }
 
+  String? _validateName(String? name) {
+    final trimmed = (name ?? '').trim();
+    if (trimmed.isEmpty) return 'Bitte einen Namen eingeben';
+    if (trimmed.startsWith(widget.character.initial)) return null;
+    return 'Der Name muss mit "${widget.character.initial}" beginnen';
+  }
+
   void _save() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     Navigator.of(context).pop(_edited);
@@ -91,7 +98,7 @@ class _EditCharacterDialogState extends State<EditCharacterDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     scrollable: true,
-    title: const Text('Person bearbeiten'),
+    title: Text('Person "${widget.character.initial}" bearbeiten'),
     content: Form(
       key: _formKey,
       child: Column(
@@ -103,9 +110,7 @@ class _EditCharacterDialogState extends State<EditCharacterDialog> {
             controller: _nameController,
             autofocus: true,
             decoration: const InputDecoration(labelText: 'Name'),
-            validator: (name) => (name ?? '').trim().isEmpty
-                ? 'Bitte einen Namen eingeben'
-                : null,
+            validator: _validateName,
             onFieldSubmitted: (_) => _save(),
           ),
           SegmentedButton<Gender>(

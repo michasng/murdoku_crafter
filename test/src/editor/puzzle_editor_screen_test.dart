@@ -346,6 +346,12 @@ void main() {
           'sorted', (tester) async {
         await openDialog(tester);
 
+        expect(
+          find.text(
+            'Person "${controller.puzzle.characters.first.initial}" bearbeiten',
+          ),
+          findsOneWidget,
+        );
         expect(find.text('Alex'), findsOneWidget);
         expect(find.text('Darth Vader'), findsOneWidget);
         expect(
@@ -358,7 +364,10 @@ void main() {
           'they apply', (tester) async {
         await openDialog(tester);
 
-        await tester.enterText(nameField(), 'Zacharias');
+        await tester.enterText(
+          nameField(),
+          '${controller.puzzle.characters.first.initial}ucker',
+        );
         await tester.tap(find.text('Frau'));
         await tester.tap(find.byKey(const ValueKey(Skin('alex'))));
         await tester.tap(
@@ -370,7 +379,10 @@ void main() {
         await tester.pumpAndSettle();
 
         final edited = controller.puzzle.characters.first;
-        expect(edited.name, 'Zacharias');
+        expect(
+          edited.name,
+          '${controller.puzzle.characters.first.initial}ucker',
+        );
         expect(edited.gender, Gender.woman);
         expect(edited.skin, const Skin('alex'));
       });
@@ -379,7 +391,10 @@ void main() {
           'kept', (tester) async {
         await openDialog(tester);
 
-        await tester.enterText(nameField(), 'Zacharias');
+        await tester.enterText(
+          nameField(),
+          '${controller.puzzle.characters.first.initial}ucker',
+        );
         await tester.tap(find.text('Frau'));
         await tester.tap(
           find.descendant(
@@ -389,7 +404,32 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(controller.puzzle.characters.first.name, 'Zacharias');
+        expect(
+          controller.puzzle.characters.first.name,
+          '${controller.puzzle.characters.first.initial}ucker',
+        );
+      });
+
+      testWidgets('when the name starts with another letter, then it cannot be '
+          'saved', (tester) async {
+        await openDialog(tester);
+        final before = controller.puzzle;
+        final initial = before.characters.first.initial;
+
+        await tester.enterText(nameField(), '${initial}x'.toLowerCase());
+        await tester.tap(
+          find.descendant(
+            of: find.byType(EditCharacterDialog),
+            matching: find.text('Speichern'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Der Name muss mit "$initial" beginnen'),
+          findsOneWidget,
+        );
+        expect(controller.puzzle, before);
       });
 
       testWidgets('when the name is empty, then it cannot be saved', (
@@ -435,7 +475,10 @@ void main() {
         await openDialog(tester);
         final before = controller.puzzle;
 
-        await tester.enterText(nameField(), 'Zacharias');
+        await tester.enterText(
+          nameField(),
+          '${controller.puzzle.characters.first.initial}ucker',
+        );
         await tester.tap(find.text('Würfeln'));
         await tester.tap(find.text('Abbrechen'));
         await tester.pumpAndSettle();
