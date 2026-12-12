@@ -1,3 +1,4 @@
+export 'animated_area_texture_scope.dart';
 export 'area_texture_scope.dart';
 export 'area_texture_swatch.dart';
 export 'avatar_picture.dart';
