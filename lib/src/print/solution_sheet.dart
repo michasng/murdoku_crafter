@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../map/index.dart';
+import 'puzzle_sheet.dart';
 
 const _marginPoints = 42.5;
 const _spacingPoints = 8.0;
@@ -13,10 +14,6 @@ class SolutionSheet extends StatelessWidget {
   const SolutionSheet({super.key, required this.entries, this.first = false})
     : assert(entries.length > 0 && entries.length <= _solutionsPerSheet);
 
-  static const widthPoints = 595.0;
-
-  static const heightPoints = 842.0;
-
   final List<SolutionSheetEntry> entries;
 
   final bool first;
@@ -25,8 +22,8 @@ class SolutionSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return SizedBox(
-      width: widthPoints,
-      height: heightPoints,
+      width: PuzzleSheet.widthPoints,
+      height: PuzzleSheet.heightPoints,
       child: Padding(
         padding: const EdgeInsets.all(_marginPoints),
         child: Column(

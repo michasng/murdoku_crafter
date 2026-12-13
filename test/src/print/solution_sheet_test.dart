@@ -43,8 +43,8 @@ void main() {
     }) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(
-        SolutionSheet.widthPoints,
-        SolutionSheet.heightPoints,
+        PuzzleSheet.widthPoints,
+        PuzzleSheet.heightPoints,
       );
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
@@ -109,7 +109,7 @@ void main() {
         expect(map.placements.values.map((it) => it.name), ['Anna', 'Cora']);
         expect(
           tester.getRect(find.byType(MapView)).bottom,
-          lessThanOrEqualTo(SolutionSheet.heightPoints / 2),
+          lessThanOrEqualTo(PuzzleSheet.heightPoints / 2),
         );
         expect(tester.takeException(), isNull);
       });
@@ -126,11 +126,11 @@ void main() {
         expect(maps, findsNWidgets(2));
         expect(
           tester.getRect(maps.at(0)).bottom,
-          lessThanOrEqualTo(SolutionSheet.heightPoints / 2),
+          lessThanOrEqualTo(PuzzleSheet.heightPoints / 2),
         );
         expect(
           tester.getRect(maps.at(1)).top,
-          greaterThanOrEqualTo(SolutionSheet.heightPoints / 2),
+          greaterThanOrEqualTo(PuzzleSheet.heightPoints / 2),
         );
         expect(tester.takeException(), isNull);
       });

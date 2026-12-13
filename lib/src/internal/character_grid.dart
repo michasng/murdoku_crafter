@@ -5,7 +5,7 @@ import 'printed_character_cell.dart';
 
 const _characterColumnCount = 4;
 const _cardSpacingPoints = 3.0;
-const _cardCornerRadiusPoints = 12.0;
+const cardCornerRadiusPoints = 12.0;
 
 class CharacterGrid extends StatelessWidget {
   const CharacterGrid({super.key, required this.puzzle});
@@ -40,7 +40,7 @@ class CharacterGrid extends StatelessWidget {
                                   .colorScheme
                                   .secondaryContainer,
                               borderRadius: BorderRadius.circular(
-                                _cardCornerRadiusPoints,
+                                cardCornerRadiusPoints,
                               ),
                             ),
                             child: PrintedCharacterCell(

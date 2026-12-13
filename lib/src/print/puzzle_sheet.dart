@@ -11,7 +11,6 @@ const _legendWidthPoints = 170.0;
 const _legendIconSizePoints = 28.0;
 const _legendSpacingPoints = 8.0;
 const _cardPaddingPoints = 10.0;
-const _cardCornerRadiusPoints = 12.0;
 
 class PuzzleSheet extends StatelessWidget {
   const PuzzleSheet({super.key, required this.puzzle, this.ordinal});
@@ -145,7 +144,7 @@ class _LegendCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(_cardCornerRadiusPoints),
+        borderRadius: BorderRadius.circular(cardCornerRadiusPoints),
       ),
       child: Padding(
         padding: const EdgeInsets.all(_cardPaddingPoints),

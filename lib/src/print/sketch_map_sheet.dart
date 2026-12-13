@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../internal/collect_room_border_edges.dart';
+import 'puzzle_sheet.dart';
 
 const _marginPoints = 42.5;
 const _titleGapPoints = 12.0;
@@ -21,16 +22,12 @@ class SketchMapSheet extends StatelessWidget {
   const SketchMapSheet({super.key, required this.entries})
     : assert(entries.length <= _maximumEntryCount);
 
-  static const widthPoints = 595.0;
-
-  static const heightPoints = 842.0;
-
   final List<SketchMapEntry> entries;
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: widthPoints,
-    height: heightPoints,
+    width: PuzzleSheet.widthPoints,
+    height: PuzzleSheet.heightPoints,
     child: ColoredBox(
       color: Colors.white,
       child: Padding(

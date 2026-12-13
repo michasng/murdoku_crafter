@@ -67,8 +67,8 @@ void main() {
     ) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(
-        SketchMapSheet.widthPoints,
-        SketchMapSheet.heightPoints,
+        PuzzleSheet.widthPoints,
+        PuzzleSheet.heightPoints,
       );
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
