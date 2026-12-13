@@ -131,6 +131,136 @@ void main() {
       );
     });
 
+    group('given valid and invalid stored puzzles', () {
+      Puzzle createStored(String id, {required PuzzleStatus status}) =>
+          createTestPuzzle(id: id, name: 'Fall $id').copyWith(status: status);
+
+      setUp(() async {
+        await repository.savePuzzle(
+          createStored('1', status: PuzzleStatus.valid),
+        );
+        await repository.savePuzzle(
+          createStored('2', status: PuzzleStatus.invalid),
+        );
+        await repository.savePuzzle(
+          createStored('3', status: PuzzleStatus.valid),
+        );
+        await controller.loadPuzzles();
+      });
+
+      test('when all are selected, then only valid puzzles are', () {
+        controller.toggleAllSelected();
+
+        expect(controller.selectedPuzzleIds, {'1', '3'});
+        expect(controller.allSelected, isTrue);
+      });
+
+      test('when all are selected again, then none are', () {
+        controller
+          ..toggleAllSelected()
+          ..toggleAllSelected();
+
+        expect(controller.selectedPuzzleIds, isEmpty);
+        expect(controller.allSelected, isFalse);
+      });
+
+      test('when an invalid puzzle is toggled, then it stays unselected', () {
+        controller.togglePuzzleSelected('2');
+
+        expect(controller.selectedPuzzleIds, isEmpty);
+      });
+
+      test(
+        'when a selected puzzle is deleted, then it is deselected',
+        () async {
+          controller.toggleAllSelected();
+
+          await controller.deletePuzzle('1');
+
+          expect(controller.selectedPuzzleIds, {'3'});
+        },
+      );
+
+      test(
+        'when a selected puzzle becomes invalid, then it is deselected',
+        () async {
+          controller.toggleAllSelected();
+
+          await repository.savePuzzle(
+            createStored('1', status: PuzzleStatus.invalid),
+          );
+          await controller.loadPuzzles();
+
+          expect(controller.selectedPuzzleIds, {'3'});
+        },
+      );
+
+      test(
+        'when selected are printed, then they print in menu order',
+        () async {
+          controller.toggleAllSelected();
+          await controller.movePuzzle(oldIndex: 0, newIndex: 2);
+
+          await controller.printSelected();
+
+          expect(printer.printedBatches.single.map((puzzle) => puzzle.id), [
+            '3',
+            '1',
+          ]);
+        },
+      );
+
+      test('when nothing is selected, then nothing is printed', () async {
+        await controller.printSelected();
+
+        expect(printer.printedBatches, isEmpty);
+      });
+
+      test(
+        'when printing selected, then progress is set until it ends',
+        () async {
+          printer.batchProgress = (page: 3, pageCount: 12);
+          printer.dialog = Completer<void>();
+          controller.toggleAllSelected();
+
+          final printing = controller.printSelected();
+
+          expect(controller.printProgress, (page: 3, pageCount: 12));
+          expect(controller.printing, isTrue);
+
+          printer.dialog?.complete();
+          await printing;
+
+          expect(controller.printProgress, isNull);
+          expect(controller.printing, isFalse);
+        },
+      );
+
+      test('when printing selected fails, then printing ends', () async {
+        printer.failure = StateError('no printer');
+        controller.toggleAllSelected();
+
+        await expectLater(controller.printSelected(), throwsStateError);
+
+        expect(controller.printing, isFalse);
+      });
+
+      test(
+        'when a puzzle prints while a batch prints, then it is refused',
+        () async {
+          printer.dialog = Completer<void>();
+          controller.toggleAllSelected();
+
+          final printing = controller.printSelected();
+          await controller.printPuzzle(controller.puzzles.first);
+          printer.dialog?.complete();
+          await printing;
+
+          expect(printer.printedPuzzles, isEmpty);
+        },
+      );
+    });
+
     test('given stored puzzles, when loaded, then they are listed', () async {
       await repository.savePuzzle(createTestPuzzle(id: '1', name: 'Villa'));
 

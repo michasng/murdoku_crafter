@@ -33,12 +33,34 @@ final class PuzzleMenuController extends ChangeNotifier {
 
   String? _printingPuzzleId;
 
+  PrintProgress? _printProgress;
+
+  Set<String> _selectedPuzzleIds = const {};
+
   String? get printingPuzzleId => _printingPuzzleId;
+
+  // Set only while a batch prints.
+  PrintProgress? get printProgress => _printProgress;
+
+  bool get printing => _printingPuzzleId != null || _printProgress != null;
+
+  Set<String> get selectedPuzzleIds => _selectedPuzzleIds;
+
+  bool get allSelected =>
+      _selectedPuzzleIds.isNotEmpty &&
+      _selectedPuzzleIds.length == _validPuzzleIds.length;
+
+  Iterable<String> get _validPuzzleIds => [
+    for (final puzzle in _puzzles)
+      if (puzzle.status == PuzzleStatus.valid) puzzle.id,
+  ];
 
   List<Puzzle> get puzzles => _puzzles;
 
   Future<void> loadPuzzles() async {
     _puzzles = await repository.listPuzzles();
+    final validPuzzleIds = _validPuzzleIds.toSet();
+    _selectedPuzzleIds = _selectedPuzzleIds.intersection(validPuzzleIds);
     notifyListeners();
   }
 
@@ -62,6 +84,19 @@ final class PuzzleMenuController extends ChangeNotifier {
   ) async {
     await repository.savePuzzle(puzzle.withSettings(settings));
     await loadPuzzles();
+  }
+
+  void togglePuzzleSelected(String id) {
+    if (!_validPuzzleIds.contains(id)) return;
+    _selectedPuzzleIds = _selectedPuzzleIds.contains(id)
+        ? ({..._selectedPuzzleIds}..remove(id))
+        : {..._selectedPuzzleIds, id};
+    notifyListeners();
+  }
+
+  void toggleAllSelected() {
+    _selectedPuzzleIds = allSelected ? const {} : _validPuzzleIds.toSet();
+    notifyListeners();
   }
 
   Future<void> movePuzzle({
@@ -91,13 +126,36 @@ final class PuzzleMenuController extends ChangeNotifier {
     if (puzzle.status != PuzzleStatus.valid) {
       throw ArgumentError.value(puzzle, 'puzzle', 'Only valid puzzles print.');
     }
-    if (_printingPuzzleId != null) return;
+    if (printing) return;
     _printingPuzzleId = puzzle.id;
     notifyListeners();
     try {
       await printer.printPuzzle(puzzle);
     } finally {
       _printingPuzzleId = null;
+      notifyListeners();
+    }
+  }
+
+  Future<void> printSelected() async {
+    if (printing) return;
+    final puzzles = [
+      for (final puzzle in _puzzles)
+        if (_selectedPuzzleIds.contains(puzzle.id)) puzzle,
+    ];
+    if (puzzles.isEmpty) return;
+    _printProgress = (page: 0, pageCount: 0);
+    notifyListeners();
+    try {
+      await printer.printPuzzles(
+        puzzles,
+        onProgress: (progress) {
+          _printProgress = progress;
+          notifyListeners();
+        },
+      );
+    } finally {
+      _printProgress = null;
       notifyListeners();
     }
   }

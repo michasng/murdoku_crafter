@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
@@ -10,12 +11,15 @@ import '../internal/preload_pictures.dart';
 import '../internal/rasterize_widget.dart';
 import '../map/index.dart';
 import '../theme/index.dart';
+import 'assemble_batch_print_pages.dart';
 import 'puzzle_printer.dart';
 import 'puzzle_sheet.dart';
+import 'run_batch_print.dart';
 
 const _printDotsPerInch = 300;
 const _pointsPerInch = 72;
 const _pixelsPerPoint = _printDotsPerInch / _pointsPerInch;
+const _batchName = 'Murdoku';
 const _noViewMessage = 'No view to render the page in.';
 const _encodingFailedMessage = 'The page could not be encoded.';
 const _pageSize = Size(PuzzleSheet.widthPoints, PuzzleSheet.heightPoints);
@@ -36,9 +40,52 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
   final ThemeData Function() activeTheme;
 
   @override
-  Future<void> printPuzzle(Puzzle puzzle) async {
+  Future<void> printPuzzle(Puzzle puzzle) => _print(
+    name: puzzle.name,
+    pages: [(sheet: PuzzleSheet(puzzle: puzzle), palette: puzzle.palette)],
+    onProgress: (_) {},
+  );
+
+  @override
+  Future<void> printPuzzles(
+    List<Puzzle> puzzles, {
+    required void Function(PrintProgress progress) onProgress,
+  }) => _print(
+    name: _batchName,
+    pages: assembleBatchPrintPages(puzzles),
+    onProgress: onProgress,
+  );
+
+  Future<void> _print({
+    required String name,
+    required List<PrintPage> pages,
+    required void Function(PrintProgress progress) onProgress,
+  }) async {
     await preloadPictures();
-    final palette = puzzle.palette;
+    await runBatchPrint(
+      pages: pages,
+      renderPage: _renderPage,
+      presentPages: (images) async {
+        final document = pdf.Document();
+        for (final image in images) {
+          document.addPage(
+            pdf.Page(
+              pageFormat: PdfPageFormat.a4,
+              margin: pdf.EdgeInsets.zero,
+              build: (_) =>
+                  pdf.Image(pdf.MemoryImage(image), fit: pdf.BoxFit.fill),
+            ),
+          );
+        }
+        final documentBytes = await document.save();
+        await Printing.layoutPdf(onLayout: (_) => documentBytes, name: name);
+      },
+      onProgress: onProgress,
+    );
+  }
+
+  Future<Uint8List> _renderPage(PrintPage page) async {
+    final palette = page.palette;
     final theme = palette == null ? activeTheme() : buildTheme(palette);
     final view = ui.PlatformDispatcher.instance.implicitView;
     if (view == null) throw StateError(_noViewMessage);
@@ -60,7 +107,7 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
               images: skinImages,
               child: Material(
                 color: theme.scaffoldBackgroundColor,
-                child: PuzzleSheet(puzzle: puzzle),
+                child: page.sheet,
               ),
             ),
           ),
@@ -73,18 +120,6 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
     if (byteData == null) throw StateError(_encodingFailedMessage);
-    final document = pdf.Document()
-      ..addPage(
-        pdf.Page(
-          pageFormat: PdfPageFormat.a4,
-          margin: pdf.EdgeInsets.zero,
-          build: (_) => pdf.Image(
-            pdf.MemoryImage(byteData.buffer.asUint8List()),
-            fit: pdf.BoxFit.fill,
-          ),
-        ),
-      );
-    final documentBytes = await document.save();
-    await Printing.layoutPdf(onLayout: (_) => documentBytes, name: puzzle.name);
+    return byteData.buffer.asUint8List();
   }
 }
