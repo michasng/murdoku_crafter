@@ -576,16 +576,30 @@ void main() {
       expect(find.byTooltip('Speichern'), findsOneWidget);
     });
 
-    testWidgets('when renamed, then the new name is shown', (tester) async {
+    testWidgets('when the settings are changed, then the name is shown and '
+        'only stored on save', (tester) async {
       await showEditor(tester);
 
-      await tester.tap(find.text('Umbenennen'));
+      await tester.tap(find.text('Einstellungen'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField), 'Schloss');
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Name'),
+        'Schloss',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Beschreibung'),
+        'Ein Krimi',
+      );
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
-
       expect(find.text('Schloss'), findsOneWidget);
+      expect(repository.puzzlesById, isEmpty);
+
+      await tester.tap(find.text('Speichern'));
+      await tester.pumpAndSettle();
+
+      expect(repository.puzzlesById['1']?.name, 'Schloss');
+      expect(repository.puzzlesById['1']?.description, 'Ein Krimi');
     });
 
     testWidgets('when saved, then the puzzle is stored', (tester) async {

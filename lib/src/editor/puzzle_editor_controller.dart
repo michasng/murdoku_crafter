@@ -52,9 +52,11 @@ final class PuzzleEditorController extends ChangeNotifier {
     return RoomTool(firstDefinition.id);
   }
 
-  void renamePuzzle(String name) {
-    if (name == _puzzle.name) return;
-    _applyEdit(_puzzle.copyWith(name: name));
+  void changeSettings(PuzzleSettings settings) {
+    final edited = _puzzle.withSettings(settings);
+    if (edited == _puzzle) return;
+    _puzzle = edited;
+    notifyListeners();
   }
 
   void changeCharacter(Character edited) {

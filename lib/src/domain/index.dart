@@ -29,6 +29,7 @@ export 'object_type.dart';
 export 'object_variant.dart';
 export 'puzzle.dart';
 export 'puzzle_factory.dart';
+export 'puzzle_settings.dart';
 export 'puzzle_status.dart';
 export 'room.dart';
 export 'room_definition.dart';

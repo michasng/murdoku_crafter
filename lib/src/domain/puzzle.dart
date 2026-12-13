@@ -6,6 +6,7 @@ import 'cell.dart';
 import 'cell_position.dart';
 import 'character.dart';
 import 'object_type.dart';
+import 'puzzle_settings.dart';
 import 'puzzle_status.dart';
 import 'room_definition.dart';
 import 'solution.dart';
@@ -68,6 +69,12 @@ final class Puzzle {
     updatedCells[position.row * columnCount + position.column] = cell;
     return copyWith(cells: updatedCells);
   }
+
+  Puzzle withSettings(PuzzleSettings settings) => copyWith(
+    name: settings.name,
+    description: settings.description,
+    palette: () => settings.palette,
+  );
 
   // Function-typed so that palette, solution and difficulty can be cleared to
   // null.

@@ -10,7 +10,7 @@ import 'editor_action_button.dart';
 import 'editor_preview_badge.dart';
 import 'editor_tool_panel.dart';
 import 'puzzle_editor_controller.dart';
-import 'rename_puzzle_dialog.dart';
+import 'puzzle_settings_dialog.dart';
 import 'tool/index.dart';
 import 'verification_result_dialog.dart';
 
@@ -73,14 +73,19 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
 
   PuzzleEditorController get controller => widget.controller;
 
-  Future<void> _renamePuzzle(BuildContext context) async {
-    final name = await showDialog<String>(
+  Future<void> _editSettings(BuildContext context) async {
+    final settings = await showDialog<PuzzleSettings>(
       context: context,
-      builder: (context) =>
-          RenamePuzzleDialog(currentName: controller.puzzle.name),
+      builder: (context) => PuzzleSettingsDialog(
+        settings: PuzzleSettings(
+          name: controller.puzzle.name,
+          description: controller.puzzle.description,
+          palette: controller.puzzle.palette,
+        ),
+      ),
     );
-    if (name == null) return;
-    controller.renamePuzzle(name);
+    if (settings == null) return;
+    controller.changeSettings(settings);
   }
 
   Future<void> _savePuzzle(BuildContext context) async {
@@ -120,9 +125,9 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
               isCompact: isCompact,
             ),
             EditorActionButton(
-              label: 'Umbenennen',
-              icon: Icons.edit_rounded,
-              onPressed: () => _renamePuzzle(context),
+              label: 'Einstellungen',
+              icon: Icons.settings_rounded,
+              onPressed: () => _editSettings(context),
               isCompact: isCompact,
             ),
             EditorActionButton(

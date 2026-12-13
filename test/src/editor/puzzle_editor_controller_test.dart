@@ -6,6 +6,7 @@ import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/editor/index.dart';
 import 'package:murdoku_crafter/src/map/index.dart';
 import 'package:murdoku_crafter/src/solver/index.dart';
+import 'package:murdoku_crafter/src/theme/index.dart';
 
 import '../create_test_puzzle.dart';
 import '../domain/name_source_fake.dart';
@@ -726,11 +727,19 @@ void main() {
         expect(controller.puzzle.difficulty, isNull);
       });
 
-      test('when it is renamed, then the status is unchecked', () {
-        controller.renamePuzzle('Schloss');
+      test('when its settings change, then the status remains valid', () {
+        controller.changeSettings(
+          PuzzleSettings(
+            name: 'Schloss',
+            description: 'Ein Krimi',
+            palette: AppPalette.sageOat,
+          ),
+        );
 
         expect(controller.puzzle.name, 'Schloss');
-        expect(controller.puzzle.status, PuzzleStatus.unchecked);
+        expect(controller.puzzle.description, 'Ein Krimi');
+        expect(controller.puzzle.palette, AppPalette.sageOat);
+        expect(controller.puzzle.status, PuzzleStatus.valid);
       });
 
       test(
@@ -2101,7 +2110,10 @@ void main() {
     });
 
     test('when saved, then the edited puzzle is stored', () async {
-      controller.renamePuzzle('Schloss');
+      controller.createRoomDefinition(
+        name: 'Bad',
+        texture: RoomTexture('sand'),
+      );
 
       await controller.savePuzzle();
 
@@ -2124,7 +2136,10 @@ void main() {
       );
 
       test('then the edited puzzle is solved', () async {
-        controller.renamePuzzle('Schloss');
+        controller.createRoomDefinition(
+          name: 'Bad',
+          texture: RoomTexture('sand'),
+        );
         final editedPuzzle = controller.puzzle;
 
         await controller.verifyPuzzle();
@@ -2136,7 +2151,10 @@ void main() {
         final pendingResult = solver.pendingResult = Completer();
         final verification = controller.verifyPuzzle();
 
-        controller.renamePuzzle('Schloss');
+        controller.createRoomDefinition(
+          name: 'Bad',
+          texture: RoomTexture('sand'),
+        );
         pendingResult.complete(resultWith([const Solution({})]));
         await verification;
 
@@ -2208,7 +2226,10 @@ void main() {
         test('when edited afterwards, then the report is cleared', () async {
           await controller.verifyPuzzle();
 
-          controller.renamePuzzle('Schloss');
+          controller.createRoomDefinition(
+            name: 'Bad',
+            texture: RoomTexture('sand'),
+          );
 
           expect(controller.verificationReport, isNull);
           expect(controller.puzzle.status, PuzzleStatus.unchecked);

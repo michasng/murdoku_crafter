@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/menu/index.dart';
 import 'package:murdoku_crafter/src/persistence/index.dart';
+import 'package:murdoku_crafter/src/theme/index.dart';
 
 import '../create_test_puzzle.dart';
 import '../create_test_skin_picker.dart';
@@ -41,6 +42,29 @@ void main() {
         generatePuzzleId: () => 'uploaded-${++uploadCount}',
       );
     });
+
+    test(
+      'when settings are changed, then the puzzle is stored and listed',
+      () async {
+        final puzzle = createTestPuzzle(id: '1', name: 'Villa');
+        repository.puzzlesById['1'] = puzzle;
+
+        await controller.changePuzzleSettings(
+          puzzle,
+          PuzzleSettings(
+            name: 'Schloss',
+            description: 'Ein Krimi',
+            palette: AppPalette.sageOat,
+          ),
+        );
+
+        final stored = await repository.getPuzzle('1');
+        expect(stored?.name, 'Schloss');
+        expect(stored?.description, 'Ein Krimi');
+        expect(stored?.palette, AppPalette.sageOat);
+        expect(controller.puzzles, [stored]);
+      },
+    );
 
     test('when a valid puzzle is printed, then the printer gets it', () async {
       final puzzle = createTestPuzzle(

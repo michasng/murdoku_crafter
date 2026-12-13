@@ -16,7 +16,7 @@ export 'editor_tool_panel.dart';
 export 'editor_tool_visual.dart';
 export 'puzzle_editor_controller.dart';
 export 'puzzle_editor_screen.dart';
-export 'rename_puzzle_dialog.dart';
+export 'puzzle_settings_dialog.dart';
 export 'resolve_editor_tool_visual.dart';
 export 'room_definition_dialog.dart';
 export 'room_definition_settings.dart';

@@ -56,6 +56,14 @@ final class PuzzleMenuController extends ChangeNotifier {
     await loadPuzzles();
   }
 
+  Future<void> changePuzzleSettings(
+    Puzzle puzzle,
+    PuzzleSettings settings,
+  ) async {
+    await repository.savePuzzle(puzzle.withSettings(settings));
+    await loadPuzzles();
+  }
+
   Future<void> deletePuzzle(String id) async {
     await repository.deletePuzzle(id);
     await loadPuzzles();
