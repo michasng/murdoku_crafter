@@ -5,20 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import 'skin_scope.dart';
 
-/// The whole of [skin] without smoothing, [heightPixels] high and as wide as
-/// its proportions require; nothing while the skin is not loaded.
 class StandingSkinPicture extends StatelessWidget {
-  /// Creates the full picture of [skin].
   const StandingSkinPicture({
     super.key,
     required this.skin,
     required this.heightPixels,
   });
 
-  /// The skin drawn.
   final Skin skin;
 
-  /// The height of the picture.
   final double heightPixels;
 
   @override

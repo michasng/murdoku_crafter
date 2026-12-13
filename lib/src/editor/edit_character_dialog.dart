@@ -12,13 +12,7 @@ const _selectedBorderWidthPixels = 3.0;
 const _fieldSpacingPixels = 16.0;
 const _optionSpacingPixels = 8.0;
 
-/// Edits the name, gender and skin of [character]; pops with the edited
-/// character when saved and with `null` when cancelled or deleted.
 class EditCharacterDialog extends StatefulWidget {
-  /// Creates the dialog; [rerolled] provides the randomized [Character] for
-  /// the Randomize button, and [onDelete] deletes the character, unless
-  /// [deleteBlockReason] forbids it. Without [onDelete] there is no delete
-  /// button.
   const EditCharacterDialog({
     super.key,
     required this.character,
@@ -27,17 +21,13 @@ class EditCharacterDialog extends StatefulWidget {
     this.deleteBlockReason,
   });
 
-  /// The character edited.
   final Character character;
 
-  /// Provides a re-rolled version of the given character.
   final Character Function(Character character) rerolled;
 
-  /// Called after the dialog closed to delete the character; null if it
-  /// cannot be deleted at all.
+  // Invoked after the dialog closed, never while it is still open.
   final VoidCallback? onDelete;
 
-  /// Why deleting is blocked, shown as tooltip of the disabled button.
   final String? deleteBlockReason;
 
   @override

@@ -5,10 +5,7 @@ import 'new_puzzle_settings.dart';
 
 const _fieldSpacingPixels = 16.0;
 
-/// Asks for the name and canvas size of a new puzzle; pops with
-/// [NewPuzzleSettings] or `null` when cancelled.
 class CreatePuzzleDialog extends StatefulWidget {
-  /// Creates the dialog.
   const CreatePuzzleDialog({super.key});
 
   @override

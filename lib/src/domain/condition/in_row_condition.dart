@@ -7,17 +7,13 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// In one specific row ("Zeile").
 final class InRowCondition extends Condition {
-  /// Creates the condition for the zero-based [row].
   const InRowCondition({required this.row, required super.isNegated})
     : super(isUnique: false);
 
-  /// The key of this kind in saved puzzles.
+  // Stable, because saved puzzles store this key.
   static const typeKey = 'inRow';
 
-  /// Creates the condition from [json] as written by [toJson]; throws a
-  /// [FormatException] if it does not describe one.
   factory InRowCondition.fromJson(Map<String, Object?> json) {
     if (json case {'row': final int row, 'isNegated': final bool isNegated}) {
       return InRowCondition(row: row, isNegated: isNegated);
@@ -25,7 +21,6 @@ final class InRowCondition extends Condition {
     throw const FormatException('Not an in-row condition');
   }
 
-  /// The zero-based row index.
   final int row;
 
   @override

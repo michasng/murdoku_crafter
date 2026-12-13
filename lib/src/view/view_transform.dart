@@ -2,26 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import 'view_transform_limits.dart';
 
-/// The default view transform: content at its natural size, unmoved.
 const defaultViewTransform = ViewTransform(scale: 1, pan: Offset.zero);
 
-/// How a view's content is currently moved and scaled: [pan] shifts it in
-/// view pixels, [scale] grows it proportionally from the center of the
-/// view's slot.
 @immutable
 final class ViewTransform {
-  /// Creates a transform that scales content by [scale] and moves it by
-  /// [pan].
   const ViewTransform({required this.scale, required this.pan});
 
-  /// The proportional zoom factor; 1 for the natural size.
   final double scale;
 
-  /// The content's shift in view pixels.
   final Offset pan;
 
-  /// This transform scaled by [factor] around [focalPoint], keeping the
-  /// content under the focal point in place, within [limits].
   ViewTransform zoomedBy(
     double factor, {
     required Offset focalPoint,
@@ -42,7 +32,6 @@ final class ViewTransform {
     );
   }
 
-  /// This transform moved by [viewportDelta], within [limits].
   ViewTransform pannedBy(
     Offset viewportDelta, {
     required Size viewportSize,
@@ -54,7 +43,6 @@ final class ViewTransform {
     limits: limits,
   );
 
-  /// This transform with its scale and pan pulled back into [limits].
   ViewTransform clampedTo({
     required Size viewportSize,
     required Size contentSize,
@@ -77,8 +65,7 @@ final class ViewTransform {
     ),
   );
 
-  /// The matrix that paints this transform about the center of the view's
-  /// slot, for a [Transform] with that center as its origin.
+  // Only correct when the Transform's origin is the slot's center.
   Matrix4 get matrix => Matrix4.translationValues(
     pan.dx,
     pan.dy,

@@ -4,19 +4,15 @@ import '../domain/index.dart';
 
 const _badgeFontSizeFraction = 0.7;
 
-/// The initial of [character] on a circle of [sizePixels].
 class CharacterBadge extends StatelessWidget {
-  /// Creates the badge of [character].
   const CharacterBadge({
     super.key,
     required this.character,
     required this.sizePixels,
   });
 
-  /// The character whose initial is shown.
   final Character character;
 
-  /// The width and height of the badge.
   final double sizePixels;
 
   @override

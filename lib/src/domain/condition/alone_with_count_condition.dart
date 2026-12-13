@@ -7,11 +7,7 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// Alone in the room with exactly [count] other persons ("allein"); negated,
-/// with any other number of them. Zero others reads "allein".
 final class AloneWithCountCondition extends Condition {
-  /// Creates the condition; throws an [ArgumentError] if it is both unique
-  /// and negated or [count] is negative.
   AloneWithCountCondition({
     required this.count,
     required super.isUnique,
@@ -23,11 +19,9 @@ final class AloneWithCountCondition extends Condition {
     }
   }
 
-  /// The key of this kind in saved puzzles.
+  // Stable, because saved puzzles store this key.
   static const typeKey = 'aloneWithCount';
 
-  /// Creates the condition from [json] as written by [toJson]; throws a
-  /// [FormatException] if it does not describe one.
   factory AloneWithCountCondition.fromJson(Map<String, Object?> json) {
     if (json case {
       'count': final int count,
@@ -47,7 +41,6 @@ final class AloneWithCountCondition extends Condition {
     throw const FormatException('Not an alone-with-count condition');
   }
 
-  /// The number of other persons in the room.
   final int count;
 
   @override

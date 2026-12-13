@@ -8,15 +8,9 @@ import 'submission_board.dart';
 
 const _submitButtonPaddingPixels = 8.0;
 
-/// Plays a puzzle: characters with their clues beside the map in wide
-/// windows, or in a draggable bottom sheet below the breakpoint; the map
-/// can be panned and zoomed and be submitted once every character is
-/// placed.
 class PlayScreen extends StatefulWidget {
-  /// Creates the screen backed by [controller].
   const PlayScreen({super.key, required this.controller});
 
-  /// Holds the game's progress and the selected tool.
   final PlaySessionController controller;
 
   @override

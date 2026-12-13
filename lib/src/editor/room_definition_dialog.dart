@@ -13,11 +13,7 @@ const _selectedBorderWidthPixels = 3.0;
 const _fieldSpacingPixels = 16.0;
 const _swatchSpacingPixels = 8.0;
 
-/// Asks for the name, article and texture of a room definition, starting
-/// from [initialDefinition] when editing one; pops with
-/// [RoomDefinitionSettings] or `null` when cancelled.
 class RoomDefinitionDialog extends StatefulWidget {
-  /// Creates the dialog; it offers deleting only if [onDelete] is given.
   const RoomDefinitionDialog({
     super.key,
     this.initialDefinition,
@@ -25,13 +21,10 @@ class RoomDefinitionDialog extends StatefulWidget {
     this.deleteBlockReason,
   });
 
-  /// The room definition being edited, or null when creating a new one.
   final RoomDefinition? initialDefinition;
 
-  /// Called after the dialog closed to delete the room definition.
   final VoidCallback? onDelete;
 
-  /// Why deleting is currently impossible, or null if it is possible.
   final String? deleteBlockReason;
 
   @override

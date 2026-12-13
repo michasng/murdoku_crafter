@@ -12,21 +12,16 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// Directly beside all of several object types in the same room ("neben");
-/// negated, beside none of them.
 final class BesideCondition extends Condition {
-  /// Creates the condition.
   const BesideCondition({
     required this.objectTypes,
     required super.isUnique,
     required super.isNegated,
   });
 
-  /// The key of this kind in saved puzzles.
+  // Stable, because saved puzzles store this key.
   static const typeKey = 'beside';
 
-  /// Creates the condition from [json] as written by [toJson]; throws a
-  /// [FormatException] if it does not describe one.
   factory BesideCondition.fromJson(Map<String, Object?> json) {
     if (json case {
       'objectTypes': final List<Object?> objectTypes,
@@ -45,7 +40,6 @@ final class BesideCondition extends Condition {
     throw const FormatException('Not a beside condition');
   }
 
-  /// The object types the character is beside, each of them.
   final Set<ObjectType> objectTypes;
 
   @override

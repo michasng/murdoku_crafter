@@ -14,11 +14,7 @@ import 'compute_would_be_edit.dart';
 import 'tool/index.dart';
 import 'verification_report.dart';
 
-/// Holds the puzzle being edited and the selected tool; applies edits and
-/// saves the puzzle.
 final class PuzzleEditorController extends ChangeNotifier {
-  /// Creates a controller editing [puzzle], re-rolling persons with
-  /// [nameGenerator], saving to [repository] and verifying with [solver].
   PuzzleEditorController({
     required this.repository,
     required this.nameGenerator,
@@ -28,16 +24,12 @@ final class PuzzleEditorController extends ChangeNotifier {
   }) : _puzzle = puzzle,
        _selectedTool = _initialToolFor(puzzle);
 
-  /// Where the puzzle is saved.
   final PuzzleRepository repository;
 
-  /// Picks new persons for re-rolled characters.
   final CharacterNameGenerator nameGenerator;
 
-  /// Picks the skins of new suspects.
   final SkinPicker skinPicker;
 
-  /// Finds out how many solutions the puzzle has.
   final PuzzleSolver solver;
 
   Puzzle _puzzle;
@@ -46,16 +38,12 @@ final class PuzzleEditorController extends ChangeNotifier {
   EditorTool _selectedTool;
   bool _showsExclusionMarks = false;
 
-  /// The puzzle with all edits applied.
   Puzzle get puzzle => _puzzle;
 
-  /// The outcome of the last verification, cleared by every edit.
   VerificationReport? get verificationReport => _verificationReport;
 
-  /// Whether a verification is running.
   bool get isVerifying => _isVerifying;
 
-  /// What tapping or dragging over a cell does.
   EditorTool get selectedTool => _selectedTool;
 
   static EditorTool _initialToolFor(Puzzle puzzle) {
@@ -64,14 +52,11 @@ final class PuzzleEditorController extends ChangeNotifier {
     return RoomTool(firstDefinition.id);
   }
 
-  /// Renames the puzzle to [name].
   void renamePuzzle(String name) {
     if (name == _puzzle.name) return;
     _applyEdit(_puzzle.copyWith(name: name));
   }
 
-  /// Replaces the person with the ID of [edited] by [edited]; does nothing if
-  /// that changes nothing.
   void changeCharacter(Character edited) {
     final editedCharacters = [
       for (final character in _puzzle.characters)
@@ -86,9 +71,6 @@ final class PuzzleEditorController extends ChangeNotifier {
     _applyEdit(_puzzle.copyWith(characters: editedCharacters));
   }
 
-  /// [character] re-rolled, without changing the puzzle: the other gender,
-  /// another random name of it with the same initial and a random skin, unused
-  /// by the other persons if possible.
   Character rerolledCharacter(Character character) {
     final person = nameGenerator.pickOtherPerson(
       character.name,
@@ -107,9 +89,6 @@ final class PuzzleEditorController extends ChangeNotifier {
     );
   }
 
-  /// Replaces the clue of the suspect with [characterId] by [clue]; the
-  /// victim's clue stays fixed, and a clue referring to the suspect itself is
-  /// refused.
   void changeClue(int characterId, Clue clue) {
     if (clue.referencedCharacterIds.contains(characterId)) return;
     _applyEdit(
@@ -124,16 +103,13 @@ final class PuzzleEditorController extends ChangeNotifier {
     );
   }
 
-  /// Whether fewer than min(columns, rows) characters exist.
   bool get canAddCharacter =>
       _puzzle.characters.length < min(_puzzle.columnCount, _puzzle.rowCount);
 
-  /// The suspect just before the victim, the only one that can be removed;
-  /// null if there is no suspect.
+  // Only this suspect may be removed.
   Character? get lastSuspect =>
       _puzzle.characters.where((character) => !character.isVictim).lastOrNull;
 
-  /// Why the [lastSuspect] cannot be removed, or null if it can.
   String? get lastSuspectRemovalBlockReason {
     final suspect = lastSuspect;
     if (suspect == null) return null;
@@ -146,9 +122,6 @@ final class PuzzleEditorController extends ChangeNotifier {
     return 'Wird im Hinweis von ${namingCharacter.name} erwähnt';
   }
 
-  /// Adds a suspect with a fresh ID, a random gender and name, a
-  /// random skin, unused if possible, and no clue just before the victim; does
-  /// nothing at the maximum.
   void addCharacter() {
     if (!canAddCharacter) return;
     final characters = _puzzle.characters;
@@ -180,9 +153,6 @@ final class PuzzleEditorController extends ChangeNotifier {
     );
   }
 
-  /// Removes the [lastSuspect] and its draft placement unless
-  /// [lastSuspectRemovalBlockReason] forbids it; selects the eraser if they
-  /// were the selected tool.
   void removeLastSuspect() {
     final suspect = lastSuspect;
     if (suspect == null || lastSuspectRemovalBlockReason != null) return;
@@ -211,8 +181,7 @@ final class PuzzleEditorController extends ChangeNotifier {
     );
   }
 
-  /// Solves the puzzle, marks it valid with its unique solution or invalid,
-  /// reports the outcome in [verificationReport]; an edit made meanwhile discards the outcome.
+  // An edit made while solving discards the outcome, so it is never stale.
   Future<void> verifyPuzzle() async {
     final verifiedPuzzle = _puzzle;
     _isVerifying = true;
@@ -246,17 +215,13 @@ final class PuzzleEditorController extends ChangeNotifier {
         solution.positionsByCharacterId[placement.value.id] != placement.key,
   );
 
-  /// Stores the puzzle with all edits in the repository.
   Future<void> savePuzzle() => repository.savePuzzle(_puzzle);
 
-  /// Selects [tool] for tapping or dragging over cells.
   void selectTool(EditorTool tool) {
     _selectedTool = tool;
     notifyListeners();
   }
 
-  /// Why the room definition with [id] cannot be deleted although no cell
-  /// uses it, or null if no clue names it.
   String? roomDefinitionNamingReason(int id) {
     final namingCharacter = _puzzle.characters.firstWhereOrNull(
       (character) => character.clue.referencedRoomIds.contains(id),
@@ -265,14 +230,10 @@ final class PuzzleEditorController extends ChangeNotifier {
     return 'Wird im Hinweis von ${namingCharacter.name} erwähnt';
   }
 
-  /// Whether no cell and no clue uses the room definition with [id], so that
-  /// it can be deleted.
   bool isRoomDefinitionDeletable(int id) =>
       _puzzle.cells.every((cell) => cell.roomDefinitionId != id) &&
       roomDefinitionNamingReason(id) == null;
 
-  /// Removes the room definition with [id] unless a cell uses it; selects the
-  /// eraser if it was the selected tool.
   void deleteRoomDefinition(int id) {
     if (!isRoomDefinitionDeletable(id)) return;
     if (_selectedTool == RoomTool(id)) _selectedTool = const EraserTool();
@@ -286,7 +247,6 @@ final class PuzzleEditorController extends ChangeNotifier {
     );
   }
 
-  /// Replaces name, [texture] and [gender] of the room definition with [id].
   void updateRoomDefinition(
     int id, {
     required String name,
@@ -313,8 +273,6 @@ final class PuzzleEditorController extends ChangeNotifier {
     );
   }
 
-  /// Adds a room definition named [name] with [texture] and [gender] and
-  /// selects it as the tool.
   void createRoomDefinition({
     required String name,
     required RoomTexture texture,
@@ -335,9 +293,7 @@ final class PuzzleEditorController extends ChangeNotifier {
     );
   }
 
-  /// Applies the selected tool to the cell at [position]; objects and
-  /// characters are only placed on cells of the map, and characters only
-  /// where no other character is in the same row or column.
+  // Characters must not share a row or column with another character.
   void applySelectedToolAt(CellPosition position) {
     final wouldBeEdit = computeWouldBeEdit(_puzzle, _selectedTool, position);
     if (wouldBeEdit.isEmpty) return;
@@ -351,15 +307,10 @@ final class PuzzleEditorController extends ChangeNotifier {
     );
   }
 
-  /// What a click at [position] with the selected tool would add or
-  /// remove, for the cursor preview; [CursorPreview.none] when the click
-  /// would change nothing.
   CursorPreview cursorPreviewAt(CellPosition position) =>
       computeCursorPreview(_puzzle, _selectedTool, position);
 
-  /// Applies the selected tool to the border [edge]; border objects are only
-  /// placed on valid walls (replacing any different border object already
-  /// there), and the eraser removes any border object on [edge].
+  // Border objects only go on valid walls; a different one already there is replaced.
   void applySelectedToolAtEdge(BorderEdge edge) {
     final wouldBeBorderObjects = computeWouldBeBorderEdit(
       _puzzle,
@@ -370,28 +321,20 @@ final class PuzzleEditorController extends ChangeNotifier {
     _applyEdit(_puzzle.copyWith(borderObjects: wouldBeBorderObjects));
   }
 
-  /// What a click at border [edge] with the selected tool would add or
-  /// remove, for the cursor preview; [CursorPreview.none] when the click
-  /// would change nothing.
   CursorPreview cursorPreviewAtEdge(BorderEdge edge) =>
       computeBorderCursorPreview(_puzzle, _selectedTool, edge);
 
-  /// The characters placed as a draft solution, by their cell.
   Map<CellPosition, Character> get draftPlacements => {
     for (final (position, cell) in _positionedCells)
       position: ?_characterWithId(cell.draftCharacterId),
   };
 
-  /// Whether exclusion marks are shown on cells blocked by draft placements.
   bool get showsExclusionMarks => _showsExclusionMarks;
 
-  /// The cells showing an exclusion mark: those blocked by draft placements
-  /// while [showsExclusionMarks] is on, otherwise none.
   Set<CellPosition> get exclusionMarks => _showsExclusionMarks
       ? findBlockedCells(_puzzle, draftPlacements.keys.toSet())
       : const {};
 
-  /// Shows or hides the exclusion marks.
   void toggleExclusionMarks() {
     _showsExclusionMarks = !_showsExclusionMarks;
     notifyListeners();

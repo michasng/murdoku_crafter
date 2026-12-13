@@ -9,22 +9,12 @@ import 'view_transform_controller.dart';
 import 'view_transform_limits.dart';
 import 'view_transform_scope.dart';
 
-/// The zoom applied per wheel notch.
 const defaultWheelZoomStep = 1.2;
 
-/// The scroll distance of one wheel notch, in view pixels.
 const _wheelNotchScrollDelta = 100.0;
 
-/// Moves and scales [child] with the mouse wheel, trackpad swipes and
-/// pinches, two-finger touches and right or middle mouse button drags: the
-/// wheel and pinches scale toward the pointer, everything else pans. The
-/// left button and a single finger stay free for the child's own input,
-/// whose taps and long presses a second pointer cancels; a running
-/// transform gesture is reported through the [ViewTransformScope]. The
-/// content is clipped to this view and always keeps part of it visible,
-/// within [limits].
+// Single-pointer input stays with the child; a second pointer cancels its taps and long presses.
 class TransformableView extends StatefulWidget {
-  /// Creates a view that transforms [child] as the user pans and zooms it.
   const TransformableView({
     super.key,
     required this.child,
@@ -34,24 +24,15 @@ class TransformableView extends StatefulWidget {
     this.contentSizeFor,
   });
 
-  /// The content that is moved and scaled; it fills this view and its
-  /// content sits centered at the default view transform.
   final Widget child;
 
-  /// Drives the view transform; a controller is created for this view when
-  /// omitted.
   final ViewTransformController? controller;
 
-  /// How far the content may be scaled, and how much of it must stay
-  /// visible.
   final ViewTransformLimits limits;
 
-  /// The zoom applied per wheel notch.
   final double wheelZoomStep;
 
-  /// Computes the size of the transformed content in a slot of the given
-  /// size; defaults to the slot's own size. The content must sit centered
-  /// in it.
+  // The content must be centered in the slot.
   final Size Function(Size slotSize)? contentSizeFor;
 
   @override
@@ -70,12 +51,8 @@ class _TransformableViewState extends State<TransformableView> {
   int? _panDragPointer;
   var _lastScale = 1.0;
 
-  /// The point where the running trackpad gesture began, or null while
-  /// none runs.
   Offset? _panZoomAnchor;
 
-  /// Whether the running trackpad gesture has scaled; it pans only until
-  /// then.
   var _panZoomHasScaled = false;
 
   var _viewportSize = Size.zero;
@@ -261,8 +238,6 @@ class _TransformableViewState extends State<TransformableView> {
     _syncIsTransforming();
   }
 
-  /// Reports that a transform gesture may be starting while several
-  /// pointers are down, and that it ended once every pointer is up again.
   void _setMultiPointer(bool active) {
     _isMultiPointer = active;
     _syncIsTransforming();

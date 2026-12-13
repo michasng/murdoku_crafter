@@ -6,19 +6,15 @@ import 'room_texture_scope.dart';
 
 const _cornerRadiusPixels = 4.0;
 
-/// A small square sample of a room texture.
 class RoomTextureSwatch extends StatelessWidget {
-  /// Creates a sample of [texture] with a side length of [sizePixels].
   const RoomTextureSwatch({
     super.key,
     required this.texture,
     required this.sizePixels,
   });
 
-  /// The texture shown.
   final RoomTexture texture;
 
-  /// The width and height of the sample.
   final double sizePixels;
 
   @override

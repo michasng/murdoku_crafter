@@ -1,6 +1,5 @@
 import 'dart:math';
 
-/// A [Random] that always returns [value], clamped to the requested range.
 class RandomStub implements Random {
   RandomStub(this.value);
 

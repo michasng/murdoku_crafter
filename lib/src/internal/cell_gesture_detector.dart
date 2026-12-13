@@ -4,12 +4,7 @@ import '../domain/index.dart';
 import '../view/index.dart';
 import 'locate_cell.dart';
 
-/// Reports cells of a grid that are tapped, and cells that are held by a
-/// long press. A view transform gesture reported by a surrounding
-/// [ViewTransformScope] pauses the reporting while it lasts.
 class CellGestureDetector extends StatefulWidget {
-  /// Creates a detector over a grid of [columnCount] by [rowCount] square
-  /// cells of [cellSizePixels].
   const CellGestureDetector({
     super.key,
     required this.columnCount,
@@ -19,19 +14,14 @@ class CellGestureDetector extends StatefulWidget {
     this.onCellHeld,
   });
 
-  /// The number of columns of the grid.
   final int columnCount;
 
-  /// The number of rows of the grid.
   final int rowCount;
 
-  /// The width and height of one cell.
   final double cellSizePixels;
 
-  /// Called with each tapped cell, if given.
   final ValueChanged<CellPosition>? onCellTapped;
 
-  /// Called with each cell long pressed, if given.
   final ValueChanged<CellPosition>? onCellHeld;
 
   @override

@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 
 import '../domain/index.dart';
 
-/// Decodes the PNG asset of each of [skins], of any resolution.
 Future<Map<Skin, ui.Image>> loadSkinImages(List<Skin> skins) async => {
   for (final skin in skins) skin: await _loadImage(skin),
 };

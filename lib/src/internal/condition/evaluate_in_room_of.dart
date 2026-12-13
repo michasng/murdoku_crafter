@@ -6,8 +6,6 @@ import '../../domain/map_facts.dart';
 import 'candidate_cells.dart';
 import 'truth_of_cells.dart';
 
-/// Whether [character] ends up in the room of [cell] while another character
-/// stands on [cell].
 Truth evaluateInRoomOf(
   CellPosition cell,
   Character character,

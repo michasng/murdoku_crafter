@@ -9,13 +9,9 @@ import 'puzzle_editor_controller.dart';
 import 'resolve_editor_tool_visual.dart';
 import 'tool/index.dart';
 
-/// The tools of the puzzle's cast plus the button adding another person;
-/// a suspect's clue is edited from their tile.
 class EditorCastTools extends StatelessWidget {
-  /// Creates the section for [controller].
   const EditorCastTools({super.key, required this.controller});
 
-  /// Holds the puzzle being edited and the selected tool.
   final PuzzleEditorController controller;
 
   Future<void> _editClue(BuildContext context, Character character) async {

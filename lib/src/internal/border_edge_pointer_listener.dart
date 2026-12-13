@@ -6,17 +6,7 @@ import 'cell_stroke_tracker.dart';
 import 'locate_border_edge.dart';
 import 'primary_pointer_listener.dart';
 
-/// Reports the nearest matching wall edge on [puzzle] when a single primary
-/// pointer (mouse, touch or pen) presses down within the edge hit zone, or
-/// falls back to reporting cells to [onCellPointed] when no matching edge is
-/// hit. Edge clicks never drag-paint; cell strokes drag when [allowsCellDrag]
-/// is `true`. A second pointer and a view transform gesture reported by a
-/// surrounding [ViewTransformScope] suppress reporting until every pointer is
-/// up again.
 class BorderEdgePointerListener extends StatefulWidget {
-  /// Creates a border-edge pointer listener over [puzzle] with cells of
-  /// [cellSizePixels], whose grid top-left sits at [gridOriginOffset] inside
-  /// this widget's local coordinates.
   const BorderEdgePointerListener({
     super.key,
     required this.puzzle,
@@ -28,29 +18,18 @@ class BorderEdgePointerListener extends StatefulWidget {
     this.allowsCellDrag = true,
   });
 
-  /// The puzzle whose wall edges and cells are hit-tested.
   final Puzzle puzzle;
 
-  /// The width and height of one cell.
   final double cellSizePixels;
 
-  /// The offset of cell `(0, 0)`'s top-left corner in this widget's local
-  /// coordinate space.
   final Offset gridOriginOffset;
 
-  /// Called with the wall edge clicked by the primary pointer.
   final ValueChanged<BorderEdge> onBorderEdgePointed;
 
-  /// Whether only edges holding a border object are matched (using the narrow
-  /// eraser hit zone).
   final bool onlyOccupied;
 
-  /// Optional cell callback used when pointer-down misses every matching
-  /// border edge.
   final ValueChanged<CellPosition>? onCellPointed;
 
-  /// Whether dragging a fallback cell stroke continues reporting entered
-  /// cells to [onCellPointed].
   final bool allowsCellDrag;
 
   @override

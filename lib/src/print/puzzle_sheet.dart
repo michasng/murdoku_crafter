@@ -6,19 +6,13 @@ import '../map/index.dart';
 
 const _marginPoints = 42.5;
 
-/// Shows one puzzle as an A4 portrait page: its name and characters in the
-/// top half and its empty map in the bottom half.
 class PuzzleSheet extends StatelessWidget {
-  /// Creates the page of [puzzle].
   const PuzzleSheet({super.key, required this.puzzle});
 
-  /// The width of an A4 page in PDF points.
   static const widthPoints = 595.0;
 
-  /// The height of an A4 page in PDF points.
   static const heightPoints = 842.0;
 
-  /// The puzzle shown.
   final Puzzle puzzle;
 
   @override

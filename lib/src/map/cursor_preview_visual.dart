@@ -6,9 +6,7 @@ part 'exclusion_icon_visual.dart';
 part 'object_picture_visual.dart';
 part 'person_token_visual.dart';
 
-/// A rendering of placed content the map already draws, referenced by the
-/// cursor preview to draw at half opacity; kinds are pure domain data.
+// Plain data rather than widgets, so previews stay comparable and free of Flutter.
 sealed class CursorPreviewVisual {
-  /// Creates a visual.
   const CursorPreviewVisual();
 }

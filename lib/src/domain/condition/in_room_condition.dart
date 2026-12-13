@@ -12,20 +12,16 @@ import 'room_reference.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// In one of several rooms ("in").
 final class InRoomCondition extends Condition {
-  /// Creates the condition.
   const InRoomCondition({
     required this.rooms,
     required super.isUnique,
     required super.isNegated,
   });
 
-  /// The key of this kind in saved puzzles.
+  // Stable, because saved puzzles store this key.
   static const typeKey = 'inRoom';
 
-  /// Creates the condition from [json] as written by [toJson]; throws a
-  /// [FormatException] if it does not describe one.
   factory InRoomCondition.fromJson(Map<String, Object?> json) {
     if (json case {
       'rooms': final List<Object?> rooms,
@@ -41,7 +37,6 @@ final class InRoomCondition extends Condition {
     throw const FormatException('Not an in room condition');
   }
 
-  /// The rooms of which the character is in one.
   final Set<RoomReference> rooms;
 
   @override

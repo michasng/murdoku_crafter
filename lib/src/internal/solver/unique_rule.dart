@@ -8,10 +8,7 @@ import 'solver_context.dart';
 
 const _difficultyWeight = 2;
 
-/// Rules out, for everyone else, the cells where a unique condition of a
-/// person certainly holds.
 final class UniqueRule implements DeductionRule {
-  /// Creates the rule.
   const UniqueRule();
 
   @override

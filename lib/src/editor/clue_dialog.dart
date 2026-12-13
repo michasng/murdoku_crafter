@@ -12,12 +12,7 @@ const _screenMarginPixels = 24.0;
 const _maxWidthPixels = 720.0;
 const _maxHeightPixels = 900.0;
 
-/// Lists, adds, changes and removes the conditions of the clue of
-/// [character]; pops with an [EditedClue] or `null` when cancelled.
 class ClueDialog extends StatefulWidget {
-  /// Creates the dialog for [character], offering the other [characters] as
-  /// references and line numbers up to [columnCount] and [rowCount] and the
-  /// [roomDefinitions] to choose rooms from.
   const ClueDialog({
     super.key,
     required this.character,
@@ -28,22 +23,16 @@ class ClueDialog extends StatefulWidget {
     this.strategies = conditionStrategies,
   });
 
-  /// The character whose clue is edited.
   final Character character;
 
-  /// The whole cast, including the victim.
   final List<Character> characters;
 
-  /// The number of columns of the map.
   final int columnCount;
 
-  /// The number of rows of the map.
   final int rowCount;
 
-  /// The room definitions of the map.
   final List<RoomDefinition> roomDefinitions;
 
-  /// The condition strategies offered in the condition form.
   final List<ConditionStrategy> strategies;
 
   @override

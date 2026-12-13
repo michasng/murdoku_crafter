@@ -15,20 +15,13 @@ import 'truth.dart';
 
 const _referencedCountInRoom = 1;
 
-/// Alone in the room with all of the referenced persons ("allein mit");
-/// negated, the plain opposite: some referenced person is absent or an
-/// additional person is in the room.
 final class AloneWithCondition extends Condition {
-  /// Creates the condition; [persons] are either named persons or a
-  /// single role reference: [AnySuspect] or [AnyPersonOfGender].
   const AloneWithCondition({required this.persons, required super.isNegated})
     : super(isUnique: false);
 
-  /// The key of this kind in saved puzzles.
+  // Stable, because saved puzzles store this key.
   static const typeKey = 'aloneWith';
 
-  /// Creates the condition from [json] as written by [toJson]; throws a
-  /// [FormatException] if it does not describe one.
   factory AloneWithCondition.fromJson(Map<String, Object?> json) {
     if (json case {
       'persons': final List<Object?> persons,
@@ -42,11 +35,8 @@ final class AloneWithCondition extends Condition {
     throw const FormatException('Not an alone-with condition');
   }
 
-  /// The persons sharing the room with the character.
   final List<PersonReference> persons;
 
-  /// The stand-alone role reference among [persons], if any; "a suspect"
-  /// takes precedence over a gender reference.
   PersonReference? get _roleReference =>
       persons.whereType<AnySuspect>().firstOrNull ??
       persons.whereType<AnyPersonOfGender>().firstOrNull;

@@ -1,8 +1,6 @@
 import '../../domain/index.dart';
 
-/// Current input values held by the condition form.
 final class ConditionFormState {
-  /// Creates a form state snapshot.
   const ConditionFormState({
     this.toggles = const {},
     this.objectTypes = const {},
@@ -17,48 +15,34 @@ final class ConditionFormState {
     this.isNegated = false,
   });
 
-  /// Active option id for each toggle group, keyed by toggle id.
   final Map<String, String> toggles;
 
-  /// Chosen object types in multi-select object fields.
   final Set<ObjectType> objectTypes;
 
-  /// Chosen room definition ids in multi-select room fields.
   final Set<int> roomIds;
 
-  /// Chosen cardinal directions.
   final Set<CardinalDirection> directions;
 
-  /// Chosen person references in multi-select person fields.
   final Set<PersonReference> persons;
 
-  /// Chosen person reference in single-select person fields.
   final PersonReference? person;
 
-  /// Chosen object type in single-select object fields.
   final ObjectType? referencedObjectType;
 
-  /// Zero-based row or column index.
   final int? lineIndex;
 
-  /// Number of other persons in the room.
   final int otherPersonCount;
 
-  /// Whether "Einzigartig" is turned on.
   final bool isUnique;
 
-  /// Whether "Nicht" is turned on.
   final bool isNegated;
 
-  /// Returns the selected option id for [toggleId], or [fallback] if unset.
   String toggleValue(String toggleId, String fallback) =>
       toggles[toggleId] ?? fallback;
 
-  /// Returns a copy with [toggleId] set to [optionId].
   ConditionFormState withToggle(String toggleId, String optionId) =>
       copyWith(toggles: {...toggles, toggleId: optionId});
 
-  /// Returns a copy with the specified fields replaced.
   ConditionFormState copyWith({
     Map<String, String>? toggles,
     Set<ObjectType>? objectTypes,

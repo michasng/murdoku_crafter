@@ -7,12 +7,9 @@ const _swatchSizePixels = 24.0;
 const _swatchSpacingPixels = 8.0;
 const _swatchBorderOpacity = 0.2;
 
-/// An icon button that lets the user choose the palette of [controller].
 class PalettePickerButton extends StatelessWidget {
-  /// Creates the button for [controller].
   const PalettePickerButton({super.key, required this.controller});
 
-  /// Holds and stores the chosen palette.
   final ThemeController controller;
 
   @override

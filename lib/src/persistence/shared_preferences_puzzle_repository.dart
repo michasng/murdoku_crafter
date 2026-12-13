@@ -4,10 +4,7 @@ import '../domain/index.dart';
 import 'puzzle_json_codec.dart';
 import 'puzzle_repository.dart';
 
-/// A [PuzzleRepository] storing one JSON string per puzzle ID in shared
-/// preferences.
 final class SharedPreferencesPuzzleRepository implements PuzzleRepository {
-  /// Creates a repository on [preferences] that encodes with [codec].
   const SharedPreferencesPuzzleRepository({
     required this.preferences,
     required this.codec,
@@ -15,10 +12,8 @@ final class SharedPreferencesPuzzleRepository implements PuzzleRepository {
 
   static const _keyPrefix = 'puzzle.';
 
-  /// The underlying key-value storage.
   final SharedPreferencesAsync preferences;
 
-  /// Encodes and decodes the stored JSON.
   final PuzzleJsonCodec codec;
 
   @override

@@ -10,9 +10,7 @@ const _lexikonUrl = 'https://www.beliebte-vornamen.de/lexikon';
 const _userAgent = 'murdoku-name-crawler/1.0';
 const _requestDelay = Duration(seconds: 1);
 
-/// Fetches the first-name pages of beliebte-vornamen.de for every initial
-/// with a name file and both genders and writes one name file per page
-/// into the assets; run from the repository root.
+// Must be run from the repository root.
 Future<void> main() async {
   final client = HttpClient();
   try {
@@ -39,8 +37,6 @@ Future<void> main() async {
   }
 }
 
-/// The URL path suffix of each gender's lexikon page, e.g. "mann" in
-/// "…/lexikon/a-mann".
 String _pageSuffixOf(Gender gender) => switch (gender) {
   Gender.man => 'mann',
   Gender.woman => 'frau',

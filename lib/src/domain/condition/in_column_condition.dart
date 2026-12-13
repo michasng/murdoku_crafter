@@ -7,17 +7,13 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// In one specific column ("Spalte").
 final class InColumnCondition extends Condition {
-  /// Creates the condition for the zero-based [column].
   const InColumnCondition({required this.column, required super.isNegated})
     : super(isUnique: false);
 
-  /// The key of this kind in saved puzzles.
+  // Stable, because saved puzzles store this key.
   static const typeKey = 'inColumn';
 
-  /// Creates the condition from [json] as written by [toJson]; throws a
-  /// [FormatException] if it does not describe one.
   factory InColumnCondition.fromJson(Map<String, Object?> json) {
     if (json case {
       'column': final int column,
@@ -28,7 +24,6 @@ final class InColumnCondition extends Condition {
     throw const FormatException('Not an in-column condition');
   }
 
-  /// The zero-based column index.
   final int column;
 
   @override

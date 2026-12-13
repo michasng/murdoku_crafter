@@ -8,20 +8,15 @@ const _skinSizePoints = 48.0;
 const _gapPoints = 2.0;
 const _paddingPoints = 4.0;
 
-/// One character on the printed puzzle: skin, bold name and clue text,
-/// stacked and centered.
 class PrintedCharacterCell extends StatelessWidget {
-  /// Creates the cell of [character]; clues name others from [characters].
   const PrintedCharacterCell({
     super.key,
     required this.character,
     required this.characters,
   });
 
-  /// The character shown.
   final Character character;
 
-  /// All characters of the puzzle.
   final List<Character> characters;
 
   @override

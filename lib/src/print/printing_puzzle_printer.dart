@@ -19,26 +19,19 @@ const _noViewMessage = 'No view to render the page in.';
 const _encodingFailedMessage = 'The page could not be encoded.';
 const _pageSize = Size(PuzzleSheet.widthPoints, PuzzleSheet.heightPoints);
 
-/// Prints puzzles through the system or browser print dialog, as one
-/// rasterized A4 page, including its background, colored with the theme
-/// active at print time.
 class PrintingPuzzlePrinter implements PuzzlePrinter {
-  /// Creates a printer that draws room textures with [textureFrames], skins
-  /// with [skinImages] and
-  /// colors the page with the theme [activeTheme] returns on every print.
   const PrintingPuzzlePrinter({
     required this.textureFrames,
     required this.skinImages,
     required this.activeTheme,
   });
 
-  /// The frames of each room texture; only the first is printed.
+  // Only the first frame is printed.
   final Map<RoomTexture, List<ui.Image>> textureFrames;
 
-  /// The image of each skin.
   final Map<Skin, ui.Image> skinImages;
 
-  /// Returns the theme the app is currently colored with.
+  // A function, so the theme is read at print time rather than at construction.
   final ThemeData Function() activeTheme;
 
   @override

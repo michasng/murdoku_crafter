@@ -13,7 +13,6 @@ const _emptyCell = CellPosition(column: 3, row: 1);
 const _table = CellPosition(column: 2, row: 2);
 const _bottomLeft = CellPosition(column: 0, row: 2);
 
-/// A 4 by 3 map with one empty cell and one table.
 final _puzzle = buildTestPuzzle(
   roomRows: ['aaaa', 'aab.', 'aaaa'],
   objects: {_table: ObjectType.cactus},

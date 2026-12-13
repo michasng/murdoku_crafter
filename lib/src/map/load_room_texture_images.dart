@@ -4,9 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../domain/index.dart';
 
-/// Decodes the PNG asset of each of [textures] to its ordered square frames;
-/// vertical spritesheets are sliced into one frame per square, static
-/// textures have a single frame.
+// Vertical spritesheets hold one frame per square; static textures are a single square.
 Future<Map<RoomTexture, List<ui.Image>>> loadRoomTextureImages(
   List<RoomTexture> textures,
 ) async => {

@@ -17,7 +17,6 @@ const _errorExitCode = 1;
 
 const _usage = 'usage: dart run tool/generate_person_textures.dart';
 
-/// Entry point for generating all 2D front-view person textures.
 void main(List<String> arguments) {
   if (arguments.isNotEmpty) {
     stderr.writeln('Error: unexpected arguments: ${arguments.join(' ')}.');

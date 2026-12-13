@@ -1,8 +1,6 @@
 part of 'play_tool.dart';
 
-/// Removes placements and manual exclusion marks.
 final class PlayEraserTool extends PlayTool {
-  /// Creates the eraser.
   const PlayEraserTool();
 
   @override

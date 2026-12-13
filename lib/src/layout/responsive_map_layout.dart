@@ -15,21 +15,15 @@ const _menuPadding = EdgeInsets.all(_paddingPixels);
 const _sheetMenuPadding = EdgeInsets.symmetric(horizontal: _paddingPixels);
 const _sideMenuBreakpointPixels = _menuWidthPixels + _minimumMapWidthPixels;
 
-/// Shows a map with a menu: beside it in a side column on wide windows, or in
-/// a draggable bottom sheet below the breakpoint. The menu is clipped to its
-/// column or sheet.
 class ResponsiveMapLayout extends StatelessWidget {
-  /// Creates the layout for [map] and the menu made by [menuBuilder].
   const ResponsiveMapLayout({
     super.key,
     required this.map,
     required this.menuBuilder,
   });
 
-  /// Fills the space not taken by the menu.
   final Widget map;
 
-  /// Builds the menu for the side column or the sheet.
   final ResponsiveMenuBuilder menuBuilder;
 
   Widget _buildSideColumn(BuildContext context) => SizedBox(

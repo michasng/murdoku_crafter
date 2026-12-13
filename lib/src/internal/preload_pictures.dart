@@ -4,7 +4,6 @@ import 'object_asset_path.dart';
 import 'preload_image.dart';
 import 'window_asset_path.dart';
 
-/// Loads every object picture so that rendering finds them cached.
 Future<void> preloadPictures() async {
   final objectAssetPaths = <String>{
     for (final objectType in ObjectType.values) ...[

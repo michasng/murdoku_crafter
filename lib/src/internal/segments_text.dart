@@ -2,12 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 
-/// Text made of plain and bold [segments].
 class SegmentsText extends StatelessWidget {
-  /// Creates the text of [segments].
   const SegmentsText(this.segments, {super.key});
 
-  /// The pieces of text shown one after another.
   final List<TextSegment> segments;
 
   @override

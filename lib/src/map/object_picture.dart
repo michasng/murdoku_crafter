@@ -7,12 +7,7 @@ import '../internal/object_asset_path.dart';
 import 'object_part_picture.dart';
 import 'window_picture.dart';
 
-/// The picture of an object of [objectType], [sizePixels] wide and high.
-///
-/// For multi-cell variants, composes all parts facing [orientation] scaled to
-/// fit centered inside the square.
 class ObjectPicture extends StatelessWidget {
-  /// Creates the picture of [objectType].
   const ObjectPicture({
     super.key,
     required this.objectType,
@@ -21,16 +16,12 @@ class ObjectPicture extends StatelessWidget {
     this.orientation = ObjectType.defaultOrientation,
   });
 
-  /// The kind of object drawn.
   final ObjectType objectType;
 
-  /// The width and height of the picture.
   final double sizePixels;
 
-  /// The variant of [objectType] drawn; null for its default.
   final ObjectVariant? variant;
 
-  /// The orientation in which a multi-cell object is composed.
   final CardinalDirection orientation;
 
   @override

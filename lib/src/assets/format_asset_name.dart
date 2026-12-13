@@ -1,6 +1,5 @@
 const _wordSeparator = '_';
 
-/// Turns an asset name like `bretter_eiche` into `Bretter Eiche`.
 String formatAssetName(String name) => name
     .split(_wordSeparator)
     .where((word) => word.isNotEmpty)

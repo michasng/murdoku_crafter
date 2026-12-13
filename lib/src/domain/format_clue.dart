@@ -7,9 +7,6 @@ const _noClueText = 'Kein Hinweis';
 const _sentenceSeparator = '. ';
 const _sentenceEnd = '.';
 
-/// The German text of [clue] as plain and bold segments, one sentence per
-/// condition, as it applies to its [owner], naming referenced characters from
-/// [characters]; "Kein Hinweis" without conditions.
 List<TextSegment> formatClue(
   Clue clue, {
   required Character owner,

@@ -8,11 +8,7 @@ import 'clue_dropdown.dart';
 
 const _fieldSpacingPixels = 16.0;
 
-/// Creates or changes one condition of the clue of [character]; calls
-/// [onApply] with the [Condition] or [onCancel] when cancelled.
 class ConditionForm extends StatefulWidget {
-  /// Creates the form for [character], offering [strategies] to choose from,
-  /// starting from [initial].
   const ConditionForm({
     super.key,
     required this.onApply,
@@ -26,31 +22,22 @@ class ConditionForm extends StatefulWidget {
     this.roomDefinitions = const [],
   });
 
-  /// The character whose clue is edited.
   final Character character;
 
-  /// The whole cast, including the victim.
   final List<Character> characters;
 
-  /// The number of columns of the map.
   final int columnCount;
 
-  /// The number of rows of the map.
   final int rowCount;
 
-  /// The room definitions of the map.
   final List<RoomDefinition> roomDefinitions;
 
-  /// Called with the finished condition.
   final ValueChanged<Condition> onApply;
 
-  /// Called when the form is abandoned.
   final VoidCallback onCancel;
 
-  /// The condition strategies offered in the dropdown.
   final List<ConditionStrategy> strategies;
 
-  /// The condition being changed; `null` when a new one is created.
   final Condition? initial;
 
   @override
@@ -165,8 +152,7 @@ class _ConditionFormState extends State<ConditionForm> {
       ? ({...selection}..remove(option))
       : {...selection, option};
 
-  /// Role references ([AnySuspect], [AnyPersonOfGender]) stand alone in the
-  /// selection; named persons replace them.
+  // Role references and named persons are alternatives in the selection.
   Set<PersonReference> _toggledPerson(
     Set<PersonReference> selection,
     PersonReference person,

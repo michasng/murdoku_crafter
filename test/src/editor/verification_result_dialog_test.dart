@@ -9,8 +9,6 @@ import '../solver/build_test_puzzle.dart';
 
 const _narrowWidthPixels = 400.0;
 
-/// The test puzzle's solution: Anton and the victim alone in the top left
-/// room, making Anton the murderer.
 const _solution = Solution({
   antonId: CellPosition(column: 1, row: 1),
   biankaId: CellPosition(column: 2, row: 2),

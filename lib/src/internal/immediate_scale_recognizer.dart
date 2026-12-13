@@ -1,10 +1,9 @@
 import 'package:flutter/gestures.dart';
 
-/// A scale recognizer that claims the gesture arena as soon as a second
-/// pointer lands, so that competing taps and long presses of those pointers
-/// are rejected immediately instead of firing when the pointers lift again;
-/// and that never accepts a single pointer, however far it drifts, so that
-/// its taps and long presses stay intact.
+// Claims the gesture arena as soon as a second pointer lands, so that competing
+// taps and long presses are rejected at once rather than firing on lift-off.
+// It never accepts a single pointer, however far it drifts, so that taps and
+// long presses on one pointer stay intact.
 class ImmediateScaleGestureRecognizer extends ScaleGestureRecognizer {
   final _allowedPointers = <int>{};
 

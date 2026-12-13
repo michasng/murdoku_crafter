@@ -7,11 +7,8 @@ import 'package:flutter/widgets.dart';
 // Bounds the frames spent waiting for asynchronously loading pictures.
 const _maximumExtraFrameCount = 5;
 
-/// Renders [widget] off-screen in [view] at [size] logical pixels and returns
-/// its image, [size] times [pixelRatio] pixels large.
-///
-/// Draws extra frames, while the widget still schedules builds, so that
-/// asynchronously loaded pictures show up. Unmounts the widget afterwards.
+// Extra frames are drawn while the widget can still schedule builds, so that
+// asynchronously loaded pictures appear in the image.
 Future<ui.Image> rasterizeWidget({
   required Widget widget,
   required Size size,

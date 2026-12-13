@@ -4,15 +4,11 @@ import '../domain/index.dart';
 import '../internal/decode_enum.dart';
 import 'condition_decoders.dart';
 
-/// Encodes puzzles as JSON strings and decodes them back.
 final class PuzzleJsonCodec {
-  /// Creates the codec.
   const PuzzleJsonCodec();
 
-  /// The version of the JSON format written by [encode].
   static const schemaVersion = 4;
 
-  /// The JSON string for [puzzle].
   String encode(Puzzle puzzle) => jsonEncode({
     'schemaVersion': schemaVersion,
     'id': puzzle.id,
@@ -41,8 +37,6 @@ final class PuzzleJsonCodec {
     'difficulty': puzzle.difficulty,
   });
 
-  /// The puzzle in [json]; throws a [FormatException] if [json] is not a
-  /// puzzle in a supported schema version.
   Puzzle decode(String json) {
     final decoded = jsonDecode(json);
     if (decoded case {'schemaVersion': final int version}

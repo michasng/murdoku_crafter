@@ -8,13 +8,9 @@ import 'room_definition_dialog.dart';
 import 'room_definition_settings.dart';
 import 'tool/index.dart';
 
-/// The tools of the puzzle's room definitions plus the one creating another
-/// room definition.
 class EditorRoomDefinitionTools extends StatelessWidget {
-  /// Creates the section for [controller].
   const EditorRoomDefinitionTools({super.key, required this.controller});
 
-  /// Holds the puzzle being edited and the selected tool.
   final PuzzleEditorController controller;
 
   Future<void> _createRoomDefinition(BuildContext context) async {

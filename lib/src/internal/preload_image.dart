@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
-/// Decodes the PNG at [assetPath] into the image cache so that [Image.asset]
-/// finds it ready on its first frame.
+// Decoding ahead of time avoids a visible pop-in on the first frame.
 Future<void> preloadImage(String assetPath) {
   final completer = Completer<void>();
   final stream = AssetImage(assetPath).resolve(ImageConfiguration.empty);

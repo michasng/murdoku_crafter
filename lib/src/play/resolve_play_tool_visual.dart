@@ -5,9 +5,6 @@ import '../map/index.dart';
 import 'play_tool_visual.dart';
 import 'tool/index.dart';
 
-/// Resolves [tool] against [puzzle] into the image and label shared by the
-/// tool panel's tiles and the selection preview; [tool] must name a
-/// character of [puzzle].
 PlayToolVisual resolvePlayToolVisual(PlayTool tool, Puzzle puzzle) =>
     switch (tool) {
       PlayCharacterTool(:final characterId) => _characterToolVisual(

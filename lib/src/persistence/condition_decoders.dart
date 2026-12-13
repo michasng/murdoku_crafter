@@ -1,9 +1,7 @@
 import '../domain/index.dart';
 
-/// Reads a condition of one kind from its JSON.
 typedef ConditionDecoder = Condition Function(Map<String, Object?> json);
 
-/// The decoder of every kind of condition, keyed by its `type`.
 final Map<String, ConditionDecoder> conditionDecoders = {
   OnCondition.typeKey: OnCondition.fromJson,
   BesideCondition.typeKey: BesideCondition.fromJson,

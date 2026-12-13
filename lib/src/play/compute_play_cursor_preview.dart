@@ -3,11 +3,7 @@ import '../map/index.dart';
 import 'tap/index.dart';
 import 'tool/index.dart';
 
-/// What a short tap with [tool] on the cell at [position] would add or
-/// remove, as the cursor preview shows it: the candidate initial or
-/// exclusion icon the tap adds, or the visuals of the marks and the
-/// placement it removes; never the placement a hold would make;
-/// [CursorPreview.none] when the tap would change nothing.
+// Only a short tap is previewed; the placement a hold would make is not shown.
 CursorPreview computePlayCursorPreview({
   required PlayTool tool,
   required CellPosition position,

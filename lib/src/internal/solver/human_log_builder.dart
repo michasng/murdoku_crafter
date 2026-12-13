@@ -14,24 +14,19 @@ const _hypothesisWeightPerDepth = 10;
 const _guessWeight = 50;
 const _placementWeight = 1;
 
-/// Builds the log of how a person would solve a puzzle with a known
-/// [solution]: deduces until stuck, then rules cells out by hypotheses of
-/// growing depth, and places a person by trial only as a last resort.
+// Mirrors how a person solves: hypotheses are tried only once deduction
+// is stuck.
 final class HumanLogBuilder {
-  /// Creates a builder for [context]'s puzzle using [rules].
   HumanLogBuilder({
     required this.context,
     required this.rules,
     required this.solution,
   });
 
-  /// The puzzle being solved and its facts.
   final SolverContext context;
 
-  /// The rules applied while deducing, in order.
   final List<DeductionRule> rules;
 
-  /// The puzzle's only solution.
   final Solution solution;
 
   final List<SolverStep> _steps = [];
@@ -40,8 +35,6 @@ final class HumanLogBuilder {
 
   final Map<int, Set<CellPosition>> _shownOptionsByCharacterId = {};
 
-  /// The steps some placement relies on, in order, ending with every person
-  /// placed.
   List<SolverStep> build() {
     _steps.clear();
     _loggedPlacementIds.clear();
@@ -76,10 +69,7 @@ final class HumanLogBuilder {
     return List.unmodifiable(_steps.where(relevantSteps.contains));
   }
 
-  /// Applies the rules to [state] until none changes anything; returns
-  /// whether every character still has a cell left. Steps are only logged
-  /// when [logged]; otherwise the state just remembers which logged steps
-  /// its options rely on.
+  // Unlogged runs only track which logged steps the options depend on.
   bool _deduceUntilStable(ReasoningState state, {required bool logged}) {
     if (state.stuckCharacterId != null) return false;
     var hasChanged = true;
@@ -146,8 +136,6 @@ final class HumanLogBuilder {
     return false;
   }
 
-  /// Whether deducing from [assumed], and if need be assuming more up to
-  /// [remainingDepth] times, always ends in a contradiction.
   Refutation? _refute(ReasoningState assumed, int remainingDepth) {
     if (!_deduceUntilStable(assumed, logged: false)) {
       final stuckCharacterId = assumed.stuckCharacterId;
@@ -247,8 +235,6 @@ final class HumanLogBuilder {
     return true;
   }
 
-  /// Logs a step for every person that has a single cell left but whose
-  /// placement is not logged yet, one at a time.
   void _logPendingPlacements(ReasoningState state) {
     while (true) {
       final characterId = state.options.entries
@@ -283,9 +269,8 @@ final class HumanLogBuilder {
     }
   }
 
-  /// The options as shown after a step: a person with a single cell left
-  /// only counts as placed once their placement is logged or a step
-  /// narrows them itself, so that no step places more than one person.
+  // A single-cell person only counts as placed once logged, so each step
+  // places at most one.
   Map<int, Set<CellPosition>> _shownOptions(
     ReasoningState state,
     int stepCharacterId,

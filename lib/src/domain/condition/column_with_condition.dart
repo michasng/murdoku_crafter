@@ -12,21 +12,16 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// In a column ("Spalte") with all of several object types; negated, with none of
-/// them.
 final class ColumnWithCondition extends Condition {
-  /// Creates the condition.
   const ColumnWithCondition({
     required this.objectTypes,
     required super.isUnique,
     required super.isNegated,
   });
 
-  /// The key of this kind in saved puzzles.
+  // Stable, because saved puzzles store this key.
   static const typeKey = 'columnWith';
 
-  /// Creates the condition from [json] as written by [toJson]; throws a
-  /// [FormatException] if it does not describe one.
   factory ColumnWithCondition.fromJson(Map<String, Object?> json) {
     if (json case {
       'objectTypes': final List<Object?> objectTypes,
@@ -45,7 +40,6 @@ final class ColumnWithCondition extends Condition {
     throw const FormatException('Not a columnWith condition');
   }
 
-  /// The object types the column must contain, each of them.
   final Set<ObjectType> objectTypes;
 
   @override

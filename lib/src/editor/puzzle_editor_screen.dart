@@ -19,21 +19,15 @@ const _mapPaddingPixels = 16.0;
 const _actionSpacingPixels = 8.0;
 const _appBarActionBarPadding = EdgeInsets.only(right: 8);
 
-/// Edits a puzzle: renames it, paints rooms, objects and draft placements
-/// with the selected tool, toggles exclusion marks, verifies and saves it.
 class PuzzleEditorScreen extends StatefulWidget {
-  /// Creates the editor backed by [controller] that replays the solver's
-  /// steps with controllers from [createReplayController].
   const PuzzleEditorScreen({
     super.key,
     required this.controller,
     required this.createReplayController,
   });
 
-  /// Holds the puzzle being edited and the selected tool.
   final PuzzleEditorController controller;
 
-  /// Creates the controller for replaying the solver's steps.
   final CreateSolverReplayController createReplayController;
 
   @override

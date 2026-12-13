@@ -19,7 +19,6 @@ const _minimumTileHeightPixels = 64.0;
 const _buttonPadding = EdgeInsets.symmetric(horizontal: 16);
 const _cardMargin = EdgeInsets.symmetric(horizontal: 16, vertical: 6);
 
-/// The cosy theme shared by all screens, colored by [palette].
 ThemeData buildTheme(AppPalette palette) {
   final background = palette.background;
   final surface = palette.surface;

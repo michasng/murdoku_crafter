@@ -9,7 +9,6 @@ const _kitchen = RoomDefinition(
   texture: RoomTexture('sand'),
 );
 
-/// A puzzle of a single row of cells with the given room definition IDs.
 Puzzle _rowPuzzle(List<int?> roomDefinitionIds) => Puzzle(
   id: 'id',
   name: 'Villa',

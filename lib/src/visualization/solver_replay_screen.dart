@@ -8,13 +8,9 @@ import 'solver_replay_controller.dart';
 
 const _paddingPixels = 16.0;
 
-/// Shows a puzzle's map after the solver step picked from the list of all
-/// of the solver's steps.
 class SolverReplayScreen extends StatelessWidget {
-  /// Creates the replay driven by [controller].
   const SolverReplayScreen({super.key, required this.controller});
 
-  /// Holds the solver's steps and the one selected.
   final SolverReplayController controller;
 
   Widget _buildMenu(

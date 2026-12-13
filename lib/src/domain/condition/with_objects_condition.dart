@@ -12,21 +12,16 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// The character's room contains all of several object types ("in einem
-/// Raum mit"); negated, none of them.
 final class WithObjectsCondition extends Condition {
-  /// Creates the condition.
   const WithObjectsCondition({
     required this.objectTypes,
     required super.isUnique,
     required super.isNegated,
   });
 
-  /// The key of this kind in saved puzzles.
+  // Stable, because saved puzzles store this key.
   static const typeKey = 'withObjects';
 
-  /// Creates the condition from [json] as written by [toJson]; throws a
-  /// [FormatException] if it does not describe one.
   factory WithObjectsCondition.fromJson(Map<String, Object?> json) {
     if (json case {
       'objectTypes': final List<Object?> objectTypes,
@@ -45,7 +40,6 @@ final class WithObjectsCondition extends Condition {
     throw const FormatException('Not a with-objects condition');
   }
 
-  /// The object types the room contains, each of them.
   final Set<ObjectType> objectTypes;
 
   @override

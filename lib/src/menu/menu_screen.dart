@@ -14,14 +14,7 @@ import 'puzzle_menu_controller.dart';
 
 const _listPadding = EdgeInsets.only(top: 8, bottom: 96);
 
-/// Lists all stored puzzles; creates, plays, deletes, downloads and uploads
-/// them.
 class MenuScreen extends StatefulWidget {
-  /// Creates the menu backed by [controller] that edits puzzles with
-  /// controllers from [createEditorController], replays the solver's steps
-  /// with controllers from [createReplayController] and plays puzzles with
-  /// controllers from [createPlayController], and lets the user choose the
-  /// palette of [themeController].
   const MenuScreen({
     super.key,
     required this.controller,
@@ -31,19 +24,14 @@ class MenuScreen extends StatefulWidget {
     required this.themeController,
   });
 
-  /// Lists and manages puzzles.
   final PuzzleMenuController controller;
 
-  /// Creates the controller for editing a puzzle.
   final PuzzleEditorController Function(Puzzle puzzle) createEditorController;
 
-  /// Creates the controller for replaying the solver's steps.
   final CreateSolverReplayController createReplayController;
 
-  /// Creates the controller for playing a puzzle.
   final PlaySessionController Function(Puzzle puzzle) createPlayController;
 
-  /// Holds the palette the app is colored with.
   final ThemeController themeController;
 
   @override

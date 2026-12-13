@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// A labeled choice among [options] in the clue dialog.
 class ClueDropdown<T> extends StatelessWidget {
-  /// Creates the dropdown showing [value] among [options].
   const ClueDropdown({
     super.key,
     required this.label,
@@ -12,19 +10,14 @@ class ClueDropdown<T> extends StatelessWidget {
     required this.onChanged,
   });
 
-  /// The label above the choice.
   final String label;
 
-  /// The chosen option, if any.
   final T? value;
 
-  /// The options offered.
   final List<T> options;
 
-  /// The text shown for an option.
   final String Function(T option) labelOf;
 
-  /// Called when an option is chosen.
   final ValueChanged<T> onChanged;
 
   @override

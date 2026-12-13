@@ -7,9 +7,6 @@ const _panByPixels = Offset(-100, 0);
 const _zoomByPixels = Offset(0, -100);
 const _positionTolerancePixels = 0.01;
 
-/// Pans the map with the right mouse button, then zooms it with the wheel,
-/// expecting the map to transform both times and the [staysFixed] widget's
-/// top-right corner never to move.
 Future<void> panAndZoomMap(WidgetTester tester, Finder staysFixed) async {
   final fixedTopRight = tester.getTopRight(staysFixed);
   final rectBeforePan = mapRectOf(tester);

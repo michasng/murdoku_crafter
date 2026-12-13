@@ -7,14 +7,11 @@ import 'solver_context.dart';
 
 const _difficultyWeight = 3;
 
-/// When there are as many characters as lines along [axis] with occupiable
-/// cells, every such line needs a character; a line only one character can
-/// still use must hold that character.
+// Pigeonhole: if characters and candidate lines are equally many, each line
+// needs one.
 final class LastCandidateLineRule implements DeductionRule {
-  /// Creates the rule for lines along [axis].
   const LastCandidateLineRule(this.axis);
 
-  /// Whether the rule looks at rows or columns.
   final LineAxis axis;
 
   @override

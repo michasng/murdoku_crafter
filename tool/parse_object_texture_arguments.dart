@@ -3,9 +3,7 @@ import 'package:image/image.dart' as img;
 
 import 'build_object_texture.dart';
 
-/// Parsed and validated CLI arguments for `generate_object_texture.dart`.
 final class ObjectTextureRequest {
-  /// Creates a validated object texture generation request.
   const ObjectTextureRequest({
     required this.topFileName,
     required this.frontFileName,
@@ -18,32 +16,22 @@ final class ObjectTextureRequest {
     required this.horizontalAlignment,
   });
 
-  /// File name of the top source texture inside `asset_sources/objects/`.
   final String topFileName;
 
-  /// Optional file name of the front source texture inside
-  /// `asset_sources/objects/`, or `null` when only the top texture is drawn.
   final String? frontFileName;
 
-  /// File name of the output texture inside `assets/objects/`.
   final String outputFileName;
 
-  /// Nearest-neighbor scale factor applied to the top texture (and front width).
   final int scale;
 
-  /// Number of 90-degree clockwise rotations to apply to the top texture.
   final int clockwiseRotations;
 
-  /// Where to draw the 1-pixel black outline.
   final OutlinePlacement outlinePlacement;
 
-  /// Outer sides whose outline edge should be skipped.
   final Set<OutlineSide> skippedOutlineSides;
 
-  /// Vertical alignment inside the 64x64 output canvas.
   final VerticalAlignment verticalAlignment;
 
-  /// Horizontal alignment inside the 64x64 output canvas.
   final HorizontalAlignment horizontalAlignment;
 }
 
@@ -60,11 +48,6 @@ const _verticalAlignOption = 'valign';
 const _horizontalAlignOption = 'halign';
 const _outOption = 'out';
 
-/// Parses and validates command-line [arguments] for object texture generation.
-///
-/// Throws a [FormatException] with a descriptive message when any required
-/// option is missing, an option value is invalid, or a file name lacks a
-/// supported image extension.
 ObjectTextureRequest parseObjectTextureArguments(List<String> arguments) {
   final parser = ArgParser()
     ..addOption(_topOption)

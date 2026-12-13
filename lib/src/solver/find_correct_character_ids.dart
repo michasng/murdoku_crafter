@@ -1,9 +1,5 @@
 import '../domain/index.dart';
 
-/// The IDs of the characters in [puzzle] whose cell in [positionsByCharacterId]
-/// breaks none of the solver's conditions: their own clue holds, no unique
-/// condition of another person also holds for them, and nobody else shares
-/// their row or column. Characters without a cell are never correct.
 Set<int> findCorrectCharacterIds(
   Puzzle puzzle,
   Map<int, CellPosition> positionsByCharacterId,

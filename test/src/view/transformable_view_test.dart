@@ -6,8 +6,6 @@ import 'package:murdoku_crafter/src/view/index.dart';
 
 const _viewSize = Size(400, 300);
 
-/// Records whether a surrounding [ViewTransformScope] reports a running
-/// view transform gesture, like the map's input widgets do.
 class _TransformingProbe extends StatefulWidget {
   const _TransformingProbe(this.record);
 

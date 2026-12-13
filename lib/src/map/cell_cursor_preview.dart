@@ -2,22 +2,14 @@ import 'package:collection/collection.dart';
 
 import 'cursor_preview_visual.dart';
 
-/// What a click would add or remove at one cell, as the cursor preview
-/// shows it: [placed] visuals are drawn at half opacity over the cell, and
-/// [erased] visuals are drawn at half opacity while suppressing their
-/// matching solid rendering.
 final class CellCursorPreview {
-  /// Creates a cell preview with [placed] and [erased] visuals.
   const CellCursorPreview({this.placed = const {}, this.erased = const {}});
 
-  /// The visuals the click adds at this cell.
   final Set<CursorPreviewVisual> placed;
 
-  /// The visuals the click removes at this cell; doubles as the
-  /// suppression set.
+  // Also suppresses the solid rendering of these visuals, so the preview replaces them.
   final Set<CursorPreviewVisual> erased;
 
-  /// Whether this cell has neither placed nor erased visuals.
   bool get isEmpty => placed.isEmpty && erased.isEmpty;
 
   @override

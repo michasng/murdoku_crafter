@@ -3,9 +3,6 @@ import 'package:collection/collection.dart';
 import '../domain/index.dart';
 import 'tool/index.dart';
 
-/// Computes what applying [tool] at [position] on [puzzle] would change: the
-/// would-be cells of every cell the edit would change, by position. Empty
-/// when the click would change nothing — a no-op or a refused placement.
 Map<CellPosition, Cell> computeWouldBeEdit(
   Puzzle puzzle,
   EditorTool tool,

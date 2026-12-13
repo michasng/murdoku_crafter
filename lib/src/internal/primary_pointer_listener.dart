@@ -3,12 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../view/index.dart';
 
-/// Tracks single-pointer primary-button strokes over its space while
-/// suppressing input during multi-touch gestures or view transforms reported by
-/// a surrounding [ViewTransformScope].
 class PrimaryPointerListener extends StatefulWidget {
-  /// Creates a listener that reports primary-pointer strokes through
-  /// [onStrokeStart], [onStrokeUpdate], and [onStrokeEnd].
   const PrimaryPointerListener({
     super.key,
     required this.onStrokeStart,
@@ -16,16 +11,10 @@ class PrimaryPointerListener extends StatefulWidget {
     required this.onStrokeEnd,
   });
 
-  /// Called with the local position when a single primary pointer presses down
-  /// outside of a view transform.
   final ValueChanged<Offset> onStrokeStart;
 
-  /// Called with the local position as the primary pointer drags outside of a
-  /// view transform.
   final ValueChanged<Offset> onStrokeUpdate;
 
-  /// Called when the active stroke ends due to pointer release, cancel, a
-  /// second pointer pressing down, or a view transform starting.
   final VoidCallback onStrokeEnd;
 
   @override

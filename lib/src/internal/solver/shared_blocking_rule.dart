@@ -7,10 +7,7 @@ import 'solver_context.dart';
 
 const _difficultyWeight = 4;
 
-/// Blocks, for everyone else, the cells that every option of a character
-/// with several options would block.
 final class SharedBlockingRule implements DeductionRule {
-  /// Creates the rule.
   const SharedBlockingRule();
 
   @override

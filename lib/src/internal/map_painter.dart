@@ -11,11 +11,7 @@ const _gridLineWidthCellFraction = 0.02;
 const _borderLineWidthCellFraction = 0.08;
 const _gridLineOpacity = 0.15;
 
-/// Paints a map's room textures, faint grid lines and bold room borders.
 class MapPainter extends CustomPainter {
-  /// Creates a painter for [rooms] of [puzzle], filling each room with its
-  /// image from [textureImages] or, if missing, with [fallbackFillColor],
-  /// omitting the fill of [omittedRoomFillCells].
   const MapPainter({
     required this.puzzle,
     required this.rooms,
@@ -25,23 +21,17 @@ class MapPainter extends CustomPainter {
     this.omittedRoomFillCells = const {},
   });
 
-  /// The puzzle whose map is painted.
   final Puzzle puzzle;
 
-  /// The rooms of [puzzle].
   final List<Room> rooms;
 
-  /// The rendered image of each room texture.
   final Map<RoomTexture, ui.Image> textureImages;
 
-  /// The fill of rooms whose texture image is missing.
   final Color fallbackFillColor;
 
-  /// The color of grid lines and room borders.
   final Color lineColor;
 
-  /// The cells whose room fill is omitted, replaced by whatever the
-  /// preview draws over them.
+  // The preview draws over these cells, so their room fill is skipped.
   final Set<CellPosition> omittedRoomFillCells;
 
   @override

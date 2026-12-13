@@ -4,10 +4,7 @@ const _paddingPixels = 24.0;
 const _spacingPixels = 16.0;
 const _actionSpacingPixels = 8.0;
 
-/// A title, a [body] filling the space and a row of
-/// [actions], laid out like the content of a dialog.
 class ClueDialogFrame extends StatelessWidget {
-  /// Creates the frame.
   const ClueDialogFrame({
     super.key,
     required this.title,
@@ -15,13 +12,10 @@ class ClueDialogFrame extends StatelessWidget {
     required this.actions,
   });
 
-  /// The headline.
   final String title;
 
-  /// The main content; it is given all remaining space.
   final Widget body;
 
-  /// The buttons at the bottom, aligned to the end.
   final List<Widget> actions;
 
   @override

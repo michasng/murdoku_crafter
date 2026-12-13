@@ -9,38 +9,27 @@ import '../condition/victim_condition.dart';
 import '../map_facts.dart';
 import '../room_definition.dart';
 
-/// Everything known about a person's position: conditions that must all hold.
 final class Clue {
-  /// Creates a clue of [conditions].
   const Clue(this.conditions);
 
-  /// The clue of a person without any hint.
   static const none = Clue([]);
 
-  /// The fixed clue of the victim.
   static const victim = Clue([VictimCondition()]);
 
-  /// The conditions, all of which must hold.
   final List<Condition> conditions;
 
-  /// The IDs of the characters the conditions name.
   Set<int> get referencedCharacterIds => {
     for (final condition in conditions) ...condition.referencedCharacterIds,
   };
 
-  /// The IDs of the room definitions the conditions name.
   Set<int> get referencedRoomIds => {
     for (final condition in conditions) ...condition.referencedRoomIds,
   };
 
-  /// This clue with every condition naming [room] by its current name and
-  /// gender.
   Clue withRoomRenamed(RoomDefinition room) => Clue([
     for (final condition in conditions) condition.withRoomRenamed(room),
   ]);
 
-  /// Whether [owner] standing on [cell] meets every condition, given what is
-  /// known about the map and every character's remaining [options].
   Truth evaluate({
     required Character owner,
     required CellPosition cell,

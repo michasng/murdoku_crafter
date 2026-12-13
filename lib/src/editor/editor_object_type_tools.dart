@@ -6,20 +6,15 @@ import 'puzzle_editor_controller.dart';
 import 'resolve_editor_tool_visual.dart';
 import 'tool/index.dart';
 
-/// The tools of every object type, in catalog order.
 class EditorObjectTypeTools extends StatelessWidget {
-  /// Creates the section for [controller], selecting multi-cell objects with
-  /// [objectOrientation].
   const EditorObjectTypeTools({
     super.key,
     required this.controller,
     this.objectOrientation = ObjectType.defaultOrientation,
   });
 
-  /// Holds the puzzle being edited and the selected tool.
   final PuzzleEditorController controller;
 
-  /// The active orientation applied when selecting a multi-cell object tool.
   final CardinalDirection objectOrientation;
 
   bool _isSelected(ObjectType objectType) => switch (controller.selectedTool) {

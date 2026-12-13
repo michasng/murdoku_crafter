@@ -9,10 +9,7 @@ import 'person_reference.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// The victim's fixed condition: alone with a suspect, read as "allein mit dem
-/// Mörder".
 final class VictimCondition extends Condition {
-  /// Creates the condition.
   const VictimCondition() : super(isUnique: false, isNegated: false);
 
   static const _aloneWithSuspect = AloneWithCondition(

@@ -8,9 +8,7 @@ import 'solver_context.dart';
 
 const _difficultyWeight = 1;
 
-/// Rules out the cells where a person's own clue certainly fails.
 final class ConditionRule implements DeductionRule {
-  /// Creates the rule.
   const ConditionRule();
 
   @override

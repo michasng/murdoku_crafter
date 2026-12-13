@@ -1,8 +1,6 @@
 import 'cell_position.dart';
 import 'puzzle.dart';
 
-/// The cells of [puzzle]'s map that share a row or column with one of
-/// [placedCells], without the placed cells themselves.
 Set<CellPosition> findBlockedCells(
   Puzzle puzzle,
   Set<CellPosition> placedCells,

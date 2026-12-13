@@ -5,19 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import 'skin_scope.dart';
 
-/// The unsmoothed whole image of [skin], [heightPixels] high.
 class SkinFullPicture extends StatelessWidget {
-  /// Creates the picture of [skin].
   const SkinFullPicture({
     super.key,
     required this.skin,
     required this.heightPixels,
   });
 
-  /// The skin drawn.
   final Skin skin;
 
-  /// The height of the picture; its width follows the image's proportions.
   final double heightPixels;
 
   @override

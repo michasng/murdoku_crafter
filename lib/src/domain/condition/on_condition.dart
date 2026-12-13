@@ -12,10 +12,7 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// On one of several occupiable object types ("auf").
 final class OnCondition extends Condition {
-  /// Creates the condition; throws an [ArgumentError] if an object type is
-  /// not occupiable.
   OnCondition({
     required this.objectTypes,
     required super.isUnique,
@@ -32,11 +29,9 @@ final class OnCondition extends Condition {
     }
   }
 
-  /// The key of this kind in saved puzzles.
+  // Stable, because saved puzzles store this key.
   static const typeKey = 'on';
 
-  /// Creates the condition from [json] as written by [toJson]; throws a
-  /// [FormatException] if it does not describe one.
   factory OnCondition.fromJson(Map<String, Object?> json) {
     if (json case {
       'objectTypes': final List<Object?> objectTypes,
@@ -59,7 +54,6 @@ final class OnCondition extends Condition {
     throw const FormatException('Not an on condition');
   }
 
-  /// The object types of which the character is on one.
   final Set<ObjectType> objectTypes;
 
   @override

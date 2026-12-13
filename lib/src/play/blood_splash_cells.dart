@@ -2,16 +2,10 @@ import 'dart:math';
 
 import '../domain/index.dart';
 
-/// How many cells beside the victim's cell the blood splashes reach.
 const bloodSplashAdjacentCellCount = 3;
 
-/// How many cells out from the victim's cell the splashed cells reach.
 const bloodSplashAdjacentCellReach = 1;
 
-/// Returns the cells the blood occupies when the ironSword hits: the cells
-/// around [victimCell] — its own cell included — that carry a room and no
-/// other object, picked from [puzzle] by [seed]. Occupies fewer cells when
-/// fewer of them are valid.
 Set<CellPosition> bloodSplashCells({
   required int seed,
   required Puzzle puzzle,

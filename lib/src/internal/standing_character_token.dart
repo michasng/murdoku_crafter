@@ -8,20 +8,15 @@ const _heightCellFraction = 1.8;
 const _feetLiftCellFraction = 0.25;
 const _badgeSizeFraction = 0.4;
 
-/// A character standing in full on a cell: taller than the cell, its feet
-/// slightly above the cell's bottom, with its initial on a badge.
 class StandingCharacterToken extends StatelessWidget {
-  /// Creates the standing token of [character] on a cell of [cellSizePixels].
   const StandingCharacterToken({
     super.key,
     required this.character,
     required this.cellSizePixels,
   });
 
-  /// The placed character.
   final Character character;
 
-  /// The width and height of the cell.
   final double cellSizePixels;
 
   @override

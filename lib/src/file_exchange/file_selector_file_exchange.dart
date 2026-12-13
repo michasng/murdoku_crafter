@@ -5,10 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import 'file_exchange.dart';
 
-/// A [FileExchange] for JSON files: a browser download on web, a save dialog
-/// on desktop, and a file picker for uploads.
 final class FileSelectorFileExchange implements FileExchange {
-  /// Creates the file exchange.
   const FileSelectorFileExchange();
 
   static const _mimeType = 'application/json';

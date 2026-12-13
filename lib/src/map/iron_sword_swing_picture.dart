@@ -4,21 +4,15 @@ import 'package:material_ui/material_ui.dart';
 
 import 'iron_sword_picture.dart';
 
-/// The murderer's iron sword swinging around its handle's pommel: the
-/// pommel stays planted on the murderer while the blade sweeps through
-/// [turns] fractional clockwise turns, measured from pointing up.
 class IronSwordSwingPicture extends StatelessWidget {
-  /// Creates the iron sword pivoting on its pommel.
   const IronSwordSwingPicture({
     super.key,
     required this.sizePixels,
     required this.turns,
   });
 
-  /// The width and height of the iron sword.
   final double sizePixels;
 
-  /// The iron sword's rotation in fractional clockwise turns.
   final double turns;
 
   @override

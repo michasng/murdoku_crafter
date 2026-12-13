@@ -9,13 +9,9 @@ const _minimumGroupSize = 2;
 
 const _difficultyWeight = 5;
 
-/// Closes the lines along [axis] to everyone else when a group of N ≥ 2
-/// characters can together only use exactly N of them.
 final class LineGroupRule implements DeductionRule {
-  /// Creates the rule for lines along [axis].
   const LineGroupRule(this.axis);
 
-  /// Whether the rule looks at rows or columns.
   final LineAxis axis;
 
   @override

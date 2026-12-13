@@ -21,7 +21,6 @@ const _usage =
     '--sheet=<file> --size=<single|large> [--side=<left|right>] '
     '--out-top=<file> --out-front=<file>';
 
-/// Entry point for extracting top and front textures from a chest sprite sheet.
 void main(List<String> arguments) {
   final ChestTextureRequest request;
   try {

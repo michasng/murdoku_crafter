@@ -6,16 +6,11 @@ import '../domain/index.dart';
 import '../internal/skin_cutout_source.dart';
 import 'skin_scope.dart';
 
-/// The unsmoothed square cutout of the top of [skin], [sizePixels] wide and
-/// high.
 class SkinPicture extends StatelessWidget {
-  /// Creates the picture of [skin].
   const SkinPicture({super.key, required this.skin, required this.sizePixels});
 
-  /// The skin drawn.
   final Skin skin;
 
-  /// The width and height of the picture.
   final double sizePixels;
 
   @override

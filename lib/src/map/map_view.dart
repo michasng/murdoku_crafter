@@ -47,19 +47,7 @@ const _tappedCellsLayerKey = ValueKey('tapped cells layer');
 const _hoveredCellLayerKey = ValueKey('hovered cell layer');
 const _hoveredBorderEdgeLayerKey = ValueKey('hovered border edge layer');
 
-/// Draws a puzzle's map with square cells, room textures and borders,
-/// objects, row and column numbers, room labels, placed characters,
-/// candidate marks, blocked cells and exclusion marks, as large as the
-/// bounded space allows.
 class MapView extends StatelessWidget {
-  /// Creates a view of [puzzle]'s map showing [placements],
-  /// [candidateMarks], [blockedCells], [highlightedCells],
-  /// [exclusionMarks] and [bloodSplashCells] that reports
-  /// cells tapped or dragged over to [onCellPointed], cells tapped or
-  /// held to [onCellTapped] and [onCellHeld] and the hovered cell to
-  /// [onHoveredCell], if given, and draws [cursorPreview]; placed characters
-  /// are wrapped by [decoratePlacedCharacter], if given; the map sits at
-  /// [alignment] in surplus space.
   const MapView({
     super.key,
     required this.puzzle,
@@ -82,71 +70,41 @@ class MapView extends StatelessWidget {
     this.alignment = Alignment.center,
   });
 
-  /// The puzzle whose map is drawn.
   final Puzzle puzzle;
 
-  /// The characters shown on the map, by their cell.
   final Map<CellPosition, Character> placements;
 
-  /// The characters whose initials are noted in a cell's corner, by cell.
   final Map<CellPosition, List<Character>> candidateMarks;
 
-  /// The cells shaded as blocked.
   final Set<CellPosition> blockedCells;
 
-  /// The cells showing an exclusion mark.
   final Set<CellPosition> exclusionMarks;
 
-  /// The cells tinted to draw attention to them.
   final Set<CellPosition> highlightedCells;
 
-  /// The cells splashed with blood, painted over the placed characters.
   final Set<CellPosition> bloodSplashCells;
 
-  /// What a click would add or remove across one or more cells, drawn at
-  /// half opacity with the solid rendering of removed visuals omitted.
   final CursorPreview cursorPreview;
 
-  /// Called with each cell a pressed pointer enters; `null` for a map that
-  /// does not react to pointers.
   final ValueChanged<CellPosition>? onCellPointed;
 
-  /// Whether dragging a pressed pointer across cells continues reporting to
-  /// [onCellPointed]; when `false`, only the initial pointer-down cell is
-  /// reported.
   final bool allowsPointedDrag;
 
-  /// Called with a valid wall edge clicked by a primary pointer (click-only);
-  /// `null` to ignore border-edge clicks.
   final ValueChanged<BorderEdge>? onBorderEdgePointed;
 
-  /// Whether border-edge hover and pointer hit-testing only match edges that
-  /// currently hold a border object (using the narrow eraser hit zone).
+  // Hover and hit-testing use the narrow eraser zone only on edges that already hold a border object.
   final bool onlyOccupiedBorderEdges;
 
-  /// Called with each tapped cell; `null` to ignore taps.
   final ValueChanged<CellPosition>? onCellTapped;
 
-  /// Called with each cell long pressed or clicked secondarily; `null` to
-  /// ignore holds.
   final ValueChanged<CellPosition>? onCellHeld;
 
-  /// Called with the hovered cell while no pointer button presses it and
-  /// with `null` when the pointer leaves the map or a button is pressed;
-  /// `null` to not track hovering.
   final ValueChanged<CellPosition?>? onHoveredCell;
 
-  /// Called with the hovered valid wall edge while no pointer button presses
-  /// it and with `null` when away from valid walls, on exit, or on press;
-  /// `null` to not track border-edge hovering.
   final ValueChanged<BorderEdge?>? onHoveredBorderEdge;
 
-  /// Wraps each placed character's token; `null` to show tokens as they
-  /// are.
   final DecoratePlacedCharacter? decoratePlacedCharacter;
 
-  /// Where the map sits in a space larger than the map; centered by
-  /// default.
   final AlignmentGeometry alignment;
 
   @override

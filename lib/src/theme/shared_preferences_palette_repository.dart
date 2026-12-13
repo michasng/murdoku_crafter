@@ -3,14 +3,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app_palette.dart';
 import 'palette_repository.dart';
 
-/// A [PaletteRepository] storing the palette's name in shared preferences.
 final class SharedPreferencesPaletteRepository implements PaletteRepository {
-  /// Creates a repository on [preferences].
   const SharedPreferencesPaletteRepository({required this.preferences});
 
   static const _key = 'settings.palette';
 
-  /// The underlying key-value storage.
   final SharedPreferencesAsync preferences;
 
   @override

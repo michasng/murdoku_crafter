@@ -21,11 +21,7 @@ typedef _RelationDescriptor = ({
   _ConditionBuilder buildCondition,
 });
 
-/// Strategy for object-based placement conditions: in the same room, beside,
-/// on occupiable objects, or in front of border objects.
 final class WithObjectsConditionStrategy implements ConditionStrategy {
-  /// Creates the strategy with labels, selection modes, and flags configured in
-  /// the central registry.
   const WithObjectsConditionStrategy({
     required this.label,
     required this.sameRoomLabel,
@@ -43,34 +39,24 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
   @override
   final String label;
 
-  /// Segment label for the same-room variant.
   final String sameRoomLabel;
 
-  /// Segment label for the beside variant.
   final String besideLabel;
 
-  /// Segment label for the on-occupiable-object variant.
   final String onLabel;
 
-  /// Segment label for the in-front-of-border-object variant.
   final String inFrontOfLabel;
 
-  /// Label for the objects multi-select field.
   final String objectsLabel;
 
-  /// Multi-select semantics for the same-room variant.
   final MultiSelectMode sameRoomSelectionMode;
 
-  /// Multi-select semantics for the beside variant.
   final MultiSelectMode besideSelectionMode;
 
-  /// Multi-select semantics for the on variant.
   final MultiSelectMode onSelectionMode;
 
-  /// Multi-select semantics for the in-front-of variant.
   final MultiSelectMode inFrontOfSelectionMode;
 
-  /// Modifier flags for object-relation conditions.
   final ConditionFlags flags;
 
   List<_RelationDescriptor> get _relations => [

@@ -4,28 +4,19 @@ import 'package:flutter/foundation.dart';
 import '../domain/index.dart';
 import '../solver/index.dart';
 
-/// Lets the user pick any of a solver result's steps to see the puzzle's map
-/// after it.
 final class SolverReplayController extends ChangeNotifier {
-  /// Creates a replay of [result]'s steps on [puzzle], with the first step
-  /// selected.
   SolverReplayController({required this.puzzle, required this.result});
 
-  /// The solved puzzle.
   final Puzzle puzzle;
 
-  /// What the solver found, including the steps replayed.
   final SolverResult result;
 
   int _selectedIndex = 0;
 
-  /// The zero-based index of the step shown.
   int get selectedIndex => _selectedIndex;
 
-  /// The step shown, or `null` if there are no steps.
   SolverStep? get currentStep => result.steps.elementAtOrNull(_selectedIndex);
 
-  /// The characters placed at or before the step shown, by their cell.
   Map<CellPosition, Character> get placements {
     final placedIds = _placedCharacterIds;
     return {
@@ -35,12 +26,9 @@ final class SolverReplayController extends ChangeNotifier {
     };
   }
 
-  /// The cells sharing a row or column with a placed character.
   Set<CellPosition> get blockedCells =>
       findBlockedCells(puzzle, placements.keys.toSet());
 
-  /// The occupiable cells, neither blocked nor placed, that no unplaced
-  /// character can be on after the step shown.
   Set<CellPosition> get exclusionMarks {
     final step = currentStep;
     if (step == null) return const {};
@@ -62,8 +50,6 @@ final class SolverReplayController extends ChangeNotifier {
     };
   }
 
-  /// The step's character as a candidate on each cell it can still be on,
-  /// or nothing if that character is placed.
   Map<CellPosition, List<Character>> get candidateMarks {
     final characterId = currentStep?.characterId;
     final character = puzzle.characters
@@ -77,10 +63,8 @@ final class SolverReplayController extends ChangeNotifier {
     };
   }
 
-  /// The cells the step shown ruled out.
   Set<CellPosition> get highlightedCells => currentStep?.cells ?? const {};
 
-  /// Shows the step at [index] of the result's steps.
   void selectStep(int index) {
     _selectedIndex = index;
     notifyListeners();

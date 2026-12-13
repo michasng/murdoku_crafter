@@ -4,9 +4,7 @@ const _widthPixels = 32.0;
 const _heightPixels = 4.0;
 const _verticalMarginPixels = 12.0;
 
-/// The small bar at the top of a bottom sheet that hints it can be dragged.
 class MapSheetDragHandle extends StatelessWidget {
-  /// Creates the drag handle.
   const MapSheetDragHandle({super.key});
 
   @override

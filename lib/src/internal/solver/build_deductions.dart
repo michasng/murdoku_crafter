@@ -1,12 +1,8 @@
 import '../../domain/index.dart';
 import 'deduction.dart';
 
-/// The title and subtitle explaining a deduction.
 typedef DeductionText = ({List<TextSegment> title, List<TextSegment> subtitle});
 
-/// One deduction per character in [excludedCellsByCharacterId] that rules
-/// out at least one of the character's [options], explained by the
-/// character's entry in [textsByCharacterId].
 List<Deduction> buildDeductions(
   CharacterOptions options,
   Map<int, Set<CellPosition>> excludedCellsByCharacterId,

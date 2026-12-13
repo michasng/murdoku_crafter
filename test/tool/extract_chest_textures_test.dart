@@ -3,8 +3,6 @@ import 'package:image/image.dart' as img;
 
 import '../../tool/extract_chest_textures.dart';
 
-/// Paints a solid rectangle on the *rotated* 64x64 sprite sheet by writing to
-/// the corresponding unrotated coordinates `(63 - x, 63 - y)`.
 void _paintRotatedRect(
   img.Image unrotatedSheet, {
   required int minX,

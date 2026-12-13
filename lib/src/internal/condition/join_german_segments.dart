@@ -1,7 +1,5 @@
 import '../../domain/condition/text_segment.dart';
 
-/// [items] listed in German: separated by commas, the last one introduced by
-/// [conjunction], e.g. "A, B und C".
 List<TextSegment> joinGermanSegments(
   List<List<TextSegment>> items, {
   required String conjunction,

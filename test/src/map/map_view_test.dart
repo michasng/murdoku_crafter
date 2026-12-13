@@ -43,8 +43,6 @@ String _assetNameOf(Image picture) => switch (picture.image) {
   _ => throw StateError('Not an asset image.'),
 };
 
-/// A 4 by 2 puzzle with two bedroom patches split by a hall column and one
-/// empty cell.
 final _puzzle = Puzzle(
   id: 'id',
   name: 'Villa',
@@ -525,8 +523,6 @@ void main() {
     });
 
     group('given a cursor preview on objects', () {
-      /// A one-bedroom puzzle drawn from [rows]: `1` a bedroom floor
-      /// cell, `T` a cactus, `S` a flower.
       Puzzle puzzleFromRows(List<String> rows) => Puzzle(
         id: 'id',
         name: 'Villa',

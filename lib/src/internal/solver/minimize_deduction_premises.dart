@@ -4,13 +4,6 @@ import 'deduction_rule.dart';
 import 'reasoning_state.dart';
 import 'solver_context.dart';
 
-/// The subset of [candidatePremises] that [rule] actually relies on to rule
-/// out [excludedCells] for [characterId] in [state].
-///
-/// Each candidate premise is tested by restoring the exclusions it introduced
-/// in a copy of the current options and re-running [rule]; if [rule] still
-/// rules out all of [excludedCells] for [characterId], that premise is
-/// omitted.
 Set<SolverStep> minimizeDeductionPremises({
   required SolverContext context,
   required ReasoningState state,

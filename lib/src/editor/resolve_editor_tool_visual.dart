@@ -5,9 +5,8 @@ import '../map/index.dart';
 import 'editor_tool_visual.dart';
 import 'tool/index.dart';
 
-/// Resolves [tool] against [puzzle] into the image and label shared by the
-/// tool panel's tiles and the selection preview; [tool] must name a room
-/// definition or character of [puzzle].
+// The tool must reference a room definition or character of the puzzle; its
+// image and label serve both the tool panel and the selection preview.
 EditorToolVisual resolveEditorToolVisual(EditorTool tool, Puzzle puzzle) =>
     switch (tool) {
       RoomTool(:final roomDefinitionId) => _roomToolVisual(

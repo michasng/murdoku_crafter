@@ -26,7 +26,6 @@ const _usage =
     '[--valign=<top|center|bottom>] [--halign=<left|center|right>] '
     '--out=<file>';
 
-/// Entry point for generating a single 64x64 object texture.
 void main(List<String> arguments) {
   final ObjectTextureRequest request;
   try {

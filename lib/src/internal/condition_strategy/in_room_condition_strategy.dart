@@ -1,10 +1,7 @@
 import '../../domain/index.dart';
 import '../../editor/condition_strategy/index.dart';
 
-/// Strategy for room-membership conditions.
 final class InRoomConditionStrategy implements ConditionStrategy {
-  /// Creates the strategy with labels, selection mode, and flags configured in
-  /// the central registry.
   const InRoomConditionStrategy({
     required this.label,
     required this.roomsLabel,
@@ -15,13 +12,10 @@ final class InRoomConditionStrategy implements ConditionStrategy {
   @override
   final String label;
 
-  /// Label for the room multi-select field.
   final String roomsLabel;
 
-  /// Multi-select semantics for rooms.
   final MultiSelectMode selectionMode;
 
-  /// Modifier flags for this condition.
   final ConditionFlags flags;
 
   @override

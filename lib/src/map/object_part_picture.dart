@@ -3,10 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import '../internal/object_part_asset_path.dart';
 
-/// The picture of part [partIndex] of multi-cell [variant] of [objectType] facing
-/// [orientation], [sizePixels] wide and high.
 class ObjectPartPicture extends StatelessWidget {
-  /// Creates the picture of one part of a multi-cell object.
   const ObjectPartPicture({
     super.key,
     required this.objectType,
@@ -17,23 +14,17 @@ class ObjectPartPicture extends StatelessWidget {
     this.excludeFromSemantics = false,
   });
 
-  /// The kind of multi-cell object drawn.
   final ObjectType objectType;
 
-  /// The multi-cell variant of [objectType] drawn.
   final ObjectVariant variant;
 
-  /// The orientation of the object.
   final CardinalDirection orientation;
 
-  /// The zero-based part index within [variant]'s footprint.
   final int partIndex;
 
-  /// The width and height of the picture.
   final double sizePixels;
 
-  /// Whether to omit the per-part semantic label (e.g. when composed inside
-  /// a labelled parent [ObjectPicture]).
+  // Parts of an object composed inside a labelled parent would otherwise be announced repeatedly.
   final bool excludeFromSemantics;
 
   @override

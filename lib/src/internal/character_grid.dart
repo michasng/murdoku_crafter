@@ -5,12 +5,9 @@ import 'printed_character_cell.dart';
 
 const _characterColumnCount = 4;
 
-/// The characters of [puzzle] as rows of printed cells.
 class CharacterGrid extends StatelessWidget {
-  /// Creates the grid of the characters of [puzzle].
   const CharacterGrid({super.key, required this.puzzle});
 
-  /// The puzzle whose characters are shown.
   final Puzzle puzzle;
 
   @override

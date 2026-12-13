@@ -7,16 +7,12 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// In a corner: walls on at least two perpendicular sides ("in einer Ecke").
 final class InCornerCondition extends Condition {
-  /// Creates the condition.
   const InCornerCondition({required super.isUnique, required super.isNegated});
 
-  /// The key of this kind in saved puzzles.
+  // Stable, because saved puzzles store this key.
   static const typeKey = 'inCorner';
 
-  /// Creates the condition from [json] as written by [toJson]; throws a
-  /// [FormatException] if it does not describe one.
   factory InCornerCondition.fromJson(Map<String, Object?> json) {
     if (json case {
       'isUnique': final bool isUnique,

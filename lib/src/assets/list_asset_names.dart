@@ -2,8 +2,6 @@ import 'asset_path_source.dart';
 
 const _pngExtension = '.png';
 
-/// The names, without extension, of the PNGs directly inside [folder] of
-/// [source], sorted alphabetically.
 Future<List<String>> listAssetNames(
   AssetPathSource source,
   String folder,

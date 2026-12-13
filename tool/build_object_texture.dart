@@ -2,61 +2,18 @@ import 'dart:math';
 
 import 'package:image/image.dart' as img;
 
-/// Where the 1-pixel black outline is drawn relative to the object's pixels.
-enum OutlinePlacement {
-  /// Replaces the outermost opaque pixels of the object.
-  inside,
+enum OutlinePlacement { inside, outside }
 
-  /// Draws into transparent pixels adjacent to the object.
-  outside,
-}
+enum OutlineSide { top, right, bottom, left }
 
-/// Sides of the object's bounding box whose 1-pixel outline can be skipped.
-enum OutlineSide {
-  /// The top edge of the object's opaque bounding box.
-  top,
+enum VerticalAlignment { top, center, bottom }
 
-  /// The right edge of the object's opaque bounding box.
-  right,
+enum HorizontalAlignment { left, center, right }
 
-  /// The bottom edge of the object's opaque bounding box.
-  bottom,
-
-  /// The left edge of the object's opaque bounding box.
-  left,
-}
-
-/// Vertical alignment of the constructed object inside the 64x64 output.
-enum VerticalAlignment {
-  /// Aligns the object to the top edge of the output canvas.
-  top,
-
-  /// Centers the object vertically inside the output canvas.
-  center,
-
-  /// Aligns the object to the bottom edge of the output canvas.
-  bottom,
-}
-
-/// Horizontal alignment of the constructed object inside the 64x64 output.
-enum HorizontalAlignment {
-  /// Aligns the object to the left edge of the output canvas.
-  left,
-
-  /// Centers the object horizontally inside the output canvas.
-  center,
-
-  /// Aligns the object to the right edge of the output canvas.
-  right,
-}
-
-/// The maximum width and height of an input texture, in pixels.
 const maxObjectSourceTextureSize = 16;
 
-/// The width and height of the generated object texture, in pixels.
 const objectOutputTextureSize = 64;
 
-/// The default nearest-neighbor scale factor applied to object textures.
 const defaultObjectTextureScale = 3;
 
 const _rgbaChannelCount = 4;
@@ -66,17 +23,6 @@ const _degreesPerQuarterTurn = 90;
 const _frontShadowRetention = 0.6;
 const _opaqueAlpha = 255;
 
-/// Constructs a 64x64 2.5D object texture from [topTexture] and an optional
-/// [frontTexture].
-///
-/// Inputs must be at most 16x16 pixels. [topTexture] is scaled by [scale] in
-/// both dimensions with nearest-neighbor sampling and rotated clockwise by
-/// [clockwiseRotations] quarter-turns. When [frontTexture] is provided, it is
-/// scaled by [scale] in width only, darkened with a 40% black overlay on
-/// non-transparent pixels, and placed directly below the top texture without
-/// any transparent vertical gap. A 1-pixel solid black outline (8-way
-/// neighbors) is then applied according to [outlinePlacement], omitting any
-/// outer edges listed in [skippedOutlineSides].
 img.Image buildObjectTexture({
   required img.Image topTexture,
   img.Image? frontTexture,

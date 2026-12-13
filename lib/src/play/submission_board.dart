@@ -17,14 +17,7 @@ import 'victim_fall_turns.dart';
 
 const _mapPaddingPixels = 16.0;
 
-/// The map of a game: reports taps, holds and the hovered cell to the
-/// controller, shows the cursor preview of the selected tool at the
-/// hovered cell, highlights each character's verdict one after another
-/// after a submission, and reveals the murderer once it is correct.
 class SubmissionBoard extends StatefulWidget {
-  /// Creates the board backed by [controller], panning and zooming the
-  /// map through [viewTransformController], that calls [onLeave] to
-  /// return to the menu.
   const SubmissionBoard({
     super.key,
     required this.controller,
@@ -32,13 +25,10 @@ class SubmissionBoard extends StatefulWidget {
     required this.onLeave,
   });
 
-  /// Holds the game's progress and the submission result.
   final PlaySessionController controller;
 
-  /// Drives the map's view transform.
   final ViewTransformController viewTransformController;
 
-  /// Returns to the menu.
   final VoidCallback onLeave;
 
   @override

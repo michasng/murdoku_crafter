@@ -19,12 +19,7 @@ import 'truth.dart';
 
 const _cellCenterOffset = 0.5;
 
-/// Strictly in a direction, or one north/south direction combined with one
-/// east/west direction, of another character, a suspect or an object type
-/// ("nordöstlich von"); the objects hold if any of them is in that direction.
 final class DirectionCondition extends Condition {
-  /// Creates the condition for either [person] or [objectType]; the
-  /// [directions] are one, or one vertical and one horizontal.
   const DirectionCondition({
     required this.directions,
     this.person,
@@ -32,11 +27,9 @@ final class DirectionCondition extends Condition {
     required super.isUnique,
   }) : super(isNegated: false);
 
-  /// The key of this kind in saved puzzles.
+  // Stable, because saved puzzles store this key.
   static const typeKey = 'direction';
 
-  /// Creates the condition from [json] as written by [toJson]; throws a
-  /// [FormatException] if it does not describe one.
   factory DirectionCondition.fromJson(Map<String, Object?> json) {
     if (json case {
       'directions': final List<Object?> directionNames,
@@ -70,14 +63,10 @@ final class DirectionCondition extends Condition {
       (directions.length == 2 &&
           directions.where((direction) => direction.isVertical).length == 1);
 
-  /// The directions from the reference, all of which must hold.
   final Set<CardinalDirection> directions;
 
-  /// The person the direction is taken from; `null` if [objectType] is
-  /// referenced.
   final PersonReference? person;
 
-  /// The referenced object type; `null` if [person] is referenced.
   final ObjectType? objectType;
 
   @override

@@ -9,10 +9,7 @@ const _thumbnailSpacingPixels = 4.0;
 const _selectedBorderWidthPixels = 2.0;
 const _pickerHorizontalPaddingPixels = 16.0;
 
-/// A compact grid of thumbnails, one per variant of [objectType].
 class EditorObjectVariantPicker extends StatelessWidget {
-  /// Creates the picker of [objectType]'s variants, marking [selectedVariant]
-  /// and reporting taps to [onVariantSelected].
   const EditorObjectVariantPicker({
     super.key,
     required this.objectType,
@@ -20,13 +17,10 @@ class EditorObjectVariantPicker extends StatelessWidget {
     required this.onVariantSelected,
   });
 
-  /// The kind of object whose variants are listed.
   final ObjectType objectType;
 
-  /// The variant currently chosen.
   final ObjectVariant selectedVariant;
 
-  /// Called with the variant the user taps.
   final ValueChanged<ObjectVariant> onVariantSelected;
 
   Widget _buildThumbnail(BuildContext context, ObjectVariant variant) {

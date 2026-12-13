@@ -1,16 +1,12 @@
 import '../../domain/index.dart';
 import '../../editor/condition_strategy/index.dart';
 
-/// Strategy for standing in a corner.
 final class InCornerConditionStrategy implements ConditionStrategy {
-  /// Creates the strategy with [label] and [flags] configured in the central
-  /// registry.
   const InCornerConditionStrategy({required this.label, required this.flags});
 
   @override
   final String label;
 
-  /// Modifier flags for this condition.
   final ConditionFlags flags;
 
   @override

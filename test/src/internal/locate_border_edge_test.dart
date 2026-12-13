@@ -13,9 +13,6 @@ const _roomB = RoomDefinition(
   texture: RoomTexture('sand'),
 );
 
-/// A 3 by 2 puzzle:
-/// Row 0: A B B
-/// Row 1: A B .
 final _puzzle = Puzzle(
   id: 'id',
   name: 'Villa',

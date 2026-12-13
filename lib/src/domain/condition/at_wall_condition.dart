@@ -7,16 +7,12 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// At a wall: a side of the cell is a room border or the map edge ("an einer Wand").
 final class AtWallCondition extends Condition {
-  /// Creates the condition.
   const AtWallCondition({required super.isUnique, required super.isNegated});
 
-  /// The key of this kind in saved puzzles.
+  // Stable, because saved puzzles store this key.
   static const typeKey = 'atWall';
 
-  /// Creates the condition from [json] as written by [toJson]; throws a
-  /// [FormatException] if it does not describe one.
   factory AtWallCondition.fromJson(Map<String, Object?> json) {
     if (json case {
       'isUnique': final bool isUnique,

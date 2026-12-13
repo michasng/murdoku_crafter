@@ -5,11 +5,7 @@ import 'object_type.dart';
 import 'object_variant.dart';
 import 'puzzle.dart';
 
-/// All cell positions on [puzzle] belonging to the same object instance as
-/// the object at [position]; empty when [position] holds no object.
-///
-/// Tolerates missing or mismatched partner cells so incomplete multi-cell
-/// objects in hand-edited puzzles resolve to their intact parts only.
+// Tolerates incomplete multi-cell objects, as hand-edited puzzles may have them.
 Set<CellPosition> objectInstancePositions(
   Puzzle puzzle,
   CellPosition position,

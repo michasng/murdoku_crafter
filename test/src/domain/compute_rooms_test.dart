@@ -12,8 +12,6 @@ const _kitchen = RoomDefinition(
   texture: RoomTexture('bretter_eiche'),
 );
 
-/// A puzzle drawn from [rows]: `B` is the bedroom, `K` the kitchen and `.` an
-/// empty cell.
 Puzzle _puzzleFromRows(List<String> rows) => Puzzle(
   id: 'id',
   name: 'Villa',

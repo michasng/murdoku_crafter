@@ -7,13 +7,10 @@ import 'locate_cell.dart';
 
 const _samplesPerCell = 4;
 
-/// Tracks a pointer stroke across a grid of square cells, interpolating between
-/// consecutive positions and reporting each newly entered cell once in a row.
 final class CellStrokeTracker {
   CellPosition? _lastPointedCell;
   Offset? _lastGridPosition;
 
-  /// Begins a stroke at [gridPosition] and reports its cell if inside the grid.
   void start(
     Offset gridPosition, {
     required int columnCount,
@@ -31,8 +28,7 @@ final class CellStrokeTracker {
     );
   }
 
-  /// Continues the stroke to [gridPosition], sampling intermediate points so
-  /// fast drags do not skip cells.
+  // Intermediate points are sampled so that fast drags do not skip cells.
   void update(
     Offset gridPosition, {
     required int columnCount,
@@ -56,7 +52,6 @@ final class CellStrokeTracker {
     }
   }
 
-  /// Clears the active stroke state.
   void reset() {
     _lastPointedCell = null;
     _lastGridPosition = null;

@@ -2,8 +2,6 @@ import 'dart:ui';
 
 import '../domain/index.dart';
 
-/// The cell at [localPosition] on a grid of [columnCount] by [rowCount]
-/// square cells of [cellSizePixels]; `null` outside the grid.
 CellPosition? locateCell(
   Offset localPosition, {
   required int columnCount,

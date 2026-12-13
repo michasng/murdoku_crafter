@@ -29,9 +29,7 @@ final List<DeductionRule> _humanRules = [
     if (rule is! SinglePlacementRule) rule,
 ];
 
-/// Finds out whether [puzzle] has no, exactly one or several solutions,
-/// returning up to two of them and the steps taken: a person's way to the
-/// solution if it is unique, otherwise the search.
+// Stops at two solutions: finding a second already rules out uniqueness.
 SolverResult solvePuzzle(Puzzle puzzle) {
   final context = SolverContext(puzzle);
   final search = BacktrackingSearch(context: context, rules: _deductionRules)

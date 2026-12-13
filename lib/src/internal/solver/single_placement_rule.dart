@@ -7,10 +7,7 @@ import 'solver_context.dart';
 
 const _difficultyWeight = 1;
 
-/// Places a character with a single cell left, which blocks its row and
-/// column for everyone else.
 final class SinglePlacementRule implements DeductionRule {
-  /// Creates the rule.
   const SinglePlacementRule();
 
   @override

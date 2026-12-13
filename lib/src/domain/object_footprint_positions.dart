@@ -3,8 +3,6 @@ import 'cell_offset.dart';
 import 'cell_position.dart';
 import 'object_variant.dart';
 
-/// The cell positions occupied by each part of [variant] when its anchor
-/// sits at [anchor] facing [orientation], ordered by zero-based part index.
 List<CellPosition> objectFootprintPositions(
   ObjectVariant variant,
   CellPosition anchor,

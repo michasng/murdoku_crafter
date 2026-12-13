@@ -8,10 +8,6 @@ const _bedroom = RoomDefinition(
 );
 const _hall = RoomDefinition(id: 2, name: 'Flur', texture: RoomTexture('sand'));
 
-/// A 3x2 map:
-///   col 0   col 1   col 2
-/// r0: [1]     [1]     [2]
-/// r1: [1]   [empty] [empty]
 final _puzzle = Puzzle(
   id: 'id',
   name: 'Villa',

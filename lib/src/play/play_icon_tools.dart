@@ -4,12 +4,9 @@ import 'play_session_controller.dart';
 import 'resolve_play_tool_visual.dart';
 import 'tool/index.dart';
 
-/// The play mode's icon tools: the exclusion tool and the eraser.
 class PlayIconTools extends StatelessWidget {
-  /// Creates the section for [controller].
   const PlayIconTools({super.key, required this.controller});
 
-  /// Holds the game's progress and the selected tool.
   final PlaySessionController controller;
 
   Widget _buildTile(PlayTool tool) {

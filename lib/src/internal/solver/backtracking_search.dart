@@ -8,30 +8,20 @@ import 'solver_context.dart';
 
 const _maximumSolutionCount = 2;
 
-/// Searches depth-first for up to two solutions: applies [rules] until
-/// nothing changes, then guesses a cell for the character with the fewest
-/// options (preferring characters with a clue) and recurses; records every
-/// step.
 final class BacktrackingSearch {
-  /// Creates a search through [context]'s puzzle using [rules].
   BacktrackingSearch({required this.context, required this.rules});
 
-  /// The puzzle being solved and its facts.
   final SolverContext context;
 
-  /// The rules applied before each guess, in order.
   final List<DeductionRule> rules;
 
   final List<Solution> _solutions = [];
   final List<SolverStep> _steps = [];
 
-  /// The solutions found by [run]: none, one, or the first two.
   List<Solution> get solutions => List.unmodifiable(_solutions);
 
-  /// The steps taken by [run], in order.
   List<SolverStep> get steps => List.unmodifiable(_steps);
 
-  /// Searches until two solutions are found or every branch is explored.
   void run() {
     final occupiableCells = context.mapFacts.occupiableCells;
     _search({
@@ -93,8 +83,8 @@ final class BacktrackingSearch {
     }
   }
 
-  /// Orders characters by fewest options first and, on a tie, characters
-  /// with a clue first, since guessing them lets the clue deduce more.
+  // Clued characters go first on ties: guessing them lets their clue deduce
+  // more.
   int _compareGuessPriority(
     CharacterOptions options,
     int firstCharacterId,
@@ -115,8 +105,6 @@ final class BacktrackingSearch {
         character.clue.conditions.isNotEmpty,
   );
 
-  /// Applies the rules to [options] until none changes anything; returns
-  /// whether every character still has a cell left.
   bool _deduceUntilStable(CharacterOptions options) {
     if (!_haveCellsLeft(options)) return false;
     var hasChanged = true;

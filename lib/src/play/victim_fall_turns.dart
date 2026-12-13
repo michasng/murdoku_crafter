@@ -1,15 +1,10 @@
 import '../domain/index.dart';
 import 'murderer_to_victim_turns.dart';
 
-/// The clockwise quarter turn the victim buckles into when the murderer's
-/// push runs straight up the token's upright axis: the upright token
-/// cannot tip any further up in the drawing plane, so it topples sideways
-/// in the reveal's established fall direction instead.
+// A push straight up the token's axis cannot tip an upright token any further
+// up in the drawing plane, so it topples sideways instead.
 const victimFallUprightPushTurns = 0.25;
 
-/// Returns the victim's fall direction as fractional turns clockwise from
-/// upright: the victim topples away from the murderer, tipping toward the
-/// murderer-to-victim bearing.
 double victimFallTurns({
   required CellPosition murdererCell,
   required CellPosition victimCell,

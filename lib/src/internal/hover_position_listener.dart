@@ -1,19 +1,12 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Reports the local position of a hovering pointer (mouse or pen) while no
-/// pointer button is pressed and no pan-zoom runs, and `null` when the pointer
-/// leaves, presses a button, or starts panning or zooming.
 class HoverPositionListener extends StatefulWidget {
-  /// Creates a listener that reports hovering pointer positions to
-  /// [onHoverPositionChanged].
   const HoverPositionListener({
     super.key,
     required this.onHoverPositionChanged,
   });
 
-  /// Called with the pointer's local position while hovering, or `null` when
-  /// hover ends or is suppressed.
   final ValueChanged<Offset?> onHoverPositionChanged;
 
   @override

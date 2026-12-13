@@ -3,10 +3,6 @@ import '../map/index.dart';
 import 'compute_would_be_edit.dart';
 import 'tool/index.dart';
 
-/// What applying [tool] at [position] on [puzzle] would add or remove, as
-/// the cursor preview shows it: per-cell placed and erased visuals across
-/// every affected cell; [CursorPreview.none] when the click would change
-/// nothing.
 CursorPreview computeCursorPreview(
   Puzzle puzzle,
   EditorTool tool,

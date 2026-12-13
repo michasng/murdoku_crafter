@@ -3,7 +3,6 @@ import 'package:murdoku_crafter/src/domain/index.dart';
 
 const _room = Cell(roomDefinitionId: 0);
 
-/// A 3 by 3 puzzle whose top-right cell is empty.
 final _puzzle = Puzzle(
   id: 'id',
   name: 'Villa',

@@ -6,20 +6,15 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import 'room_texture_scope.dart';
 
-/// Provides the current frame of each room texture to the views below it,
-/// advancing every animated texture in lockstep in a forward loop.
 class AnimatedRoomTextureScope extends StatefulWidget {
-  /// Animates [frames] for [child].
   const AnimatedRoomTextureScope({
     super.key,
     required this.frames,
     required this.child,
   });
 
-  /// The ordered frames of each room texture.
   final Map<RoomTexture, List<ui.Image>> frames;
 
-  /// The widget below this scope.
   final Widget child;
 
   @override

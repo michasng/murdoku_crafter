@@ -2,8 +2,6 @@ import 'dart:ui';
 
 import '../domain/index.dart';
 
-/// The cell edges, in cell units from the map's top-left corner, that lie
-/// between different rooms or between a room and the outside of the map.
 Set<(Offset, Offset)> collectRoomBorderEdges(Puzzle puzzle, List<Room> rooms) {
   final roomByCell = {
     for (final room in rooms)

@@ -7,8 +7,6 @@ import 'room_definition.dart';
 
 typedef _Patch = ({RoomDefinition definition, Set<CellPosition> cells});
 
-/// The rooms of [puzzle]'s map in reading order of each room's top-left-most
-/// cell; a room definition forming several rooms numbers their labels.
 List<Room> computeRooms(Puzzle puzzle) {
   final patches = _collectPatches(puzzle);
   final patchesByDefinition = patches.groupListsBy((patch) => patch.definition);

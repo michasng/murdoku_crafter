@@ -12,36 +12,25 @@ import 'skin_picker.dart';
 import 'suspect_initials.dart';
 import 'victim_initial.dart';
 
-/// Creates new puzzles with a default room and a cast of characters.
 final class PuzzleFactory {
-  /// Creates a factory that names characters with [nameGenerator] and
-  /// identifies puzzles with [generatePuzzleId].
   const PuzzleFactory({
     required this.nameGenerator,
     required this.skinPicker,
     required this.generatePuzzleId,
   });
 
-  /// The smallest number of columns or rows of a canvas.
   static const minimumCanvasSize = 4;
 
-  /// The largest number of columns or rows of a canvas.
   static const maximumCanvasSize = 12;
 
   static const _defaultRoomDefinitionId = 0;
 
-  /// Picks the characters' names.
   final CharacterNameGenerator nameGenerator;
 
-  /// Picks the characters' skins.
   final SkinPicker skinPicker;
 
-  /// Returns a fresh puzzle ID on every call.
   final String Function() generatePuzzleId;
 
-  /// A new unchecked puzzle whose cells all lie in one default room, with
-  /// min([columnCount], [rowCount]) characters; throws an [ArgumentError] if
-  /// the canvas size is outside [minimumCanvasSize]..[maximumCanvasSize].
   Puzzle createPuzzle({
     required String name,
     required int columnCount,

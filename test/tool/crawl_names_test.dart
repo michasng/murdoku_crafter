@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/parse_first_names.dart';
 
-/// A lexikon page whose name list has [entries], one per `<dt>`.
 String pageWith(List<String> entries) =>
     '''
 <!DOCTYPE html>

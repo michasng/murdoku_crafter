@@ -5,8 +5,6 @@ import 'compute_rooms.dart';
 import 'puzzle.dart';
 import 'solution.dart';
 
-/// The only suspect in the victim's room in [solution] of [puzzle], or
-/// `null` if there is no such single suspect.
 Character? findMurderer(Puzzle puzzle, Solution solution) {
   final victim = puzzle.characters.firstWhereOrNull(
     (character) => character.isVictim,

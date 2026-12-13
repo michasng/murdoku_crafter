@@ -2,17 +2,12 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// The flat red of the screen's blood splashes, matching the map art's
-/// flat fills.
+// Flat fill, like the map art.
 const _splashColor = Color(0xFFB03A3A);
 
-/// Where the splatter's blob center sits within the canvas, as fractions
-/// of its width and height.
 const _blobCenterWidthFraction = 0.52;
 const _blobCenterHeightFraction = 0.46;
 
-/// The splatter's blob radii, as a fraction of the canvas's shortest
-/// side, sweeping once around the blob's center.
 const _blobRadiiFractions = [
   0.30,
   0.24,
@@ -28,13 +23,9 @@ const _blobRadiiFractions = [
   0.29,
 ];
 
-/// A full turn in radians, sweeping once around the blob's center.
 const _fullTurnRadians = 2 * math.pi;
 
-/// The splatter's droplets: where they sit within the canvas, as
-/// fractions of its width and height, and how wide their radius is as a
-/// fraction of its shortest side. Together they span the whole screen,
-/// edges included.
+// Droplets span the whole screen, edges included, so the splash covers it all.
 const _droplets = [
   (dx: 0.02, dy: 0.50, radius: 0.030),
   (dx: 0.98, dy: 0.55, radius: 0.026),
@@ -56,10 +47,7 @@ const _droplets = [
   (dx: 0.16, dy: 0.60, radius: 0.010),
 ];
 
-/// Paints the flat vector splatter that briefly covers the whole
-/// screen when the ironSword hits.
 final class ScreenSplashPainter extends CustomPainter {
-  /// Creates a painter for the screen's blood splatter.
   const ScreenSplashPainter();
 
   @override

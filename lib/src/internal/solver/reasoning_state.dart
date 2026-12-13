@@ -2,11 +2,7 @@ import '../../domain/index.dart';
 import '../../solver/solver_step.dart';
 import 'find_cells_blocked_by_every_option.dart';
 
-/// The cells each character can still be on while reasoning, and the logged
-/// steps that excluded each other cell.
 final class ReasoningState {
-  /// Creates a state with [options] and per-cell
-  /// [exclusionOriginsByCharacterId].
   ReasoningState({
     required this.options,
     required this.occupiableCells,
@@ -15,10 +11,8 @@ final class ReasoningState {
   }) : _exclusionOriginsByCharacterId = exclusionOriginsByCharacterId ?? {},
        _placedCharacterIds = placedCharacterIds ?? {};
 
-  /// The cells each character can still be on.
   final CharacterOptions options;
 
-  /// The cells a character can be on at all.
   final List<CellPosition> occupiableCells;
 
   final Map<int, Map<CellPosition, Set<SolverStep>>>
@@ -26,7 +20,6 @@ final class ReasoningState {
 
   final Set<int> _placedCharacterIds;
 
-  /// An independent copy to try assumptions on.
   ReasoningState copy() => ReasoningState(
     options: {
       for (final MapEntry(:key, :value) in options.entries) key: {...value},
@@ -43,7 +36,6 @@ final class ReasoningState {
     placedCharacterIds: {..._placedCharacterIds},
   );
 
-  /// The ID of a character without any cell left, if there is one.
   int? get stuckCharacterId {
     for (final MapEntry(:key, :value) in options.entries) {
       if (value.isEmpty) return key;
@@ -51,13 +43,11 @@ final class ReasoningState {
     return null;
   }
 
-  /// The IDs of the characters with more than one cell left.
   List<int> get undecidedCharacterIds => [
     for (final MapEntry(:key, :value) in options.entries)
       if (value.length > 1) key,
   ];
 
-  /// The logged steps that excluded any cell of [characterIds].
   Set<SolverStep> originsOf(Iterable<int> characterIds) => {
     for (final characterId in characterIds)
       for (final steps
@@ -65,8 +55,6 @@ final class ReasoningState {
         ...steps,
   };
 
-  /// A copy of [options] with every cell restored whose exclusion origins
-  /// include any step in [droppedPremises].
   CharacterOptions optionsRestoringPremises(Set<SolverStep> droppedPremises) =>
       {
         for (final MapEntry(key: characterId, value: cells) in options.entries)
@@ -79,8 +67,6 @@ final class ReasoningState {
           },
       };
 
-  /// Rules out [cells] for [characterId] and attributes each newly excluded
-  /// cell to [origins].
   void excludeCells(
     int characterId,
     Set<CellPosition> cells,
@@ -100,8 +86,6 @@ final class ReasoningState {
     }
   }
 
-  /// Rules out the cells that placing [placedCharacterId] blocks for everyone
-  /// else, attributing each newly excluded cell to [origins].
   void propagatePlacement(int placedCharacterId, Set<SolverStep> origins) {
     final cells = options[placedCharacterId];
     if (cells == null || cells.length != 1) return;
@@ -113,9 +97,6 @@ final class ReasoningState {
     }
   }
 
-  /// Rules out the cells that newly placed characters block for everyone
-  /// else, attributing each newly excluded cell to the origins of the placed
-  /// character.
   void propagatePlacements() {
     var hasChanged = true;
     while (hasChanged) {
@@ -130,7 +111,6 @@ final class ReasoningState {
     }
   }
 
-  /// Assumes [characterId] is on [cell] and applies what that places.
   void assume(int characterId, CellPosition cell) {
     options[characterId] = {cell};
     _exclusionOriginsByCharacterId.remove(characterId);

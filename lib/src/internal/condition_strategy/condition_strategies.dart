@@ -7,8 +7,7 @@ import 'in_room_condition_strategy.dart';
 import 'line_condition_strategy.dart';
 import 'with_objects_condition_strategy.dart';
 
-/// Central registry of all condition strategies offered in the clue editor, in
-/// display order.
+// Order here is the order offered in the clue editor.
 const List<ConditionStrategy> conditionStrategies = [
   LineConditionStrategy(
     label: 'Zeile / Spalte',

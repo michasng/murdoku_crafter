@@ -1,24 +1,13 @@
 import 'package:image/image.dart' as img;
 
-/// Whether a Minecraft skin uses the classic (4-pixel arm) or slim
-/// (3-pixel arm) model.
-enum SkinModel {
-  /// Classic Steve model with 4x12 front arms.
-  wide,
+enum SkinModel { wide, slim }
 
-  /// Slim Alex model with 3x12 front arms.
-  slim,
-}
-
-/// Minimum width and height of a Minecraft skin sprite sheet, in pixels.
 const minPersonSpriteSheetSize = 64;
 
-/// Height of a legacy Minecraft skin sprite sheet, in pixels. Legacy skins
-/// have no outer body overlay and mirror the right limbs onto the left ones.
+// Legacy skins have no outer body overlay layer.
 const legacyPersonSpriteSheetHeight = 32;
 
-/// Output pixels per skin pixel of the base layer. Overlay layers are inflated
-/// by whole output pixels, so this must be a multiple of 4.
+// Overlay inflation is in whole output pixels, so this must be a multiple of 4.
 const personTextureBaseScale = 8;
 
 // Minecraft inflates the head overlay by half a skin pixel on each side and
@@ -28,17 +17,14 @@ const _bodyOverlayInflationDivisor = 4;
 const _frontViewWidthSkinPixels = 16;
 const _frontViewHeightSkinPixels = 32;
 
-/// Transparent margin around the front view, in output pixels. It fits the
-/// head overlay, which overhangs the most.
+// Leaves room for the head overlay, which overhangs the most.
 const personTexturePadding =
     personTextureBaseScale ~/ _headOverlayInflationDivisor;
 
-/// Width of the generated 2D front-view person texture, in pixels.
 const personOutputTextureWidth =
     _frontViewWidthSkinPixels * personTextureBaseScale +
     2 * personTexturePadding;
 
-/// Height of the generated 2D front-view person texture, in pixels.
 const personOutputTextureHeight =
     _frontViewHeightSkinPixels * personTextureBaseScale +
     2 * personTexturePadding;
@@ -126,21 +112,8 @@ const _wideOnlyArmBackRegions = <_PixelRect>[
   (x: 46, y: 52, width: 2, height: 12),
 ];
 
-/// Composes a 2D front-view texture, [personOutputTextureWidth] by
-/// [personOutputTextureHeight] pixels, from a 64x64 Minecraft skin
-/// [spriteSheet], including the outer overlay layer.
-///
-/// The base layer is scaled by [personTextureBaseScale]. Each overlay is
-/// centered on its base part and inflated like in Minecraft, so it overhangs
-/// the base. [personTexturePadding] leaves room for the largest overhang.
-///
-/// When [model] is omitted, it is inferred from the wide-only back-arm regions
-/// (`x = 54..55, y = 20..31` and `x = 46..47, y = 52..63`): if both are fully
-/// transparent, [SkinModel.slim] is used; otherwise [SkinModel.wide] is used.
-///
-/// Both [SkinModel.wide] and [SkinModel.slim] skins are centered on the
-/// transparent canvas; slim skins leave a transparent margin of one scaled
-/// pixel on the left and right edges.
+// Without an explicit model, slim skins are detected by transparent
+// wide-only back-arm columns.
 img.Image buildPersonTexture(img.Image spriteSheet, {SkinModel? model}) {
   final isLegacy =
       spriteSheet.width >= minPersonSpriteSheetSize &&

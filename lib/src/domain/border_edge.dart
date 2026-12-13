@@ -4,13 +4,7 @@ import 'puzzle.dart';
 
 const _halfCell = 0.5;
 
-/// A canonical wall-edge position on a puzzle map, identifying either a
-/// horizontal edge between two vertically adjacent cells or a vertical edge
-/// between two horizontally adjacent cells.
 final class BorderEdge {
-  /// Creates a horizontal edge spanning [columnIndex] along row boundary
-  /// [nextRowIndex], where `0` is the northern outer edge and `rowCount` is
-  /// the southern outer edge.
   const BorderEdge.horizontal({
     required int columnIndex,
     required int nextRowIndex,
@@ -18,9 +12,6 @@ final class BorderEdge {
        column = columnIndex,
        row = nextRowIndex;
 
-  /// Creates a vertical edge spanning [rowIndex] along column boundary
-  /// [nextColumnIndex], where `0` is the western outer edge and `columnCount`
-  /// is the eastern outer edge.
   const BorderEdge.vertical({
     required int nextColumnIndex,
     required int rowIndex,
@@ -28,7 +19,6 @@ final class BorderEdge {
        column = nextColumnIndex,
        row = rowIndex;
 
-  /// The four wall edges surrounding the cell at [position].
   static List<BorderEdge> surrounding(CellPosition position) => [
     BorderEdge.horizontal(
       columnIndex: position.column,
@@ -48,26 +38,18 @@ final class BorderEdge {
     ),
   ];
 
-  /// Whether this edge runs horizontally or vertically.
   final BorderEdgeOrientation orientation;
 
-  /// The 0-based column index (`columnIndex` when horizontal,
-  /// `nextColumnIndex` when vertical).
   final int column;
 
-  /// The 0-based row index (`nextRowIndex` when horizontal,
-  /// `rowIndex` when vertical).
   final int row;
 
-  /// The 0-based column this edge spans, or `null` if it runs vertically.
   int? get alignedColumn =>
       orientation == BorderEdgeOrientation.horizontal ? column : null;
 
-  /// The 0-based row this edge spans, or `null` if it runs horizontally.
   int? get alignedRow =>
       orientation == BorderEdgeOrientation.vertical ? row : null;
 
-  /// The geometric midpoint of this edge in cell-grid coordinates.
   ({double column, double row}) get midpoint => switch (orientation) {
     BorderEdgeOrientation.horizontal => (
       column: column + _halfCell,
@@ -79,7 +61,6 @@ final class BorderEdge {
     ),
   };
 
-  /// Whether this edge lies within a map of [columnCount] by [rowCount] cells.
   bool isWithinBounds({required int columnCount, required int rowCount}) =>
       switch (orientation) {
         BorderEdgeOrientation.horizontal =>
@@ -88,14 +69,11 @@ final class BorderEdge {
           column >= 0 && column <= columnCount && row >= 0 && row < rowCount,
       };
 
-  /// The in-bounds cells on either side of this edge on [puzzle].
   List<CellPosition> touchingCells(Puzzle puzzle) => [
     for (final candidate in _adjacentPositions)
       if (_isInPuzzle(candidate, puzzle)) candidate,
   ];
 
-  /// Whether this edge currently separates two different rooms or a room and
-  /// an empty or out-of-bounds cell on [puzzle].
   bool isWallOn(Puzzle puzzle) {
     if (!isWithinBounds(
       columnCount: puzzle.columnCount,

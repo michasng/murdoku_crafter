@@ -5,14 +5,8 @@ import '../domain/index.dart';
 const _placementHitZoneHalfWidthCellFraction = 0.35;
 const _eraserHitZoneHalfWidthCellFraction = 0.15;
 
-/// The nearest valid wall edge on [puzzle] within the hit zone of
-/// [localPosition] (in grid-local coordinates where `(0, 0)` is the top-left of
-/// cell `(0, 0)`), including just outside the map for outer walls; `null` when
-/// no matching edge is within the hit zone.
-///
-/// When [onlyOccupied] is `true`, only edges holding a border object are
-/// considered and the hit zone narrows to target border objects without
-/// stealing adjacent cell interiors.
+// The hit zone narrows for occupied-only lookups so that taps on border
+// objects do not steal adjacent cell interiors.
 BorderEdge? locateBorderEdge(
   Offset localPosition, {
   required Puzzle puzzle,

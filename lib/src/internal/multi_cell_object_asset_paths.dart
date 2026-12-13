@@ -1,8 +1,6 @@
 import '../domain/index.dart';
 import 'object_part_asset_path.dart';
 
-/// Every bundled asset path for the parts of multi-cell [variant] of
-/// [objectType].
 Iterable<String> multiCellObjectAssetPaths(
   ObjectType objectType,
   ObjectVariant variant,

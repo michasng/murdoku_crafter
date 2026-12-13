@@ -1,12 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Asks whether the puzzle named [puzzleName] should be deleted; pops with
-/// `true` when confirmed.
 class ConfirmDeleteDialog extends StatelessWidget {
-  /// Creates the dialog.
   const ConfirmDeleteDialog({super.key, required this.puzzleName});
 
-  /// The name of the puzzle to delete.
   final String puzzleName;
 
   @override

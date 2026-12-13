@@ -9,9 +9,7 @@ import 'puzzle_status.dart';
 import 'room_definition.dart';
 import 'solution.dart';
 
-/// One complete Murdoku: a map of cells plus characters with clues.
 final class Puzzle {
-  /// Creates a puzzle; [cells] are in reading order (row by row).
   const Puzzle({
     required this.id,
     required this.name,
@@ -26,60 +24,44 @@ final class Puzzle {
     this.difficulty,
   }) : assert(cells.length == columnCount * rowCount);
 
-  /// The ID, unique among stored puzzles.
   final String id;
 
-  /// The name shown in the menu.
   final String name;
 
-  /// The number of columns of the canvas.
   final int columnCount;
 
-  /// The number of rows of the canvas.
   final int rowCount;
 
-  /// All cells of the canvas in reading order (row by row).
   final List<Cell> cells;
 
-  /// The room definitions cells can be painted with.
   final List<RoomDefinition> roomDefinitions;
 
-  /// The characters to place, including the victim.
   final List<Character> characters;
 
-  /// Whether the puzzle is verified to have exactly one solution.
   final PuzzleStatus status;
 
-  /// Border objects placed on canonical wall edges of the map.
   final Map<BorderEdge, ObjectType> borderObjects;
 
-  /// The verified solution; set only when [status] is [PuzzleStatus.valid].
   final Solution? solution;
 
-  /// How hard the verified solution is to find; set only when [status] is
-  /// [PuzzleStatus.valid].
   final int? difficulty;
 
-  /// The positions of all cells in reading order (row by row).
   Iterable<CellPosition> get positions => Iterable.generate(
     cells.length,
     (index) =>
         CellPosition(column: index % columnCount, row: index ~/ columnCount),
   );
 
-  /// The cell at [position].
   Cell cellAt(CellPosition position) =>
       cells[position.row * columnCount + position.column];
 
-  /// A copy with the cell at [position] replaced by [cell].
   Puzzle withCellAt(CellPosition position, Cell cell) {
     final updatedCells = [...cells];
     updatedCells[position.row * columnCount + position.column] = cell;
     return copyWith(cells: updatedCells);
   }
 
-  /// A copy with the given fields replaced; [solution] and [difficulty]
-  /// return the new value, so that it can be cleared.
+  // Function-typed so that solution and difficulty can be cleared to null.
   Puzzle copyWith({
     String? id,
     String? name,

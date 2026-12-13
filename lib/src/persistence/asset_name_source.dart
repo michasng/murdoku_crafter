@@ -3,12 +3,9 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../domain/index.dart';
 import 'name_files.dart';
 
-/// A [NameSource] reading the first-name text files from the asset bundle.
 final class AssetNameSource implements NameSource {
   const AssetNameSource._(this._namesByInitialAndGender);
 
-  /// Loads the first names of every initial and both genders from the
-  /// asset bundle.
   static Future<AssetNameSource> load() async {
     final namesByInitialAndGender = <(String, Gender), List<String>>{};
     for (final initial in nameFileInitials) {

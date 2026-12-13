@@ -5,11 +5,7 @@ const _modeToggleId = 'mode';
 const _countOptionId = 'count';
 const _personsOptionId = 'persons';
 
-/// Strategy for being alone in a room with a count of other persons or with
-/// specific persons.
 final class AloneWithConditionStrategy implements ConditionStrategy {
-  /// Creates the strategy with labels, selection mode, and flags configured in
-  /// the central registry.
   const AloneWithConditionStrategy({
     required this.label,
     required this.countLabel,
@@ -23,22 +19,16 @@ final class AloneWithConditionStrategy implements ConditionStrategy {
   @override
   final String label;
 
-  /// Segment label for the count variant.
   final String countLabel;
 
-  /// Segment and field label for the persons variant.
   final String personsLabel;
 
-  /// Dropdown label for the number of other persons.
   final String otherPersonCountLabel;
 
-  /// Multi-select semantics for the persons variant.
   final MultiSelectMode personsSelectionMode;
 
-  /// Modifier flags for the count variant.
   final ConditionFlags countFlags;
 
-  /// Modifier flags for the persons variant.
   final ConditionFlags personsFlags;
 
   bool _isPersonsMode(ConditionFormState state) =>

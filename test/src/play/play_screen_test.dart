@@ -333,9 +333,7 @@ void main() {
         await tester.pump(ironSwordSweepDuration);
       }
 
-      /// How long the murder scene takes after the impact: the victim's
-      /// fall and the screen splash fade both start then, so the later
-      /// of the two decides when the scene is done.
+      // Wait for whichever of the fall and the splash fade ends later.
       final murderSceneDuration = victimFallDuration > screenSplashFadeDuration
           ? victimFallDuration
           : screenSplashFadeDuration;

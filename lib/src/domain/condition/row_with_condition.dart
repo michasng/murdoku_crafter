@@ -12,21 +12,16 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-/// In a row ("Zeile") with all of several object types; negated, with none of
-/// them.
 final class RowWithCondition extends Condition {
-  /// Creates the condition.
   const RowWithCondition({
     required this.objectTypes,
     required super.isUnique,
     required super.isNegated,
   });
 
-  /// The key of this kind in saved puzzles.
+  // Stable, because saved puzzles store this key.
   static const typeKey = 'rowWith';
 
-  /// Creates the condition from [json] as written by [toJson]; throws a
-  /// [FormatException] if it does not describe one.
   factory RowWithCondition.fromJson(Map<String, Object?> json) {
     if (json case {
       'objectTypes': final List<Object?> objectTypes,
@@ -45,7 +40,6 @@ final class RowWithCondition extends Condition {
     throw const FormatException('Not a rowWith condition');
   }
 
-  /// The object types the row must contain, each of them.
   final Set<ObjectType> objectTypes;
 
   @override

@@ -1,12 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Asks for a new puzzle name; pops with the trimmed name or `null` when
-/// cancelled.
 class RenamePuzzleDialog extends StatefulWidget {
-  /// Creates the dialog prefilled with [currentName].
   const RenamePuzzleDialog({super.key, required this.currentName});
 
-  /// The name before renaming.
   final String currentName;
 
   @override

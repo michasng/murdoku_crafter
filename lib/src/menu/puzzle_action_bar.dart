@@ -6,15 +6,7 @@ const _spacingPixels = 8.0;
 const _spinnerSizePixels = 20.0;
 const _spinnerStrokeWidthPixels = 2.0;
 
-/// Shows one button per [PuzzleAction] for one puzzle: playing as the
-/// primary action, editing as the secondary one, downloading, printing and
-/// deleting as icon buttons; the print button shows a spinner while this
-/// puzzle prints.
 class PuzzleActionBar extends StatelessWidget {
-  /// Creates the bar that reports the chosen action to [onSelected],
-  /// enabling [PuzzleAction.play] and [PuzzleAction.print] only when [isValid]
-  /// and no puzzle is printing, and showing a spinner on the print button
-  /// when [isPrinting].
   const PuzzleActionBar({
     super.key,
     required this.isValid,
@@ -23,16 +15,12 @@ class PuzzleActionBar extends StatelessWidget {
     required this.onSelected,
   });
 
-  /// Whether the puzzle is valid and so can be played and printed.
   final bool isValid;
 
-  /// Whether this puzzle is being printed.
   final bool isPrinting;
 
-  /// Whether any puzzle is being printed.
   final bool isAnyPuzzlePrinting;
 
-  /// Called with the action the user chooses.
   final ValueChanged<PuzzleAction> onSelected;
 
   @override

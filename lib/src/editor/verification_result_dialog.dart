@@ -10,11 +10,7 @@ import 'verification_report.dart';
 const _solutionMapSizePixels = 320.0;
 const _spacingPixels = 12.0;
 
-/// Shows whether a puzzle has exactly one, several or no solution, with the
-/// solutions found; opens the replay of the solver's steps.
 class VerificationResultDialog extends StatelessWidget {
-  /// Creates the dialog showing [report] about [puzzle] that replays the
-  /// solver's steps with controllers from [createReplayController].
   const VerificationResultDialog({
     super.key,
     required this.puzzle,
@@ -23,16 +19,12 @@ class VerificationResultDialog extends StatelessWidget {
     required this.onSave,
   });
 
-  /// The verified puzzle.
   final Puzzle puzzle;
 
-  /// The outcome of the verification.
   final VerificationReport report;
 
-  /// Creates the controller for replaying the solver's steps.
   final CreateSolverReplayController createReplayController;
 
-  /// Saves the puzzle with its verification status.
   final Future<void> Function() onSave;
 
   Future<void> _save(BuildContext context) async {

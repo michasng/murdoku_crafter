@@ -8,10 +8,7 @@ const _modeToggleId = 'mode';
 const _numberOptionId = 'number';
 const _objectsOptionId = 'objects';
 
-/// Strategy for row and column conditions, either by line number or by objects.
 final class LineConditionStrategy implements ConditionStrategy {
-  /// Creates the strategy with labels, selection mode, and flags configured in
-  /// the central registry.
   const LineConditionStrategy({
     required this.label,
     required this.rowLabel,
@@ -26,25 +23,18 @@ final class LineConditionStrategy implements ConditionStrategy {
   @override
   final String label;
 
-  /// Segment label for rows.
   final String rowLabel;
 
-  /// Segment label for columns.
   final String columnLabel;
 
-  /// Segment and field label for line numbers.
   final String numberLabel;
 
-  /// Segment and field label for object filters.
   final String objectsLabel;
 
-  /// Multi-select semantics for the objects variant.
   final MultiSelectMode objectsSelectionMode;
 
-  /// Modifier flags for the line-number variant.
   final ConditionFlags numberFlags;
 
-  /// Modifier flags for the objects variant.
   final ConditionFlags objectsFlags;
 
   bool _isColumn(ConditionFormState state) =>

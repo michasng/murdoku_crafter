@@ -7,10 +7,6 @@ import 'decide_eraser_tap.dart';
 import 'decide_exclusion_mark_tap.dart';
 import 'play_tap_effect.dart';
 
-/// The effects a short tap with [tool] on the cell at [position] has:
-/// none after submission, on an empty cell or on a blocked cell;
-/// otherwise the tool's decision over the marks and placements as they
-/// stand.
 List<PlayTapEffect> decidePlayTap({
   required PlayTool tool,
   required CellPosition position,

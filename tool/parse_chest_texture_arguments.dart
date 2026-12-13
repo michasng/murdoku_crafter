@@ -3,9 +3,7 @@ import 'package:image/image.dart' as img;
 
 import 'extract_chest_textures.dart';
 
-/// Parsed and validated CLI arguments for `generate_chest_textures.dart`.
 final class ChestTextureRequest {
-  /// Creates a validated chest sprite sheet extraction request.
   const ChestTextureRequest({
     required this.sheetFileName,
     required this.size,
@@ -14,20 +12,15 @@ final class ChestTextureRequest {
     required this.outputFrontFileName,
   });
 
-  /// File name of the chest sprite sheet inside `asset_sources/objects/`.
   final String sheetFileName;
 
-  /// Whether the sprite sheet is a single chest or one half of a large chest.
   final ChestSize size;
 
-  /// Horizontal alignment side, required for [ChestSize.large] and `null` for
-  /// [ChestSize.single].
+  // Required for large chests only; null for single chests.
   final ChestSide? side;
 
-  /// File name of the output top texture inside `asset_sources/objects/`.
   final String outputTopFileName;
 
-  /// File name of the output front texture inside `asset_sources/objects/`.
   final String outputFrontFileName;
 }
 
@@ -37,12 +30,6 @@ const _sideOption = 'side';
 const _outTopOption = 'out-top';
 const _outFrontOption = 'out-front';
 
-/// Parses and validates command-line [arguments] for chest texture extraction.
-///
-/// Throws a [FormatException] when any required option is missing, `--side` is
-/// missing for `--size=large` or provided for `--size=single`, unexpected
-/// positional arguments are provided, or a file name lacks a supported image
-/// extension.
 ChestTextureRequest parseChestTextureArguments(List<String> arguments) {
   final parser = ArgParser()
     ..addOption(_sheetOption)
