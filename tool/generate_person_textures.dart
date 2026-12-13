@@ -1,4 +1,4 @@
-// Composes 16x32 front-view person textures from 64x64 Minecraft skins in
+// Composes front-view person textures from 64x64 Minecraft skins in
 // asset_sources/persons/ into assets/persons/.
 // Run from the repository root:
 //

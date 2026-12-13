@@ -22,7 +22,7 @@ Generates all chest source, object, and person textures in one run.
 
 ## `generate_person_textures.dart`
 
-Composes 16x32 2D front-view person textures (including the outer overlay layer) into `assets/persons/` from 64x64 Minecraft skins in `asset_sources/persons/`, automatically detecting wide vs. slim arm models.
+Composes 2D front-view person textures into `assets/persons/` from Minecraft skins in `asset_sources/persons/`, automatically detecting wide vs. slim arm models.
 
 ```sh
 dart run tool/generate_person_textures.dart

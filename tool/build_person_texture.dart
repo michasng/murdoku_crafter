@@ -17,11 +17,31 @@ const minPersonSpriteSheetSize = 64;
 /// have no outer body overlay and mirror the right limbs onto the left ones.
 const legacyPersonSpriteSheetHeight = 32;
 
+/// Output pixels per skin pixel of the base layer. Overlay layers are inflated
+/// by whole output pixels, so this must be a multiple of 4.
+const personTextureBaseScale = 8;
+
+// Minecraft inflates the head overlay by half a skin pixel on each side and
+// all other overlays by a quarter.
+const _headOverlayInflationDivisor = 2;
+const _bodyOverlayInflationDivisor = 4;
+const _frontViewWidthSkinPixels = 16;
+const _frontViewHeightSkinPixels = 32;
+
+/// Transparent margin around the front view, in output pixels. It fits the
+/// head overlay, which overhangs the most.
+const personTexturePadding =
+    personTextureBaseScale ~/ _headOverlayInflationDivisor;
+
 /// Width of the generated 2D front-view person texture, in pixels.
-const personOutputTextureWidth = 16;
+const personOutputTextureWidth =
+    _frontViewWidthSkinPixels * personTextureBaseScale +
+    2 * personTexturePadding;
 
 /// Height of the generated 2D front-view person texture, in pixels.
-const personOutputTextureHeight = 32;
+const personOutputTextureHeight =
+    _frontViewHeightSkinPixels * personTextureBaseScale +
+    2 * personTexturePadding;
 
 const _rgbaChannelCount = 4;
 const _maxChannelValue = 255;
@@ -41,20 +61,24 @@ typedef _SkinPart = ({
   int height,
   int targetX,
   int targetY,
+  int overlayInflationDivisor,
 });
 
+// Drawn last, so its overlay covers all other overlays.
+const _headPart = (
+  baseX: 8,
+  baseY: 8,
+  overlayX: 40,
+  overlayY: 8,
+  width: 8,
+  height: 8,
+  targetX: 4,
+  targetY: 0,
+  overlayInflationDivisor: _headOverlayInflationDivisor,
+);
+
+// Drawn first, so the body overlay is covered by all other overlays.
 const _sharedParts = <_SkinPart>[
-  // Head
-  (
-    baseX: 8,
-    baseY: 8,
-    overlayX: 40,
-    overlayY: 8,
-    width: 8,
-    height: 8,
-    targetX: 4,
-    targetY: 0,
-  ),
   // Body
   (
     baseX: 20,
@@ -65,6 +89,7 @@ const _sharedParts = <_SkinPart>[
     height: 12,
     targetX: _bodyTargetX,
     targetY: _armAndBodyTargetY,
+    overlayInflationDivisor: _bodyOverlayInflationDivisor,
   ),
   // Right leg (viewer's left)
   (
@@ -76,6 +101,7 @@ const _sharedParts = <_SkinPart>[
     height: 12,
     targetX: 4,
     targetY: 20,
+    overlayInflationDivisor: _bodyOverlayInflationDivisor,
   ),
   // Left leg (viewer's right)
   (
@@ -87,6 +113,7 @@ const _sharedParts = <_SkinPart>[
     height: 12,
     targetX: 8,
     targetY: 20,
+    overlayInflationDivisor: _bodyOverlayInflationDivisor,
   ),
 ];
 
@@ -99,16 +126,21 @@ const _wideOnlyArmBackRegions = <_PixelRect>[
   (x: 46, y: 52, width: 2, height: 12),
 ];
 
-/// Composes a 16x32 2D front-view texture from a 64x64 Minecraft skin
+/// Composes a 2D front-view texture, [personOutputTextureWidth] by
+/// [personOutputTextureHeight] pixels, from a 64x64 Minecraft skin
 /// [spriteSheet], including the outer overlay layer.
+///
+/// The base layer is scaled by [personTextureBaseScale]. Each overlay is
+/// centered on its base part and inflated like in Minecraft, so it overhangs
+/// the base. [personTexturePadding] leaves room for the largest overhang.
 ///
 /// When [model] is omitted, it is inferred from the wide-only back-arm regions
 /// (`x = 54..55, y = 20..31` and `x = 46..47, y = 52..63`): if both are fully
 /// transparent, [SkinModel.slim] is used; otherwise [SkinModel.wide] is used.
 ///
-/// Both [SkinModel.wide] and [SkinModel.slim] skins are centered on a 16x32
-/// transparent canvas; slim skins leave a 1-pixel transparent margin on the
-/// left and right edges.
+/// Both [SkinModel.wide] and [SkinModel.slim] skins are centered on the
+/// transparent canvas; slim skins leave a transparent margin of one scaled
+/// pixel on the left and right edges.
 img.Image buildPersonTexture(img.Image spriteSheet, {SkinModel? model}) {
   final isLegacy =
       spriteSheet.width >= minPersonSpriteSheetSize &&
@@ -153,6 +185,7 @@ img.Image buildPersonTexture(img.Image spriteSheet, {SkinModel? model}) {
       height: 12,
       targetX: _bodyTargetX - armWidth,
       targetY: _armAndBodyTargetY,
+      overlayInflationDivisor: _bodyOverlayInflationDivisor,
     ),
     // Left arm (viewer's right)
     (
@@ -164,29 +197,38 @@ img.Image buildPersonTexture(img.Image spriteSheet, {SkinModel? model}) {
       height: 12,
       targetX: _leftArmTargetX,
       targetY: _armAndBodyTargetY,
+      overlayInflationDivisor: _bodyOverlayInflationDivisor,
     ),
   ];
 
-  for (final part in [..._sharedParts, ...armParts]) {
-    _compositeRegion(
+  final parts = [..._sharedParts, ...armParts, _headPart];
+  for (final part in parts) {
+    _compositeScaled(
       source: normalized,
       target: canvas,
       sourceX: part.baseX,
       sourceY: part.baseY,
-      width: part.width,
-      height: part.height,
-      targetX: part.targetX,
-      targetY: part.targetY,
+      sourceWidth: part.width,
+      sourceHeight: part.height,
+      targetX: _toCanvas(part.targetX),
+      targetY: _toCanvas(part.targetY),
+      targetWidth: part.width * personTextureBaseScale,
+      targetHeight: part.height * personTextureBaseScale,
     );
-    _compositeRegion(
+  }
+  for (final part in parts) {
+    final inflation = personTextureBaseScale ~/ part.overlayInflationDivisor;
+    _compositeScaled(
       source: normalized,
       target: canvas,
       sourceX: part.overlayX,
       sourceY: part.overlayY,
-      width: part.width,
-      height: part.height,
-      targetX: part.targetX,
-      targetY: part.targetY,
+      sourceWidth: part.width,
+      sourceHeight: part.height,
+      targetX: _toCanvas(part.targetX) - inflation,
+      targetY: _toCanvas(part.targetY) - inflation,
+      targetWidth: part.width * personTextureBaseScale + 2 * inflation,
+      targetHeight: part.height * personTextureBaseScale + 2 * inflation,
     );
   }
 
@@ -221,19 +263,28 @@ void _copyMirrored(
   }
 }
 
-void _compositeRegion({
+int _toCanvas(int skinPixels) =>
+    personTexturePadding + skinPixels * personTextureBaseScale;
+
+// Stretches the source region over the target region by nearest neighbor.
+void _compositeScaled({
   required img.Image source,
   required img.Image target,
   required int sourceX,
   required int sourceY,
-  required int width,
-  required int height,
+  required int sourceWidth,
+  required int sourceHeight,
   required int targetX,
   required int targetY,
+  required int targetWidth,
+  required int targetHeight,
 }) {
-  for (var y = 0; y < height; y++) {
-    for (var x = 0; x < width; x++) {
-      final src = source.getPixel(sourceX + x, sourceY + y);
+  for (var y = 0; y < targetHeight; y++) {
+    for (var x = 0; x < targetWidth; x++) {
+      final src = source.getPixel(
+        sourceX + x * sourceWidth ~/ targetWidth,
+        sourceY + y * sourceHeight ~/ targetHeight,
+      );
       final srcA = src.a.toInt();
       if (srcA == 0) continue;
 
