@@ -4,6 +4,8 @@ import 'play_cast_tools.dart';
 import 'play_icon_tools.dart';
 import 'play_session_controller.dart';
 
+const _descriptionPadding = EdgeInsets.all(16);
+
 class PlayToolPanel extends StatelessWidget {
   const PlayToolPanel({
     super.key,
@@ -25,6 +27,13 @@ class PlayToolPanel extends StatelessWidget {
       controller: scrollController,
       children: [
         ?header,
+        if (controller.puzzle.description.trim().isNotEmpty) ...[
+          Padding(
+            padding: _descriptionPadding,
+            child: Text(controller.puzzle.description),
+          ),
+          const Divider(),
+        ],
         PlayCastTools(controller: controller),
         const Divider(),
         PlayIconTools(controller: controller),

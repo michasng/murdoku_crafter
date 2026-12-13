@@ -24,6 +24,11 @@ void main() {
 
     setUp(() => controller = PlaySessionController(puzzle: _puzzle));
 
+    void usePuzzleWithDescription(String description) =>
+        controller = PlaySessionController(
+          puzzle: _puzzle.copyWith(description: description),
+        );
+
     Future<void> showPlayScreen(
       WidgetTester tester, {
       required Size size,
@@ -50,6 +55,51 @@ void main() {
 
     group('given a wide window', () {
       const wideSize = Size(1200, 800);
+
+      testWidgets('given a description, then it is the first entry of the '
+          'tool panel', (tester) async {
+        usePuzzleWithDescription('Ein Mord im Herrenhaus.\nWer war es?');
+
+        await showPlayScreen(tester, size: wideSize);
+
+        final description = find.text('Ein Mord im Herrenhaus.\nWer war es?');
+        expect(
+          find.descendant(
+            of: find.byType(PlayToolPanel),
+            matching: description,
+          ),
+          findsOneWidget,
+        );
+        expect(
+          tester.getTopLeft(description).dy,
+          lessThan(
+            tester
+                .getTopLeft(
+                  find.descendant(
+                    of: find.byType(PlayToolPanel),
+                    matching: find.text('Anton'),
+                  ),
+                )
+                .dy,
+          ),
+        );
+      });
+
+      testWidgets('given a blank description, then none is shown', (
+        tester,
+      ) async {
+        usePuzzleWithDescription('  ');
+
+        await showPlayScreen(tester, size: wideSize);
+
+        expect(
+          find.descendant(
+            of: find.byType(PlayToolPanel),
+            matching: find.byType(Divider),
+          ),
+          findsNWidgets(1),
+        );
+      });
 
       testWidgets('then each character is listed with name and clue beside '
           'the map', (tester) async {
