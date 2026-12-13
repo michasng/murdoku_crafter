@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
-import '../view/index.dart';
 import 'cell_stroke_tracker.dart';
 import 'primary_pointer_listener.dart';
 
