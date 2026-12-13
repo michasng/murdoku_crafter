@@ -5,7 +5,7 @@ import '../map/index.dart';
 import 'puzzle_sheet.dart';
 
 const _marginPoints = 42.5;
-const _spacingPoints = 8.0;
+const _spacingPoints = 10.0;
 const _columnCount = 2;
 const _rowCount = 2;
 
