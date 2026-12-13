@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/persistence/index.dart';
+import 'package:murdoku_crafter/src/theme/index.dart';
 
 import '../multi_cell_variant_of.dart';
 
@@ -619,6 +620,36 @@ void main() {
         );
       },
     );
+
+    test('given a description and palette, when round-tripped, then they are '
+        'kept', () {
+      final themed = puzzle.copyWith(
+        description: 'Ein Mord im Herrenhaus.\nWer war es?',
+        palette: () => AppPalette.sageOat,
+      );
+
+      expect(codec.decode(codec.encode(themed)), themed);
+    });
+
+    test('given a puzzle without description and palette, when decoded, then '
+        'they default to empty and unset', () {
+      final json = jsonDecode(codec.encode(puzzle)) as Map<String, Object?>
+        ..remove('description')
+        ..remove('palette');
+
+      final decoded = codec.decode(jsonEncode(json));
+
+      expect(decoded.description, '');
+      expect(decoded.palette, isNull);
+    });
+
+    test('given an unknown palette name, when decoded, then the palette is '
+        'unset', () {
+      final json = jsonDecode(codec.encode(puzzle)) as Map<String, Object?>
+        ..['palette'] = 'neonPink';
+
+      expect(codec.decode(jsonEncode(json)).palette, isNull);
+    });
 
     test('given a puzzle without border objects, when encoded, then '
         'borderObjects is omitted and decodes as empty', () {

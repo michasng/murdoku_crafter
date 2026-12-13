@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../domain/index.dart';
 import '../internal/decode_enum.dart';
+import '../theme/app_palette.dart';
 import 'condition_decoders.dart';
 
 final class PuzzleJsonCodec {
@@ -13,6 +14,8 @@ final class PuzzleJsonCodec {
     'schemaVersion': schemaVersion,
     'id': puzzle.id,
     'name': puzzle.name,
+    if (puzzle.description.isNotEmpty) 'description': puzzle.description,
+    if (puzzle.palette case final palette?) 'palette': palette.name,
     'columnCount': puzzle.columnCount,
     'rowCount': puzzle.rowCount,
     'cells': [for (final cell in puzzle.cells) _encodeCell(cell)],
@@ -65,6 +68,15 @@ final class PuzzleJsonCodec {
       final puzzle = Puzzle(
         id: id,
         name: name,
+        description: switch (decoded) {
+          {'description': final String description} => description,
+          _ => '',
+        },
+        palette: switch (decoded) {
+          {'palette': final String paletteName} =>
+            AppPalette.values.asNameMap()[paletteName],
+          _ => null,
+        },
         columnCount: columnCount,
         rowCount: rowCount,
         cells: cells.map(_decodeCell).toList(),
