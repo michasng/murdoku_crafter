@@ -39,10 +39,12 @@ class SketchMapSheet extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(_marginPoints),
         child: Column(
+          spacing: 8,
           children: [
             for (var row = 0; row < _rowCount; row++)
               Expanded(
                 child: Row(
+                  spacing: 8,
                   children: [
                     for (var column = 0; column < _columnCount; column++)
                       Expanded(child: _slot(row * _columnCount + column)),
