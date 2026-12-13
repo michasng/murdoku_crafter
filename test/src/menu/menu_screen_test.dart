@@ -37,6 +37,7 @@ void main() {
     Future<void> showMenu(WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          theme: buildTheme(ThemeController.defaultPalette),
           home: MenuScreen(
             controller: PuzzleMenuController(
               repository: repository,
@@ -242,9 +243,12 @@ void main() {
       await showMenu(tester);
 
       await choosePuzzleAction(tester, find.text('Bearbeiten'));
-      await tester.tap(find.byTooltip('Umbenennen'));
+      await tester.tap(find.byTooltip('Einstellungen'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField), 'Schloss');
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Name'),
+        'Schloss',
+      );
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Speichern'));
@@ -253,6 +257,90 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.widgetWithText(ListTile, 'Schloss'), findsOneWidget);
+    });
+
+    testWidgets('when settings are confirmed, then they are saved at once', (
+      tester,
+    ) async {
+      await showMenu(tester);
+
+      await choosePuzzleAction(tester, find.byTooltip('Einstellungen'));
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Name'),
+        'Schloss',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Beschreibung'),
+        'Ein Krimi',
+      );
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(ListTile, 'Schloss'), findsOneWidget);
+      expect(find.text('Ein Krimi'), findsNothing);
+      expect(repository.puzzlesById['1']?.name, 'Schloss');
+      expect(repository.puzzlesById['1']?.description, 'Ein Krimi');
+    });
+
+    group('given a puzzle with its own color scheme', () {
+      Color backgroundOf(WidgetTester tester) =>
+          Theme.of(tester.element(find.byType(Scaffold).last))
+              .scaffoldBackgroundColor;
+
+      setUp(() async {
+        await repository.savePuzzle(
+          createTestPuzzle(id: '1', name: 'Villa').copyWith(
+            palette: () => AppPalette.sageOat,
+            status: PuzzleStatus.valid,
+            solution: () => const Solution({}),
+          ),
+        );
+      });
+
+      testWidgets('then the menu keeps the global color scheme', (
+        tester,
+      ) async {
+        await showMenu(tester);
+
+        expect(backgroundOf(tester), ThemeController.defaultPalette.background);
+      });
+
+      testWidgets('when it is edited, then the editor uses it', (tester) async {
+        await showMenu(tester);
+
+        await choosePuzzleAction(tester, find.text('Bearbeiten'));
+
+        expect(backgroundOf(tester), AppPalette.sageOat.background);
+      });
+
+      testWidgets('when it is edited and its color scheme is cleared, then '
+          'the editor uses the global one', (tester) async {
+        await showMenu(tester);
+        await choosePuzzleAction(tester, find.text('Bearbeiten'));
+
+        await tester.tap(find.byTooltip('Einstellungen'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(DropdownButtonFormField<AppPalette?>));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Keins').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Übernehmen'));
+        await tester.pumpAndSettle();
+
+        expect(backgroundOf(tester), ThemeController.defaultPalette.background);
+      });
+
+      testWidgets('when it is played, then the game uses it', (tester) async {
+        tester.view
+          ..physicalSize = const Size(1200, 800)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await showMenu(tester);
+
+        await choosePuzzleAction(tester, find.text('Spielen'));
+
+        expect(backgroundOf(tester), AppPalette.sageOat.background);
+      });
     });
 
     testWidgets('given a puzzle that is not valid, then it cannot be '

@@ -41,6 +41,11 @@ class PuzzleActionBar extends StatelessWidget {
           label: const Text('Bearbeiten'),
         ),
         IconButton(
+          onPressed: () => onSelected(.settings),
+          tooltip: 'Einstellungen',
+          icon: const Icon(Icons.settings_rounded),
+        ),
+        IconButton(
           onPressed: () => onSelected(.download),
           tooltip: 'Herunterladen',
           icon: const Icon(Icons.download_rounded),

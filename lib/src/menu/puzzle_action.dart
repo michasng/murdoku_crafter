@@ -4,6 +4,8 @@ enum PuzzleAction {
 
   edit,
 
+  settings,
+
   download,
 
   // Offered only for valid puzzles.

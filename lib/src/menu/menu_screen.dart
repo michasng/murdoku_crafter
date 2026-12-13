@@ -80,12 +80,40 @@ class _MenuScreenState extends State<MenuScreen> {
     await widget.controller.deletePuzzle(puzzle.id);
   }
 
+  ThemeData _themeFor(Puzzle puzzle) =>
+      buildTheme(puzzle.palette ?? widget.themeController.palette);
+
+  Future<void> _editSettings(Puzzle puzzle) async {
+    final settings = await showDialog<PuzzleSettings>(
+      context: context,
+      builder: (context) => PuzzleSettingsDialog(
+        settings: PuzzleSettings(
+          name: puzzle.name,
+          description: puzzle.description,
+          palette: puzzle.palette,
+        ),
+      ),
+    );
+    if (settings == null) return;
+    await widget.controller.changePuzzleSettings(puzzle, settings);
+  }
+
   Future<void> _editPuzzle(Puzzle puzzle) async {
     final editorController = widget.createEditorController(puzzle);
     final editorRoute = MaterialPageRoute<void>(
-      builder: (context) => PuzzleEditorScreen(
-        controller: editorController,
-        createReplayController: widget.createReplayController,
+      builder: (context) => ListenableBuilder(
+        listenable: Listenable.merge([
+          editorController,
+          widget.themeController,
+        ]),
+        builder: (context, child) => Theme(
+          data: _themeFor(editorController.puzzle),
+          child: child ?? const SizedBox.shrink(),
+        ),
+        child: PuzzleEditorScreen(
+          controller: editorController,
+          createReplayController: widget.createReplayController,
+        ),
       ),
     );
     await Navigator.of(context).push(editorRoute);
@@ -97,7 +125,14 @@ class _MenuScreenState extends State<MenuScreen> {
   Future<void> _playPuzzle(Puzzle puzzle) async {
     final playController = widget.createPlayController(puzzle);
     final playRoute = MaterialPageRoute<void>(
-      builder: (context) => PlayScreen(controller: playController),
+      builder: (context) => ListenableBuilder(
+        listenable: widget.themeController,
+        builder: (context, child) => Theme(
+          data: _themeFor(playController.puzzle),
+          child: child ?? const SizedBox.shrink(),
+        ),
+        child: PlayScreen(controller: playController),
+      ),
     );
     await Navigator.of(context).push(playRoute);
     await playRoute.completed;
@@ -118,6 +153,7 @@ class _MenuScreenState extends State<MenuScreen> {
   Future<void> _runPuzzleAction(Puzzle puzzle, PuzzleAction action) =>
       switch (action) {
         .play => _playPuzzle(puzzle),
+        .settings => _editSettings(puzzle),
         .edit => _editPuzzle(puzzle),
         .download => widget.controller.downloadPuzzle(puzzle),
         .print => _printPuzzle(puzzle),
