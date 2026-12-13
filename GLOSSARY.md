@@ -80,7 +80,7 @@ A person of the female gender, referred to by the pronoun "she (Sie)".
 Any person other than the victim.
 
 **Victim (German: Opfer)**:
-The person who was killed; placed on the map like any other person; their clue is fixed to the single condition "allein mit einem Verdächtigen", written "allein mit dem Mörder".
+The person who was killed; placed on the map like any other person; their clue is fixed to the single condition "allein mit einem Verdächtigen", written "allein mit der Person, die den Mord begangen hat".
 
 **Murderer (German: Mörder)**:
 The suspect who ends up alone with the victim in the same room once the puzzle is solved.
@@ -166,6 +166,10 @@ The badge over the map in the editor and play screens showing the image and name
 **Cursor preview (German: Cursor-Vorschau)**:
 The semi-transparent image on the map at the hovered cell, showing exactly what a click would add or remove — the selected room, object, person or mark, or whatever the eraser would erase. Never shown when a click would change nothing.
 _Avoid_: Ghost, hover preview
+
+**Sketch map (German: Skizzenkarte)**:
+A minimal black-and-white printed version of the **Map** without textures, room names, or row and column numbers, showing **Room borders**, grayed-out **Non-occupiable objects**, and ellipses for **Occupiable objects** and **Border objects**, used for paper note-taking.
+_Avoid_: Scratch map, note map, sketch pad
 
 ## Rules
 
