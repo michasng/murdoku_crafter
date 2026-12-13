@@ -19,8 +19,8 @@ class PuzzleCard extends StatelessWidget {
     required this.onActionSelected,
     this.selected = false,
     this.onSelectedChanged,
-    this.isPrinting = false,
-    this.isAnyPuzzlePrinting = false,
+    this.printing = false,
+    this.anyPuzzlePrinting = false,
   });
 
   final Puzzle puzzle;
@@ -33,9 +33,9 @@ class PuzzleCard extends StatelessWidget {
 
   final ValueChanged<bool>? onSelectedChanged;
 
-  final bool isPrinting;
+  final bool printing;
 
-  final bool isAnyPuzzlePrinting;
+  final bool anyPuzzlePrinting;
 
   @override
   Widget build(BuildContext context) {
@@ -71,8 +71,8 @@ class PuzzleCard extends StatelessWidget {
     );
     final actionBar = PuzzleActionBar(
       isValid: puzzle.status == PuzzleStatus.valid,
-      isPrinting: isPrinting,
-      isAnyPuzzlePrinting: isAnyPuzzlePrinting,
+      printing: printing,
+      anyPuzzlePrinting: anyPuzzlePrinting,
       onSelected: onActionSelected,
     );
     return Card(

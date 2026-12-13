@@ -10,16 +10,16 @@ class PuzzleActionBar extends StatelessWidget {
   const PuzzleActionBar({
     super.key,
     required this.isValid,
-    this.isPrinting = false,
-    this.isAnyPuzzlePrinting = false,
+    this.printing = false,
+    this.anyPuzzlePrinting = false,
     required this.onSelected,
   });
 
   final bool isValid;
 
-  final bool isPrinting;
+  final bool printing;
 
-  final bool isAnyPuzzlePrinting;
+  final bool anyPuzzlePrinting;
 
   final ValueChanged<PuzzleAction> onSelected;
 
@@ -51,11 +51,11 @@ class PuzzleActionBar extends StatelessWidget {
           icon: const Icon(Icons.download_rounded),
         ),
         IconButton(
-          onPressed: isValid && !isAnyPuzzlePrinting
+          onPressed: isValid && !anyPuzzlePrinting
               ? () => onSelected(.print)
               : null,
           tooltip: 'Drucken',
-          icon: isPrinting
+          icon: printing
               ? const SizedBox.square(
                   dimension: _spinnerSizePixels,
                   child: CircularProgressIndicator(

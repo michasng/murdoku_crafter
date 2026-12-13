@@ -70,6 +70,9 @@ final class Puzzle {
     return copyWith(cells: updatedCells);
   }
 
+  PuzzleSettings get settings =>
+      PuzzleSettings(name: name, description: description, palette: palette);
+
   Puzzle withSettings(PuzzleSettings settings) => copyWith(
     name: settings.name,
     description: settings.description,

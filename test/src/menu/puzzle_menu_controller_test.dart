@@ -90,29 +90,29 @@ void main() {
         name: 'Villa',
       ).copyWith(status: PuzzleStatus.valid);
 
-      test('when printing, then its ID is set until printing ends', () async {
+      test('when printing, then it is printing until printing ends', () async {
         printer.dialog = Completer<void>();
         var notificationCount = 0;
         controller.addListener(() => notificationCount++);
 
         final printing = controller.printPuzzle(puzzle);
 
-        expect(controller.printingPuzzleId, '1');
+        expect(controller.isPrinting('1'), isTrue);
         expect(notificationCount, 1);
 
         printer.dialog?.complete();
         await printing;
 
-        expect(controller.printingPuzzleId, isNull);
+        expect(controller.isPrinting('1'), isFalse);
         expect(notificationCount, 2);
       });
 
-      test('when printing fails, then the ID is cleared', () async {
+      test('when printing fails, then it is no longer printing', () async {
         printer.failure = StateError('no printer');
 
         await expectLater(controller.printPuzzle(puzzle), throwsStateError);
 
-        expect(controller.printingPuzzleId, isNull);
+        expect(controller.isPrinting('1'), isFalse);
       });
 
       test(
@@ -153,6 +153,8 @@ void main() {
 
         expect(controller.selectedPuzzleIds, {'1', '3'});
         expect(controller.allSelected, isTrue);
+        expect(controller.isSelected('1'), isTrue);
+        expect(controller.isSelected('2'), isFalse);
       });
 
       test('when all are selected again, then none are', () {

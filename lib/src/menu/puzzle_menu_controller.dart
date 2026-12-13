@@ -37,7 +37,9 @@ final class PuzzleMenuController extends ChangeNotifier {
 
   Set<String> _selectedPuzzleIds = const {};
 
-  String? get printingPuzzleId => _printingPuzzleId;
+  bool isPrinting(String id) => _printingPuzzleId == id;
+
+  bool isSelected(String id) => _selectedPuzzleIds.contains(id);
 
   // Set only while a batch prints.
   PrintProgress? get printProgress => _printProgress;
@@ -90,7 +92,7 @@ final class PuzzleMenuController extends ChangeNotifier {
 
   void togglePuzzleSelected(String id) {
     if (!_validPuzzleIds.contains(id)) return;
-    _selectedPuzzleIds = _selectedPuzzleIds.contains(id)
+    _selectedPuzzleIds = isSelected(id)
         ? ({..._selectedPuzzleIds}..remove(id))
         : {..._selectedPuzzleIds, id};
     notifyListeners();
@@ -143,7 +145,7 @@ final class PuzzleMenuController extends ChangeNotifier {
     if (printing) return;
     final puzzles = [
       for (final puzzle in _puzzles)
-        if (_selectedPuzzleIds.contains(puzzle.id)) puzzle,
+        if (isSelected(puzzle.id)) puzzle,
     ];
     if (puzzles.isEmpty) return;
     _printProgress = (page: 0, pageCount: 0);

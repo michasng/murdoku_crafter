@@ -76,13 +76,8 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
   Future<void> _editSettings(BuildContext context) async {
     final settings = await showDialog<PuzzleSettings>(
       context: context,
-      builder: (context) => PuzzleSettingsDialog(
-        settings: PuzzleSettings(
-          name: controller.puzzle.name,
-          description: controller.puzzle.description,
-          palette: controller.puzzle.palette,
-        ),
-      ),
+      builder: (context) =>
+          PuzzleSettingsDialog(settings: controller.puzzle.settings),
     );
     if (settings == null) return;
     controller.changeSettings(settings);

@@ -87,13 +87,7 @@ class _MenuScreenState extends State<MenuScreen> {
   Future<void> _editSettings(Puzzle puzzle) async {
     final settings = await showDialog<PuzzleSettings>(
       context: context,
-      builder: (context) => PuzzleSettingsDialog(
-        settings: PuzzleSettings(
-          name: puzzle.name,
-          description: puzzle.description,
-          palette: puzzle.palette,
-        ),
-      ),
+      builder: (context) => PuzzleSettingsDialog(settings: puzzle.settings),
     );
     if (settings == null) return;
     await widget.controller.changePuzzleSettings(puzzle, settings);
@@ -213,9 +207,9 @@ class _MenuScreenState extends State<MenuScreen> {
               key: ValueKey(puzzle.id),
               puzzle: puzzle,
               index: index,
-              isPrinting: widget.controller.printingPuzzleId == puzzle.id,
-              isAnyPuzzlePrinting: widget.controller.printing,
-              selected: widget.controller.selectedPuzzleIds.contains(puzzle.id),
+              printing: widget.controller.isPrinting(puzzle.id),
+              anyPuzzlePrinting: widget.controller.printing,
+              selected: widget.controller.isSelected(puzzle.id),
               onSelectedChanged: (_) =>
                   widget.controller.togglePuzzleSelected(puzzle.id),
               onActionSelected: (action) => _runPuzzleAction(puzzle, action),
