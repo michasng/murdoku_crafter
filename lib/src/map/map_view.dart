@@ -131,7 +131,10 @@ class MapView extends StatelessWidget {
           style: TextStyle(
             fontSize: cellSize * _candidateMarkFontSizeCellFraction,
             fontWeight: FontWeight.bold,
-            color: colorScheme.onSurface,
+            color: Colors.white,
+            shadows: [
+              Shadow(color: Colors.black.withValues(alpha: 0.8), blurRadius: 4),
+            ],
           ),
         );
         return isSuppressed(position, CandidateInitialVisual(character.id))
