@@ -9,6 +9,7 @@ import '../domain/index.dart';
 import '../internal/preload_pictures.dart';
 import '../internal/rasterize_widget.dart';
 import '../map/index.dart';
+import '../theme/index.dart';
 import 'puzzle_printer.dart';
 import 'puzzle_sheet.dart';
 
@@ -37,7 +38,8 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
   @override
   Future<void> printPuzzle(Puzzle puzzle) async {
     await preloadPictures();
-    final theme = activeTheme();
+    final palette = puzzle.palette;
+    final theme = palette == null ? activeTheme() : buildTheme(palette);
     final view = ui.PlatformDispatcher.instance.implicitView;
     if (view == null) throw StateError(_noViewMessage);
     final image = await rasterizeWidget(
