@@ -61,7 +61,7 @@ class PuzzleSheet extends StatelessWidget {
                               color: textColor,
                             ),
                           ),
-                          if (puzzle.description.isNotEmpty)
+                          if (puzzle.description.trim().isNotEmpty)
                             Text(
                               puzzle.description,
                               textAlign: TextAlign.center,

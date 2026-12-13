@@ -112,6 +112,14 @@ void main() {
       expect(map.blockedCells, isEmpty);
     });
 
+    testWidgets('given a blank description, then it is not shown', (
+      tester,
+    ) async {
+      await showSheet(tester, shown: puzzle.copyWith(description: '   '));
+
+      expect(find.text('   '), findsNothing);
+    });
+
     testWidgets('given two palettes, then the title follows the text color', (
       tester,
     ) async {
