@@ -7,5 +7,7 @@ abstract interface class PuzzleRepository {
 
   Future<void> savePuzzle(Puzzle puzzle);
 
+  Future<void> savePuzzleOrder(List<String> ids);
+
   Future<void> deletePuzzle(String id);
 }

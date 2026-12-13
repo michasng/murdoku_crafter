@@ -299,7 +299,10 @@ void main() {
       }
       expect(find.text('Otto'), findsOneWidget);
       expect(
-        find.text('Er war allein mit dem Mörder.', findRichText: true),
+        find.text(
+          'Er war allein mit der Person, die den Mord begangen hat.',
+          findRichText: true,
+        ),
         findsOneWidget,
       );
     });
@@ -341,7 +344,10 @@ void main() {
       await showEditor(tester);
 
       await tester.tap(
-        find.text('Er war allein mit dem Mörder.', findRichText: true),
+        find.text(
+          'Er war allein mit der Person, die den Mord begangen hat.',
+          findRichText: true,
+        ),
       );
       await tester.pumpAndSettle();
 

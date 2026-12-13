@@ -29,6 +29,8 @@ void main() {
           InMemorySharedPreferencesAsync.empty();
     });
 
+    var createdPuzzleCount = 0;
+
     MurdokuApp startApp({PuzzleSolverStub? solver}) {
       final repository = SharedPreferencesPuzzleRepository(
         preferences: SharedPreferencesAsync(),
@@ -43,7 +45,7 @@ void main() {
               random: RandomStub(0),
               nameSource: const NameSourceFake(),
             ),
-            generatePuzzleId: () => 'new-id',
+            generatePuzzleId: () => 'new-id-${createdPuzzleCount++}',
           ),
           codec: const PuzzleJsonCodec(),
           fileExchange: FileExchangeFake(),
@@ -141,6 +143,43 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Villa'), findsOneWidget);
+    });
+
+    testWidgets('when puzzles are created, then new ones are listed last', (
+      tester,
+    ) async {
+      await tester.pumpWidget(startApp());
+      await tester.pumpAndSettle();
+
+      await createPuzzle(tester, 'Villa');
+      await createPuzzle(tester, 'Anker');
+
+      expect(
+        tester.getTopLeft(find.text('Villa')).dy,
+        lessThan(tester.getTopLeft(find.text('Anker')).dy),
+      );
+    });
+
+    testWidgets('when puzzles are reordered and the app restarts, then the '
+        'order remains', (tester) async {
+      await tester.pumpWidget(startApp());
+      await tester.pumpAndSettle();
+      await createPuzzle(tester, 'Villa');
+      await createPuzzle(tester, 'Anker');
+      await tester.drag(
+        find.byIcon(Icons.drag_handle).last,
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(startApp());
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(find.text('Anker')).dy,
+        lessThan(tester.getTopLeft(find.text('Villa')).dy),
+      );
     });
 
     testWidgets('when settings are saved and the app restarts, then the '
