@@ -10,29 +10,32 @@ void main() {
     PrintPage createPage(String label, {AppPalette? palette}) =>
         (sheet: Text(label), palette: palette);
 
-    test('renders each page with its palette, then presents all images', () async {
-      final renderedPalettes = <AppPalette?>[];
-      List<Uint8List>? presented;
+    test(
+      'renders each page with its palette, then presents all images',
+      () async {
+        final renderedPalettes = <AppPalette?>[];
+        List<Uint8List>? presented;
 
-      await runBatchPrint(
-        pages: [
-          createPage('a', palette: AppPalette.sageOat),
-          createPage('b'),
-        ],
-        renderPage: (page) async {
-          renderedPalettes.add(page.palette);
-          return Uint8List.fromList([renderedPalettes.length]);
-        },
-        presentPages: (images) async => presented = images,
-        onProgress: (_) {},
-      );
+        await runBatchPrint(
+          pages: [
+            createPage('a', palette: AppPalette.sageOat),
+            createPage('b'),
+          ],
+          renderPage: (page) async {
+            renderedPalettes.add(page.palette);
+            return Uint8List.fromList([renderedPalettes.length]);
+          },
+          presentPages: (images) async => presented = images,
+          onProgress: (_) {},
+        );
 
-      expect(renderedPalettes, [AppPalette.sageOat, null]);
-      expect(presented, [
-        [1],
-        [2],
-      ]);
-    });
+        expect(renderedPalettes, [AppPalette.sageOat, null]);
+        expect(presented, [
+          [1],
+          [2],
+        ]);
+      },
+    );
 
     test('reports progress from zero to the page count', () async {
       final progress = <PrintProgress>[];

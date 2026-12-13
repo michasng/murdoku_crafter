@@ -12,20 +12,22 @@ void main() {
         createTestPuzzle(id: '$index', name: 'Fall $index'),
     ];
 
-    test('given three puzzles, then pages are puzzles, solutions, sketch maps',
-        () {
-      final pages = assembleBatchPrintPages(createPuzzles(3));
+    test(
+      'given three puzzles, then pages are puzzles, solutions, sketch maps',
+      () {
+        final pages = assembleBatchPrintPages(createPuzzles(3));
 
-      expect(pages.map((page) => page.sheet.runtimeType), [
-        PuzzleSheet,
-        PuzzleSheet,
-        PuzzleSheet,
-        SolutionSheet,
-        SolutionSheet,
-        SketchMapSheet,
-        SketchMapSheet,
-      ]);
-    });
+        expect(pages.map((page) => page.sheet.runtimeType), [
+          PuzzleSheet,
+          PuzzleSheet,
+          PuzzleSheet,
+          SolutionSheet,
+          SolutionSheet,
+          SketchMapSheet,
+          SketchMapSheet,
+        ]);
+      },
+    );
 
     test('then puzzle pages carry ordinals in the given order', () {
       final pages = assembleBatchPrintPages(createPuzzles(2));
@@ -72,8 +74,10 @@ void main() {
 
     test('then only puzzle pages use the puzzle palette', () {
       final puzzles = [
-        createTestPuzzle(id: '1', name: 'Fall 1')
-            .copyWith(palette: () => AppPalette.sageOat),
+        createTestPuzzle(
+          id: '1',
+          name: 'Fall 1',
+        ).copyWith(palette: () => AppPalette.sageOat),
         createTestPuzzle(id: '2', name: 'Fall 2'),
       ];
 
