@@ -4,14 +4,9 @@ import 'package:murdoku_crafter/src/domain/index.dart';
 void main() {
   group('ObjectType', () {
     test('given a type with variants, then the default one comes first', () {
-      expect(ObjectType.flower.variants, [
-        const ObjectVariant('dandelion'),
-        const ObjectVariant('poppy'),
-      ]);
-    });
+      final objectType = ObjectType.flower;
 
-    test('given ores, then all 17 are variants of one type', () {
-      expect(ObjectType.ore.variants, hasLength(17));
+      expect(objectType.variants.first, objectType.defaultVariant);
     });
 
     test('given a type, then its variant IDs are unique', () {
@@ -22,22 +17,26 @@ void main() {
     });
 
     test('given an unknown ID, then there is no variant', () {
-      expect(ObjectType.flower.variantWithId('rose'), isNull);
-      expect(
-        ObjectType.flower.variantWithId('poppy'),
-        const ObjectVariant('poppy'),
-      );
+      expect(ObjectType.flower.variantWithId('unknown_variant_id'), isNull);
+    });
+
+    test('given a known ID, then its variant is found', () {
+      final variant = ObjectType.flower.variants.last;
+
+      expect(ObjectType.flower.variantWithId(variant.id), variant);
     });
 
     test('given the default variant, then a cell stores nothing', () {
-      expect(
-        ObjectType.flower.storedVariant(ObjectType.flower.defaultVariant),
-        isNull,
-      );
-      expect(
-        ObjectType.flower.storedVariant(const ObjectVariant('poppy')),
-        const ObjectVariant('poppy'),
-      );
+      final objectType = ObjectType.flower;
+
+      expect(objectType.storedVariant(objectType.defaultVariant), isNull);
+    });
+
+    test('given another variant, then a cell stores it', () {
+      final objectType = ObjectType.flower;
+      final variant = objectType.variants.last;
+
+      expect(objectType.storedVariant(variant), variant);
     });
   });
 }

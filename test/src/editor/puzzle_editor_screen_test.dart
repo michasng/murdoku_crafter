@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/editor/index.dart';
+import 'package:murdoku_crafter/src/internal/object_asset_path.dart';
+import 'package:murdoku_crafter/src/internal/object_part_asset_path.dart';
+import 'package:murdoku_crafter/src/internal/window_asset_path.dart';
 import 'package:murdoku_crafter/src/map/index.dart';
 import 'package:murdoku_crafter/src/solver/index.dart';
 import 'package:murdoku_crafter/src/view/index.dart';
@@ -13,6 +16,7 @@ import '../create_test_puzzle.dart';
 import '../create_test_skin_picker.dart';
 import '../domain/name_source_fake.dart';
 import '../map_rect_of.dart';
+import '../multi_cell_variant_of.dart';
 import '../pan_and_zoom_map.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../random_stub.dart';
@@ -26,6 +30,20 @@ final _textures = [
 
 const _textureScrollStepPixels = 100.0;
 const _skins = [Skin('alex'), Skin('darth_vader'), Skin.defaultSkin];
+
+Finder _objectTile(ObjectType objectType) =>
+    find.widgetWithText(ListTile, objectType.germanNoun);
+
+String _bedPartAsset(int partIndex) => objectPartAssetPath(
+  ObjectType.bed,
+  ObjectType.bed.defaultVariant,
+  CardinalDirection.south,
+  partIndex,
+);
+
+final _horizontalWindowAsset = windowAssetPath(
+  BorderEdgeOrientation.horizontal,
+);
 
 void main() {
   group('PuzzleEditorScreen', () {
@@ -500,7 +518,7 @@ void main() {
     ) async {
       await showEditor(tester);
 
-      await tester.tap(find.text('Werkbank'));
+      await tester.tap(find.text(ObjectType.craftingTable.germanNoun));
       await tester.tapAt(centerOf(tester, _topLeft));
       await tester.pumpAndSettle();
 
@@ -1016,30 +1034,31 @@ void main() {
     });
 
     group('when placing object variants', () {
-      const poppy = ObjectVariant('poppy');
+      final poppy = ObjectType.flower.otherVariants.first;
+      final defaultFlower = ObjectType.flower.defaultVariant;
       const secondCell = CellPosition(column: 1, row: 0);
 
       Finder variantThumbnail(String id) => find.byKey(ValueKey('variant-$id'));
 
       Future<void> selectFlower(WidgetTester tester) async {
-        await tester.tap(find.widgetWithText(ListTile, 'Blume'));
+        await tester.tap(_objectTile(ObjectType.flower));
         await tester.pumpAndSettle();
       }
 
       testWidgets('given an object type with variants, then its picker opens '
           'under the selected tile only', (tester) async {
         await showEditor(tester);
-        expect(variantThumbnail('poppy'), findsNothing);
+        expect(variantThumbnail(poppy.id), findsNothing);
 
         await selectFlower(tester);
 
-        expect(variantThumbnail('dandelion'), findsOneWidget);
-        expect(variantThumbnail('poppy'), findsOneWidget);
+        expect(variantThumbnail(defaultFlower.id), findsOneWidget);
+        expect(variantThumbnail(poppy.id), findsOneWidget);
 
-        await tester.tap(find.widgetWithText(ListTile, 'Spinnennetz'));
+        await tester.tap(_objectTile(ObjectType.cobweb));
         await tester.pumpAndSettle();
 
-        expect(variantThumbnail('poppy'), findsNothing);
+        expect(variantThumbnail(poppy.id), findsNothing);
       });
 
       testWidgets('when a variant is picked, then the selection preview shows '
@@ -1053,7 +1072,7 @@ void main() {
         await selectFlower(tester);
 
         await tester.tapAt(centerOf(tester, _topLeft));
-        await tester.tap(variantThumbnail('poppy'));
+        await tester.tap(variantThumbnail(poppy.id));
         await tester.pumpAndSettle();
         await tester.tapAt(centerOf(tester, secondCell));
         await tester.pumpAndSettle();
@@ -1061,7 +1080,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byType(EditorPreviewBadge),
-            matching: find.image(const AssetImage('assets/objects/poppy.png')),
+            matching: find.image(AssetImage(objectAssetPath(poppy))),
           ),
           findsOneWidget,
         );
@@ -1077,7 +1096,7 @@ void main() {
         await selectFlower(tester);
         await tester.tapAt(centerOf(tester, _topLeft));
 
-        await tester.tap(variantThumbnail('poppy'));
+        await tester.tap(variantThumbnail(poppy.id));
         await tester.pumpAndSettle();
         await tester.tapAt(centerOf(tester, _topLeft));
         await tester.pumpAndSettle();
@@ -1090,9 +1109,13 @@ void main() {
       const secondCell = CellPosition(column: 1, row: 0);
 
       Future<void> selectLargeChest(WidgetTester tester) async {
-        await tester.tap(find.widgetWithText(ListTile, 'Holztruhe'));
+        await tester.tap(_objectTile(ObjectType.chest));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('variant-large_chest')));
+        await tester.tap(
+          find.byKey(
+            ValueKey('variant-${multiCellVariantOf(ObjectType.chest).id}'),
+          ),
+        );
         await tester.pumpAndSettle();
       }
 
@@ -1123,15 +1146,13 @@ void main() {
           'clicking places both halves', (tester) async {
         await showEditor(tester);
 
-        final bedTile = find.widgetWithText(ListTile, 'Bett');
+        final bedTile = _objectTile(ObjectType.bed);
         expect(bedTile, findsOneWidget);
-        for (final part in ['head', 'foot']) {
+        for (final partIndex in [0, 1]) {
           expect(
             find.descendant(
               of: bedTile,
-              matching: find.image(
-                AssetImage('assets/objects/red_bed_${part}_south.png'),
-              ),
+              matching: find.image(AssetImage(_bedPartAsset(partIndex))),
             ),
             findsOneWidget,
           );
@@ -1154,7 +1175,7 @@ void main() {
       testWidgets('when dragging across cells with the bed tool, then only '
           'the initially clicked cell gets a bed', (tester) async {
         await showEditor(tester);
-        await tester.tap(find.widgetWithText(ListTile, 'Bett'));
+        await tester.tap(_objectTile(ObjectType.bed));
         await tester.pumpAndSettle();
 
         final gesture = await tester.startGesture(centerOf(tester, _topLeft));
@@ -1188,7 +1209,7 @@ void main() {
         const anchor = CellPosition(column: 1, row: 1);
         const westFoot = CellPosition(column: 0, row: 1);
         await showEditor(tester);
-        await tester.tap(find.widgetWithText(ListTile, 'Bett'));
+        await tester.tap(_objectTile(ObjectType.bed));
         await tester.pumpAndSettle();
 
         await tester.tap(find.byIcon(Icons.rotate_right_rounded));
@@ -1264,7 +1285,7 @@ void main() {
           'orientations', (tester) async {
         const anchor = CellPosition(column: 1, row: 1);
         await showEditor(tester);
-        await tester.tap(find.widgetWithText(ListTile, 'Bett'));
+        await tester.tap(_objectTile(ObjectType.bed));
         await tester.pumpAndSettle();
 
         for (final (expectedOrientation, expectedFoot) in [
@@ -1318,14 +1339,14 @@ void main() {
         tester,
       ) async {
         await showEditor(tester);
-        await tester.tap(find.widgetWithText(ListTile, 'Bett'));
+        await tester.tap(_objectTile(ObjectType.bed));
         await tester.pumpAndSettle();
         await tester.sendKeyEvent(LogicalKeyboardKey.keyR);
         await tester.pumpAndSettle();
 
         await tester.tap(find.widgetWithText(ListTile, 'Radierer'));
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(ListTile, 'Bett'));
+        await tester.tap(_objectTile(ObjectType.bed));
         await tester.pumpAndSettle();
 
         final persistedPicture = tester.widget<ObjectPicture>(
@@ -1359,7 +1380,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.widgetWithText(ListTile, 'Bett'));
+        await tester.tap(_objectTile(ObjectType.bed));
         await tester.pumpAndSettle();
 
         final resetPicture = tester.widget<ObjectPicture>(
@@ -1394,14 +1415,12 @@ void main() {
           );
           await showEditor(tester);
 
-          final windowTile = find.widgetWithText(ListTile, 'Fenster');
+          final windowTile = _objectTile(ObjectType.window);
           expect(windowTile, findsOneWidget);
           expect(
             find.descendant(
               of: windowTile,
-              matching: find.image(
-                const AssetImage('assets/objects/window_horizontal.png'),
-              ),
+              matching: find.image(AssetImage(_horizontalWindowAsset)),
             ),
             findsOneWidget,
           );
@@ -1433,9 +1452,7 @@ void main() {
                   (widget) => widget is Opacity && widget.opacity == 0.5,
                 ),
               ),
-              matching: find.image(
-                const AssetImage('assets/objects/window_horizontal.png'),
-              ),
+              matching: find.image(AssetImage(_horizontalWindowAsset)),
             ),
             findsOneWidget,
           );
@@ -1456,7 +1473,7 @@ void main() {
           nextRowIndex: 0,
         );
         await showEditor(tester);
-        await tester.tap(find.widgetWithText(ListTile, 'Fenster'));
+        await tester.tap(_objectTile(ObjectType.window));
         await tester.pumpAndSettle();
 
         final gesture = await tester.startGesture(
@@ -1506,9 +1523,7 @@ void main() {
 
         final mapWindowFinder = find.descendant(
           of: find.byType(MapView),
-          matching: find.image(
-            const AssetImage('assets/objects/window_horizontal.png'),
-          ),
+          matching: find.image(AssetImage(_horizontalWindowAsset)),
         );
         final halfOpacity = find.descendant(
           of: find.byType(MapView),

@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/persistence/index.dart';
 
+import '../multi_cell_variant_of.dart';
+
 void main() {
   group('PuzzleJsonCodec', () {
     const codec = PuzzleJsonCodec();
@@ -215,7 +217,7 @@ void main() {
     });
 
     test('given an unknown object variant, when decoded, then it fails', () {
-      final largeChest = ObjectType.christmasChest.otherVariants.single;
+      final largeChest = multiCellVariantOf(ObjectType.christmasChest);
       final withLargeChest = puzzle.copyWith(
         cells: [
           Cell(
@@ -518,7 +520,7 @@ void main() {
 
     test('given a puzzle with a large chest, when encoded and decoded, then '
         'variant and placement metadata round-trip', () {
-      final largeChest = ObjectType.christmasChest.otherVariants.single;
+      final largeChest = multiCellVariantOf(ObjectType.christmasChest);
       Cell part(int partIndex) => Cell(
         roomDefinitionId: 0,
         objectType: ObjectType.christmasChest,

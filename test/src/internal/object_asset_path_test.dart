@@ -19,8 +19,8 @@ void main() {
 
     test('given a variant, then its path is named after its ID', () {
       expect(
-        objectAssetPath(const ObjectVariant('sticky_piston')),
-        'assets/objects/sticky_piston.png',
+        objectAssetPath(const ObjectVariant('some_variant')),
+        'assets/objects/some_variant.png',
       );
     });
   });

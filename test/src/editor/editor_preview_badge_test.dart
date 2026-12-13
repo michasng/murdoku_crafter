@@ -2,11 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/editor/index.dart';
+import 'package:murdoku_crafter/src/internal/object_asset_path.dart';
+import 'package:murdoku_crafter/src/internal/object_part_asset_path.dart';
 import 'package:murdoku_crafter/src/map/index.dart';
 
 import '../create_test_puzzle.dart';
 import '../create_test_skin_picker.dart';
 import '../domain/name_source_fake.dart';
+import '../multi_cell_variant_of.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../random_stub.dart';
 import '../show_preview_badge.dart';
@@ -45,7 +48,7 @@ void main() {
       controller.selectTool(ObjectTool(ObjectType.craftingTable));
       await showBadge(tester);
 
-      expect(find.text('Werkbank'), findsOneWidget);
+      expect(find.text(ObjectType.craftingTable.germanNoun), findsOneWidget);
       expect(find.byType(ObjectPicture), findsOneWidget);
     });
 
@@ -194,18 +197,28 @@ void main() {
         ),
       );
 
-      expect(find.text('Bett'), findsOneWidget);
-      expect(find.bySemanticsLabel('Ausgewählt: Bett'), findsOneWidget);
+      expect(find.text(ObjectType.bed.germanNoun), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Ausgewählt: ${ObjectType.bed.germanNoun}'),
+        findsOneWidget,
+      );
       final picture = tester.widget<ObjectPicture>(find.byType(ObjectPicture));
       expect(picture.orientation, CardinalDirection.west);
-      expect(
-        find.image(const AssetImage('assets/objects/red_bed_head_west.png')),
-        findsOneWidget,
-      );
-      expect(
-        find.image(const AssetImage('assets/objects/red_bed_foot_west.png')),
-        findsOneWidget,
-      );
+      for (final partIndex in [0, 1]) {
+        expect(
+          find.image(
+            AssetImage(
+              objectPartAssetPath(
+                ObjectType.bed,
+                ObjectType.bed.defaultVariant,
+                CardinalDirection.west,
+                partIndex,
+              ),
+            ),
+          ),
+          findsOneWidget,
+        );
+      }
 
       await tester.tap(find.byIcon(Icons.rotate_left_rounded));
       await tester.tap(find.byIcon(Icons.rotate_right_rounded));
@@ -220,7 +233,7 @@ void main() {
       controller.selectTool(
         ObjectTool(
           ObjectType.chest,
-          variant: ObjectType.chest.otherVariants.single,
+          variant: multiCellVariantOf(ObjectType.chest),
         ),
       );
       await showPreviewBadge(
@@ -232,14 +245,21 @@ void main() {
         ),
       );
 
-      expect(
-        find.image(const AssetImage('assets/objects/large_chest_left.png')),
-        findsOneWidget,
-      );
-      expect(
-        find.image(const AssetImage('assets/objects/large_chest_right.png')),
-        findsOneWidget,
-      );
+      for (final partIndex in [0, 1]) {
+        expect(
+          find.image(
+            AssetImage(
+              objectPartAssetPath(
+                ObjectType.chest,
+                multiCellVariantOf(ObjectType.chest),
+                ObjectType.defaultOrientation,
+                partIndex,
+              ),
+            ),
+          ),
+          findsOneWidget,
+        );
+      }
       expect(find.byIcon(Icons.rotate_left_rounded), findsNothing);
       expect(find.byIcon(Icons.rotate_right_rounded), findsNothing);
     });
@@ -274,10 +294,15 @@ void main() {
       controller.selectTool(ObjectTool(ObjectType.window));
       await showBadge(tester);
 
-      expect(find.text('Fenster'), findsOneWidget);
-      expect(find.bySemanticsLabel('Ausgewählt: Fenster'), findsOneWidget);
+      expect(find.text(ObjectType.window.germanNoun), findsOneWidget);
       expect(
-        find.image(const AssetImage('assets/objects/window_horizontal.png')),
+        find.bySemanticsLabel('Ausgewählt: ${ObjectType.window.germanNoun}'),
+        findsOneWidget,
+      );
+      expect(
+        find.image(
+          AssetImage(objectAssetPath(ObjectType.window.defaultVariant)),
+        ),
         findsOneWidget,
       );
       expect(find.byType(RotatedBox), findsNothing);

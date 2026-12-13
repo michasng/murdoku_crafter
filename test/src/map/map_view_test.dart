@@ -6,6 +6,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/internal/object_asset_path.dart';
+import 'package:murdoku_crafter/src/internal/object_part_asset_path.dart';
+import 'package:murdoku_crafter/src/internal/window_asset_path.dart';
 import 'package:murdoku_crafter/src/map/index.dart';
 import 'package:murdoku_crafter/src/view/index.dart';
 
@@ -17,11 +20,23 @@ const _bedroom = RoomDefinition(
 const _hall = RoomDefinition(id: 2, name: 'Flur', texture: RoomTexture('sand'));
 
 final _horizontalWindowFinder = find.image(
-  const AssetImage('assets/objects/window_horizontal.png'),
+  AssetImage(windowAssetPath(BorderEdgeOrientation.horizontal)),
 );
 final _verticalWindowFinder = find.image(
-  const AssetImage('assets/objects/window_vertical.png'),
+  AssetImage(windowAssetPath(BorderEdgeOrientation.vertical)),
 );
+
+final _poppyVariant = ObjectType.flower.otherVariants.first;
+final _cactusAsset = objectAssetPath(ObjectType.cactus.defaultVariant);
+final _flowerAsset = objectAssetPath(ObjectType.flower.defaultVariant);
+
+String _bedPartAsset(CardinalDirection orientation, int partIndex) =>
+    objectPartAssetPath(
+      ObjectType.bed,
+      ObjectType.bed.defaultVariant,
+      orientation,
+      partIndex,
+    );
 
 String _assetNameOf(Image picture) => switch (picture.image) {
   AssetImage(:final assetName) => assetName,
@@ -232,10 +247,10 @@ void main() {
               child: MapView(
                 puzzle: _puzzle.copyWith(
                   cells: [
-                    const Cell(
+                    Cell(
                       roomDefinitionId: 1,
                       objectType: ObjectType.flower,
-                      objectVariant: ObjectVariant('poppy'),
+                      objectVariant: _poppyVariant,
                     ),
                     ..._puzzle.cells.skip(1),
                   ],
@@ -246,13 +261,10 @@ void main() {
         );
 
         expect(
-          find.image(const AssetImage('assets/objects/poppy.png')),
+          find.image(AssetImage(objectAssetPath(_poppyVariant))),
           findsOneWidget,
         );
-        expect(
-          find.image(const AssetImage('assets/objects/dandelion.png')),
-          findsNothing,
-        );
+        expect(find.image(AssetImage(_flowerAsset)), findsNothing);
       });
 
       testWidgets('then each object is drawn', (tester) async {
@@ -586,15 +598,9 @@ void main() {
 
         expect(
           shownAssetNames(tester),
-          unorderedEquals([
-            'assets/objects/cactus.png',
-            'assets/objects/cactus.png',
-          ]),
+          unorderedEquals([_cactusAsset, _cactusAsset]),
         );
-        expect(
-          previewAssetNames(tester),
-          unorderedEquals(['assets/objects/cactus.png']),
-        );
+        expect(previewAssetNames(tester), unorderedEquals([_cactusAsset]));
       });
 
       testWidgets('given a place preview, then the preview shows the '
@@ -611,11 +617,7 @@ void main() {
 
         expect(
           shownAssetNames(tester),
-          unorderedEquals([
-            'assets/objects/cactus.png',
-            'assets/objects/dandelion.png',
-            'assets/objects/cactus.png',
-          ]),
+          unorderedEquals([_cactusAsset, _flowerAsset, _cactusAsset]),
         );
       });
 
@@ -659,8 +661,11 @@ void main() {
                     .contains(centerOf(position)),
               ),
         );
-        expect(assetNameAt(westOfHovered), 'assets/objects/dandelion.png');
-        expect(assetNameAt(hovered), 'assets/objects/crafting_table.png');
+        expect(assetNameAt(westOfHovered), _flowerAsset);
+        expect(
+          assetNameAt(hovered),
+          objectAssetPath(ObjectType.craftingTable.defaultVariant),
+        );
       });
 
       testWidgets('given a multi-cell erase preview, then every erased cell '
@@ -682,18 +687,11 @@ void main() {
 
         expect(
           previewAssetNames(tester),
-          unorderedEquals([
-            'assets/objects/cactus.png',
-            'assets/objects/cactus.png',
-          ]),
+          unorderedEquals([_cactusAsset, _cactusAsset]),
         );
         expect(
           shownAssetNames(tester),
-          unorderedEquals([
-            'assets/objects/cactus.png',
-            'assets/objects/cactus.png',
-            'assets/objects/dandelion.png',
-          ]),
+          unorderedEquals([_cactusAsset, _cactusAsset, _flowerAsset]),
         );
       });
 
@@ -718,11 +716,7 @@ void main() {
 
         expect(
           previewAssetNames(tester),
-          unorderedEquals([
-            'assets/objects/cactus.png',
-            'assets/objects/cactus.png',
-            'assets/objects/dandelion.png',
-          ]),
+          unorderedEquals([_cactusAsset, _cactusAsset, _flowerAsset]),
         );
         expect(shownAssetNames(tester), hasLength(3));
       });
@@ -1072,8 +1066,8 @@ void main() {
           expect(
             assetNames,
             unorderedEquals([
-              'assets/objects/red_bed_head_south.png',
-              'assets/objects/red_bed_foot_south.png',
+              _bedPartAsset(CardinalDirection.south, 0),
+              _bedPartAsset(CardinalDirection.south, 1),
             ]),
           );
         },
@@ -1120,8 +1114,8 @@ void main() {
         expect(
           assetNames,
           unorderedEquals([
-            'assets/objects/red_bed_head_west.png',
-            'assets/objects/red_bed_foot_west.png',
+            _bedPartAsset(CardinalDirection.west, 0),
+            _bedPartAsset(CardinalDirection.west, 1),
           ]),
         );
         expect(find.byType(Transform), findsNothing);
@@ -1179,8 +1173,8 @@ void main() {
           expect(
             previewAssetNames,
             unorderedEquals([
-              'assets/objects/red_bed_head_south.png',
-              'assets/objects/red_bed_foot_south.png',
+              _bedPartAsset(CardinalDirection.south, 0),
+              _bedPartAsset(CardinalDirection.south, 1),
             ]),
           );
         },
@@ -1510,9 +1504,7 @@ void main() {
         final halfOpacity = find.byWidgetPredicate(
           (widget) => widget is Opacity && widget.opacity == 0.5,
         );
-        final flowerFinder = find.image(
-          const AssetImage('assets/objects/dandelion.png'),
-        );
+        final flowerFinder = find.image(AssetImage(_flowerAsset));
 
         expect(_verticalWindowFinder, findsOneWidget);
         expect(

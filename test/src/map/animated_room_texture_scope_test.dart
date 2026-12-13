@@ -5,6 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/map/index.dart';
 
+const _waterTexture = RoomTexture('wasser');
+const _magmaTexture = RoomTexture('magma');
+const _oakTexture = RoomTexture('bretter_eiche');
+
 Future<ui.Image> _createImage() async {
   final recorder = ui.PictureRecorder();
   ui.Canvas(recorder).drawRect(const ui.Rect.fromLTWH(0, 0, 1, 1), ui.Paint());
@@ -29,9 +33,9 @@ void main() {
     ) => tester.pumpWidget(
       AnimatedRoomTextureScope(
         frames: {
-          RoomTexture('wasser'): waterFrames,
-          RoomTexture('magma'): magmaFrames,
-          RoomTexture('bretter_eiche'): [oakFrame],
+          _waterTexture: waterFrames,
+          _magmaTexture: magmaFrames,
+          _oakTexture: [oakFrame],
         },
         child: Builder(
           builder: (context) {
@@ -49,32 +53,30 @@ void main() {
 
       await pumpScope(tester, seen);
 
-      expect(seen.last[RoomTexture('wasser')], same(waterFrames[0]));
-      expect(seen.last[RoomTexture('magma')], same(magmaFrames[0]));
+      expect(seen.last[_waterTexture], same(waterFrames[0]));
+      expect(seen.last[_magmaTexture], same(magmaFrames[0]));
     });
 
-    testWidgets('given 0.1 seconds elapsed, then water advances but magma '
-        'does not', (tester) async {
+    testWidgets('given a texture\'s frame duration elapsed, then it advances '
+        'one frame', (tester) async {
       final seen = <Map<RoomTexture, ui.Image>>[];
       await pumpScope(tester, seen);
 
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(_waterTexture.frameDuration);
 
-      expect(seen.last[RoomTexture('wasser')], same(waterFrames[1]));
-      expect(seen.last[RoomTexture('magma')], same(magmaFrames[0]));
+      expect(seen.last[_waterTexture], same(waterFrames[1]));
     });
 
-    testWidgets('given 0.4 seconds elapsed, then magma advances one frame', (
-      tester,
-    ) async {
+    testWidgets('given less than a texture\'s frame duration elapsed, then it '
+        'keeps its frame', (tester) async {
       final seen = <Map<RoomTexture, ui.Image>>[];
       await pumpScope(tester, seen);
 
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(_magmaTexture.frameDuration * 0.5);
 
-      expect(seen.last[RoomTexture('magma')], same(magmaFrames[1]));
+      expect(seen.last[_magmaTexture], same(magmaFrames[0]));
     });
 
     testWidgets('given the last frame is passed, then it loops back to the '
@@ -83,9 +85,9 @@ void main() {
       await pumpScope(tester, seen);
 
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(_waterTexture.frameDuration * waterFrames.length);
 
-      expect(seen.last[RoomTexture('wasser')], same(waterFrames[0]));
+      expect(seen.last[_waterTexture], same(waterFrames[0]));
     });
 
     testWidgets('given a static texture, then it keeps its only frame', (
@@ -97,7 +99,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 5));
 
-      expect(seen.last[RoomTexture('bretter_eiche')], same(oakFrame));
+      expect(seen.last[_oakTexture], same(oakFrame));
     });
   });
 }

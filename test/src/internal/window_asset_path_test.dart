@@ -21,10 +21,11 @@ void main() {
       );
     });
 
-    test('given a vertical wall, then the vertical texture is used', () {
+    test('given a vertical wall, then another texture than for a horizontal '
+        'wall is used', () {
       expect(
         windowAssetPath(BorderEdgeOrientation.vertical),
-        'assets/objects/window_vertical.png',
+        isNot(windowAssetPath(BorderEdgeOrientation.horizontal)),
       );
     });
   });

@@ -94,14 +94,14 @@ void main() {
         ),
       );
 
-      expect(formatClue(clue, owner: _anton, characters: _characters), const [
-        TextSegment.plain('Er war die '),
-        TextSegment.bold('einzige'),
-        TextSegment.plain(' Person '),
-        TextSegment.bold('nicht'),
-        TextSegment.plain(' auf einer '),
-        TextSegment.bold('Blume'),
-        TextSegment.plain('.'),
+      expect(formatClue(clue, owner: _anton, characters: _characters), [
+        const TextSegment.plain('Er war die '),
+        const TextSegment.bold('einzige'),
+        const TextSegment.plain(' Person '),
+        const TextSegment.bold('nicht'),
+        const TextSegment.plain(' auf einer '),
+        TextSegment.bold(ObjectType.flower.germanNoun),
+        const TextSegment.plain('.'),
       ]);
     });
 

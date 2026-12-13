@@ -9,6 +9,7 @@ import 'package:murdoku_crafter/src/solver/index.dart';
 
 import '../create_test_puzzle.dart';
 import '../domain/name_source_fake.dart';
+import '../multi_cell_variant_of.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../solver/puzzle_solver_stub.dart';
 
@@ -1020,7 +1021,7 @@ void main() {
 
     group('when a large chest is selected', () {
       const rightOfTopLeft = CellPosition(column: 1, row: 0);
-      final largeChest = ObjectType.chest.otherVariants.single;
+      final largeChest = multiCellVariantOf(ObjectType.chest);
 
       Cell part(int partIndex) => Cell(
         roomDefinitionId: 0,

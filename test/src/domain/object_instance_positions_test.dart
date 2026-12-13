@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 
+import '../multi_cell_variant_of.dart';
+
 Puzzle _puzzleWithCells({
   required int columnCount,
   required int rowCount,
@@ -61,7 +63,7 @@ void main() {
 
     test('given two adjacent large chests, then each part resolves only its '
         'own chest', () {
-      final largeChest = ObjectType.chest.otherVariants.single;
+      final largeChest = multiCellVariantOf(ObjectType.chest);
       Cell part(int partIndex) => Cell(
         roomDefinitionId: 0,
         objectType: ObjectType.chest,

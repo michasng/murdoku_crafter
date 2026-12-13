@@ -254,7 +254,7 @@ void main() {
           await tester.tap(find.widgetWithText(FilterChip, direction));
           await tester.pumpAndSettle();
         }
-        await choose(tester, 'Objekt', 'Werkbank');
+        await choose(tester, 'Objekt', ObjectType.craftingTable.germanNoun);
         await confirmCondition(tester);
         await tester.tap(find.text('Übernehmen'));
         await tester.pumpAndSettle();
@@ -316,28 +316,45 @@ void main() {
         await addCondition(tester);
         await choose(tester, 'Bedingung', 'Objekttest');
 
-        await tester.tap(find.widgetWithText(FilterChip, 'Werkbank'));
-        await tester.tap(find.widgetWithText(FilterChip, 'Blume'));
+        await tester.tap(
+          find.widgetWithText(FilterChip, ObjectType.craftingTable.germanNoun),
+        );
+        await tester.tap(
+          find.widgetWithText(FilterChip, ObjectType.flower.germanNoun),
+        );
         await tester.pumpAndSettle();
 
         await tester.tap(find.text('Besetzbar'));
         await tester.pumpAndSettle();
 
-        expect(find.widgetWithText(FilterChip, 'Werkbank'), findsNothing);
-        expect(find.widgetWithText(FilterChip, 'Blume'), findsOneWidget);
+        expect(
+          find.widgetWithText(FilterChip, ObjectType.craftingTable.germanNoun),
+          findsNothing,
+        );
+        expect(
+          find.widgetWithText(FilterChip, ObjectType.flower.germanNoun),
+          findsOneWidget,
+        );
 
         await tester.tap(find.text('Alle'));
         await tester.pumpAndSettle();
 
         expect(
           tester
-              .widget<FilterChip>(find.widgetWithText(FilterChip, 'Werkbank'))
+              .widget<FilterChip>(
+                find.widgetWithText(
+                  FilterChip,
+                  ObjectType.craftingTable.germanNoun,
+                ),
+              )
               .selected,
           isFalse,
         );
         expect(
           tester
-              .widget<FilterChip>(find.widgetWithText(FilterChip, 'Blume'))
+              .widget<FilterChip>(
+                find.widgetWithText(FilterChip, ObjectType.flower.germanNoun),
+              )
               .selected,
           isTrue,
         );
@@ -859,6 +876,9 @@ void main() {
       'given the default Mit Objekten strategy, when switching relations, '
       'then Vor shows only border objects and Neben and Auf exclude them',
       (tester) async {
+        final flower = ObjectType.flower.germanNoun;
+        final cactus = ObjectType.cactus.germanNoun;
+        final window = ObjectType.window.germanNoun;
         tester.view.physicalSize = const Size(800, 1600);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
@@ -888,33 +908,33 @@ void main() {
         await choose(tester, 'Bedingung', 'Mit Objekten');
 
         // Im gleichen Raum: includes cell objects and border objects.
-        expect(find.widgetWithText(FilterChip, 'Blume'), findsOneWidget);
-        expect(find.widgetWithText(FilterChip, 'Kaktus'), findsOneWidget);
-        expect(find.widgetWithText(FilterChip, 'Fenster'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, flower), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, cactus), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, window), findsOneWidget);
 
         // Neben: excludes border objects.
         await tester.tap(find.text('Neben'));
         await tester.pumpAndSettle();
-        expect(find.widgetWithText(FilterChip, 'Blume'), findsOneWidget);
-        expect(find.widgetWithText(FilterChip, 'Kaktus'), findsOneWidget);
-        expect(find.widgetWithText(FilterChip, 'Fenster'), findsNothing);
+        expect(find.widgetWithText(FilterChip, flower), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, cactus), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, window), findsNothing);
 
         // Auf: occupiable only (excludes non-occupiable and border objects).
         await tester.tap(find.text('Auf'));
         await tester.pumpAndSettle();
-        expect(find.widgetWithText(FilterChip, 'Blume'), findsOneWidget);
-        expect(find.widgetWithText(FilterChip, 'Kaktus'), findsNothing);
-        expect(find.widgetWithText(FilterChip, 'Fenster'), findsNothing);
+        expect(find.widgetWithText(FilterChip, flower), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, cactus), findsNothing);
+        expect(find.widgetWithText(FilterChip, window), findsNothing);
 
         // Vor: border objects only, with "Alle davon" / "Keines davon".
         await tester.tap(find.text('Vor'));
         await tester.pumpAndSettle();
-        expect(find.widgetWithText(FilterChip, 'Fenster'), findsOneWidget);
-        expect(find.widgetWithText(FilterChip, 'Blume'), findsNothing);
-        expect(find.widgetWithText(FilterChip, 'Kaktus'), findsNothing);
+        expect(find.widgetWithText(FilterChip, window), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, flower), findsNothing);
+        expect(find.widgetWithText(FilterChip, cactus), findsNothing);
         expect(find.text('Alle davon'), findsOneWidget);
 
-        await tester.tap(find.widgetWithText(FilterChip, 'Fenster'));
+        await tester.tap(find.widgetWithText(FilterChip, window));
         await tester.tap(find.text('Einzigartig'));
         await tester.tap(find.text('Nicht'));
         await tester.pumpAndSettle();
@@ -967,7 +987,9 @@ void main() {
 
       await addCondition(tester);
       await choose(tester, 'Bedingung', 'Mit Objekten');
-      await tester.tap(find.widgetWithText(FilterChip, 'Fenster'));
+      await tester.tap(
+        find.widgetWithText(FilterChip, ObjectType.window.germanNoun),
+      );
       await tester.pumpAndSettle();
       await confirmCondition(tester);
 
@@ -975,7 +997,9 @@ void main() {
       await choose(tester, 'Bedingung', 'Zeile / Spalte');
       await tester.tap(find.text('Objekte'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilterChip, 'Fenster'));
+      await tester.tap(
+        find.widgetWithText(FilterChip, ObjectType.window.germanNoun),
+      );
       await tester.pumpAndSettle();
       await confirmCondition(tester);
 
@@ -984,7 +1008,9 @@ void main() {
       await tester.tap(find.text('Spalte'));
       await tester.tap(find.text('Objekte'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilterChip, 'Fenster'));
+      await tester.tap(
+        find.widgetWithText(FilterChip, ObjectType.window.germanNoun),
+      );
       await tester.pumpAndSettle();
       await confirmCondition(tester);
 
@@ -995,8 +1021,8 @@ void main() {
       await tester.tap(find.widgetWithText(FilterChip, 'Norden'));
       await tester.pumpAndSettle();
       await openOptions(tester, 'Objekt');
-      expect(find.text('Fenster'), findsOneWidget);
-      await tester.tap(find.text('Fenster').last);
+      expect(find.text(ObjectType.window.germanNoun), findsOneWidget);
+      await tester.tap(find.text(ObjectType.window.germanNoun).last);
       await tester.pumpAndSettle();
       await confirmCondition(tester);
 

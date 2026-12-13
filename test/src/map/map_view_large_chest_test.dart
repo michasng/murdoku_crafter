@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/internal/object_part_asset_path.dart';
 import 'package:murdoku_crafter/src/map/index.dart';
+
+import '../multi_cell_variant_of.dart';
 
 const _bedroom = RoomDefinition(
   id: 1,
@@ -9,10 +12,12 @@ const _bedroom = RoomDefinition(
   texture: RoomTexture('bretter_eiche'),
 );
 
+const _chestTypes = [ObjectType.chest, ObjectType.christmasChest];
+
 Cell _part(ObjectType type, int partIndex) => Cell(
   roomDefinitionId: 1,
   objectType: type,
-  objectVariant: type.otherVariants.single,
+  objectVariant: multiCellVariantOf(type),
   objectOrientation: ObjectType.defaultOrientation,
   objectPartIndex: partIndex,
 );
@@ -27,10 +32,9 @@ void main() {
         columnCount: 4,
         rowCount: 1,
         cells: [
-          _part(ObjectType.chest, 0),
-          _part(ObjectType.chest, 1),
-          _part(ObjectType.christmasChest, 0),
-          _part(ObjectType.christmasChest, 1),
+          for (final type in _chestTypes)
+            for (var partIndex = 0; partIndex < 2; partIndex++)
+              _part(type, partIndex),
         ],
         roomDefinitions: [_bedroom],
         characters: [],
@@ -49,15 +53,21 @@ void main() {
         ),
       );
 
-      for (final name in [
-        'large_chest_left',
-        'large_chest_right',
-        'large_christmas_chest_left',
-        'large_christmas_chest_right',
-      ]) {
-        final finder = find.image(AssetImage('assets/objects/$name.png'));
-        expect(finder, findsOneWidget);
-        expect(tester.widget<Image>(finder).filterQuality, FilterQuality.none);
+      for (final type in _chestTypes) {
+        for (var partIndex = 0; partIndex < 2; partIndex++) {
+          final path = objectPartAssetPath(
+            type,
+            multiCellVariantOf(type),
+            ObjectType.defaultOrientation,
+            partIndex,
+          );
+          final finder = find.image(AssetImage(path));
+          expect(finder, findsOneWidget);
+          expect(
+            tester.widget<Image>(finder).filterQuality,
+            FilterQuality.none,
+          );
+        }
       }
     });
   });

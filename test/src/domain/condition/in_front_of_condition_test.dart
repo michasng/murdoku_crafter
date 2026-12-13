@@ -162,12 +162,12 @@ void main() {
 
         expect(
           formatClue(Clue([condition]), owner: owner, characters: characters),
-          const [
-            TextSegment.plain('Er war '),
-            TextSegment.bold('vor'),
-            TextSegment.plain(' einem '),
-            TextSegment.bold('Fenster'),
-            TextSegment.plain('.'),
+          [
+            const TextSegment.plain('Er war '),
+            const TextSegment.bold('vor'),
+            const TextSegment.plain(' einem '),
+            TextSegment.bold(ObjectType.window.germanNoun),
+            const TextSegment.plain('.'),
           ],
         );
       });
