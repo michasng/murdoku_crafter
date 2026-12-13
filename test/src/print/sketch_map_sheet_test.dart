@@ -22,7 +22,8 @@ PaintPatternPredicate _line(Offset start, Offset end, {double? strokeWidth}) =>
       return arguments[0] == start &&
           arguments[1] == end &&
           paint.color == Colors.black &&
-          (strokeWidth == null || (paint.strokeWidth - strokeWidth).abs() < 0.001);
+          (strokeWidth == null ||
+              (paint.strokeWidth - strokeWidth).abs() < 0.001);
     };
 
 PaintPatternPredicate _rect(
@@ -52,7 +53,8 @@ PaintPatternPredicate _roundedRect(
       (drawn.height - bounds.height).abs() < 0.01 &&
       (drawn.tlRadiusX - radius).abs() < 0.01 &&
       paint.style == style &&
-      (style == PaintingStyle.fill || paint.color.toARGB32() == _grayLine.toARGB32()) &&
+      (style == PaintingStyle.fill ||
+          paint.color.toARGB32() == _grayLine.toARGB32()) &&
       (strokeWidth == null || (paint.strokeWidth - strokeWidth).abs() < 0.001);
 };
 
@@ -265,27 +267,28 @@ void main() {
         );
       });
 
-      testWidgets('grays out a non-occupiable cell without a rounded rectangle', (
-        tester,
-      ) async {
-        final withBarrel = puzzle.withCellAt(
-          const CellPosition(column: 1, row: 2),
-          _cell(type: ObjectType.barrel),
-        );
-        await showPuzzle(tester, withBarrel);
+      testWidgets(
+        'grays out a non-occupiable cell without a rounded rectangle',
+        (tester) async {
+          final withBarrel = puzzle.withCellAt(
+            const CellPosition(column: 1, row: 2),
+            _cell(type: ObjectType.barrel),
+          );
+          await showPuzzle(tester, withBarrel);
 
-        final cellSize = mapBox(tester, 0).size.width / 4;
-        expect(
-          mapBox(tester, 0),
-          paints..something(
-            _rect(
-              Rect.fromLTWH(cellSize, 2 * cellSize, cellSize, cellSize),
-              PaintingStyle.fill,
+          final cellSize = mapBox(tester, 0).size.width / 4;
+          expect(
+            mapBox(tester, 0),
+            paints..something(
+              _rect(
+                Rect.fromLTWH(cellSize, 2 * cellSize, cellSize, cellSize),
+                PaintingStyle.fill,
+              ),
             ),
-          ),
-        );
-        expect(mapBox(tester, 0), isNot(paints..something(_anyRoundedRect)));
-      });
+          );
+          expect(mapBox(tester, 0), isNot(paints..something(_anyRoundedRect)));
+        },
+      );
 
       testWidgets('grays out both cells of a large chest', (tester) async {
         final variant = multiCellVariantOf(ObjectType.chest);
@@ -330,68 +333,75 @@ void main() {
         expect(mapBox(tester, 0), isNot(paints..something(_anyRoundedRect)));
       });
 
-      testWidgets('draws a rounded rectangle over a single-cell occupiable object', (
-        tester,
-      ) async {
-        final withFlower = puzzle.withCellAt(
-          const CellPosition(column: 2, row: 0),
-          _cell(type: ObjectType.flower),
-        );
-        await showPuzzle(tester, withFlower);
+      testWidgets(
+        'draws a rounded rectangle over a single-cell occupiable object',
+        (tester) async {
+          final withFlower = puzzle.withCellAt(
+            const CellPosition(column: 2, row: 0),
+            _cell(type: ObjectType.flower),
+          );
+          await showPuzzle(tester, withFlower);
 
-        final cellSize = mapBox(tester, 0).size.width / 4;
-        expect(
-          mapBox(tester, 0),
-          paints..something(
-            _roundedRect(
-              Rect.fromLTWH(2 * cellSize, 0, cellSize, cellSize).deflate(cellSize * 0.05),
-              PaintingStyle.stroke,
-            ),
-          ),
-        );
-      });
-
-      testWidgets('draws one rounded rectangle over the whole footprint of a bed', (
-        tester,
-      ) async {
-        final bedVariant = ObjectType.bed.defaultVariant;
-        final withBed = puzzle
-            .withCellAt(
-              const CellPosition(column: 1, row: 1),
-              _cell(
-                type: ObjectType.bed,
-                variant: bedVariant,
-                orientation: CardinalDirection.south,
-                partIndex: 0,
+          final cellSize = mapBox(tester, 0).size.width / 4;
+          expect(
+            mapBox(tester, 0),
+            paints..something(
+              _roundedRect(
+                Rect.fromLTWH(
+                  2 * cellSize,
+                  0,
+                  cellSize,
+                  cellSize,
+                ).deflate(cellSize * 0.05),
+                PaintingStyle.stroke,
               ),
-            )
-            .withCellAt(
-              const CellPosition(column: 1, row: 2),
-              _cell(
-                type: ObjectType.bed,
-                variant: bedVariant,
-                orientation: CardinalDirection.south,
-                partIndex: 1,
-              ),
-            );
-        await showPuzzle(tester, withBed);
-
-        final cellSize = mapBox(tester, 0).size.width / 4;
-        expect(
-          mapBox(tester, 0),
-          paints..something(
-            _roundedRect(
-              Rect.fromLTWH(
-                cellSize,
-                cellSize,
-                cellSize,
-                2 * cellSize,
-              ).deflate(cellSize * 0.05),
-              PaintingStyle.stroke,
             ),
-          ),
-        );
-      });
+          );
+        },
+      );
+
+      testWidgets(
+        'draws one rounded rectangle over the whole footprint of a bed',
+        (tester) async {
+          final bedVariant = ObjectType.bed.defaultVariant;
+          final withBed = puzzle
+              .withCellAt(
+                const CellPosition(column: 1, row: 1),
+                _cell(
+                  type: ObjectType.bed,
+                  variant: bedVariant,
+                  orientation: CardinalDirection.south,
+                  partIndex: 0,
+                ),
+              )
+              .withCellAt(
+                const CellPosition(column: 1, row: 2),
+                _cell(
+                  type: ObjectType.bed,
+                  variant: bedVariant,
+                  orientation: CardinalDirection.south,
+                  partIndex: 1,
+                ),
+              );
+          await showPuzzle(tester, withBed);
+
+          final cellSize = mapBox(tester, 0).size.width / 4;
+          expect(
+            mapBox(tester, 0),
+            paints..something(
+              _roundedRect(
+                Rect.fromLTWH(
+                  cellSize,
+                  cellSize,
+                  cellSize,
+                  2 * cellSize,
+                ).deflate(cellSize * 0.05),
+                PaintingStyle.stroke,
+              ),
+            ),
+          );
+        },
+      );
 
       testWidgets('draws a horizontal rounded rectangle over a rotated bed', (
         tester,
@@ -431,54 +441,56 @@ void main() {
         );
       });
 
-      testWidgets('draws a narrow rounded rectangle centered on a window edge', (
-        tester,
-      ) async {
-        final withWindow = puzzle.copyWith(
-          borderObjects: {
-            const BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 2):
-                ObjectType.window,
-          },
-        );
-        await showPuzzle(tester, withWindow);
+      testWidgets(
+        'draws a narrow rounded rectangle centered on a window edge',
+        (tester) async {
+          final withWindow = puzzle.copyWith(
+            borderObjects: {
+              const BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 2):
+                  ObjectType.window,
+            },
+          );
+          await showPuzzle(tester, withWindow);
 
-        final cellSize = mapBox(tester, 0).size.width / 4;
-        final center = Offset(1.5 * cellSize, 2 * cellSize);
-        final windowRect = Rect.fromCenter(
-          center: center,
-          width: cellSize * 0.6,
-          height: cellSize * 0.2,
-        );
-        expect(
-          mapBox(tester, 0),
-          paints
-            ..something(_roundedRect(windowRect, PaintingStyle.fill))
-            ..something(_roundedRect(windowRect, PaintingStyle.stroke)),
-        );
-      });
+          final cellSize = mapBox(tester, 0).size.width / 4;
+          final center = Offset(1.5 * cellSize, 2 * cellSize);
+          final windowRect = Rect.fromCenter(
+            center: center,
+            width: cellSize * 0.6,
+            height: cellSize * 0.2,
+          );
+          expect(
+            mapBox(tester, 0),
+            paints
+              ..something(_roundedRect(windowRect, PaintingStyle.fill))
+              ..something(_roundedRect(windowRect, PaintingStyle.stroke)),
+          );
+        },
+      );
 
-      testWidgets('draws a vertical rounded rectangle over a vertical window edge', (
-        tester,
-      ) async {
-        final withWindow = puzzle.copyWith(
-          borderObjects: {
-            const BorderEdge.vertical(nextColumnIndex: 2, rowIndex: 1):
-                ObjectType.window,
-          },
-        );
-        await showPuzzle(tester, withWindow);
+      testWidgets(
+        'draws a vertical rounded rectangle over a vertical window edge',
+        (tester) async {
+          final withWindow = puzzle.copyWith(
+            borderObjects: {
+              const BorderEdge.vertical(nextColumnIndex: 2, rowIndex: 1):
+                  ObjectType.window,
+            },
+          );
+          await showPuzzle(tester, withWindow);
 
-        final cellSize = mapBox(tester, 0).size.width / 4;
-        final windowRect = Rect.fromCenter(
-          center: Offset(2 * cellSize, 1.5 * cellSize),
-          width: cellSize * 0.2,
-          height: cellSize * 0.6,
-        );
-        expect(
-          mapBox(tester, 0),
-          paints..something(_roundedRect(windowRect, PaintingStyle.stroke)),
-        );
-      });
+          final cellSize = mapBox(tester, 0).size.width / 4;
+          final windowRect = Rect.fromCenter(
+            center: Offset(2 * cellSize, 1.5 * cellSize),
+            width: cellSize * 0.2,
+            height: cellSize * 0.6,
+          );
+          expect(
+            mapBox(tester, 0),
+            paints..something(_roundedRect(windowRect, PaintingStyle.stroke)),
+          );
+        },
+      );
     });
   });
 }

@@ -102,7 +102,9 @@ void main() {
     });
 
     group('given one solution', () {
-      testWidgets('places all persons in the top left quarter only', (tester) async {
+      testWidgets('places all persons in the top left quarter only', (
+        tester,
+      ) async {
         await showSheet(tester, [(ordinal: 1, puzzle: man)]);
 
         final map = tester.widget<MapView>(find.byType(MapView));
