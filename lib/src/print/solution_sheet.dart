@@ -88,8 +88,7 @@ class _Solution extends StatelessWidget {
             puzzle: puzzle,
             placements: {
               for (final character in puzzle.characters)
-                if (positions[character.id] case final position?)
-                  position: character,
+                ?positions[character.id]: character,
             },
             alignment: Alignment.topCenter,
           ),
