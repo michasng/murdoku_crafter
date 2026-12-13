@@ -24,7 +24,19 @@ enum ObjectType {
     gender: .feminine,
     isOccupiable: true,
     defaultTextureName: 'dandelion',
-    otherVariants: [ObjectVariant('poppy')],
+    otherVariants: [
+      ObjectVariant('poppy'),
+      ObjectVariant('pink_tulip'),
+      ObjectVariant('lily_of_the_valley'),
+      ObjectVariant('cornflower'),
+      ObjectVariant('blue_orchid'),
+      ObjectVariant('allium'),
+      ObjectVariant('azure_bluet'),
+      ObjectVariant('orange_tulip'),
+      ObjectVariant('white_tulip'),
+      ObjectVariant('red_tulip'),
+      ObjectVariant('oxeye_daisy'),
+    ],
   ),
 
   /// A torch (occupiable).

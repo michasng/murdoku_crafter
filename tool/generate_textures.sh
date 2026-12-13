@@ -14,9 +14,19 @@ dart run tool/generate_chest_textures.dart --sheet=christmas_right.png --size=la
 
 # non-blocks
 dart run tool/generate_object_texture.dart --top=cobweb.png --out=cobweb.png --outline=outside
+dart run tool/generate_object_texture.dart --top=torch.png --out=torch.png --outline=outside
 dart run tool/generate_object_texture.dart --top=dandelion.png --out=dandelion.png --outline=outside
 dart run tool/generate_object_texture.dart --top=poppy.png --out=poppy.png --outline=outside
-dart run tool/generate_object_texture.dart --top=torch.png --out=torch.png --outline=outside
+dart run tool/generate_object_texture.dart --top=pink_tulip.png --out=pink_tulip.png --outline=outside
+dart run tool/generate_object_texture.dart --top=lily_of_the_valley.png --out=lily_of_the_valley.png --outline=outside
+dart run tool/generate_object_texture.dart --top=cornflower.png --out=cornflower.png --outline=outside
+dart run tool/generate_object_texture.dart --top=blue_orchid.png --out=blue_orchid.png --outline=outside
+dart run tool/generate_object_texture.dart --top=allium.png --out=allium.png --outline=outside
+dart run tool/generate_object_texture.dart --top=azure_bluet.png --out=azure_bluet.png --outline=outside
+dart run tool/generate_object_texture.dart --top=orange_tulip.png --out=orange_tulip.png --outline=outside
+dart run tool/generate_object_texture.dart --top=white_tulip.png --out=white_tulip.png --outline=outside
+dart run tool/generate_object_texture.dart --top=red_tulip.png --out=red_tulip.png --outline=outside
+dart run tool/generate_object_texture.dart --top=oxeye_daisy.png --out=oxeye_daisy.png --outline=outside
 
 # rails
 dart run tool/generate_object_texture.dart --top=rail.png --scale=4 --out=rail_north_south.png --outline=outside
