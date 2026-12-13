@@ -17,6 +17,8 @@ class PuzzleCard extends StatelessWidget {
     required this.puzzle,
     required this.index,
     required this.onActionSelected,
+    this.selected = false,
+    this.onSelectedChanged,
     this.isPrinting = false,
     this.isAnyPuzzlePrinting = false,
   });
@@ -26,6 +28,10 @@ class PuzzleCard extends StatelessWidget {
   final int index;
 
   final ValueChanged<PuzzleAction> onActionSelected;
+
+  final bool selected;
+
+  final ValueChanged<bool>? onSelectedChanged;
 
   final bool isPrinting;
 
@@ -74,6 +80,12 @@ class PuzzleCard extends StatelessWidget {
         padding: _padding,
         child: Row(
           children: [
+            Checkbox(
+              value: selected,
+              onChanged: puzzle.status == PuzzleStatus.valid
+                  ? (value) => onSelectedChanged?.call(value ?? false)
+                  : null,
+            ),
             ReorderableDragStartListener(
               index: index,
               child: const Tooltip(

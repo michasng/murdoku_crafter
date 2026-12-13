@@ -8,6 +8,7 @@ import '../visualization/index.dart';
 import 'confirm_delete_dialog.dart';
 import 'create_puzzle_dialog.dart';
 import 'new_puzzle_settings.dart';
+import 'print_selected_bar.dart';
 import 'puzzle_action.dart';
 import 'puzzle_card.dart';
 import 'puzzle_menu_controller.dart';
@@ -150,6 +151,17 @@ class _MenuScreenState extends State<MenuScreen> {
     }
   }
 
+  Future<void> _printSelected() async {
+    try {
+      await widget.controller.printSelected();
+    } on Object {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Drucken fehlgeschlagen')));
+    }
+  }
+
   Future<void> _runPuzzleAction(Puzzle puzzle, PuzzleAction action) =>
       switch (action) {
         .play => _playPuzzle(puzzle),
@@ -165,6 +177,13 @@ class _MenuScreenState extends State<MenuScreen> {
     appBar: AppBar(
       title: const Text('Murdoku'),
       actions: [
+        ListenableBuilder(
+          listenable: widget.controller,
+          builder: (context, _) => PrintSelectedBar(
+            controller: widget.controller,
+            onPrintSelected: _printSelected,
+          ),
+        ),
         IconButton(
           onPressed: _uploadPuzzle,
           tooltip: 'Rätsel hochladen',
@@ -195,7 +214,10 @@ class _MenuScreenState extends State<MenuScreen> {
               puzzle: puzzle,
               index: index,
               isPrinting: widget.controller.printingPuzzleId == puzzle.id,
-              isAnyPuzzlePrinting: widget.controller.printingPuzzleId != null,
+              isAnyPuzzlePrinting: widget.controller.printing,
+              selected: widget.controller.selectedPuzzleIds.contains(puzzle.id),
+              onSelectedChanged: (_) =>
+                  widget.controller.togglePuzzleSelected(puzzle.id),
               onActionSelected: (action) => _runPuzzleAction(puzzle, action),
             );
           },

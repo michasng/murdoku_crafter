@@ -50,6 +50,8 @@ final class PuzzleMenuController extends ChangeNotifier {
       _selectedPuzzleIds.isNotEmpty &&
       _selectedPuzzleIds.length == _validPuzzleIds.length;
 
+  bool get hasValidPuzzles => _validPuzzleIds.isNotEmpty;
+
   Iterable<String> get _validPuzzleIds => [
     for (final puzzle in _puzzles)
       if (puzzle.status == PuzzleStatus.valid) puzzle.id,

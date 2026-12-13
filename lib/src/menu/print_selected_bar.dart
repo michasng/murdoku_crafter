@@ -41,7 +41,7 @@ class PrintSelectedBar extends StatelessWidget {
               : onPrintSelected,
           tooltip: 'Ausgewählte drucken',
           icon: progress == null
-              ? const Icon(Icons.print_rounded)
+              ? const Icon(Icons.local_printshop_rounded)
               : const SizedBox.square(
                   dimension: _spinnerSizePixels,
                   child: CircularProgressIndicator(

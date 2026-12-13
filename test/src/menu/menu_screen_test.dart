@@ -226,6 +226,131 @@ void main() {
       },
     );
 
+    group('given valid puzzles', () {
+      setUp(() async {
+        for (final (id, name) in [('2', 'Schloss'), ('3', 'Burg')]) {
+          await repository.savePuzzle(
+            createTestPuzzle(
+              id: id,
+              name: name,
+            ).copyWith(status: PuzzleStatus.valid),
+          );
+        }
+      });
+
+      Finder puzzleCheckboxes() => find.descendant(
+        of: find.byType(Card),
+        matching: find.byType(Checkbox),
+      );
+
+      IconButton printSelectedButton(WidgetTester tester) =>
+          tester.widget<IconButton>(
+            find.ancestor(
+              of: find.byTooltip('Ausgewählte drucken'),
+              matching: find.byType(IconButton),
+            ),
+          );
+
+      testWidgets(
+        'then every card has a checkbox, disabled only when invalid',
+        (tester) async {
+          await showMenu(tester);
+
+          final checkboxes = tester
+              .widgetList<Checkbox>(puzzleCheckboxes())
+              .toList();
+
+          expect(checkboxes.map((box) => box.onChanged == null), [
+            false,
+            false,
+            true,
+          ]);
+        },
+      );
+
+      testWidgets('when none is selected, then print selected is disabled', (
+        tester,
+      ) async {
+        await showMenu(tester);
+
+        expect(printSelectedButton(tester).onPressed, isNull);
+      });
+
+      testWidgets('when select all is toggled, then valid puzzles are '
+          'selected', (tester) async {
+        await showMenu(tester);
+
+        await tester.tap(find.byTooltip('Alle auswählen'));
+        await tester.pump();
+
+        expect(
+          tester.widgetList<Checkbox>(puzzleCheckboxes()).map((b) => b.value),
+          [true, true, false],
+        );
+        expect(printSelectedButton(tester).onPressed, isNotNull);
+      });
+
+      testWidgets('when print selected is pressed, then the selection prints '
+          'as a batch', (tester) async {
+        await showMenu(tester);
+        await tester.tap(puzzleCheckboxes().at(0));
+        await tester.pump();
+
+        await tester.tap(find.byTooltip('Ausgewählte drucken'));
+        await tester.pumpAndSettle();
+
+        expect(printer.printedBatches.single.map((puzzle) => puzzle.name), [
+          'Burg',
+        ]);
+        expect(printer.printedPuzzles, isEmpty);
+      });
+
+      testWidgets('when a batch prints, then progress shows and all print '
+          'triggers are disabled', (tester) async {
+        printer.batchProgress = (page: 3, pageCount: 12);
+        printer.dialog = Completer<void>();
+        await showMenu(tester);
+        await tester.tap(find.byTooltip('Alle auswählen'));
+        await tester.pump();
+
+        await tester.tap(find.byTooltip('Ausgewählte drucken'));
+        await tester.pump();
+
+        expect(find.text('3 / 12'), findsOneWidget);
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(printSelectedButton(tester).onPressed, isNull);
+        expect(
+          tester
+              .widgetList<IconButton>(
+                find.widgetWithIcon(IconButton, Icons.print_rounded),
+              )
+              .map((button) => button.onPressed),
+          everyElement(isNull),
+        );
+
+        printer.dialog?.complete();
+        await tester.pumpAndSettle();
+      });
+
+      testWidgets('when a selected puzzle is deleted, then it leaves the '
+          'selection', (tester) async {
+        await showMenu(tester);
+        await tester.tap(find.byTooltip('Alle auswählen'));
+        await tester.pump();
+
+        await tester.tap(find.byTooltip('Löschen').at(1));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'Löschen'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Ausgewählte drucken'));
+        await tester.pumpAndSettle();
+
+        expect(printer.printedBatches.single.map((puzzle) => puzzle.name), [
+          'Burg',
+        ]);
+      });
+    });
+
     testWidgets('given a failing printer, then a failure message shows', (
       tester,
     ) async {
