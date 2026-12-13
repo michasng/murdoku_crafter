@@ -69,7 +69,10 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.text('Er war allein mit dem Mörder.', findRichText: true),
+          find.text(
+            'Er war allein mit der Person, die den Mord begangen hat.',
+            findRichText: true,
+          ),
           findsOneWidget,
         );
         expect(find.byType(DraggableScrollableSheet), findsNothing);
