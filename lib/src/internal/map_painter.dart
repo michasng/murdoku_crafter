@@ -10,6 +10,7 @@ import 'room_texture_image.dart';
 const _gridLineWidthCellFraction = 0.02;
 const _borderLineWidthCellFraction = 0.08;
 const _gridLineOpacity = 0.15;
+const _roomFillOpacity = 0.85;
 
 class MapPainter extends CustomPainter {
   const MapPainter({
@@ -43,6 +44,10 @@ class MapPainter extends CustomPainter {
   }
 
   void _paintTextures(Canvas canvas, double cellSize) {
+    canvas.saveLayer(
+      null,
+      Paint()..color = Colors.white.withValues(alpha: _roomFillOpacity),
+    );
     for (final room in rooms) {
       final path = Path();
       for (final cell in room.cells) {
@@ -51,6 +56,7 @@ class MapPainter extends CustomPainter {
       }
       canvas.drawPath(path, _texturePaint(room.definition.texture, cellSize));
     }
+    canvas.restore();
   }
 
   Paint _texturePaint(RoomTexture texture, double cellSize) {
