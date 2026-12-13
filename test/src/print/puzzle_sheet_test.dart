@@ -121,7 +121,10 @@ void main() {
       );
       expect(find.text('Kein Hinweis'), findsOneWidget);
       expect(
-        find.text('Sie war allein mit dem Mörder.', findRichText: true),
+        find.text(
+          'Sie war allein mit der Person, die den Mord begangen hat.',
+          findRichText: true,
+        ),
         findsOneWidget,
       );
       expect(find.byType(SkinPicture), findsNWidgets(3));
