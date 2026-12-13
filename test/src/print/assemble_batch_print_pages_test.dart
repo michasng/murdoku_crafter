@@ -22,7 +22,6 @@ void main() {
           PuzzleSheet,
           PuzzleSheet,
           SolutionSheet,
-          SolutionSheet,
           SketchMapSheet,
         ]);
       },
@@ -36,8 +35,8 @@ void main() {
       expect(sheets.map((sheet) => sheet.puzzle.name), ['Fall 1', 'Fall 2']);
     });
 
-    test('then solutions are chunked by two and only the first is titled', () {
-      final pages = assembleBatchPrintPages(createPuzzles(3));
+    test('then solutions are chunked by four and only the first is titled', () {
+      final pages = assembleBatchPrintPages(createPuzzles(5));
 
       final solutionSheets = pages
           .map((page) => page.sheet)
@@ -49,8 +48,8 @@ void main() {
           (sheet) => sheet.entries.map((entry) => entry.ordinal),
         ),
         [
-          [1, 2],
-          [3],
+          [1, 2, 3, 4],
+          [5],
         ],
       );
     });

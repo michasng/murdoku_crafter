@@ -102,7 +102,7 @@ void main() {
     });
 
     group('given one solution', () {
-      testWidgets('places all persons in the top half only', (tester) async {
+      testWidgets('places all persons in the top left quarter only', (tester) async {
         await showSheet(tester, [(ordinal: 1, puzzle: man)]);
 
         final map = tester.widget<MapView>(find.byType(MapView));
@@ -111,27 +111,32 @@ void main() {
           tester.getRect(find.byType(MapView)).bottom,
           lessThanOrEqualTo(PuzzleSheet.heightPoints / 2),
         );
+        expect(
+          tester.getRect(find.byType(MapView)).right,
+          lessThanOrEqualTo(PuzzleSheet.widthPoints / 2),
+        );
         expect(tester.takeException(), isNull);
       });
     });
 
-    group('given two solutions', () {
-      testWidgets('shows one per half', (tester) async {
+    group('given four solutions', () {
+      testWidgets('arranges them in a 2x2 grid', (tester) async {
         await showSheet(tester, [
           (ordinal: 1, puzzle: man),
           (ordinal: 2, puzzle: woman),
+          (ordinal: 3, puzzle: man),
+          (ordinal: 4, puzzle: woman),
         ]);
 
         final maps = find.byType(MapView);
-        expect(maps, findsNWidgets(2));
-        expect(
-          tester.getRect(maps.at(0)).bottom,
-          lessThanOrEqualTo(PuzzleSheet.heightPoints / 2),
-        );
-        expect(
-          tester.getRect(maps.at(1)).top,
-          greaterThanOrEqualTo(PuzzleSheet.heightPoints / 2),
-        );
+        expect(maps, findsNWidgets(4));
+        final first = tester.getRect(maps.at(0));
+        final second = tester.getRect(maps.at(1));
+        final third = tester.getRect(maps.at(2));
+        expect(second.top, first.top);
+        expect(second.left, greaterThanOrEqualTo(first.right));
+        expect(third.left, first.left);
+        expect(third.top, greaterThanOrEqualTo(first.bottom));
         expect(tester.takeException(), isNull);
       });
     });

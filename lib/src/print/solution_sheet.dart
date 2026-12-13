@@ -6,13 +6,16 @@ import 'puzzle_sheet.dart';
 
 const _marginPoints = 42.5;
 const _spacingPoints = 8.0;
-const _solutionsPerSheet = 2;
+const _columnCount = 2;
+const _rowCount = 2;
 
 typedef SolutionSheetEntry = ({int ordinal, Puzzle puzzle});
 
 class SolutionSheet extends StatelessWidget {
   const SolutionSheet({super.key, required this.entries, this.first = false})
-    : assert(entries.length > 0 && entries.length <= _solutionsPerSheet);
+    : assert(entries.length > 0 && entries.length <= maximumEntryCount);
+
+  static const maximumEntryCount = _columnCount * _rowCount;
 
   final List<SolutionSheetEntry> entries;
 
@@ -36,17 +39,25 @@ class SolutionSheet extends StatelessWidget {
                   color: theme.colorScheme.onSurface,
                 ),
               ),
-            for (var index = 0; index < _solutionsPerSheet; index++)
+            for (var row = 0; row < _rowCount; row++)
               Expanded(
-                child: index < entries.length
-                    ? _Solution(entry: entries[index])
-                    : const SizedBox.shrink(),
+                child: Row(
+                  spacing: _spacingPoints,
+                  children: [
+                    for (var column = 0; column < _columnCount; column++)
+                      Expanded(child: _slot(row * _columnCount + column)),
+                  ],
+                ),
               ),
           ],
         ),
       ),
     );
   }
+
+  Widget _slot(int index) => index < entries.length
+      ? _Solution(entry: entries[index])
+      : const SizedBox.shrink();
 }
 
 class _Solution extends StatelessWidget {
@@ -70,7 +81,7 @@ class _Solution extends StatelessWidget {
       children: [
         Text(
           '${entry.ordinal}. ${puzzle.name}',
-          style: theme.textTheme.headlineSmall?.copyWith(
+          style: theme.textTheme.titleLarge?.copyWith(
             color: theme.colorScheme.onSurface,
           ),
         ),

@@ -6,8 +6,6 @@ import 'puzzle_sheet.dart';
 import 'sketch_map_sheet.dart';
 import 'solution_sheet.dart';
 
-const _solutionEntriesPerSheet = 2;
-
 // A null palette prints in the global color scheme.
 typedef PrintPage = ({Widget sheet, AppPalette? palette});
 
@@ -16,7 +14,7 @@ List<PrintPage> assembleBatchPrintPages(List<Puzzle> puzzles) {
     for (final (index, puzzle) in puzzles.indexed)
       (ordinal: index + 1, puzzle: puzzle),
   ];
-  final solutionChunks = _chunked(entries, _solutionEntriesPerSheet);
+  final solutionChunks = _chunked(entries, SolutionSheet.maximumEntryCount);
   final sketchChunks = _chunked(entries, SketchMapSheet.maximumEntryCount);
   return [
     for (final entry in entries)
