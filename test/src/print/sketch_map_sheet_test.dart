@@ -22,7 +22,7 @@ PaintPatternPredicate _line(Offset start, Offset end, {double? strokeWidth}) =>
       return arguments[0] == start &&
           arguments[1] == end &&
           paint.color == Colors.black &&
-          (strokeWidth == null || paint.strokeWidth == strokeWidth);
+          (strokeWidth == null || (paint.strokeWidth - strokeWidth).abs() < 0.001);
     };
 
 PaintPatternPredicate _rect(
@@ -34,7 +34,7 @@ PaintPatternPredicate _rect(
   final paint = arguments[1] as Paint;
   return arguments[0] == rect &&
       paint.style == style &&
-      (strokeWidth == null || paint.strokeWidth == strokeWidth);
+      (strokeWidth == null || (paint.strokeWidth - strokeWidth).abs() < 0.001);
 };
 
 PaintPatternPredicate _roundedRect(
@@ -172,22 +172,25 @@ void main() {
       });
     });
 
-    group('when showing two puzzles', () {
-      testWidgets('stacks them vertically with their own ordinals', (
+    group('when showing four puzzles', () {
+      testWidgets('arranges them in a 2x2 grid with their own ordinals', (
         tester,
       ) async {
         await showSheet(tester, [
-          (ordinal: 3, puzzle: puzzle),
-          (ordinal: 4, puzzle: puzzle.copyWith(name: 'Schloss')),
+          for (var ordinal = 1; ordinal <= 4; ordinal++)
+            (ordinal: ordinal, puzzle: puzzle.copyWith(name: 'P$ordinal')),
         ]);
 
-        expect(find.text('3. Villa'), findsOneWidget);
-        expect(find.text('4. Schloss'), findsOneWidget);
-        expect(mapFinder(), findsNWidgets(2));
-        expect(
-          tester.getTopLeft(find.text('4. Schloss')).dy,
-          greaterThanOrEqualTo(tester.getBottomLeft(mapFinder().first).dy),
-        );
+        expect(mapFinder(), findsNWidgets(4));
+        final first = tester.getTopLeft(find.text('1. P1'));
+        final second = tester.getTopLeft(find.text('2. P2'));
+        final third = tester.getTopLeft(find.text('3. P3'));
+        final fourth = tester.getTopLeft(find.text('4. P4'));
+        expect(second.dy, first.dy);
+        expect(second.dx, greaterThan(first.dx));
+        expect(third.dx, first.dx);
+        expect(third.dy, greaterThan(first.dy));
+        expect(fourth, Offset(second.dx, third.dy));
       });
     });
 

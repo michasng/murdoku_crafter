@@ -24,7 +24,6 @@ void main() {
           SolutionSheet,
           SolutionSheet,
           SketchMapSheet,
-          SketchMapSheet,
         ]);
       },
     );
@@ -56,8 +55,8 @@ void main() {
       );
     });
 
-    test('then sketch maps are chunked by two with ordinals', () {
-      final pages = assembleBatchPrintPages(createPuzzles(3));
+    test('then sketch maps are chunked by four with ordinals', () {
+      final pages = assembleBatchPrintPages(createPuzzles(5));
 
       final sheets = pages
           .map((page) => page.sheet)
@@ -66,8 +65,8 @@ void main() {
       expect(
         sheets.map((sheet) => sheet.entries.map((entry) => entry.ordinal)),
         [
-          [1, 2],
-          [3],
+          [1, 2, 3, 4],
+          [5],
         ],
       );
     });

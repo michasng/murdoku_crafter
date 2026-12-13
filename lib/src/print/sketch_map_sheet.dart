@@ -9,7 +9,8 @@ import 'puzzle_sheet.dart';
 const _marginPoints = 42.5;
 const _titleGapPoints = 12.0;
 const _titleFontSize = 20.0;
-const _maximumEntryCount = 2;
+const _columnCount = 2;
+const _rowCount = 2;
 const _gridLineWidthCellFraction = 0.02;
 const _borderLineWidthCellFraction = 0.08;
 const _windowLongSideCellFraction = 0.6;
@@ -23,7 +24,9 @@ typedef SketchMapEntry = ({int ordinal, Puzzle puzzle});
 
 class SketchMapSheet extends StatelessWidget {
   const SketchMapSheet({super.key, required this.entries})
-    : assert(entries.length <= _maximumEntryCount);
+    : assert(entries.length <= maximumEntryCount);
+
+  static const maximumEntryCount = _columnCount * _rowCount;
 
   final List<SketchMapEntry> entries;
 
@@ -37,17 +40,24 @@ class SketchMapSheet extends StatelessWidget {
         padding: const EdgeInsets.all(_marginPoints),
         child: Column(
           children: [
-            for (var slot = 0; slot < _maximumEntryCount; slot++)
+            for (var row = 0; row < _rowCount; row++)
               Expanded(
-                child: slot < entries.length
-                    ? _SketchMapEntryView(entry: entries[slot])
-                    : const SizedBox.shrink(),
+                child: Row(
+                  children: [
+                    for (var column = 0; column < _columnCount; column++)
+                      Expanded(child: _slot(row * _columnCount + column)),
+                  ],
+                ),
               ),
           ],
         ),
       ),
     ),
   );
+
+  Widget _slot(int index) => index < entries.length
+      ? _SketchMapEntryView(entry: entries[index])
+      : const SizedBox.shrink();
 }
 
 class _SketchMapEntryView extends StatelessWidget {
