@@ -144,18 +144,25 @@ class _MenuScreenState extends State<MenuScreen> {
         if (puzzles.isEmpty) {
           return const Center(child: Text('Noch keine Rätsel'));
         }
-        return ListView(
+        return ReorderableListView.builder(
           padding: _listPadding,
-          children: [
-            for (final puzzle in puzzles)
-              PuzzleCard(
-                key: ValueKey(puzzle.id),
-                puzzle: puzzle,
-                isPrinting: widget.controller.printingPuzzleId == puzzle.id,
-                isAnyPuzzlePrinting: widget.controller.printingPuzzleId != null,
-                onActionSelected: (action) => _runPuzzleAction(puzzle, action),
-              ),
-          ],
+          buildDefaultDragHandles: false,
+          itemCount: puzzles.length,
+          onReorderItem: (oldIndex, newIndex) => widget.controller.movePuzzle(
+            oldIndex: oldIndex,
+            newIndex: newIndex,
+          ),
+          itemBuilder: (context, index) {
+            final puzzle = puzzles[index];
+            return PuzzleCard(
+              key: ValueKey(puzzle.id),
+              puzzle: puzzle,
+              index: index,
+              isPrinting: widget.controller.printingPuzzleId == puzzle.id,
+              isAnyPuzzlePrinting: widget.controller.printingPuzzleId != null,
+              onActionSelected: (action) => _runPuzzleAction(puzzle, action),
+            );
+          },
         );
       },
     ),
