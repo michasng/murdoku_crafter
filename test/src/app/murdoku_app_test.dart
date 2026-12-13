@@ -143,6 +143,48 @@ void main() {
       expect(find.text('Villa'), findsOneWidget);
     });
 
+    testWidgets('when settings are saved and the app restarts, then the '
+        'description and color scheme remain', (tester) async {
+      await tester.pumpWidget(startApp());
+      await tester.pumpAndSettle();
+      await createPuzzle(tester, 'Villa');
+      await choosePuzzleAction(tester, find.byTooltip('Einstellungen'));
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Beschreibung'),
+        'Ein Krimi',
+      );
+      await tester.tap(find.byType(DropdownButtonFormField<AppPalette?>));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find
+            .byWidgetPredicate(
+              (widget) =>
+                  widget is DropdownMenuItem<AppPalette?> &&
+                  widget.value == AppPalette.sageOat,
+            )
+            .last,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(startApp());
+      await tester.pumpAndSettle();
+      final menuBackground = Theme.of(tester.element(find.byType(Scaffold)))
+          .scaffoldBackgroundColor;
+      await choosePuzzleAction(tester, find.text('Bearbeiten'));
+      final editorBackground = Theme.of(
+        tester.element(find.byType(Scaffold).last),
+      ).scaffoldBackgroundColor;
+      await tester.tap(find.byTooltip('Einstellungen'));
+      await tester.pumpAndSettle();
+
+      expect(menuBackground, ThemeController.defaultPalette.background);
+      expect(editorBackground, AppPalette.sageOat.background);
+      expect(find.text('Ein Krimi'), findsOneWidget);
+    });
+
     testWidgets('when a created puzzle is edited, verified and played, then '
         'its game opens', (tester) async {
       final solver = PuzzleSolverStub()
