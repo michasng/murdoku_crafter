@@ -39,9 +39,12 @@ void main() {
         return true;
       });
 
-      expect(boldTexts, ['allein', 'Mörder']);
+      expect(boldTexts, ['allein', 'Person']);
       expect(
-        find.text('Er war allein mit dem Mörder.', findRichText: true),
+        find.text(
+          'Er war allein mit der Person, die den Mord begangen hat.',
+          findRichText: true,
+        ),
         findsOneWidget,
       );
     });
@@ -60,7 +63,10 @@ void main() {
       );
 
       expect(
-        find.text('Sie war allein mit dem Mörder.', findRichText: true),
+        find.text(
+          'Sie war allein mit der Person, die den Mord begangen hat.',
+          findRichText: true,
+        ),
         findsOneWidget,
       );
     });

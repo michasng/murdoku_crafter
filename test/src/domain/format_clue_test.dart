@@ -48,9 +48,9 @@ void main() {
         const [
           TextSegment.plain('Er war '),
           TextSegment.bold('allein'),
-          TextSegment.plain(' mit dem '),
-          TextSegment.bold('Mörder'),
-          TextSegment.plain('.'),
+          TextSegment.plain(' mit der '),
+          TextSegment.bold('Person'),
+          TextSegment.plain(', die den Mord begangen hat.'),
         ],
       );
     });
@@ -58,7 +58,7 @@ void main() {
     test('given the victim clue of a woman, then she is the subject', () {
       expect(
         format(Clue.victim, owner: _eva),
-        'Sie war allein mit dem Mörder.',
+        'Sie war allein mit der Person, die den Mord begangen hat.',
       );
     });
 
