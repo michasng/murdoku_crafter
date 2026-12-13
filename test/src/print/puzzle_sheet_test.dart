@@ -8,6 +8,7 @@ import 'package:murdoku_crafter/src/print/index.dart';
 import 'package:murdoku_crafter/src/theme/index.dart';
 
 import '../create_test_puzzle.dart';
+import '../multi_cell_variant_of.dart';
 
 void main() {
   group('PuzzleSheet', () {
@@ -76,11 +77,24 @@ void main() {
         ),
     ];
 
-    Future<void> showSheet(WidgetTester tester, {AppPalette? palette}) async {
+    Future<void> showSheet(
+      WidgetTester tester, {
+      AppPalette? palette,
+      Puzzle? shown,
+      int? ordinal,
+    }) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(
+        PuzzleSheet.widthPoints,
+        PuzzleSheet.heightPoints,
+      );
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
           theme: buildTheme(palette ?? AppPalette.terracottaSand),
-          home: Scaffold(body: PuzzleSheet(puzzle: puzzle)),
+          home: Scaffold(
+            body: PuzzleSheet(puzzle: shown ?? puzzle, ordinal: ordinal),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -107,6 +121,203 @@ void main() {
         final title = tester.widget<Text>(find.text('Villa'));
         expect(title.style?.color, palette.text);
       }
+    });
+
+    testWidgets('given an ordinal, prefixes the title with it', (tester) async {
+      await showSheet(tester, ordinal: 3);
+
+      expect(find.text('3. Villa'), findsOneWidget);
+    });
+
+    group('description', () {
+      testWidgets('shows directly below the title', (tester) async {
+        await showSheet(tester, shown: puzzle.copyWith(description: 'Story'));
+
+        expect(
+          tester.getTopLeft(find.text('Story')).dy,
+          greaterThanOrEqualTo(tester.getBottomLeft(find.text('Villa')).dy),
+        );
+      });
+
+      testWidgets('given a very long one, nothing overflows', (tester) async {
+        await showSheet(
+          tester,
+          shown: puzzle.copyWith(description: 'Story ' * 300),
+        );
+
+        expect(tester.takeException(), isNull);
+      });
+    });
+
+    group('given any palette', () {
+      for (final palette in [AppPalette.terracottaSand, AppPalette.sageOat]) {
+        testWidgets('paints the page in ${palette.name} background', (
+          tester,
+        ) async {
+          await showSheet(tester, palette: palette);
+
+          final page = tester.widget<ColoredBox>(
+            find
+                .descendant(
+                  of: find.byType(PuzzleSheet),
+                  matching: find.byType(ColoredBox),
+                )
+                .first,
+          );
+          expect(page.color, palette.background);
+        });
+
+        testWidgets('paints person cards in ${palette.name} secondary', (
+          tester,
+        ) async {
+          await showSheet(
+            tester,
+            palette: palette,
+            shown: puzzleWithCharacters,
+          );
+
+          final cardColors = tester
+              .widgetList<DecoratedBox>(
+                find.descendant(
+                  of: find.byType(CharacterGrid),
+                  matching: find.byType(DecoratedBox),
+                ),
+              )
+              .map((box) => (box.decoration as BoxDecoration).color)
+              .toList();
+          expect(cardColors, [
+            palette.secondary,
+            palette.secondary,
+            palette.secondary,
+          ]);
+        });
+      }
+    });
+
+    group('legend', () {
+      Cell cell(ObjectType type, {ObjectVariant? variant, int? partIndex}) =>
+          Cell(
+            roomDefinitionId: 0,
+            objectType: type,
+            objectVariant: variant,
+            objectOrientation: partIndex == null
+                ? null
+                : ObjectType.defaultOrientation,
+            objectPartIndex: partIndex,
+          );
+
+      Puzzle withCells(Map<int, Cell> cellsByColumn) =>
+          cellsByColumn.entries.fold(
+            puzzle,
+            (result, entry) => result.withCellAt(
+              CellPosition(column: entry.key, row: 0),
+              entry.value,
+            ),
+          );
+
+      List<ObjectVariant?> legendVariants(
+        WidgetTester tester,
+        ObjectType type,
+      ) {
+        final card = find.ancestor(
+          of: find.text(type.isOccupiable ? 'Besetzbar' : 'Nicht besetzbar'),
+          matching: find.byType(DecoratedBox),
+        );
+        return tester
+            .widgetList<ObjectPicture>(
+              find.descendant(of: card, matching: find.byType(ObjectPicture)),
+            )
+            .where((picture) => picture.objectType == type)
+            .map((picture) => picture.variant)
+            .toList();
+      }
+
+      testWidgets('lists occupiable and non-occupiable cards', (tester) async {
+        await showSheet(
+          tester,
+          shown: withCells({
+            0: cell(ObjectType.flower),
+            1: cell(ObjectType.barrel),
+          }),
+        );
+
+        expect(find.text('Besetzbar'), findsOneWidget);
+        expect(find.text('Nicht besetzbar'), findsOneWidget);
+      });
+
+      testWidgets('given only occupiable objects, shows one card', (
+        tester,
+      ) async {
+        await showSheet(tester, shown: withCells({0: cell(ObjectType.flower)}));
+
+        expect(find.text('Besetzbar'), findsOneWidget);
+        expect(find.text('Nicht besetzbar'), findsNothing);
+      });
+
+      testWidgets('shows only placed variants, once each', (tester) async {
+        final poppy = ObjectType.flower.variantWithId('poppy');
+        await showSheet(
+          tester,
+          shown: withCells({
+            0: cell(ObjectType.flower, variant: poppy),
+            1: cell(ObjectType.flower, variant: poppy),
+          }),
+        );
+
+        expect(legendVariants(tester, ObjectType.flower), [poppy]);
+      });
+
+      testWidgets('shows multi-cell objects as one combined picture', (
+        tester,
+      ) async {
+        final largeChest = multiCellVariantOf(ObjectType.chest);
+        await showSheet(
+          tester,
+          shown: withCells({
+            0: cell(ObjectType.chest, variant: largeChest, partIndex: 0),
+            1: cell(ObjectType.chest, variant: largeChest, partIndex: 1),
+          }),
+        );
+
+        expect(legendVariants(tester, ObjectType.chest), [largeChest]);
+      });
+
+      testWidgets('omits windows', (tester) async {
+        await showSheet(
+          tester,
+          shown: puzzle.copyWith(
+            borderObjects: {
+              const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 1):
+                  ObjectType.window,
+            },
+          ),
+        );
+
+        expect(find.text('Besetzbar'), findsNothing);
+        expect(find.text('Nicht besetzbar'), findsNothing);
+      });
+
+      testWidgets('given no objects, centers the map across the width', (
+        tester,
+      ) async {
+        await showSheet(tester);
+
+        expect(
+          tester.getCenter(find.byType(MapView)).dx,
+          closeTo(PuzzleSheet.widthPoints / 2, 0.5),
+        );
+      });
+
+      testWidgets('given objects, puts the map left of the legend', (
+        tester,
+      ) async {
+        await showSheet(tester, shown: withCells({0: cell(ObjectType.flower)}));
+
+        expect(
+          tester.getTopRight(find.byType(MapView)).dx,
+          lessThanOrEqualTo(tester.getTopLeft(find.text('Besetzbar')).dx),
+        );
+      });
     });
 
     testWidgets('shows every character with name and clue', (tester) async {
