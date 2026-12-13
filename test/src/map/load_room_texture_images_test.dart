@@ -1,9 +1,9 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/assets/index.dart';
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/map/index.dart';
+import 'package:murdoku_crafter/src/assets/index.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/map/index.dart';
 
 Future<Map<RoomTexture, List<ui.Image>>> loadAll() async =>
     loadRoomTextureImages(await listRoomTextures(BundleAssetPathSource()));

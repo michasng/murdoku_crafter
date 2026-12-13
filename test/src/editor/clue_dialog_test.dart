@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/editor/index.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/editor/index.dart';
 
 import 'fake_condition_strategy.dart';
 

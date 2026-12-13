@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/domain/index.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
 
 import '../../solver/build_test_puzzle.dart';
 

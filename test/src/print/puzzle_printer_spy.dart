@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/print/index.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/print/index.dart';
 
 /// Records the puzzles it is asked to print; can be held open or made to
 /// fail.

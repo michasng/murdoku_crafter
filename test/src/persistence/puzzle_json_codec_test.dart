@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/persistence/index.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/persistence/index.dart';
 
 void main() {
   group('PuzzleJsonCodec', () {

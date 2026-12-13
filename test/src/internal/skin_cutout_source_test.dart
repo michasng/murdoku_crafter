@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/internal/skin_cutout_source.dart';
+import 'package:murdoku_crafter/src/internal/skin_cutout_source.dart';
 
 void main() {
   group('skinCutoutSource', () {

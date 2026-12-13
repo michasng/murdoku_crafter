@@ -1,4 +1,4 @@
-import 'package:murdoku_maker/src/domain/index.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
 
 import 'random_stub.dart';
 

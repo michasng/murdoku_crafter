@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/domain/index.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
 
 import '../create_test_skin_picker.dart';
 import '../random_stub.dart';

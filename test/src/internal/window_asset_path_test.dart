@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/internal/object_asset_path.dart';
-import 'package:murdoku_maker/src/internal/window_asset_path.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/internal/object_asset_path.dart';
+import 'package:murdoku_crafter/src/internal/window_asset_path.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

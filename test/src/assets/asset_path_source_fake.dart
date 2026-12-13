@@ -1,4 +1,4 @@
-import 'package:murdoku_maker/src/assets/index.dart';
+import 'package:murdoku_crafter/src/assets/index.dart';
 
 /// An [AssetPathSource] listing a fixed set of asset paths.
 final class AssetPathSourceFake implements AssetPathSource {

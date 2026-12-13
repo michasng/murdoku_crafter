@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/internal/solver/read_tracking_options.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/internal/solver/read_tracking_options.dart';
 
 void main() {
   group('ReadTrackingOptions', () {

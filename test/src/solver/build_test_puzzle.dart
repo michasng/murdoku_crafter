@@ -1,4 +1,4 @@
-import 'package:murdoku_maker/src/domain/index.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
 
 const _emptyCellSymbol = '.';
 const _firstRoomSymbol = 'a';

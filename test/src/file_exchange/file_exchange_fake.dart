@@ -1,4 +1,4 @@
-import 'package:murdoku_maker/src/file_exchange/index.dart';
+import 'package:murdoku_crafter/src/file_exchange/index.dart';
 
 /// A [FileExchange] that records downloads and returns [pickedContents]
 /// when a file is picked.

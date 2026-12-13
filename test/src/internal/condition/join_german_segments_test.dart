@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/domain/condition/text_segment.dart';
-import 'package:murdoku_maker/src/internal/condition/join_german_segments.dart';
+import 'package:murdoku_crafter/src/domain/condition/text_segment.dart';
+import 'package:murdoku_crafter/src/internal/condition/join_german_segments.dart';
 
 void main() {
   group('joinGermanSegments', () {

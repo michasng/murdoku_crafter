@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/internal/condition/evaluate_in_room_of.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/internal/condition/evaluate_in_room_of.dart';
 
 import '../../solver/build_test_puzzle.dart';
 

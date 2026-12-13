@@ -1,5 +1,5 @@
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/persistence/index.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/persistence/index.dart';
 
 /// An in-memory [PuzzleRepository] for tests.
 class PuzzleRepositoryFake implements PuzzleRepository {

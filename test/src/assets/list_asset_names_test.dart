@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/assets/index.dart';
+import 'package:murdoku_crafter/src/assets/index.dart';
 
 import 'asset_path_source_fake.dart';
 

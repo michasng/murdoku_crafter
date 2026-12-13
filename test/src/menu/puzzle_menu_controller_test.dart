@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/menu/index.dart';
-import 'package:murdoku_maker/src/persistence/index.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/menu/index.dart';
+import 'package:murdoku_crafter/src/persistence/index.dart';
 
 import '../create_test_puzzle.dart';
 import '../create_test_skin_picker.dart';

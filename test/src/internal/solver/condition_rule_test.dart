@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/internal/solver/condition_rule.dart';
-import 'package:murdoku_maker/src/internal/solver/solver_context.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/internal/solver/condition_rule.dart';
+import 'package:murdoku_crafter/src/internal/solver/solver_context.dart';
 
 import '../../solver/build_test_puzzle.dart';
 import '../../solver/segments_as_text.dart';

@@ -1,4 +1,4 @@
-import 'package:murdoku_maker/src/domain/index.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
 
 import 'create_test_skin_picker.dart';
 import 'domain/name_source_fake.dart';

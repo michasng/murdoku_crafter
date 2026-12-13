@@ -1,8 +1,8 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/internal/room_texture_image.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/internal/room_texture_image.dart';
 
 Future<ui.Image> _createImage() {
   final recorder = ui.PictureRecorder();

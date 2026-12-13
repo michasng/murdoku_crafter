@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:murdoku_maker/src/internal/rasterize_widget.dart';
+import 'package:murdoku_crafter/src/internal/rasterize_widget.dart';
 
 const _size = Size(20, 10);
 const _pixelRatio = 3.0;

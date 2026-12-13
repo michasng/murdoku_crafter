@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/persistence/name_files.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/persistence/name_files.dart';
 
 import 'parse_first_names.dart';
 

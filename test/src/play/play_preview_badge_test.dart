@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:murdoku_maker/src/map/index.dart';
-import 'package:murdoku_maker/src/play/index.dart';
+import 'package:murdoku_crafter/src/map/index.dart';
+import 'package:murdoku_crafter/src/play/index.dart';
 
 import '../show_preview_badge.dart';
 import '../solver/build_test_puzzle.dart';

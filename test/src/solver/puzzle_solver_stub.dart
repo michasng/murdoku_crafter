@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/solver/index.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/solver/index.dart';
 
 /// A solver that answers with [result] and remembers the puzzles it solved.
 final class PuzzleSolverStub {

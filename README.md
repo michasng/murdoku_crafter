@@ -1,4 +1,4 @@
-# Murdoku Maker
+# Murdoku Crafter
 
 An editor and automatic solver for Murdoku.
 

@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/internal/solver/deduction.dart';
-import 'package:murdoku_maker/src/internal/solver/human_log_builder.dart';
-import 'package:murdoku_maker/src/internal/solver/solver_context.dart';
-import 'package:murdoku_maker/src/solver/solver_step_kind.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/internal/solver/deduction.dart';
+import 'package:murdoku_crafter/src/internal/solver/human_log_builder.dart';
+import 'package:murdoku_crafter/src/internal/solver/solver_context.dart';
+import 'package:murdoku_crafter/src/solver/solver_step_kind.dart';
 
 import '../../solver/build_test_puzzle.dart';
 import '../../solver/segments_as_text.dart';

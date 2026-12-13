@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/editor/index.dart';
-import 'package:murdoku_maker/src/map/index.dart';
-import 'package:murdoku_maker/src/menu/index.dart';
-import 'package:murdoku_maker/src/persistence/index.dart';
-import 'package:murdoku_maker/src/play/index.dart';
-import 'package:murdoku_maker/src/theme/index.dart';
-import 'package:murdoku_maker/src/visualization/index.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/editor/index.dart';
+import 'package:murdoku_crafter/src/map/index.dart';
+import 'package:murdoku_crafter/src/menu/index.dart';
+import 'package:murdoku_crafter/src/persistence/index.dart';
+import 'package:murdoku_crafter/src/play/index.dart';
+import 'package:murdoku_crafter/src/theme/index.dart';
+import 'package:murdoku_crafter/src/visualization/index.dart';
 
 import '../create_test_puzzle.dart';
 import '../create_test_skin_picker.dart';

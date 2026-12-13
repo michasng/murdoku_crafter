@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:murdoku_maker/src/theme/index.dart';
+import 'package:murdoku_crafter/src/theme/index.dart';
 
 import 'palette_repository_fake.dart';
 

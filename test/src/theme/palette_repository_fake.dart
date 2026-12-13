@@ -1,4 +1,4 @@
-import 'package:murdoku_maker/src/theme/index.dart';
+import 'package:murdoku_crafter/src/theme/index.dart';
 
 /// A [PaletteRepository] keeping the palette in memory.
 final class PaletteRepositoryFake implements PaletteRepository {

@@ -1,5 +1,5 @@
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/editor/index.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/editor/index.dart';
 
 /// Hand-written fake [ConditionStrategy] for testing [ClueDialog] without
 /// coupling tests to the concrete registry configuration.

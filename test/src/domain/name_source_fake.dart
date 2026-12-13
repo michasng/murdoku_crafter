@@ -1,4 +1,4 @@
-import 'package:murdoku_maker/src/domain/index.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
 
 /// A [NameSource] with a small hand-written pool for every initial of the
 /// game and both genders.

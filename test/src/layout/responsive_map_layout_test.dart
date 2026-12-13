@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:murdoku_maker/src/layout/index.dart';
+import 'package:murdoku_crafter/src/layout/index.dart';
 
 void main() {
   group('ResponsiveMapLayout', () {

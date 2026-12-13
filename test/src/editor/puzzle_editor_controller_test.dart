@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/editor/index.dart';
-import 'package:murdoku_maker/src/map/index.dart';
-import 'package:murdoku_maker/src/solver/index.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/editor/index.dart';
+import 'package:murdoku_crafter/src/map/index.dart';
+import 'package:murdoku_crafter/src/solver/index.dart';
 
 import '../create_test_puzzle.dart';
 import '../domain/name_source_fake.dart';

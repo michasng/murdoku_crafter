@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/play/index.dart';
+import 'package:murdoku_crafter/src/play/index.dart';
 
 void main() {
   group('ironSwordSwingTurns', () {

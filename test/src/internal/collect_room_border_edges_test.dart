@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:murdoku_maker/src/domain/index.dart';
-import 'package:murdoku_maker/src/internal/collect_room_border_edges.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/internal/collect_room_border_edges.dart';
 
 const _hall = RoomDefinition(id: 1, name: 'Flur', texture: RoomTexture('sand'));
 const _kitchen = RoomDefinition(
