@@ -116,6 +116,7 @@ class _Legend extends StatelessWidget {
       width: _legendWidthPoints,
       child: Column(
         spacing: _legendSpacingPoints,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (legend.occupiable.isNotEmpty)
             _LegendCard(title: 'Besetzbar', entries: legend.occupiable),
@@ -161,16 +162,10 @@ class _LegendCard extends StatelessWidget {
             ),
             for (final MapEntry(key: objectType, value: variants)
                 in entries.entries)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Row(
+                spacing: _legendSpacingPoints,
                 children: [
-                  Text(
-                    objectType.germanNoun,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: textColor,
-                    ),
-                  ),
-                  Wrap(
+                  Column(
                     children: [
                       for (final variant in variants)
                         ObjectPicture(
@@ -179,6 +174,12 @@ class _LegendCard extends StatelessWidget {
                           sizePixels: _legendIconSizePoints,
                         ),
                     ],
+                  ),
+                  Text(
+                    objectType.germanNoun,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: textColor,
+                    ),
                   ),
                 ],
               ),
