@@ -29,10 +29,7 @@ final class SharedPreferencesPuzzleRepository implements PuzzleRepository {
     ]..sort(_compareByLowercasedName);
     final savedOrder = await _readOrder();
     final puzzlesById = {for (final puzzle in alphabetical) puzzle.id: puzzle};
-    final ordered = [
-      for (final id in savedOrder)
-        if (puzzlesById.remove(id) case final puzzle?) puzzle,
-    ];
+    final ordered = [for (final id in savedOrder) ?puzzlesById.remove(id)];
     return [...ordered, ...puzzlesById.values];
   }
 

@@ -24,19 +24,12 @@ class PuzzleRepositoryFake implements PuzzleRepository {
   Future<Puzzle?> getPuzzle(String id) async => puzzlesById[id];
 
   @override
-  Future<void> savePuzzle(Puzzle puzzle) async {
-    if (!puzzlesById.containsKey(puzzle.id)) {
-      order = [...(await listPuzzles()).map((puzzle) => puzzle.id), puzzle.id];
-    }
-    puzzlesById[puzzle.id] = puzzle;
-  }
+  Future<void> savePuzzle(Puzzle puzzle) async =>
+      puzzlesById[puzzle.id] = puzzle;
 
   @override
   Future<void> savePuzzleOrder(List<String> ids) async => order = ids;
 
   @override
-  Future<void> deletePuzzle(String id) async {
-    puzzlesById.remove(id);
-    order = order.where((orderedId) => orderedId != id).toList();
-  }
+  Future<void> deletePuzzle(String id) async => puzzlesById.remove(id);
 }

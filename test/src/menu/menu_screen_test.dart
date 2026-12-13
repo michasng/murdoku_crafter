@@ -81,6 +81,42 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    group('given several puzzles', () {
+      setUp(() async {
+        await repository.savePuzzle(createTestPuzzle(id: '2', name: 'Anker'));
+      });
+
+      Future<List<String>> listedNames(WidgetTester tester) async => [
+        for (final tile in tester.widgetList<ListTile>(find.byType(ListTile)))
+          (tile.title! as Text).data!,
+      ];
+
+      testWidgets('when a drag handle is dragged, then the puzzle moves', (
+        tester,
+      ) async {
+        await showMenu(tester);
+
+        await tester.drag(
+          find.byIcon(Icons.drag_handle).first,
+          const Offset(0, 300),
+        );
+        await tester.pumpAndSettle();
+
+        expect(await listedNames(tester), ['Villa', 'Anker']);
+        expect(repository.order, ['1', '2']);
+      });
+
+      testWidgets('when a card is dragged outside its handle, then the order '
+          'stays', (tester) async {
+        await showMenu(tester);
+
+        await tester.drag(find.text('Villa'), const Offset(0, 300));
+        await tester.pumpAndSettle();
+
+        expect(await listedNames(tester), ['Anker', 'Villa']);
+      });
+    });
+
     testWidgets('when a puzzle is deleted and confirmed, then it disappears', (
       tester,
     ) async {

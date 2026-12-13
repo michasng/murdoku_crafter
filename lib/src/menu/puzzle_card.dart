@@ -15,12 +15,15 @@ class PuzzleCard extends StatelessWidget {
   const PuzzleCard({
     super.key,
     required this.puzzle,
+    required this.index,
     required this.onActionSelected,
     this.isPrinting = false,
     this.isAnyPuzzlePrinting = false,
   });
 
   final Puzzle puzzle;
+
+  final int index;
 
   final ValueChanged<PuzzleAction> onActionSelected;
 
@@ -69,24 +72,37 @@ class PuzzleCard extends StatelessWidget {
     return Card(
       child: Padding(
         padding: _padding,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            if (constraints.maxWidth >= _wideLayoutMinimumWidthPixels) {
-              return Row(
-                children: [
-                  Expanded(child: summary),
-                  actionBar,
-                ],
-              );
-            }
-            return Column(
-              crossAxisAlignment: .end,
-              children: [
-                summary,
-                Padding(padding: _actionBarPadding, child: actionBar),
-              ],
-            );
-          },
+        child: Row(
+          children: [
+            ReorderableDragStartListener(
+              index: index,
+              child: const Tooltip(
+                message: 'Verschieben',
+                child: Icon(Icons.drag_handle),
+              ),
+            ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  if (constraints.maxWidth >= _wideLayoutMinimumWidthPixels) {
+                    return Row(
+                      children: [
+                        Expanded(child: summary),
+                        actionBar,
+                      ],
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: .end,
+                    children: [
+                      summary,
+                      Padding(padding: _actionBarPadding, child: actionBar),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
