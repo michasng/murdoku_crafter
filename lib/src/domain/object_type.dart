@@ -43,6 +43,20 @@ enum ObjectType {
     defaultTextureName: 'torch',
   ),
 
+  minecart(
+    germanNoun: 'Lore',
+    gender: .feminine,
+    isOccupiable: true,
+    defaultTextureName: 'minecart',
+  ),
+
+  boat(
+    germanNoun: 'Boot',
+    gender: .neuter,
+    isOccupiable: true,
+    defaultTextureName: 'boat',
+  ),
+
   rail(
     germanNoun: 'Schiene',
     gender: .feminine,
