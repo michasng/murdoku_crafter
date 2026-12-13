@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
@@ -10,9 +12,10 @@ const _titleFontSize = 20.0;
 const _maximumEntryCount = 2;
 const _gridLineWidthCellFraction = 0.02;
 const _borderLineWidthCellFraction = 0.08;
-const _objectLineWidthCellFraction = 0.04;
 const _windowLongSideCellFraction = 0.6;
 const _windowShortSideCellFraction = 0.2;
+const _occupiableInsetCellFraction = 0.05;
+const _cornerRadiusShortSideFraction = 0.25;
 const _gridLineColor = Color(0xFF9E9E9E);
 const _blockedFillColor = Color(0xFFC8C8C8);
 
@@ -104,10 +107,7 @@ class _SketchMapPainter extends CustomPainter {
   }
 
   void _paintGridLines(Canvas canvas, double cellSize) {
-    final paint = Paint()
-      ..color = _gridLineColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = cellSize * _gridLineWidthCellFraction;
+    final paint = _gridPaint(cellSize);
     for (final room in rooms) {
       for (final cell in room.cells) {
         canvas.drawRect(_cellRect(cell, cellSize), paint);
@@ -126,7 +126,7 @@ class _SketchMapPainter extends CustomPainter {
   }
 
   void _paintOccupiableObjects(Canvas canvas, double cellSize) {
-    final paint = _outlinePaint(cellSize);
+    final paint = _gridPaint(cellSize);
     final visited = <CellPosition>{};
     for (final position in puzzle.positions) {
       if (visited.contains(position)) continue;
@@ -136,13 +136,16 @@ class _SketchMapPainter extends CustomPainter {
       final bounds = footprint
           .map((cell) => _cellRect(cell, cellSize))
           .reduce((combined, rect) => combined.expandToInclude(rect));
-      canvas.drawRRect(_ellipse(bounds), paint);
+      canvas.drawRRect(
+        _roundedRect(bounds.deflate(cellSize * _occupiableInsetCellFraction)),
+        paint,
+      );
     }
   }
 
   void _paintWindows(Canvas canvas, double cellSize) {
     final fill = Paint()..color = Colors.white;
-    final outline = _outlinePaint(cellSize);
+    final outline = _gridPaint(cellSize);
     for (final MapEntry(key: edge, value: objectType)
         in puzzle.borderObjects.entries) {
       if (!objectType.isBorderObject) continue;
@@ -150,23 +153,27 @@ class _SketchMapPainter extends CustomPainter {
       const longSide = _windowLongSideCellFraction;
       const shortSide = _windowShortSideCellFraction;
       final isHorizontal = edge.orientation == BorderEdgeOrientation.horizontal;
-      final ellipse = Rect.fromCenter(
+      final windowRect = Rect.fromCenter(
         center: Offset(midpoint.column, midpoint.row) * cellSize,
         width: (isHorizontal ? longSide : shortSide) * cellSize,
         height: (isHorizontal ? shortSide : longSide) * cellSize,
       );
-      canvas.drawRRect(_ellipse(ellipse), fill);
-      canvas.drawRRect(_ellipse(ellipse), outline);
+      canvas.drawRRect(_roundedRect(windowRect), fill);
+      canvas.drawRRect(_roundedRect(windowRect), outline);
     }
   }
 
-  RRect _ellipse(Rect bounds) =>
-      RRect.fromRectXY(bounds, bounds.width / 2, bounds.height / 2);
+  RRect _roundedRect(Rect bounds) => RRect.fromRectAndRadius(
+    bounds,
+    Radius.circular(
+      min(bounds.width, bounds.height) * _cornerRadiusShortSideFraction,
+    ),
+  );
 
-  Paint _outlinePaint(double cellSize) => Paint()
-    ..color = Colors.black
+  Paint _gridPaint(double cellSize) => Paint()
+    ..color = _gridLineColor
     ..style = PaintingStyle.stroke
-    ..strokeWidth = cellSize * _objectLineWidthCellFraction;
+    ..strokeWidth = cellSize * _gridLineWidthCellFraction;
 
   Rect _cellRect(CellPosition cell, double cellSize) => Rect.fromLTWH(
     cell.column * cellSize,

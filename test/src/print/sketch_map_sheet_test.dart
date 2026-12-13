@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +13,7 @@ import '../multi_cell_variant_of.dart';
 
 const _sheetKey = ValueKey('sheet');
 const _grayChannelTolerance = 0;
+const _grayLine = Color(0xFF9E9E9E);
 
 PaintPatternPredicate _line(Offset start, Offset end, {double? strokeWidth}) =>
     (method, arguments) {
@@ -34,14 +37,26 @@ PaintPatternPredicate _rect(
       (strokeWidth == null || paint.strokeWidth == strokeWidth);
 };
 
-PaintPatternPredicate _ellipse(Rect bounds, PaintingStyle style) =>
-    (method, arguments) =>
-        method == #drawRRect &&
-        arguments[0] ==
-            RRect.fromRectXY(bounds, bounds.width / 2, bounds.height / 2) &&
-        (arguments[1] as Paint).style == style;
+PaintPatternPredicate _roundedRect(
+  Rect bounds,
+  PaintingStyle style, {
+  double? strokeWidth,
+}) => (method, arguments) {
+  if (method != #drawRRect) return false;
+  final drawn = arguments[0] as RRect;
+  final paint = arguments[1] as Paint;
+  final radius = min(bounds.width, bounds.height) * 0.25;
+  return (drawn.left - bounds.left).abs() < 0.01 &&
+      (drawn.top - bounds.top).abs() < 0.01 &&
+      (drawn.width - bounds.width).abs() < 0.01 &&
+      (drawn.height - bounds.height).abs() < 0.01 &&
+      (drawn.tlRadiusX - radius).abs() < 0.01 &&
+      paint.style == style &&
+      (style == PaintingStyle.fill || paint.color.toARGB32() == _grayLine.toARGB32()) &&
+      (strokeWidth == null || (paint.strokeWidth - strokeWidth).abs() < 0.001);
+};
 
-bool _anyEllipse(Symbol method, List<dynamic> arguments) =>
+bool _anyRoundedRect(Symbol method, List<dynamic> arguments) =>
     method == #drawRRect;
 
 Cell _cell({
@@ -247,7 +262,7 @@ void main() {
         );
       });
 
-      testWidgets('grays out a non-occupiable cell without an ellipse', (
+      testWidgets('grays out a non-occupiable cell without a rounded rectangle', (
         tester,
       ) async {
         final withBarrel = puzzle.withCellAt(
@@ -266,7 +281,7 @@ void main() {
             ),
           ),
         );
-        expect(mapBox(tester, 0), isNot(paints..something(_anyEllipse)));
+        expect(mapBox(tester, 0), isNot(paints..something(_anyRoundedRect)));
       });
 
       testWidgets('grays out both cells of a large chest', (tester) async {
@@ -309,10 +324,10 @@ void main() {
               ),
             ),
         );
-        expect(mapBox(tester, 0), isNot(paints..something(_anyEllipse)));
+        expect(mapBox(tester, 0), isNot(paints..something(_anyRoundedRect)));
       });
 
-      testWidgets('draws an ellipse over a single-cell occupiable object', (
+      testWidgets('draws a rounded rectangle over a single-cell occupiable object', (
         tester,
       ) async {
         final withFlower = puzzle.withCellAt(
@@ -325,15 +340,15 @@ void main() {
         expect(
           mapBox(tester, 0),
           paints..something(
-            _ellipse(
-              Rect.fromLTWH(2 * cellSize, 0, cellSize, cellSize),
+            _roundedRect(
+              Rect.fromLTWH(2 * cellSize, 0, cellSize, cellSize).deflate(cellSize * 0.05),
               PaintingStyle.stroke,
             ),
           ),
         );
       });
 
-      testWidgets('draws one ellipse over the whole footprint of a bed', (
+      testWidgets('draws one rounded rectangle over the whole footprint of a bed', (
         tester,
       ) async {
         final bedVariant = ObjectType.bed.defaultVariant;
@@ -362,15 +377,20 @@ void main() {
         expect(
           mapBox(tester, 0),
           paints..something(
-            _ellipse(
-              Rect.fromLTWH(cellSize, cellSize, cellSize, 2 * cellSize),
+            _roundedRect(
+              Rect.fromLTWH(
+                cellSize,
+                cellSize,
+                cellSize,
+                2 * cellSize,
+              ).deflate(cellSize * 0.05),
               PaintingStyle.stroke,
             ),
           ),
         );
       });
 
-      testWidgets('draws a horizontal ellipse over a rotated bed', (
+      testWidgets('draws a horizontal rounded rectangle over a rotated bed', (
         tester,
       ) async {
         final bedVariant = ObjectType.bed.defaultVariant;
@@ -396,14 +416,19 @@ void main() {
         await showPuzzle(tester, withBed);
 
         final cellSize = mapBox(tester, 0).size.width / 4;
-        final ellipse = Rect.fromLTWH(0, cellSize, 2 * cellSize, cellSize);
+        final bedRect = Rect.fromLTWH(
+          0,
+          cellSize,
+          2 * cellSize,
+          cellSize,
+        ).deflate(cellSize * 0.05);
         expect(
           mapBox(tester, 0),
-          paints..something(_ellipse(ellipse, PaintingStyle.stroke)),
+          paints..something(_roundedRect(bedRect, PaintingStyle.stroke)),
         );
       });
 
-      testWidgets('draws a narrow ellipse centered on a window edge', (
+      testWidgets('draws a narrow rounded rectangle centered on a window edge', (
         tester,
       ) async {
         final withWindow = puzzle.copyWith(
@@ -416,7 +441,7 @@ void main() {
 
         final cellSize = mapBox(tester, 0).size.width / 4;
         final center = Offset(1.5 * cellSize, 2 * cellSize);
-        final windowEllipse = Rect.fromCenter(
+        final windowRect = Rect.fromCenter(
           center: center,
           width: cellSize * 0.6,
           height: cellSize * 0.2,
@@ -424,12 +449,12 @@ void main() {
         expect(
           mapBox(tester, 0),
           paints
-            ..something(_ellipse(windowEllipse, PaintingStyle.fill))
-            ..something(_ellipse(windowEllipse, PaintingStyle.stroke)),
+            ..something(_roundedRect(windowRect, PaintingStyle.fill))
+            ..something(_roundedRect(windowRect, PaintingStyle.stroke)),
         );
       });
 
-      testWidgets('draws a vertical ellipse over a vertical window edge', (
+      testWidgets('draws a vertical rounded rectangle over a vertical window edge', (
         tester,
       ) async {
         final withWindow = puzzle.copyWith(
@@ -441,14 +466,14 @@ void main() {
         await showPuzzle(tester, withWindow);
 
         final cellSize = mapBox(tester, 0).size.width / 4;
-        final windowEllipse = Rect.fromCenter(
+        final windowRect = Rect.fromCenter(
           center: Offset(2 * cellSize, 1.5 * cellSize),
           width: cellSize * 0.2,
           height: cellSize * 0.6,
         );
         expect(
           mapBox(tester, 0),
-          paints..something(_ellipse(windowEllipse, PaintingStyle.stroke)),
+          paints..something(_roundedRect(windowRect, PaintingStyle.stroke)),
         );
       });
     });
