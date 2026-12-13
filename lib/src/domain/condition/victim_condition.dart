@@ -43,8 +43,9 @@ final class VictimCondition extends Condition {
     isNegated: false,
     predicate: const [
       TextSegment.bold('allein'),
-      TextSegment.plain(' mit dem '),
-      TextSegment.bold('Mörder'),
+      TextSegment.plain(' mit der '),
+      TextSegment.bold('Person'),
+      TextSegment.plain(', die den Mord begangen hat'),
     ],
   );
 
