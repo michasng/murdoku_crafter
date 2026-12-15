@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1049,6 +1051,79 @@ void main() {
         expect(dialogMaps(), findsNothing);
         await tester.tap(find.text('Schließen'));
         await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+      });
+
+      testWidgets('when verification is in progress, then the dialog opens '
+          'immediately and transitions to the result on completion', (
+        tester,
+      ) async {
+        final pendingResult = solver.pendingResult = Completer();
+        await showEditor(tester);
+
+        await tester.tap(find.text('Prüfen'));
+        await tester.pump();
+
+        expect(find.byType(AlertDialog), findsOneWidget);
+        expect(find.text('Abbrechen'), findsOneWidget);
+        expect(find.text('Schließen'), findsNothing);
+
+        pendingResult.complete(
+          SolverResult(
+            status: SolverStatus.unique,
+            solutions: [solutionPlacingFirstCharacterAt(0)],
+            steps: const [],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsOneWidget);
+        expect(find.text('Eindeutig lösbar'), findsOneWidget);
+        expect(find.text('Abbrechen'), findsNothing);
+        expect(find.text('Schließen'), findsOneWidget);
+      });
+
+      testWidgets('when aborted during verification, then the solver is '
+          'cancelled, the dialog closes, and puzzle status stays unchanged', (
+        tester,
+      ) async {
+        final savedSolution = solutionPlacingFirstCharacterAt(0);
+        const savedDifficulty = 17;
+        controller = PuzzleEditorController(
+          repository: repository,
+          solver: solver.solve,
+          nameGenerator: controller.nameGenerator,
+          skinPicker: controller.skinPicker,
+          puzzle: controller.puzzle.copyWith(
+            status: PuzzleStatus.valid,
+            solution: () => savedSolution,
+            difficulty: () => savedDifficulty,
+          ),
+        );
+        final pendingResult = solver.pendingResult = Completer();
+        await showEditor(tester);
+
+        await tester.tap(find.text('Prüfen'));
+        await tester.pump();
+
+        await tester.tap(find.text('Abbrechen'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(solver.cancellationTokens.single?.cancelled, isTrue);
+
+        pendingResult.complete(
+          const SolverResult(
+            status: SolverStatus.none,
+            solutions: [],
+            steps: [],
+          ),
+        );
+        await tester.pump();
+
+        expect(controller.puzzle.status, PuzzleStatus.valid);
+        expect(controller.puzzle.solution, savedSolution);
+        expect(controller.puzzle.difficulty, savedDifficulty);
         expect(find.byType(AlertDialog), findsNothing);
       });
     });

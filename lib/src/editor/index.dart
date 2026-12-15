@@ -21,5 +21,6 @@ export 'resolve_editor_tool_visual.dart';
 export 'room_definition_dialog.dart';
 export 'room_definition_settings.dart';
 export 'tool/index.dart';
+export 'verification_dialog.dart';
 export 'verification_report.dart';
 export 'verification_result_dialog.dart';
