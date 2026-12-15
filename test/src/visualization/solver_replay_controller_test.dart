@@ -24,10 +24,12 @@ void main() {
       SolverStepKind kind = SolverStepKind.deduction,
       int? characterId,
       Set<CellPosition> cells = const {},
+      Map<int, Set<CellPosition>> excludedCellsByCharacterId = const {},
     }) => SolverStep(
       kind: kind,
       characterId: characterId,
       cells: cells,
+      excludedCellsByCharacterId: excludedCellsByCharacterId,
       title: [TextSegment.plain(description)],
       subtitle: const [],
       optionsByCharacterId: optionsByCharacterId,
@@ -276,6 +278,54 @@ void main() {
       ]);
 
       expect(controller.highlightedCells, {topLeft});
+    });
+
+    test('given a multi-person deduction step, then the union of excluded '
+        'cells is highlighted, exclusion marks are accurate, and candidate '
+        'marks are omitted while single-person steps keep candidate '
+        'marks', () {
+      final secondCharacter = puzzle.characters[1];
+      const cellA = CellPosition(column: 0, row: 1);
+      const cellB = CellPosition(column: 1, row: 2);
+      final multiPersonOptions = {
+        for (final (index, id) in characterIds.indexed)
+          id: switch (index) {
+            0 => _cellsOfColumn(0).difference({cellA}),
+            1 => _cellsOfColumn(1).difference({cellB}),
+            _ => _cellsOfColumn(index),
+          },
+      };
+      final controller = createController([
+        step(
+          'Mehrpersonen-Ausschluss',
+          multiPersonOptions,
+          excludedCellsByCharacterId: {
+            firstCharacter.id: {cellA},
+            secondCharacter.id: {cellB},
+          },
+        ),
+        step(
+          'Einzelpersonen-Ausschluss',
+          multiPersonOptions,
+          characterId: secondCharacter.id,
+          cells: {cellB},
+          excludedCellsByCharacterId: {
+            secondCharacter.id: {cellB},
+          },
+        ),
+      ]);
+
+      expect(controller.highlightedCells, {cellA, cellB});
+      expect(controller.exclusionMarks, {cellA, cellB});
+      expect(controller.candidateMarks, isEmpty);
+
+      controller.selectStep(1);
+
+      expect(controller.highlightedCells, {cellB});
+      expect(controller.candidateMarks, {
+        for (final cell in _cellsOfColumn(1).difference({cellB}))
+          cell: [secondCharacter],
+      });
     });
   });
 }

@@ -51,7 +51,11 @@ final class SolverReplayController extends ChangeNotifier {
   }
 
   Map<CellPosition, List<Character>> get candidateMarks {
-    final characterId = currentStep?.characterId;
+    final step = currentStep;
+    if (step == null || step.excludedCellsByCharacterId.length > 1) {
+      return const {};
+    }
+    final characterId = step.characterId;
     final character = puzzle.characters
         .where((character) => character.id == characterId)
         .firstOrNull;
@@ -63,7 +67,14 @@ final class SolverReplayController extends ChangeNotifier {
     };
   }
 
-  Set<CellPosition> get highlightedCells => currentStep?.cells ?? const {};
+  Set<CellPosition> get highlightedCells {
+    final step = currentStep;
+    if (step == null) return const {};
+    return {
+      ...step.cells,
+      for (final cells in step.excludedCellsByCharacterId.values) ...cells,
+    };
+  }
 
   void selectStep(int index) {
     _selectedIndex = index;
