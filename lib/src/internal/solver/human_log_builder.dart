@@ -86,14 +86,14 @@ final class HumanLogBuilder {
             ...excludedByCharacterId.keys,
             ...deduction.readCharacterIds,
           });
-          final premises = minimizeDeductionPremises(
-            context: context,
-            state: state,
-            rule: rule,
-            excludedCellsByCharacterId: excludedByCharacterId,
-            candidatePremises: candidatePremises,
-          );
           if (logged) {
+            final premises = minimizeDeductionPremises(
+              context: context,
+              state: state,
+              rule: rule,
+              excludedCellsByCharacterId: excludedByCharacterId,
+              candidatePremises: candidatePremises,
+            );
             final step = _buildStep(
               state,
               kind: SolverStepKind.deduction,
@@ -116,7 +116,7 @@ final class HumanLogBuilder {
           } else {
             for (final MapEntry(key: characterId, value: excludedCells)
                 in excludedByCharacterId.entries) {
-              state.excludeCells(characterId, excludedCells, premises);
+              state.excludeCells(characterId, excludedCells, candidatePremises);
             }
             state.propagatePlacements();
           }

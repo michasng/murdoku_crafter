@@ -633,8 +633,8 @@ void main() {
     });
 
     test('given a hypothesis refutation runs an unlogged deduction reading a '
-        'person with an unneeded prior step, then that unneeded step is '
-        'omitted from the hypothesis premises', () {
+        'person with an unneeded prior step, then candidate premises are '
+        'propagated without minimization', () {
       final puzzle = buildTestPuzzle(
         roomRows: ['aaa', 'aaa', 'aaa'],
         characters: [anton(), bianka(), carla()],
@@ -742,9 +742,8 @@ void main() {
       expect(hypothesis.cells, {_cell00});
       expect(
         hypothesis.premises,
-        unorderedEquals([biankaClue, carlaNotInRow2]),
+        unorderedEquals([biankaClue, carlaNotInRow2, carlaUnneeded]),
       );
-      expect(hypothesis.premises, isNot(contains(carlaUnneeded)));
     });
 
     test('given a multi-person deduction excludes cells for two persons, '
