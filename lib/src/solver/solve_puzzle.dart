@@ -9,7 +9,9 @@ import '../internal/solver/line_group_rule.dart';
 import '../internal/solver/shared_blocking_rule.dart';
 import '../internal/solver/single_placement_rule.dart';
 import '../internal/solver/solver_context.dart';
+import '../internal/solver/solver_yielder.dart';
 import '../internal/solver/unique_rule.dart';
+import 'cancellation_token.dart';
 import 'solver_result.dart';
 import 'solver_status.dart';
 
@@ -30,19 +32,31 @@ final List<DeductionRule> _humanRules = [
 ];
 
 // Stops at two solutions: finding a second already rules out uniqueness.
-SolverResult solvePuzzle(Puzzle puzzle) {
+Future<SolverResult?> solvePuzzle(
+  Puzzle puzzle, {
+  CancellationToken? cancellationToken,
+}) async {
+  final yielder = SolverYielder(cancellationToken: cancellationToken);
+  if (yielder.cancelled) return null;
   final context = SolverContext(puzzle);
-  final search = BacktrackingSearch(context: context, rules: _deductionRules)
-    ..run();
+  final search = BacktrackingSearch(
+    context: context,
+    rules: _deductionRules,
+    yielder: yielder,
+  );
+  await search.run();
+  if (yielder.cancelled) return null;
   final solutions = search.solutions;
   final solution = solutions.singleOrNull;
   final steps = solution == null
       ? search.steps
-      : HumanLogBuilder(
+      : await HumanLogBuilder(
           context: context,
           rules: _humanRules,
           solution: solution,
+          yielder: yielder,
         ).build();
+  if (yielder.cancelled) return null;
   return SolverResult(
     status: switch (solutions.length) {
       0 => SolverStatus.none,

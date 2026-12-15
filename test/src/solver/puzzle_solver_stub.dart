@@ -10,12 +10,20 @@ final class PuzzleSolverStub {
     steps: [],
   );
 
-  Completer<SolverResult>? pendingResult;
+  Completer<SolverResult?>? pendingResult;
 
   final List<Puzzle> solvedPuzzles = [];
 
-  Future<SolverResult> solve(Puzzle puzzle) async {
+  final List<CancellationToken?> cancellationTokens = [];
+
+  Future<SolverResult?> solve(
+    Puzzle puzzle, {
+    CancellationToken? cancellationToken,
+  }) async {
     solvedPuzzles.add(puzzle);
-    return pendingResult?.future ?? result;
+    cancellationTokens.add(cancellationToken);
+    final resolved = await (pendingResult?.future ?? Future.value(result));
+    if (cancellationToken?.cancelled ?? false) return null;
+    return resolved;
   }
 }

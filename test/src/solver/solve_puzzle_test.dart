@@ -46,7 +46,13 @@ final _fullSizeCast = [
   ),
 ];
 
-SolverResult _solveWithAntonOnDiagonal(Clue clue) => solvePuzzle(
+Future<SolverResult> _solve(Puzzle puzzle) async {
+  final result = await solvePuzzle(puzzle);
+  if (result == null) fail('Expected a SolverResult');
+  return result;
+}
+
+Future<SolverResult> _solveWithAntonOnDiagonal(Clue clue) => _solve(
   buildTestPuzzle(
     roomRows: ['aa', 'aa'],
     objects: _tablesOffDiagonal,
@@ -54,10 +60,10 @@ SolverResult _solveWithAntonOnDiagonal(Clue clue) => solvePuzzle(
   ),
 );
 
-SolverResult _solve3By3Diagonal({
+Future<SolverResult> _solve3By3Diagonal({
   Clue antonClue = Clue.none,
   Clue biankaClue = Clue.none,
-}) => solvePuzzle(
+}) => _solve(
   buildTestPuzzle(
     roomRows: _diagonal3By3Rows,
     objects: _tablesOff3By3Diagonal,
@@ -73,46 +79,49 @@ Solution _solution({
 
 void main() {
   group('solvePuzzle', () {
-    test('given a room without clues, then it has two different solutions', () {
-      final puzzle = buildTestPuzzle(
-        roomRows: ['aa', 'aa'],
-        characters: [anton(), otto],
-      );
+    test(
+      'given a room without clues, then it has two different solutions',
+      () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aa', 'aa'],
+          characters: [anton(), otto],
+        );
 
-      final result = solvePuzzle(puzzle);
+        final result = await _solve(puzzle);
 
-      expect(result.status, SolverStatus.multiple);
-      expect(result.solutions, hasLength(2));
-      expect(result.solutions.toSet(), hasLength(2));
-      expect(
-        result.solutions,
-        everyElement(
-          isIn([
-            _solution(anton: _topLeft, otto: _bottomRight),
-            _solution(anton: _bottomRight, otto: _topLeft),
-            _solution(anton: _topRight, otto: _bottomLeft),
-            _solution(anton: _bottomLeft, otto: _topRight),
-          ]),
-        ),
-      );
-    });
+        expect(result.status, SolverStatus.multiple);
+        expect(result.solutions, hasLength(2));
+        expect(result.solutions.toSet(), hasLength(2));
+        expect(
+          result.solutions,
+          everyElement(
+            isIn([
+              _solution(anton: _topLeft, otto: _bottomRight),
+              _solution(anton: _bottomRight, otto: _topLeft),
+              _solution(anton: _topRight, otto: _bottomLeft),
+              _solution(anton: _bottomLeft, otto: _topRight),
+            ]),
+          ),
+        );
+      },
+    );
 
     test('given the two characters can only be in different rooms, then it '
-        'has no solution', () {
+        'has no solution', () async {
       final puzzle = buildTestPuzzle(
         roomRows: ['ab', 'ab'],
         characters: [anton(), otto],
       );
 
-      final result = solvePuzzle(puzzle);
+      final result = await _solve(puzzle);
 
       expect(result.status, SolverStatus.none);
       expect(result.solutions, isEmpty);
     });
 
     test('given only a non-occupiable object breaks the symmetry, then the '
-        'two remaining placements are the solutions', () {
-      final result = solvePuzzle(
+        'two remaining placements are the solutions', () async {
+      final result = await _solve(
         buildTestPuzzle(
           roomRows: ['aa', 'aa'],
           objects: _tablesOffDiagonal,
@@ -129,8 +138,8 @@ void main() {
 
     test(
       'given Anton was not in the top row, then he is in the bottom row',
-      () {
-        final result = _solveWithAntonOnDiagonal(
+      () async {
+        final result = await _solveWithAntonOnDiagonal(
           const Clue([InRowCondition(row: 0, isNegated: true)]),
         );
 
@@ -142,21 +151,24 @@ void main() {
       },
     );
 
-    test('given Anton was in the top row, then he is in the top left', () {
-      final result = _solveWithAntonOnDiagonal(
-        const Clue([InRowCondition(row: 0, isNegated: false)]),
-      );
+    test(
+      'given Anton was in the top row, then he is in the top left',
+      () async {
+        final result = await _solveWithAntonOnDiagonal(
+          const Clue([InRowCondition(row: 0, isNegated: false)]),
+        );
 
-      expect(result.status, SolverStatus.unique);
-      expect(
-        result.solutions.single,
-        _solution(anton: _topLeft, otto: _bottomRight),
-      );
-    });
+        expect(result.status, SolverStatus.unique);
+        expect(
+          result.solutions.single,
+          _solution(anton: _topLeft, otto: _bottomRight),
+        );
+      },
+    );
 
     group('given Anton is on a chair', () {
-      test('then the only solution puts him on it', () {
-        final result = solvePuzzle(
+      test('then the only solution puts him on it', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aa', 'aa'],
             objects: {..._tablesOffDiagonal, _topLeft: ObjectType.flower},
@@ -170,8 +182,8 @@ void main() {
         ]);
       });
 
-      test('as the only person, then nobody else is on a chair', () {
-        final result = solvePuzzle(
+      test('as the only person, then nobody else is on a chair', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aa', 'aa'],
             objects: {
@@ -196,8 +208,8 @@ void main() {
     group('given Anton is at a wall on the 3x3 map', () {
       final wallCells = {_topLeft, _bottomRight3By3};
 
-      test('then he is not in the middle', () {
-        final result = _solve3By3Diagonal(
+      test('then he is not in the middle', () async {
+        final result = await _solve3By3Diagonal(
           antonClue: const Clue([
             AtWallCondition(isUnique: false, isNegated: false),
           ]),
@@ -212,8 +224,8 @@ void main() {
         );
       });
 
-      test('negated, then he is in the middle', () {
-        final result = _solve3By3Diagonal(
+      test('negated, then he is in the middle', () async {
+        final result = await _solve3By3Diagonal(
           antonClue: const Clue([
             AtWallCondition(isUnique: false, isNegated: true),
           ]),
@@ -228,8 +240,8 @@ void main() {
         );
       });
 
-      test('as the only person, then nobody else is at a wall', () {
-        final result = _solve3By3Diagonal(
+      test('as the only person, then nobody else is at a wall', () async {
+        final result = await _solve3By3Diagonal(
           antonClue: const Clue([
             AtWallCondition(isUnique: true, isNegated: false),
           ]),
@@ -238,26 +250,29 @@ void main() {
         expect(result.status, SolverStatus.none);
       });
 
-      test('negated as the only person, then everybody else is at a wall', () {
-        final result = _solve3By3Diagonal(
-          antonClue: const Clue([
-            AtWallCondition(isUnique: true, isNegated: true),
-          ]),
-        );
+      test(
+        'negated as the only person, then everybody else is at a wall',
+        () async {
+          final result = await _solve3By3Diagonal(
+            antonClue: const Clue([
+              AtWallCondition(isUnique: true, isNegated: true),
+            ]),
+          );
 
-        expect(result.solutions, isNotEmpty);
-        expect(
-          result.solutions.map(
-            (solution) => solution.positionsByCharacterId[antonId],
-          ),
-          everyElement(_middle),
-        );
-      });
+          expect(result.solutions, isNotEmpty);
+          expect(
+            result.solutions.map(
+              (solution) => solution.positionsByCharacterId[antonId],
+            ),
+            everyElement(_middle),
+          );
+        },
+      );
     });
 
     group('given Anton is in a corner on the 3x3 map', () {
-      test('then he is not in the middle', () {
-        final result = _solve3By3Diagonal(
+      test('then he is not in the middle', () async {
+        final result = await _solve3By3Diagonal(
           antonClue: const Clue([
             InCornerCondition(isUnique: false, isNegated: false),
           ]),
@@ -272,8 +287,8 @@ void main() {
         );
       });
 
-      test('negated, then he is in the middle', () {
-        final result = _solve3By3Diagonal(
+      test('negated, then he is in the middle', () async {
+        final result = await _solve3By3Diagonal(
           antonClue: const Clue([
             InCornerCondition(isUnique: false, isNegated: true),
           ]),
@@ -288,8 +303,8 @@ void main() {
         );
       });
 
-      test('as the only person, then nobody else is in a corner', () {
-        final result = _solve3By3Diagonal(
+      test('as the only person, then nobody else is in a corner', () async {
+        final result = await _solve3By3Diagonal(
           antonClue: const Clue([
             InCornerCondition(isUnique: true, isNegated: false),
           ]),
@@ -299,32 +314,35 @@ void main() {
       });
     });
 
-    test('given Anton is in row 2, then he is placed in it', () {
-      final result = _solveWithAntonOnDiagonal(inRowClue(1));
+    test('given Anton is in row 2, then he is placed in it', () async {
+      final result = await _solveWithAntonOnDiagonal(inRowClue(1));
 
       expect(result.solutions, [
         _solution(anton: _bottomRight, otto: _topLeft),
       ]);
     });
 
-    test('given Anton is in column 1, then he is placed in it', () {
-      final result = _solveWithAntonOnDiagonal(inColumnClue(0));
+    test('given Anton is in column 1, then he is placed in it', () async {
+      final result = await _solveWithAntonOnDiagonal(inColumnClue(0));
 
       expect(result.solutions, [
         _solution(anton: _topLeft, otto: _bottomRight),
       ]);
     });
 
-    test('given Anton has two conditions, then both must hold together', () {
-      final result = _solveWithAntonOnDiagonal(
-        const Clue([
-          InRowCondition(row: 1, isNegated: false),
-          InColumnCondition(column: 0, isNegated: false),
-        ]),
-      );
+    test(
+      'given Anton has two conditions, then both must hold together',
+      () async {
+        final result = await _solveWithAntonOnDiagonal(
+          const Clue([
+            InRowCondition(row: 1, isNegated: false),
+            InColumnCondition(column: 0, isNegated: false),
+          ]),
+        );
 
-      expect(result.status, SolverStatus.none);
-    });
+        expect(result.status, SolverStatus.none);
+      },
+    );
 
     group('given Anton is in a direction of Otto', () {
       for (final (direction, antonPosition, ottoPosition) in [
@@ -333,34 +351,40 @@ void main() {
         (CardinalDirection.west, _topLeft, _bottomRight),
         (CardinalDirection.east, _bottomRight, _topLeft),
       ]) {
-        test('when it is ${direction.germanName}, then he is placed there', () {
-          final result = _solveWithAntonOnDiagonal(
-            directionClue(direction, ottoId),
-          );
+        test(
+          'when it is ${direction.germanName}, then he is placed there',
+          () async {
+            final result = await _solveWithAntonOnDiagonal(
+              directionClue(direction, ottoId),
+            );
 
-          expect(result.solutions, [
-            _solution(anton: antonPosition, otto: ottoPosition),
-          ]);
-        });
+            expect(result.solutions, [
+              _solution(anton: antonPosition, otto: ottoPosition),
+            ]);
+          },
+        );
       }
 
-      test('as the only person, then nobody else is in that direction', () {
-        final result = _solve3By3Diagonal(
-          antonClue: directionClue(
-            CardinalDirection.north,
-            ottoId,
-            isUnique: true,
-          ),
-        );
+      test(
+        'as the only person, then nobody else is in that direction',
+        () async {
+          final result = await _solve3By3Diagonal(
+            antonClue: directionClue(
+              CardinalDirection.north,
+              ottoId,
+              isUnique: true,
+            ),
+          );
 
-        expect(result.status, SolverStatus.unique);
-        expect(result.solutions, [
-          _solution(anton: _topLeft, otto: _middle, bianka: _bottomRight3By3),
-        ]);
-      });
+          expect(result.status, SolverStatus.unique);
+          expect(result.solutions, [
+            _solution(anton: _topLeft, otto: _middle, bianka: _bottomRight3By3),
+          ]);
+        },
+      );
 
-      test('not as the only person, then others may be there too', () {
-        final result = _solve3By3Diagonal(
+      test('not as the only person, then others may be there too', () async {
+        final result = await _solve3By3Diagonal(
           antonClue: directionClue(CardinalDirection.north, ottoId),
         );
 
@@ -370,8 +394,8 @@ void main() {
 
     group('given Anton is in a direction of a suspect', () {
       test('when the other suspect is the only one, then he is north of '
-          'them', () {
-        final result = _solve3By3Diagonal(
+          'them', () async {
+        final result = await _solve3By3Diagonal(
           antonClue: directionToSuspectClue(CardinalDirection.north),
         );
 
@@ -383,20 +407,23 @@ void main() {
         }
       });
 
-      test('when nobody but the victim is left, then it is impossible', () {
-        final result = _solveWithAntonOnDiagonal(
-          directionToSuspectClue(CardinalDirection.north),
-        );
+      test(
+        'when nobody but the victim is left, then it is impossible',
+        () async {
+          final result = await _solveWithAntonOnDiagonal(
+            directionToSuspectClue(CardinalDirection.north),
+          );
 
-        expect(result.status, SolverStatus.none);
-      });
+          expect(result.status, SolverStatus.none);
+        },
+      );
     });
 
     group('given Anton is alone with a suspect', () {
       for (final (description, isNegated) in [('not', true), ('', false)]) {
         test('when $description alone with them, then the other suspect '
-            '${isNegated ? 'is elsewhere' : 'shares the room'}', () {
-          final result = solvePuzzle(
+            '${isNegated ? 'is elsewhere' : 'shares the room'}', () async {
+          final result = await _solve(
             buildTestPuzzle(
               roomRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
               characters: [
@@ -436,8 +463,8 @@ void main() {
 
     group('given Anton is in a direction of a man', () {
       test('when the victim is the only other man, then he is north of '
-          'him', () {
-        final result = _solveWithAntonOnDiagonal(
+          'him', () async {
+        final result = await _solveWithAntonOnDiagonal(
           directionToGenderClue(CardinalDirection.north, Gender.man),
         );
 
@@ -453,8 +480,8 @@ void main() {
     group('given Anton is alone with a woman', () {
       for (final (description, isNegated) in [('not', true), ('', false)]) {
         test('when $description alone with her, then exactly one woman '
-            '${isNegated ? 'does not share' : 'shares'} his room', () {
-          final result = solvePuzzle(
+            '${isNegated ? 'does not share' : 'shares'} his room', () async {
+          final result = await _solve(
             buildTestPuzzle(
               roomRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
               characters: [
@@ -487,8 +514,8 @@ void main() {
     });
 
     group('given Anton is in a combined direction of Otto', () {
-      test('then both axes must hold', () {
-        final result = _solveWithAntonOnDiagonal(
+      test('then both axes must hold', () async {
+        final result = await _solveWithAntonOnDiagonal(
           Clue([
             DirectionCondition(
               directions: {CardinalDirection.north, CardinalDirection.west},
@@ -510,19 +537,19 @@ void main() {
       };
       const topRight3By3 = CellPosition(column: 2, row: 0);
 
-      List<CellPosition?> antonPositions(Clue clue) => [
-        for (final solution in solvePuzzle(
+      Future<List<CellPosition?>> antonPositions(Clue clue) async => [
+        for (final solution in (await _solve(
           buildTestPuzzle(
             roomRows: ['aaa', 'aaa', 'aaa'],
             objects: plantAtCenter,
             characters: [anton(clue), otto],
           ),
-        ).solutions)
+        )).solutions)
           solution.positionsByCharacterId[antonId],
       ];
 
-      test('combined, then he is in that corner only', () {
-        final positions = antonPositions(
+      test('combined, then he is in that corner only', () async {
+        final positions = await antonPositions(
           objectDirectionClue({
             CardinalDirection.north,
             CardinalDirection.east,
@@ -532,8 +559,8 @@ void main() {
         expect(positions.toSet(), {topRight3By3});
       });
 
-      test('single, then he is only below it', () {
-        final positions = antonPositions(
+      test('single, then he is only below it', () async {
+        final positions = await antonPositions(
           objectDirectionClue({
             CardinalDirection.south,
           }, ObjectType.craftingTable),
@@ -542,8 +569,8 @@ void main() {
         expect(positions.map((position) => position?.row), everyElement(2));
       });
 
-      test('as the only person, then nobody else is there', () {
-        final result = solvePuzzle(
+      test('as the only person, then nobody else is there', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aaa', 'aaa', 'aaa'],
             objects: plantAtCenter,
@@ -569,8 +596,8 @@ void main() {
         expect(result.status, SolverStatus.none);
       });
 
-      test('without any plant on the map, then it has no solution', () {
-        final result = solvePuzzle(
+      test('without any plant on the map, then it has no solution', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aa', 'aa'],
             characters: [
@@ -592,8 +619,8 @@ void main() {
       const plantRows = ['.aa', 'aaa'];
       final plant = {CellPosition(column: 2, row: 1): ObjectType.craftingTable};
 
-      test('then he is directly beside it', () {
-        final result = solvePuzzle(
+      test('then he is directly beside it', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: ['..a', 'aaa'],
             objects: {
@@ -615,8 +642,8 @@ void main() {
         ]);
       });
 
-      test('in another room, then it has no solution', () {
-        final result = solvePuzzle(
+      test('in another room, then it has no solution', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: ['ba', 'aa'],
             objects: {_topLeft: ObjectType.craftingTable},
@@ -630,8 +657,8 @@ void main() {
         expect(result.status, SolverStatus.none);
       });
 
-      test('as the only person, then nobody else is beside a plant', () {
-        final result = solvePuzzle(
+      test('as the only person, then nobody else is beside a plant', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: plantRows,
             objects: plant,
@@ -655,7 +682,7 @@ void main() {
       test(
         'as the only person in front of a door, then nobody else is in front '
         'of a door',
-        () {
+        () async {
           final puzzle =
               buildTestPuzzle(
                 roomRows: ['aa', 'ba'],
@@ -678,7 +705,7 @@ void main() {
                 },
               );
 
-          final result = solvePuzzle(puzzle);
+          final result = await _solve(puzzle);
 
           expect(result.solutions, [
             _solution(anton: _topLeft, otto: _bottomRight),
@@ -695,19 +722,19 @@ void main() {
         _bottomRight: ObjectType.rail,
       };
 
-      List<Solution> solutionsOf(
+      Future<List<Solution>> solutionsOf(
         Clue clue, {
         Map<CellPosition, ObjectType>? objects,
-      }) => solvePuzzle(
+      }) async => (await _solve(
         buildTestPuzzle(
           roomRows: rows,
           objects: objects ?? chairAndCarpet,
           characters: [anton(clue), otto],
         ),
-      ).solutions;
+      )).solutions;
 
-      test('on one of several, then any of them is allowed', () {
-        final solutions = solutionsOf(
+      test('on one of several, then any of them is allowed', () async {
+        final solutions = await solutionsOf(
           Clue([
             OnCondition(
               objectTypes: {ObjectType.flower, ObjectType.rail},
@@ -721,8 +748,8 @@ void main() {
         expect(solutions, [_solution(anton: _bottomRight, otto: _topLeft)]);
       });
 
-      test('on none of several, then it has no solution', () {
-        final solutions = solutionsOf(
+      test('on none of several, then it has no solution', () async {
+        final solutions = await solutionsOf(
           Clue([
             OnCondition(
               objectTypes: {ObjectType.flower, ObjectType.rail},
@@ -735,8 +762,8 @@ void main() {
         expect(solutions, isEmpty);
       });
 
-      test('not on a chair, then he is on the other cell', () {
-        final solutions = solutionsOf(
+      test('not on a chair, then he is on the other cell', () async {
+        final solutions = await solutionsOf(
           Clue([
             OnCondition(
               objectTypes: {ObjectType.flower},
@@ -749,19 +776,22 @@ void main() {
         expect(solutions, [_solution(anton: _bottomRight, otto: _topLeft)]);
       });
 
-      test('as the only one not on a chair, then everyone else is on one', () {
-        final solutions = solutionsOf(
-          Clue([
-            OnCondition(
-              objectTypes: {ObjectType.flower},
-              isUnique: true,
-              isNegated: true,
-            ),
-          ]),
-        );
+      test(
+        'as the only one not on a chair, then everyone else is on one',
+        () async {
+          final solutions = await solutionsOf(
+            Clue([
+              OnCondition(
+                objectTypes: {ObjectType.flower},
+                isUnique: true,
+                isNegated: true,
+              ),
+            ]),
+          );
 
-        expect(solutions, [_solution(anton: _bottomRight, otto: _topLeft)]);
-      });
+          expect(solutions, [_solution(anton: _bottomRight, otto: _topLeft)]);
+        },
+      );
 
       group('beside several object types', () {
         final objects = {
@@ -770,11 +800,11 @@ void main() {
           const CellPosition(column: 1, row: 1): ObjectType.cactus,
         };
 
-        SolverResult solveBeside({
+        Future<SolverResult> solveBeside({
           required Set<ObjectType> objectTypes,
           required bool isNegated,
           required int column,
-        }) => solvePuzzle(
+        }) => _solve(
           buildTestPuzzle(
             roomRows: ['aaa', 'aaa'],
             objects: objects,
@@ -794,32 +824,44 @@ void main() {
           ),
         );
 
-        test('then all of them must be beside', () {
+        test('then all of them must be beside', () async {
           const both = {ObjectType.cactus, ObjectType.craftingTable};
 
           expect(
-            solveBeside(objectTypes: both, isNegated: false, column: 2).status,
+            (await solveBeside(
+              objectTypes: both,
+              isNegated: false,
+              column: 2,
+            )).status,
             isNot(SolverStatus.none),
           );
           expect(
-            solveBeside(objectTypes: both, isNegated: false, column: 0).status,
+            (await solveBeside(
+              objectTypes: both,
+              isNegated: false,
+              column: 0,
+            )).status,
             SolverStatus.none,
           );
         });
 
-        test('negated, then none of them may be beside', () {
+        test('negated, then none of them may be beside', () async {
           const both = {ObjectType.cactus, ObjectType.craftingTable};
 
           expect(
-            solveBeside(objectTypes: both, isNegated: true, column: 0).status,
+            (await solveBeside(
+              objectTypes: both,
+              isNegated: true,
+              column: 0,
+            )).status,
             SolverStatus.none,
           );
           expect(
-            solveBeside(
+            (await solveBeside(
               objectTypes: {ObjectType.craftingTable},
               isNegated: true,
               column: 0,
-            ).status,
+            )).status,
             isNot(SolverStatus.none),
           );
         });
@@ -833,7 +875,7 @@ void main() {
         };
         const both = {ObjectType.cactus, ObjectType.craftingTable};
 
-        SolverResult solveWith(List<Condition> conditions) => solvePuzzle(
+        Future<SolverResult> solveWith(List<Condition> conditions) => _solve(
           buildTestPuzzle(
             roomRows: ['aaa', 'aaa'],
             objects: objects,
@@ -841,8 +883,8 @@ void main() {
           ),
         );
 
-        test('then the row holds all of them', () {
-          final result = solveWith([
+        test('then the row holds all of them', () async {
+          final result = await solveWith([
             const RowWithCondition(
               objectTypes: both,
               isUnique: false,
@@ -858,8 +900,8 @@ void main() {
           );
         });
 
-        test('negated, then the column holds none of them', () {
-          final result = solveWith([
+        test('negated, then the column holds none of them', () async {
+          final result = await solveWith([
             const ColumnWithCondition(
               objectTypes: {ObjectType.craftingTable},
               isUnique: false,
@@ -876,8 +918,8 @@ void main() {
           );
         });
 
-        test('as the only person, then the clue still holds', () {
-          final result = solveWith([
+        test('as the only person, then the clue still holds', () async {
+          final result = await solveWith([
             const RowWithCondition(
               objectTypes: both,
               isUnique: true,
@@ -895,11 +937,11 @@ void main() {
       });
 
       group('with objects', () {
-        List<Solution> solveWithObjects({
+        Future<List<Solution>> solveWithObjects({
           required bool isUnique,
           required bool isNegated,
           ObjectType objectType = ObjectType.cactus,
-        }) => solvePuzzle(
+        }) async => (await _solve(
           buildTestPuzzle(
             roomRows: ['aa', 'aa'],
             objects: {_topRight: ObjectType.cactus},
@@ -916,19 +958,22 @@ void main() {
               otto,
             ],
           ),
-        ).solutions;
+        )).solutions;
 
-        test('then the room must contain the object', () {
-          expect(solveWithObjects(isUnique: false, isNegated: false), [
+        test('then the room must contain the object', () async {
+          expect(await solveWithObjects(isUnique: false, isNegated: false), [
             _solution(anton: _topLeft, otto: _bottomRight),
             _solution(anton: _bottomRight, otto: _topLeft),
           ]);
         });
 
-        test('negated, then the room must not contain it', () {
-          expect(solveWithObjects(isUnique: false, isNegated: true), isEmpty);
+        test('negated, then the room must not contain it', () async {
           expect(
-            solveWithObjects(
+            await solveWithObjects(isUnique: false, isNegated: true),
+            isEmpty,
+          );
+          expect(
+            await solveWithObjects(
               isUnique: false,
               isNegated: true,
               objectType: ObjectType.craftingTable,
@@ -937,14 +982,20 @@ void main() {
           );
         });
 
-        test('as the only person, then nobody else is in such a room', () {
-          expect(solveWithObjects(isUnique: true, isNegated: false), isEmpty);
-        });
+        test(
+          'as the only person, then nobody else is in such a room',
+          () async {
+            expect(
+              await solveWithObjects(isUnique: true, isNegated: false),
+              isEmpty,
+            );
+          },
+        );
       });
 
       test('negated alone with several persons, then one of them may be '
-          'absent', () {
-        final result = solvePuzzle(
+          'absent', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
             characters: [
@@ -979,8 +1030,8 @@ void main() {
       });
 
       test('negated alone with a person, then an extra person may share the '
-          'room', () {
-        final result = solvePuzzle(
+          'room', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
             characters: [
@@ -1013,22 +1064,25 @@ void main() {
         ]);
       });
 
-      test('in a row and not in a column, then only the rest is left', () {
-        final solutions = solutionsOf(
-          const Clue([
-            InRowCondition(row: 1, isNegated: false),
-            InColumnCondition(column: 0, isNegated: true),
-          ]),
-        );
+      test(
+        'in a row and not in a column, then only the rest is left',
+        () async {
+          final solutions = await solutionsOf(
+            const Clue([
+              InRowCondition(row: 1, isNegated: false),
+              InColumnCondition(column: 0, isNegated: true),
+            ]),
+          );
 
-        expect(solutions, [_solution(anton: _bottomRight, otto: _topLeft)]);
-      });
+          expect(solutions, [_solution(anton: _bottomRight, otto: _topLeft)]);
+        },
+      );
     });
 
     test(
       'given no clues, then the victim is alone with exactly one suspect',
-      () {
-        final result = _solve3By3Diagonal();
+      () async {
+        final result = await _solve3By3Diagonal();
 
         expect(result.status, SolverStatus.multiple);
         expect(
@@ -1061,8 +1115,8 @@ void main() {
       },
     );
 
-    test('given Anton is alone, then he is the only one in his room', () {
-      final result = _solve3By3Diagonal(antonClue: aloneClue());
+    test('given Anton is alone, then he is the only one in his room', () async {
+      final result = await _solve3By3Diagonal(antonClue: aloneClue());
 
       expect(result.solutions.toSet(), {
         _solution(anton: _topLeft, otto: _middle, bianka: _bottomRight3By3),
@@ -1089,24 +1143,24 @@ void main() {
       };
 
       test('given Anton is alone with one person, then one other shares '
-          'his room', () {
-        final result = _solve3By3Diagonal(antonClue: countClue(1));
+          'his room', () async {
+        final result = await _solve3By3Diagonal(antonClue: countClue(1));
 
         expect(result.solutions.toSet(), antonWithOtto);
       });
 
       test(
         'given Anton is alone with two persons, then it has no solution',
-        () {
-          final result = _solve3By3Diagonal(antonClue: countClue(2));
+        () async {
+          final result = await _solve3By3Diagonal(antonClue: countClue(2));
 
           expect(result.status, SolverStatus.none);
         },
       );
 
       test('given Anton is not alone with one person, then he is '
-          'alone or with two', () {
-        final result = _solve3By3Diagonal(
+          'alone or with two', () async {
+        final result = await _solve3By3Diagonal(
           antonClue: countClue(1, isNegated: true),
         );
 
@@ -1116,8 +1170,8 @@ void main() {
         });
       });
 
-      test('given Anton is not alone, then somebody shares his room', () {
-        final result = _solve3By3Diagonal(
+      test('given Anton is not alone, then somebody shares his room', () async {
+        final result = await _solve3By3Diagonal(
           antonClue: countClue(0, isNegated: true),
         );
 
@@ -1125,8 +1179,8 @@ void main() {
       });
 
       test('given Anton is the only person alone, then he is alone and '
-          'nobody else is', () {
-        final result = _solve3By3Diagonal(
+          'nobody else is', () async {
+        final result = await _solve3By3Diagonal(
           antonClue: countClue(0, isUnique: true),
         );
 
@@ -1137,19 +1191,24 @@ void main() {
       });
     });
 
-    test('given Anton and Bianka are both alone, then it has no solution', () {
-      final result = _solve3By3Diagonal(
-        antonClue: aloneClue(),
-        biankaClue: aloneClue(),
-      );
+    test(
+      'given Anton and Bianka are both alone, then it has no solution',
+      () async {
+        final result = await _solve3By3Diagonal(
+          antonClue: aloneClue(),
+          biankaClue: aloneClue(),
+        );
 
-      expect(result.status, SolverStatus.none);
-    });
+        expect(result.status, SolverStatus.none);
+      },
+    );
 
     test(
       'given Anton is alone with Otto, then nobody else is in their room',
-      () {
-        final result = _solve3By3Diagonal(antonClue: aloneWithClue(ottoId));
+      () async {
+        final result = await _solve3By3Diagonal(
+          antonClue: aloneWithClue(ottoId),
+        );
 
         expect(result.solutions.toSet(), {
           _solution(anton: _middle, otto: _bottomRight3By3, bianka: _topLeft),
@@ -1159,8 +1218,10 @@ void main() {
     );
 
     test('given Anton is alone with Bianka, then the victim is alone and it '
-        'has no solution', () {
-      final result = _solve3By3Diagonal(antonClue: aloneWithClue(biankaId));
+        'has no solution', () async {
+      final result = await _solve3By3Diagonal(
+        antonClue: aloneWithClue(biankaId),
+      );
 
       expect(result.status, SolverStatus.none);
     });
@@ -1183,19 +1244,22 @@ void main() {
         );
       }
 
-      test('given Anton is north of Otto, then clue filtering solves it', () {
-        final result = _solveWithAntonOnDiagonal(
-          directionClue(CardinalDirection.north, ottoId),
-        );
+      test(
+        'given Anton is north of Otto, then clue filtering solves it',
+        () async {
+          final result = await _solveWithAntonOnDiagonal(
+            directionClue(CardinalDirection.north, ottoId),
+          );
 
-        expectSolvedWithoutGuessBy(result, 'Hinweis von');
-        expect(result.solutions, [
-          _solution(anton: _topLeft, otto: _bottomRight),
-        ]);
-      });
+          expectSolvedWithoutGuessBy(result, 'Hinweis von');
+          expect(result.solutions, [
+            _solution(anton: _topLeft, otto: _bottomRight),
+          ]);
+        },
+      );
       test('given Anton is the only person on a chair, then the only-person '
-          'rule solves it', () {
-        final result = solvePuzzle(
+          'rule solves it', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aa', 'aa'],
             objects: {
@@ -1212,8 +1276,8 @@ void main() {
 
         expectSolvedWithoutGuessBy(result, 'Niemand außer Anton');
       });
-      test('given Anton is alone, then the clue rule solves it', () {
-        final result = solvePuzzle(
+      test('given Anton is alone, then the clue rule solves it', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aab', 'aab'],
             objects: {_topLeft: ObjectType.flower},
@@ -1233,8 +1297,8 @@ void main() {
         ]);
       });
       test('given Anton is alone with Bianka, then the clue rule '
-          'solves it', () {
-        final result = solvePuzzle(
+          'solves it', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aab', 'aab', 'aab'],
             objects: {_bottomLeft: ObjectType.flower},
@@ -1256,8 +1320,8 @@ void main() {
         ]);
       });
       test('given Anton is alone with a woman, then the clue rule solves '
-          'it with the gendered clue text', () {
-        final result = solvePuzzle(
+          'it with the gendered clue text', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aab', 'aab', 'aab'],
             objects: {
@@ -1289,8 +1353,8 @@ void main() {
         ]);
       });
       test('given only one room can hold a suspect, then the victim clue '
-          'puts the victim there', () {
-        final result = solvePuzzle(
+          'puts the victim there', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: ['abb', 'abb'],
             objects: {_topRight: ObjectType.flower},
@@ -1308,8 +1372,8 @@ void main() {
       });
 
       test('given a full-size map with one room, then the victim rule finds '
-          'no solution without guessing', () {
-        final result = solvePuzzle(
+          'no solution without guessing', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: List.filled(_fullSizeLength, 'a' * _fullSizeLength),
             characters: _fullSizeCast,
@@ -1323,8 +1387,8 @@ void main() {
         );
       });
       test('given Anton has a single cell left, then his placement is its own '
-          'step and so is Otto\'s that follows from it', () {
-        final result = _solveWithAntonOnDiagonal(inRowClue(1));
+          'step and so is Otto\'s that follows from it', () async {
+        final result = await _solveWithAntonOnDiagonal(inRowClue(1));
 
         expect(result.status, SolverStatus.unique);
         expect(
@@ -1336,8 +1400,8 @@ void main() {
       });
       test(
         'given a solved puzzle, then no step places more than one person',
-        () {
-          final result = _solve3By3Diagonal(antonClue: inRowClue(1));
+        () async {
+          final result = await _solve3By3Diagonal(antonClue: inRowClue(1));
 
           var placedBefore = 0;
           for (final step in result.steps) {
@@ -1350,8 +1414,8 @@ void main() {
         },
       );
       test('given every option of Anton blocks the same cell, then blocking '
-          'it for everyone else solves it', () {
-        final result = solvePuzzle(
+          'it for everyone else solves it', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aaa', 'aaa'],
             objects: {
@@ -1395,8 +1459,8 @@ void main() {
         });
 
         test('when there are as many rows as characters, then Carla being '
-            'the only one for row 3 solves it', () {
-          final result = solvePuzzle(
+            'the only one for row 3 solves it', () async {
+          final result = await _solve(
             buildTestPuzzle(
               roomRows: lineRows,
               objects: lineObjects,
@@ -1409,8 +1473,8 @@ void main() {
         });
 
         test('when there are more rows than characters, then closing rows 1 '
-            'and 2 to Carla solves it', () {
-          final result = solvePuzzle(
+            'and 2 to Carla solves it', () async {
+          final result = await _solve(
             buildTestPuzzle(
               roomRows: [...lineRows, '....a.'],
               objects: lineObjects,
@@ -1430,8 +1494,8 @@ void main() {
 
     group('steps', () {
       test('given a guess is needed, then the character with the fewest '
-          'options is guessed first', () {
-        final result = solvePuzzle(
+          'options is guessed first', () async {
+        final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aa', 'aa'],
             objects: {
@@ -1450,17 +1514,20 @@ void main() {
         expect(segmentsAsText(firstGuess.title), 'Annahme für Anton');
       });
 
-      test('given several solutions, then the search stops at the second', () {
-        final result = _solve3By3Diagonal();
+      test(
+        'given several solutions, then the search stops at the second',
+        () async {
+          final result = await _solve3By3Diagonal();
 
-        expect(result.solutions, hasLength(2));
-        expect(result.steps.last.kind, SolverStepKind.solution);
-        expect(segmentsAsText(result.steps.last.title), 'Lösung 2 gefunden');
-      });
+          expect(result.solutions, hasLength(2));
+          expect(result.steps.last.kind, SolverStepKind.solution);
+          expect(segmentsAsText(result.steps.last.title), 'Lösung 2 gefunden');
+        },
+      );
 
       test('given the first solution is found, then its guess is taken '
-          'back', () {
-        final result = _solve3By3Diagonal();
+          'back', () async {
+        final result = await _solve3By3Diagonal();
 
         final kinds = result.steps.map((step) => step.kind);
         expect(kinds, contains(SolverStepKind.undo));
@@ -1475,8 +1542,8 @@ void main() {
         );
       });
 
-      test('given no solution, then a contradiction is recorded', () {
-        final result = solvePuzzle(
+      test('given no solution, then a contradiction is recorded', () async {
+        final result = await _solve(
           buildTestPuzzle(roomRows: ['ab', 'ab'], characters: [anton(), otto]),
         );
 
@@ -1495,8 +1562,8 @@ void main() {
       });
 
       test('given a clue rules out cells, then a deduction is recorded with '
-          'the remaining options', () {
-        final result = _solveWithAntonOnDiagonal(inRowClue(1));
+          'the remaining options', () async {
+        final result = await _solveWithAntonOnDiagonal(inRowClue(1));
 
         final deduction = result.steps.firstWhere(
           (step) => step.characterId == antonId,
@@ -1510,8 +1577,8 @@ void main() {
         expect(deduction.optionsByCharacterId[antonId], {_bottomRight});
       });
       test('given deductions, then each names its character and the cells it '
-          'rules out', () {
-        final result = _solveWithAntonOnDiagonal(
+          'rules out', () async {
+        final result = await _solveWithAntonOnDiagonal(
           directionClue(CardinalDirection.north, ottoId),
         );
 
@@ -1552,8 +1619,8 @@ void main() {
       );
 
       test('given a unique puzzle, then no step text lists cell '
-          'coordinates', () {
-        final steps = solvePuzzle(puzzleNeedingHypothesis).steps;
+          'coordinates', () async {
+        final steps = (await _solve(puzzleNeedingHypothesis)).steps;
 
         for (final step in steps) {
           expect(
@@ -1563,8 +1630,8 @@ void main() {
         }
       });
 
-      test('given a unique puzzle, then every person ends up placed', () {
-        final result = solvePuzzle(puzzleNeedingHypothesis);
+      test('given a unique puzzle, then every person ends up placed', () async {
+        final result = await _solve(puzzleNeedingHypothesis);
 
         expect(result.status, SolverStatus.unique);
         expect(
@@ -1574,16 +1641,16 @@ void main() {
       });
 
       test('given a unique puzzle, then every premise is an earlier step of '
-          'the log', () {
-        final steps = solvePuzzle(puzzleNeedingHypothesis).steps;
+          'the log', () async {
+        final steps = (await _solve(puzzleNeedingHypothesis)).steps;
 
         for (final (index, step) in steps.indexed) {
           expect(steps.take(index), containsAll(step.premises));
         }
       });
 
-      test('given a unique puzzle, then no deduction is a dead end', () {
-        final steps = solvePuzzle(puzzleNeedingHypothesis).steps;
+      test('given a unique puzzle, then no deduction is a dead end', () async {
+        final steps = (await _solve(puzzleNeedingHypothesis)).steps;
 
         for (final (index, step) in steps.indexed) {
           if (step.kind == SolverStepKind.placement) continue;
@@ -1596,8 +1663,8 @@ void main() {
       });
 
       test('given deductions are not enough, then a hypothesis states its '
-          'assumption and contradiction', () {
-        final result = solvePuzzle(puzzleNeedingHypothesis);
+          'assumption and contradiction', () async {
+        final result = await _solve(puzzleNeedingHypothesis);
 
         final hypothesis = result.steps.singleWhere(
           (step) => step.kind == SolverStepKind.hypothesis,
@@ -1614,26 +1681,26 @@ void main() {
       });
 
       test('given a puzzle needing a hypothesis, then it is harder than one '
-          'solved by its clue alone', () {
-        final easy = _solveWithAntonOnDiagonal(inRowClue(1));
+          'solved by its clue alone', () async {
+        final easy = await _solveWithAntonOnDiagonal(inRowClue(1));
 
-        final hard = solvePuzzle(puzzleNeedingHypothesis);
+        final hard = await _solve(puzzleNeedingHypothesis);
 
         expect(easy.difficulty, isPositive);
         expect(hard.difficulty, greaterThan(easy.difficulty ?? 0));
       });
 
       test('given a puzzle without a unique solution, then it has no '
-          'difficulty', () {
-        final result = _solveWithAntonOnDiagonal(Clue.none);
+          'difficulty', () async {
+        final result = await _solveWithAntonOnDiagonal(Clue.none);
 
         expect(result.status, SolverStatus.multiple);
         expect(result.difficulty, isNull);
       });
 
       test('given the clue deduces everything, then no hypothesis is '
-          'needed', () {
-        final result = _solveWithAntonOnDiagonal(inRowClue(1));
+          'needed', () async {
+        final result = await _solveWithAntonOnDiagonal(inRowClue(1));
 
         expect(
           result.steps.map((step) => step.kind),
@@ -1643,7 +1710,7 @@ void main() {
 
       test('given a shared-blocking deduction reads a person with an unneeded '
           'prior deduction, then that unneeded premise is omitted while '
-          'required transitive steps remain', () {
+          'required transitive steps remain', () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['aaa', 'bbb', 'bbb'],
           characters: [
@@ -1663,7 +1730,7 @@ void main() {
           ],
         );
 
-        final result = solvePuzzle(puzzle);
+        final result = await _solve(puzzle);
 
         expect(result.status, SolverStatus.unique);
         final antonRowStep = result.steps.singleWhere(
@@ -1703,7 +1770,7 @@ void main() {
 
     test(
       'given a full-size map without clues, then two solutions are found',
-      () {
+      () async {
         final puzzle = buildTestPuzzle(
           roomRows: [
             for (final room in 'abcdef'.split('')) ...[
@@ -1714,7 +1781,7 @@ void main() {
           characters: _fullSizeCast,
         );
 
-        final result = solvePuzzle(puzzle);
+        final result = await _solve(puzzle);
 
         expect(result.status, SolverStatus.multiple);
       },
@@ -1742,11 +1809,11 @@ void main() {
         isNegated: isNegated,
       );
 
-      List<Solution> solutionsOf({
+      Future<List<Solution>> solutionsOf({
         required Condition condition,
         required int column,
         Clue biankaClue = Clue.none,
-      }) => solvePuzzle(
+      }) async => (await _solve(
         buildTestPuzzle(
           roomRows: ['aabb', 'aabb', 'aabb'],
           characters: [
@@ -1761,43 +1828,46 @@ void main() {
             otto,
           ],
         ),
-      ).solutions;
+      )).solutions;
 
-      test('in a room, then Anton is in it', () {
-        final solutions = solutionsOf(
+      test('in a room, then Anton is in it', () async {
+        final solutions = await solutionsOf(
           condition: inRooms({eastRoom}),
           column: 2,
         );
 
         expect(solutions, isNotEmpty);
-        expect(solutionsOf(condition: inRooms({eastRoom}), column: 1), isEmpty);
+        expect(
+          await solutionsOf(condition: inRooms({eastRoom}), column: 1),
+          isEmpty,
+        );
       });
 
-      test('in one of several rooms, then any of them is allowed', () {
+      test('in one of several rooms, then any of them is allowed', () async {
         final condition = inRooms({westRoom, eastRoom});
 
-        expect(solutionsOf(condition: condition, column: 1), isNotEmpty);
-        expect(solutionsOf(condition: condition, column: 2), isNotEmpty);
+        expect(await solutionsOf(condition: condition, column: 1), isNotEmpty);
+        expect(await solutionsOf(condition: condition, column: 2), isNotEmpty);
       });
 
-      test('not in a room, then Anton is in the other one', () {
+      test('not in a room, then Anton is in the other one', () async {
         final condition = inRooms({eastRoom}, isNegated: true);
 
-        expect(solutionsOf(condition: condition, column: 1), isNotEmpty);
-        expect(solutionsOf(condition: condition, column: 2), isEmpty);
+        expect(await solutionsOf(condition: condition, column: 1), isNotEmpty);
+        expect(await solutionsOf(condition: condition, column: 2), isEmpty);
       });
 
-      test('not in any of several rooms, then it has no solution', () {
+      test('not in any of several rooms, then it has no solution', () async {
         final condition = inRooms({westRoom, eastRoom}, isNegated: true);
 
-        expect(solutionsOf(condition: condition, column: 1), isEmpty);
-        expect(solutionsOf(condition: condition, column: 2), isEmpty);
+        expect(await solutionsOf(condition: condition, column: 1), isEmpty);
+        expect(await solutionsOf(condition: condition, column: 2), isEmpty);
       });
 
-      test('as the only one in a room, then nobody else is in it', () {
+      test('as the only one in a room, then nobody else is in it', () async {
         final condition = inRooms({eastRoom}, isUnique: true);
 
-        final solutions = solutionsOf(condition: condition, column: 2);
+        final solutions = await solutionsOf(condition: condition, column: 2);
 
         expect(solutions, isNotEmpty);
         expect(
@@ -1807,7 +1877,7 @@ void main() {
           everyElement(lessThan(2)),
         );
         expect(
-          solutionsOf(
+          await solutionsOf(
             condition: condition,
             column: 2,
             biankaClue: Clue([
@@ -1818,21 +1888,31 @@ void main() {
         );
       });
 
-      test('as the only one not in a room, then everyone else is in it', () {
-        final condition = inRooms({westRoom}, isUnique: true, isNegated: true);
+      test(
+        'as the only one not in a room, then everyone else is in it',
+        () async {
+          final condition = inRooms(
+            {westRoom},
+            isUnique: true,
+            isNegated: true,
+          );
 
-        expect(solutionsOf(condition: condition, column: 2), isNotEmpty);
-        expect(
-          solutionsOf(
-            condition: condition,
-            column: 2,
-            biankaClue: Clue([
-              inRooms({westRoom}, isNegated: true),
-            ]),
-          ),
-          isEmpty,
-        );
-      });
+          expect(
+            await solutionsOf(condition: condition, column: 2),
+            isNotEmpty,
+          );
+          expect(
+            await solutionsOf(
+              condition: condition,
+              column: 2,
+              biankaClue: Clue([
+                inRooms({westRoom}, isNegated: true),
+              ]),
+            ),
+            isEmpty,
+          );
+        },
+      );
     });
 
     group('given a bed on the map', () {
@@ -1859,8 +1939,8 @@ void main() {
         objectPartIndex: partIndex,
       );
 
-      test('on a bed allows either half', () {
-        final result = solvePuzzle(
+      test('on a bed allows either half', () async {
+        final result = await _solve(
           puzzleWithBed(
             cellOverrides: {_topLeft: bedPart(0), _bottomLeft: bedPart(1)},
             characters: [anton(onObjectClue(ObjectType.bed)), otto],
@@ -1873,8 +1953,8 @@ void main() {
         });
       });
 
-      test('beside a bed excludes standing on that same bed', () {
-        final result = solvePuzzle(
+      test('beside a bed excludes standing on that same bed', () async {
+        final result = await _solve(
           puzzleWithBed(
             cellOverrides: {_topLeft: bedPart(0), _bottomLeft: bedPart(1)},
             characters: [
@@ -1898,8 +1978,8 @@ void main() {
         ]);
       });
 
-      test('north of a bed excludes standing on that same bed', () {
-        final result = solvePuzzle(
+      test('north of a bed excludes standing on that same bed', () async {
+        final result = await _solve(
           puzzleWithBed(
             cellOverrides: {_topLeft: bedPart(0), _bottomLeft: bedPart(1)},
             characters: [
@@ -1918,8 +1998,8 @@ void main() {
         ]);
       });
 
-      test('an incomplete bed is solved without error', () {
-        final result = solvePuzzle(
+      test('an incomplete bed is solved without error', () async {
+        final result = await _solve(
           puzzleWithBed(
             cellOverrides: {_topLeft: bedPart(0)},
             characters: [anton(onObjectClue(ObjectType.bed)), otto],
@@ -1929,6 +2009,21 @@ void main() {
         expect(result.solutions, [
           _solution(anton: _topLeft, otto: _bottomRight),
         ]);
+      });
+    });
+
+    group('cancellation', () {
+      test('given a cancelled token, then solving returns null', () async {
+        final token = CancellationToken()..cancel();
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aa', 'aa'],
+          objects: _tablesOffDiagonal,
+          characters: [anton(inRowClue(1)), otto],
+        );
+
+        final result = await solvePuzzle(puzzle, cancellationToken: token);
+
+        expect(result, isNull);
       });
     });
   });

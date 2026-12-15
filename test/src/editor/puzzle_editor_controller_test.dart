@@ -2147,7 +2147,8 @@ void main() {
         expect(solver.solvedPuzzles, [editedPuzzle]);
       });
 
-      test('when edited meanwhile, then the outcome is discarded', () async {
+      test('when edited meanwhile, then the in-flight run is cancelled and the '
+          'outcome is discarded', () async {
         final pendingResult = solver.pendingResult = Completer();
         final verification = controller.verifyPuzzle();
 
@@ -2155,10 +2156,47 @@ void main() {
           name: 'Bad',
           texture: RoomTexture('sand'),
         );
+
+        expect(solver.cancellationTokens.single?.cancelled, isTrue);
+        expect(controller.isVerifying, isFalse);
+
         pendingResult.complete(resultWith([const Solution({})]));
         await verification;
 
         expect(controller.puzzle.status, PuzzleStatus.unchecked);
+        expect(controller.verificationReport, isNull);
+        expect(controller.isVerifying, isFalse);
+      });
+
+      test('when cancelled while verifying, then the in-flight run is '
+          'cancelled and saved puzzle status is unchanged', () async {
+        final savedSolution = Solution({0: draftPosition});
+        controller = PuzzleEditorController(
+          repository: repository,
+          solver: solver.solve,
+          nameGenerator: controller.nameGenerator,
+          skinPicker: controller.skinPicker,
+          puzzle: controller.puzzle.copyWith(
+            status: PuzzleStatus.valid,
+            solution: () => savedSolution,
+            difficulty: () => _difficulty,
+          ),
+        );
+        final pendingResult = solver.pendingResult = Completer();
+        final verification = controller.verifyPuzzle();
+
+        controller.cancelVerification();
+
+        expect(solver.cancellationTokens.single?.cancelled, isTrue);
+        expect(controller.isVerifying, isFalse);
+        expect(controller.verificationReport, isNull);
+
+        pendingResult.complete(resultWith(const []));
+        await verification;
+
+        expect(controller.puzzle.status, PuzzleStatus.valid);
+        expect(controller.puzzle.solution, savedSolution);
+        expect(controller.puzzle.difficulty, _difficulty);
         expect(controller.verificationReport, isNull);
         expect(controller.isVerifying, isFalse);
       });

@@ -8,6 +8,7 @@ import 'minimize_deduction_premises.dart';
 import 'reasoning_state.dart';
 import 'refutation.dart';
 import 'solver_context.dart';
+import 'solver_yielder.dart';
 
 const _maximumHypothesisDepth = 2;
 const _hypothesisWeightPerDepth = 10;
@@ -21,7 +22,8 @@ final class HumanLogBuilder {
     required this.context,
     required this.rules,
     required this.solution,
-  });
+    SolverYielder? yielder,
+  }) : _yielder = yielder ?? SolverYielder();
 
   final SolverContext context;
 
@@ -29,13 +31,15 @@ final class HumanLogBuilder {
 
   final Solution solution;
 
+  final SolverYielder _yielder;
+
   final List<SolverStep> _steps = [];
 
   final Set<int> _loggedPlacementIds = {};
 
   final Map<int, Set<CellPosition>> _shownOptionsByCharacterId = {};
 
-  List<SolverStep> build() {
+  Future<List<SolverStep>> build() async {
     _steps.clear();
     _loggedPlacementIds.clear();
     _shownOptionsByCharacterId.clear();
@@ -48,9 +52,12 @@ final class HumanLogBuilder {
     );
     _logPendingPlacements(state);
     while (true) {
-      _deduceUntilStable(state, logged: true);
+      if (!await _yielder.yieldIfNeeded()) return const [];
+      await _deduceUntilStable(state, logged: true);
+      if (_yielder.cancelled) return const [];
       if (state.undecidedCharacterIds.isEmpty) break;
-      if (_ruleOutByHypothesis(state)) continue;
+      if (await _ruleOutByHypothesis(state)) continue;
+      if (_yielder.cancelled) return const [];
       if (!_placeByTrial(state)) break;
     }
     return _keepRelevant();
@@ -70,13 +77,18 @@ final class HumanLogBuilder {
   }
 
   // Unlogged runs only track which logged steps the options depend on.
-  bool _deduceUntilStable(ReasoningState state, {required bool logged}) {
+  Future<bool> _deduceUntilStable(
+    ReasoningState state, {
+    required bool logged,
+  }) async {
     if (state.stuckCharacterId != null) return false;
     var hasChanged = true;
     while (hasChanged) {
       hasChanged = false;
       for (final rule in rules) {
+        if (!await _yielder.yieldIfNeeded()) return false;
         for (final deduction in rule.deduce(context, state.options)) {
+          if (!await _yielder.yieldIfNeeded()) return false;
           final cells = state.options[deduction.characterId] ?? {};
           final excludedCells = cells.intersection(deduction.excludedCells);
           if (excludedCells.isEmpty) continue;
@@ -117,16 +129,18 @@ final class HumanLogBuilder {
     return true;
   }
 
-  bool _ruleOutByHypothesis(ReasoningState state) {
+  Future<bool> _ruleOutByHypothesis(ReasoningState state) async {
     for (var depth = 1; depth <= _maximumHypothesisDepth; depth++) {
       final characterIds = state.undecidedCharacterIds.sortedBy<num>(
         (characterId) => state.options[characterId]?.length ?? 0,
       );
       for (final characterId in characterIds) {
         for (final cell in [...?state.options[characterId]]) {
+          if (!await _yielder.yieldIfNeeded()) return false;
           if (cell == solution.positionsByCharacterId[characterId]) continue;
           final assumed = state.copy()..assume(characterId, cell);
-          final refutation = _refute(assumed, depth - 1);
+          final refutation = await _refute(assumed, depth - 1);
+          if (_yielder.cancelled) return false;
           if (refutation == null) continue;
           _ruleOut(state, characterId, cell, refutation, depth);
           return true;
@@ -136,8 +150,13 @@ final class HumanLogBuilder {
     return false;
   }
 
-  Refutation? _refute(ReasoningState assumed, int remainingDepth) {
-    if (!_deduceUntilStable(assumed, logged: false)) {
+  Future<Refutation?> _refute(
+    ReasoningState assumed,
+    int remainingDepth,
+  ) async {
+    if (!await _yielder.yieldIfNeeded()) return null;
+    if (!await _deduceUntilStable(assumed, logged: false)) {
+      if (_yielder.cancelled) return null;
       final stuckCharacterId = assumed.stuckCharacterId;
       if (stuckCharacterId == null) return null;
       return (
@@ -159,7 +178,8 @@ final class HumanLogBuilder {
     };
     int? stuckCharacterId;
     for (final cell in [...?assumed.options[branchedCharacterId]]) {
-      final refutation = _refute(
+      if (!await _yielder.yieldIfNeeded()) return null;
+      final refutation = await _refute(
         assumed.copy()..assume(branchedCharacterId, cell),
         remainingDepth - 1,
       );

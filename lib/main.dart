@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -75,7 +74,7 @@ Future<void> main() async {
                   nameSource: nameSource,
                 ),
                 skinPicker: skinPicker,
-                solver: (puzzle) => compute(solvePuzzle, puzzle),
+                solver: solvePuzzle,
                 puzzle: puzzle,
               ),
               createReplayController: (puzzle, result) =>

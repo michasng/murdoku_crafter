@@ -5,15 +5,22 @@ import '../../solver/solver_step.dart';
 import '../../solver/solver_step_kind.dart';
 import 'deduction_rule.dart';
 import 'solver_context.dart';
+import 'solver_yielder.dart';
 
 const _maximumSolutionCount = 2;
 
 final class BacktrackingSearch {
-  BacktrackingSearch({required this.context, required this.rules});
+  BacktrackingSearch({
+    required this.context,
+    required this.rules,
+    SolverYielder? yielder,
+  }) : _yielder = yielder ?? SolverYielder();
 
   final SolverContext context;
 
   final List<DeductionRule> rules;
+
+  final SolverYielder _yielder;
 
   final List<Solution> _solutions = [];
   final List<SolverStep> _steps = [];
@@ -22,18 +29,20 @@ final class BacktrackingSearch {
 
   List<SolverStep> get steps => List.unmodifiable(_steps);
 
-  void run() {
+  Future<void> run() async {
     final occupiableCells = context.mapFacts.occupiableCells;
-    _search({
+    await _search({
       for (final character in context.characters)
         character.id: {...occupiableCells},
     });
   }
 
-  bool get _isDone => _solutions.length >= _maximumSolutionCount;
+  bool get _isDone =>
+      _solutions.length >= _maximumSolutionCount || _yielder.cancelled;
 
-  void _search(CharacterOptions options) {
-    if (!_deduceUntilStable(options)) return;
+  Future<void> _search(CharacterOptions options) async {
+    if (!await _yielder.yieldIfNeeded()) return;
+    if (!await _deduceUntilStable(options)) return;
     final undecidedCharacterIds = options.keys
         .where((characterId) => (options[characterId] ?? {}).length > 1)
         .toList();
@@ -48,6 +57,7 @@ final class BacktrackingSearch {
           : best,
     );
     for (final cell in [...?options[guessedCharacterId]]) {
+      if (_isDone) return;
       final guessedOptions = {
         for (final MapEntry(key: characterId, value: cells) in options.entries)
           characterId: characterId == guessedCharacterId ? {cell} : {...cells},
@@ -66,7 +76,7 @@ final class BacktrackingSearch {
           const TextSegment.plain(' wird probeweise auf ein Feld gesetzt.'),
         ],
       );
-      _search(guessedOptions);
+      await _search(guessedOptions);
       if (_isDone) return;
       _record(
         options,
@@ -105,12 +115,13 @@ final class BacktrackingSearch {
         character.clue.conditions.isNotEmpty,
   );
 
-  bool _deduceUntilStable(CharacterOptions options) {
+  Future<bool> _deduceUntilStable(CharacterOptions options) async {
     if (!_haveCellsLeft(options)) return false;
     var hasChanged = true;
     while (hasChanged) {
       hasChanged = false;
       for (final rule in rules) {
+        if (!await _yielder.yieldIfNeeded()) return false;
         for (final deduction in rule.deduce(context, options)) {
           final cells = options[deduction.characterId] ?? {};
           final excludedCells = cells.intersection(deduction.excludedCells);
