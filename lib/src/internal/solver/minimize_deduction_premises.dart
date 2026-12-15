@@ -8,8 +8,7 @@ Set<SolverStep> minimizeDeductionPremises({
   required SolverContext context,
   required ReasoningState state,
   required DeductionRule rule,
-  required int characterId,
-  required Set<CellPosition> excludedCells,
+  required Map<int, Set<CellPosition>> excludedCellsByCharacterId,
   required Set<SolverStep> candidatePremises,
 }) {
   if (candidatePremises.isEmpty) return const {};
@@ -20,13 +19,7 @@ Set<SolverStep> minimizeDeductionPremises({
       ...droppedPremises,
       premise,
     });
-    if (_stillExcludes(
-      rule,
-      context,
-      trialOptions,
-      characterId,
-      excludedCells,
-    )) {
+    if (_stillExcludes(rule, context, trialOptions, excludedCellsByCharacterId)) {
       droppedPremises.add(premise);
     } else {
       requiredPremises.add(premise);
@@ -39,14 +32,20 @@ bool _stillExcludes(
   DeductionRule rule,
   SolverContext context,
   CharacterOptions options,
-  int characterId,
-  Set<CellPosition> excludedCells,
+  Map<int, Set<CellPosition>> excludedCellsByCharacterId,
 ) {
-  final trialExcluded = <CellPosition>{};
+  final trialExcludedByCharacterId = <int, Set<CellPosition>>{};
   for (final deduction in rule.deduce(context, options)) {
-    if (deduction.characterId == characterId) {
-      trialExcluded.addAll(deduction.excludedCells);
+    for (final MapEntry(key: characterId, value: cells)
+        in deduction.excludedCellsByCharacterId.entries) {
+      trialExcludedByCharacterId
+          .putIfAbsent(characterId, () => {})
+          .addAll(cells);
     }
   }
-  return trialExcluded.containsAll(excludedCells);
+  return excludedCellsByCharacterId.entries.every(
+    (entry) => (trialExcludedByCharacterId[entry.key] ?? const {}).containsAll(
+      entry.value,
+    ),
+  );
 }

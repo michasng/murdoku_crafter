@@ -27,20 +27,18 @@ void main() {
     };
 
     test('given a unique condition, then every other person is ruled out '
-        'where it holds', () {
+        'where it holds in a single bundled deduction', () {
       final context = contextOf(
         onObjectClue(ObjectType.flower, isUnique: true),
       );
 
       final deductions = rule.deduce(context, options);
 
-      expect(
-        {for (final deduction in deductions) deduction.characterId},
-        {biankaId, ottoId},
-      );
-      for (final deduction in deductions) {
-        expect(deduction.excludedCells, {chairCell});
-      }
+      expect(deductions, hasLength(1));
+      expect(deductions.single.excludedCellsByCharacterId, {
+        biankaId: {chairCell},
+        ottoId: {chairCell},
+      });
     });
 
     test('given a unique condition, then the texts name its owner', () {
@@ -48,7 +46,7 @@ void main() {
         onObjectClue(ObjectType.flower, isUnique: true),
       );
 
-      final deduction = rule.deduce(context, options).first;
+      final deduction = rule.deduce(context, options).single;
 
       expect(deduction.title.first, const TextSegment.bold('Anton'));
       expect(
@@ -59,6 +57,21 @@ void main() {
         segmentsAsText(deduction.subtitle),
         'Niemand außer Anton kann diese Bedingung erfüllen.',
       );
+    });
+
+    test('given a unique condition that no other person can match, then '
+        'nothing is ruled out', () {
+      final context = contextOf(
+        onObjectClue(ObjectType.flower, isUnique: true),
+      );
+
+      final deductions = rule.deduce(context, {
+        antonId: {chairCell, plainCell},
+        biankaId: {plainCell},
+        ottoId: {plainCell},
+      });
+
+      expect(deductions, isEmpty);
     });
 
     test('given a condition that is not unique, then nothing is ruled '

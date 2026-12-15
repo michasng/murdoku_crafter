@@ -2,7 +2,6 @@ import '../../domain/index.dart';
 import 'deduction.dart';
 import 'deduction_rule.dart';
 import 'describe_person_condition.dart';
-import 'exclusion_collector.dart';
 import 'read_tracking_options.dart';
 import 'solver_context.dart';
 
@@ -28,23 +27,30 @@ final class UniqueRule implements DeductionRule {
     Character character,
     Condition condition,
   ) {
-    final collector = ExclusionCollector(options);
+    final excludedCellsByCharacterId = <int, Set<CellPosition>>{};
+    final readCharacterIds = <int>{};
     for (final other in context.characters) {
       if (other.id == character.id) continue;
       final trackedOptions = ReadTrackingOptions(options);
-      collector.exclude(
-        other.id,
-        [
-          for (final cell in options[other.id] ?? const <CellPosition>{})
-            if (condition.evaluate(
-                  owner: other,
-                  cell: cell,
-                  mapFacts: context.mapFacts,
-                  options: trackedOptions,
-                ) ==
-                Truth.yes)
-              cell,
-        ],
+      final ruledOut = {
+        for (final cell in options[other.id] ?? const <CellPosition>{})
+          if (condition.evaluate(
+                owner: other,
+                cell: cell,
+                mapFacts: context.mapFacts,
+                options: trackedOptions,
+              ) ==
+              Truth.yes)
+            cell,
+      };
+      if (ruledOut.isEmpty) continue;
+      excludedCellsByCharacterId[other.id] = ruledOut;
+      readCharacterIds.addAll(trackedOptions.readCharacterIds);
+    }
+    if (excludedCellsByCharacterId.isEmpty) return const [];
+    return [
+      Deduction(
+        excludedCellsByCharacterId: excludedCellsByCharacterId,
         title: describePersonCondition(
           character,
           condition,
@@ -55,9 +61,8 @@ final class UniqueRule implements DeductionRule {
           TextSegment.bold(character.name),
           const TextSegment.plain(' kann diese Bedingung erfüllen.'),
         ],
-        readCharacterIds: trackedOptions.readCharacterIds,
-      );
-    }
-    return collector.toDeductions();
+        readCharacterIds: readCharacterIds,
+      ),
+    ];
   }
 }

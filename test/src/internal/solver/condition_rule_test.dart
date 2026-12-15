@@ -33,8 +33,9 @@ void main() {
       });
 
       expect(deductions, hasLength(1));
-      expect(deductions.single.characterId, antonId);
-      expect(deductions.single.excludedCells, {plainCell});
+      expect(deductions.single.excludedCellsByCharacterId, {
+        antonId: {plainCell},
+      });
     });
 
     test('given a clue that fails, then the texts name its owner in bold '
@@ -163,9 +164,8 @@ void main() {
       });
 
       expect(deductions, hasLength(1));
-      expect(deductions.single.characterId, antonId);
-      expect(deductions.single.excludedCells, {
-        const CellPosition(column: 0, row: 0),
+      expect(deductions.single.excludedCellsByCharacterId, {
+        antonId: {const CellPosition(column: 0, row: 0)},
       });
     });
   });

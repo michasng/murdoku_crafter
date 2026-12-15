@@ -112,16 +112,21 @@ final class BacktrackingSearch {
       hasChanged = false;
       for (final rule in rules) {
         for (final deduction in rule.deduce(context, options)) {
-          final cells = options[deduction.characterId] ?? {};
-          final excludedCells = cells.intersection(deduction.excludedCells);
-          if (excludedCells.isEmpty) continue;
-          cells.removeAll(excludedCells);
+          final excludedByCharacterId = deduction.effectiveExclusions(options);
+          if (excludedByCharacterId.isEmpty) continue;
+          for (final MapEntry(key: characterId, value: excludedCells)
+              in excludedByCharacterId.entries) {
+            options[characterId]?.removeAll(excludedCells);
+          }
           hasChanged = true;
           _record(
             options,
             kind: SolverStepKind.deduction,
-            characterId: deduction.characterId,
-            cells: excludedCells,
+            characterId: excludedByCharacterId.keys.singleOrNull,
+            cells: {
+              for (final cells in excludedByCharacterId.values) ...cells,
+            },
+            excludedCellsByCharacterId: excludedByCharacterId,
             title: deduction.title,
             subtitle: deduction.subtitle,
           );
@@ -173,6 +178,7 @@ final class BacktrackingSearch {
     required SolverStepKind kind,
     required int? characterId,
     required Set<CellPosition> cells,
+    Map<int, Set<CellPosition>> excludedCellsByCharacterId = const {},
     required List<TextSegment> title,
     required List<TextSegment> subtitle,
   }) {
@@ -181,6 +187,11 @@ final class BacktrackingSearch {
         kind: kind,
         characterId: characterId,
         cells: Set.unmodifiable(cells),
+        excludedCellsByCharacterId: Map.unmodifiable({
+          for (final MapEntry(key: id, value: excluded)
+              in excludedCellsByCharacterId.entries)
+            id: Set<CellPosition>.unmodifiable(excluded),
+        }),
         title: title,
         subtitle: subtitle,
         optionsByCharacterId: Map.unmodifiable({

@@ -1212,6 +1212,43 @@ void main() {
 
         expectSolvedWithoutGuessBy(result, 'Niemand außer Anton');
       });
+      test('given a unique condition rules out cells for multiple persons, '
+          'then it emits one multi-person step counting its weight once', () {
+        final result = solvePuzzle(
+          buildTestPuzzle(
+            roomRows: ['aaa', 'aaa', 'aaa'],
+            objects: {
+              const CellPosition(column: 0, row: 0): ObjectType.flower,
+              const CellPosition(column: 1, row: 0): ObjectType.flower,
+              const CellPosition(column: 2, row: 0): ObjectType.flower,
+              const CellPosition(column: 0, row: 1): ObjectType.flower,
+              const CellPosition(column: 1, row: 1): ObjectType.flower,
+              const CellPosition(column: 1, row: 2): ObjectType.flower,
+              const CellPosition(column: 2, row: 2): ObjectType.flower,
+            },
+            characters: [
+              anton(onObjectClue(ObjectType.flower, isUnique: true)),
+              bianka(inColumnClue(0)),
+              carla(),
+            ],
+          ),
+        );
+
+        expect(result.status, SolverStatus.unique);
+        final uniqueSteps = result.steps
+            .where(
+              (step) =>
+                  segmentsAsText(step.subtitle).contains('Niemand außer Anton'),
+            )
+            .toList();
+        expect(uniqueSteps, hasLength(1));
+        expect(uniqueSteps.single.characterId, isNull);
+        expect(uniqueSteps.single.excludedCellsByCharacterId.keys, {
+          biankaId,
+          carlaId,
+        });
+        expect(uniqueSteps.single.difficultyWeight, 2);
+      });
       test('given Anton is alone, then the clue rule solves it', () {
         final result = solvePuzzle(
           buildTestPuzzle(

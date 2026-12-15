@@ -9,6 +9,7 @@ final class SolverStep {
     required this.characterId,
     required this.cells,
     required this.optionsByCharacterId,
+    this.excludedCellsByCharacterId = const {},
     this.premises = const [],
     this.difficultyWeight = 0,
   });
@@ -25,6 +26,8 @@ final class SolverStep {
   final Set<CellPosition> cells;
 
   final Map<int, Set<CellPosition>> optionsByCharacterId;
+
+  final Map<int, Set<CellPosition>> excludedCellsByCharacterId;
 
   final List<SolverStep> premises;
 

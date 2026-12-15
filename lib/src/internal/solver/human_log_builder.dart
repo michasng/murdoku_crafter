@@ -77,37 +77,47 @@ final class HumanLogBuilder {
       hasChanged = false;
       for (final rule in rules) {
         for (final deduction in rule.deduce(context, state.options)) {
-          final cells = state.options[deduction.characterId] ?? {};
-          final excludedCells = cells.intersection(deduction.excludedCells);
-          if (excludedCells.isEmpty) continue;
+          final excludedByCharacterId = deduction.effectiveExclusions(
+            state.options,
+          );
+          if (excludedByCharacterId.isEmpty) continue;
           hasChanged = true;
           final candidatePremises = state.originsOf({
-            deduction.characterId,
+            ...excludedByCharacterId.keys,
             ...deduction.readCharacterIds,
           });
           final premises = minimizeDeductionPremises(
             context: context,
             state: state,
             rule: rule,
-            characterId: deduction.characterId,
-            excludedCells: excludedCells,
+            excludedCellsByCharacterId: excludedByCharacterId,
             candidatePremises: candidatePremises,
           );
           if (logged) {
             final step = _buildStep(
               state,
               kind: SolverStepKind.deduction,
-              characterId: deduction.characterId,
-              cells: excludedCells,
+              characterId: excludedByCharacterId.keys.singleOrNull,
+              cells: {
+                for (final cells in excludedByCharacterId.values) ...cells,
+              },
+              excludedCellsByCharacterId: excludedByCharacterId,
               title: deduction.title,
               subtitle: deduction.subtitle,
               premises: premises,
               difficultyWeight: rule.difficultyWeight,
             );
-            _logStep(state, step, characterId: deduction.characterId);
+            _logStep(
+              state,
+              step,
+              excludedCellsByCharacterId: excludedByCharacterId,
+            );
             _logPendingPlacements(state);
           } else {
-            state.excludeCells(deduction.characterId, excludedCells, premises);
+            for (final MapEntry(key: characterId, value: excludedCells)
+                in excludedByCharacterId.entries) {
+              state.excludeCells(characterId, excludedCells, premises);
+            }
             state.propagatePlacements();
           }
           if (state.stuckCharacterId != null) return false;
@@ -183,6 +193,9 @@ final class HumanLogBuilder {
       kind: SolverStepKind.hypothesis,
       characterId: characterId,
       cells: {cell},
+      excludedCellsByCharacterId: {
+        characterId: {cell},
+      },
       title: [
         TextSegment.bold(context.nameOf(characterId)),
         const TextSegment.plain(' war nicht hier'),
@@ -197,7 +210,13 @@ final class HumanLogBuilder {
       premises: refutation.premises,
       difficultyWeight: depth * _hypothesisWeightPerDepth,
     );
-    _logStep(state, step, characterId: characterId);
+    _logStep(
+      state,
+      step,
+      excludedCellsByCharacterId: {
+        characterId: {cell},
+      },
+    );
     _logPendingPlacements(state);
   }
 
@@ -216,6 +235,7 @@ final class HumanLogBuilder {
       kind: SolverStepKind.guess,
       characterId: characterId,
       cells: excludedCells,
+      excludedCellsByCharacterId: {characterId: excludedCells},
       title: [
         TextSegment.bold(context.nameOf(characterId)),
         const TextSegment.plain(' wurde durch Ausprobieren platziert'),
@@ -230,7 +250,11 @@ final class HumanLogBuilder {
       premises: const {},
       difficultyWeight: _guessWeight,
     );
-    _logStep(state, step, characterId: characterId);
+    _logStep(
+      state,
+      step,
+      excludedCellsByCharacterId: {characterId: excludedCells},
+    );
     _logPendingPlacements(state);
     return true;
   }
@@ -264,7 +288,7 @@ final class HumanLogBuilder {
         premises: state.originsOf([characterId]),
         difficultyWeight: _placementWeight,
       );
-      _logStep(state, step, characterId: characterId);
+      _logStep(state, step);
       state.propagatePlacement(characterId, {step});
     }
   }
@@ -273,24 +297,25 @@ final class HumanLogBuilder {
   // places at most one.
   Map<int, Set<CellPosition>> _shownOptions(
     ReasoningState state,
-    int stepCharacterId,
-    Set<CellPosition> excludedCells,
+    Map<int, Set<CellPosition>> excludedCellsByCharacterId,
   ) => {
     for (final MapEntry(:key, :value) in state.options.entries)
       key: Set<CellPosition>.unmodifiable(
-        key == stepCharacterId
-            ? value.difference(excludedCells)
-            : value.length == 1 && !_loggedPlacementIds.contains(key)
-            ? _shownOptionsByCharacterId[key] ?? state.occupiableCells.toSet()
-            : value,
+        switch (excludedCellsByCharacterId[key]) {
+          final excludedCells? => value.difference(excludedCells),
+          null when value.length == 1 && !_loggedPlacementIds.contains(key) =>
+            _shownOptionsByCharacterId[key] ?? state.occupiableCells.toSet(),
+          null => value,
+        },
       ),
   };
 
   SolverStep _buildStep(
     ReasoningState state, {
     required SolverStepKind kind,
-    required int characterId,
+    required int? characterId,
     required Set<CellPosition> cells,
+    Map<int, Set<CellPosition>> excludedCellsByCharacterId = const {},
     required List<TextSegment> title,
     required List<TextSegment> subtitle,
     required Set<SolverStep> premises,
@@ -299,10 +324,15 @@ final class HumanLogBuilder {
     kind: kind,
     characterId: characterId,
     cells: Set.unmodifiable(cells),
+    excludedCellsByCharacterId: Map.unmodifiable({
+      for (final MapEntry(key: id, value: excluded)
+          in excludedCellsByCharacterId.entries)
+        id: Set<CellPosition>.unmodifiable(excluded),
+    }),
     title: title,
     subtitle: subtitle,
     optionsByCharacterId: Map.unmodifiable(
-      _shownOptions(state, characterId, cells),
+      _shownOptions(state, excludedCellsByCharacterId),
     ),
     premises: List.unmodifiable(premises),
     difficultyWeight: difficultyWeight,
@@ -311,10 +341,13 @@ final class HumanLogBuilder {
   void _logStep(
     ReasoningState state,
     SolverStep step, {
-    required int characterId,
+    Map<int, Set<CellPosition>> excludedCellsByCharacterId = const {},
   }) {
     _shownOptionsByCharacterId.addAll(step.optionsByCharacterId);
     _steps.add(step);
-    state.excludeCells(characterId, step.cells, {step});
+    for (final MapEntry(key: characterId, value: cells)
+        in excludedCellsByCharacterId.entries) {
+      state.excludeCells(characterId, cells, {step});
+    }
   }
 }

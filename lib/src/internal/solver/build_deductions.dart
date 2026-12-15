@@ -16,8 +16,7 @@ List<Deduction> buildDeductions(
         if (cells.intersection(excludedCells) case final ruledOutCells
             when ruledOutCells.isNotEmpty)
           Deduction(
-            characterId: characterId,
-            excludedCells: ruledOutCells,
+            excludedCellsByCharacterId: {characterId: ruledOutCells},
             title: text.title,
             subtitle: text.subtitle,
             readCharacterIds: readCharacterIdsByCharacterId[characterId] ?? {},
