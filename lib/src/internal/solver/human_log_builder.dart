@@ -97,15 +97,15 @@ final class HumanLogBuilder {
             deduction.characterId,
             ...deduction.readCharacterIds,
           });
-          final premises = minimizeDeductionPremises(
-            context: context,
-            state: state,
-            rule: rule,
-            characterId: deduction.characterId,
-            excludedCells: excludedCells,
-            candidatePremises: candidatePremises,
-          );
           if (logged) {
+            final premises = minimizeDeductionPremises(
+              context: context,
+              state: state,
+              rule: rule,
+              characterId: deduction.characterId,
+              excludedCells: excludedCells,
+              candidatePremises: candidatePremises,
+            );
             final step = _buildStep(
               state,
               kind: SolverStepKind.deduction,
@@ -119,7 +119,11 @@ final class HumanLogBuilder {
             _logStep(state, step, characterId: deduction.characterId);
             _logPendingPlacements(state);
           } else {
-            state.excludeCells(deduction.characterId, excludedCells, premises);
+            state.excludeCells(
+              deduction.characterId,
+              excludedCells,
+              candidatePremises,
+            );
             state.propagatePlacements();
           }
           if (state.stuckCharacterId != null) return false;
