@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/persistence/index.dart';
 import 'package:murdoku_crafter/src/solver/index.dart';
 
 import 'build_test_puzzle.dart';
@@ -2033,6 +2034,29 @@ void main() {
           ),
         );
       });
+
+      group('given the Caving puzzle', () {
+        test(
+          'solves uniquely purely by deduction without hypotheses or guesses',
+          () async {
+            final puzzle = PuzzleJsonCodec().decode(_cavingPuzzleJson);
+
+            final result = await _solve(puzzle);
+
+            expect(result.status, SolverStatus.unique);
+            expect(
+              result.steps.where(
+                (step) => step.kind == SolverStepKind.hypothesis,
+              ),
+              isEmpty,
+            );
+            expect(
+              result.steps.where((step) => step.kind == SolverStepKind.guess),
+              isEmpty,
+            );
+          },
+        );
+      });
     });
 
     test(
@@ -2365,3 +2389,114 @@ void main() {
     });
   });
 }
+
+const _cavingPuzzleJson =
+    '{"schemaVersion":4,"id":"957b4754c27910b4","name":"Caving",'
+    '"palette":"slateBlueLinen","columnCount":9,"rowCount":9,"cells":['
+    '{"roomDefinitionId":0,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":0,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":0,"objectType":null,"draftCharacterId":2},'
+    '{"roomDefinitionId":0,"objectType":"ore","draftCharacterId":null},'
+    '{"roomDefinitionId":0,"objectType":"ore","draftCharacterId":null},'
+    '{"roomDefinitionId":3,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":3,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":3,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":3,"objectType":"chest","draftCharacterId":null},'
+    '{"roomDefinitionId":0,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":0,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":0,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":0,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":0,"objectType":"ore","draftCharacterId":null},'
+    '{"roomDefinitionId":3,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":3,"objectType":"torch","draftCharacterId":null},'
+    '{"roomDefinitionId":3,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":3,"objectType":null,"draftCharacterId":8},'
+    '{"roomDefinitionId":0,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":0,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":0,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":0,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":0,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":3,"objectType":"chest","draftCharacterId":null},'
+    '{"roomDefinitionId":3,"objectType":null,"draftCharacterId":0},'
+    '{"roomDefinitionId":3,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":3,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":0,"objectType":"torch","draftCharacterId":null},'
+    '{"roomDefinitionId":0,"objectType":null,"draftCharacterId":1},'
+    '{"roomDefinitionId":1,"objectType":"ore","objectVariant":"iron_ore","draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":"ore","objectVariant":"deepslate_gold_ore","draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":"ore","objectVariant":"deepslate_gold_ore","draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":3},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":5},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":7},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":"ore","objectVariant":"deepslate_lapis_ore","draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":"ore","objectVariant":"deepslate_lapis_ore","draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":"ore","objectVariant":"deepslate_diamond_ore","draftCharacterId":null},'
+    '{"roomDefinitionId":2,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":2,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":2,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":2,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":"torch","draftCharacterId":4},'
+    '{"roomDefinitionId":1,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":"ore","objectVariant":"diamond_ore","draftCharacterId":null},'
+    '{"roomDefinitionId":1,"objectType":"ore","objectVariant":"diamond_ore","draftCharacterId":null},'
+    '{"roomDefinitionId":2,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":2,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":2,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":2,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":2,"objectType":null,"draftCharacterId":6},'
+    '{"roomDefinitionId":2,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":2,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":2,"objectType":null,"draftCharacterId":null},'
+    '{"roomDefinitionId":2,"objectType":null,"draftCharacterId":null}'
+    '],"roomDefinitions":['
+    '{"id":0,"name":"Höhle","texture":"stein","gender":"feminine"},'
+    '{"id":1,"name":"Tiefe","texture":"tiefenschiefer","gender":"feminine"},'
+    '{"id":2,"name":"Grund","texture":"grundgestein","gender":"masculine"},'
+    '{"id":3,"name":"Dungeon","texture":"bruchstein_bemoost","gender":"neuter"}'
+    '],"characters":['
+    '{"id":0,"name":"Alexandrine","gender":"woman","skin":"bunt","isVictim":false,"clue":[{"type":"beside","objectTypes":["chest"],"isUnique":false,"isNegated":false}]},'
+    '{"id":1,"name":"Branko","gender":"man","skin":"minion","isVictim":false,"clue":[{"type":"aloneWith","persons":[2],"isNegated":false}]},'
+    '{"id":2,"name":"Carmela","gender":"woman","skin":"tanjiro","isVictim":false,"clue":[{"type":"beside","objectTypes":["ore"],"isUnique":true,"isNegated":false}]},'
+    '{"id":3,"name":"Donatello","gender":"man","skin":"perry_im_anzug","isVictim":false,"clue":[{"type":"direction","directions":["south"],"person":1,"isUnique":false}]},'
+    '{"id":4,"name":"Ettina","gender":"woman","skin":"ari","isVictim":false,"clue":[{"type":"on","objectTypes":["torch"],"isUnique":true,"isNegated":false}]},'
+    '{"id":5,"name":"Fulvius","gender":"man","skin":"beer","isVictim":false,"clue":[{"type":"direction","directions":["east"],"person":0,"isUnique":false}]},'
+    '{"id":6,"name":"Geralde","gender":"woman","skin":"steve_kopfüber","isVictim":false,"clue":[{"type":"inRoom","rooms":[{"id":2,"name":"Grund","gender":"masculine"}],"isUnique":true,"isNegated":false}]},'
+    '{"id":7,"name":"Hera","gender":"woman","skin":"girl_genshin_impact","isVictim":false,"clue":[{"type":"inCorner","isUnique":false,"isNegated":false}]},'
+    '{"id":8,"name":"Otgunde","gender":"woman","skin":"ente","isVictim":true,"clue":[]}'
+    '],"status":"valid","solution":['
+    '{"characterId":0,"column":6,"row":2},'
+    '{"characterId":1,"column":3,"row":3},'
+    '{"characterId":2,"column":2,"row":0},'
+    '{"characterId":3,"column":1,"row":4},'
+    '{"characterId":4,"column":5,"row":7},'
+    '{"characterId":5,"column":7,"row":5},'
+    '{"characterId":6,"column":4,"row":8},'
+    '{"characterId":7,"column":0,"row":6},'
+    '{"characterId":8,"column":8,"row":1}'
+    '],"difficulty":229}';
