@@ -168,7 +168,7 @@ The semi-transparent image on the map at the hovered cell, showing exactly what 
 _Avoid_: Ghost, hover preview
 
 **Sketch map (German: Skizzenkarte)**:
-A minimal black-and-white printed version of the **Map** without textures, room names, or row and column numbers, showing **Room borders**, grayed-out **Non-occupiable objects**, and ellipses for **Occupiable objects** and **Border objects**, used for paper note-taking.
+A minimal grayscale version of the map without textures, room names, or row and column numbers, showing room borders, and hinting at objects, used for paper note-taking.
 _Avoid_: Scratch map, note map, sketch pad
 
 ## Rules
