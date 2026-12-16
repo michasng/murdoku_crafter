@@ -86,21 +86,10 @@ final class RelationalPropagationRule implements DeductionRule {
     CellPosition ownerCell,
     CellPosition referencedCell,
     DirectionCondition condition,
-  ) {
-    if (ownerCell.row == referencedCell.row ||
-        ownerCell.column == referencedCell.column) {
-      return false;
-    }
-    final holds = condition.directions.every(
-      (direction) => switch (direction) {
-        CardinalDirection.north => ownerCell.row < referencedCell.row,
-        CardinalDirection.south => ownerCell.row > referencedCell.row,
-        CardinalDirection.west => ownerCell.column < referencedCell.column,
-        CardinalDirection.east => ownerCell.column > referencedCell.column,
-      },
-    );
-    return holds != condition.isNegated;
-  }
+  ) =>
+      ownerCell.row != referencedCell.row &&
+      ownerCell.column != referencedCell.column &&
+      condition.holdsBetween(ownerCell, referencedCell);
 
   List<Deduction> _deduceFromAloneWith(
     SolverContext context,

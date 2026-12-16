@@ -78,6 +78,16 @@ final class DirectionCondition extends Condition {
     AnySuspect() || AnyPersonOfGender() || null => const {},
   };
 
+  bool holdsBetween(CellPosition cell, CellPosition referencedCell) =>
+      directions.every(
+        (direction) => switch (direction) {
+          CardinalDirection.north => cell.row < referencedCell.row,
+          CardinalDirection.south => cell.row > referencedCell.row,
+          CardinalDirection.west => cell.column < referencedCell.column,
+          CardinalDirection.east => cell.column > referencedCell.column,
+        },
+      );
+
   @override
   Truth evaluateAffirmative({
     required Character owner,
@@ -85,14 +95,8 @@ final class DirectionCondition extends Condition {
     required MapFacts mapFacts,
     required CharacterOptions options,
   }) {
-    bool holdsFrom(CellPosition referencedCell) => directions.every(
-      (direction) => switch (direction) {
-        CardinalDirection.north => cell.row < referencedCell.row,
-        CardinalDirection.south => cell.row > referencedCell.row,
-        CardinalDirection.west => cell.column < referencedCell.column,
-        CardinalDirection.east => cell.column > referencedCell.column,
-      },
-    );
+    bool holdsFrom(CellPosition referencedCell) =>
+        holdsBetween(cell, referencedCell);
     final referencedObjectType = objectType;
     if (referencedObjectType != null) {
       if (referencedObjectType.isBorderObject) {
