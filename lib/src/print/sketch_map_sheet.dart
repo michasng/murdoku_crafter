@@ -103,23 +103,23 @@ class _SketchMapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final cellSize = size.width / puzzle.columnCount;
-    _paintBlockedCells(canvas, cellSize);
+    _paintNonOccupiableCells(canvas, cellSize);
     _paintGridLines(canvas, cellSize);
     _paintRoomBorders(canvas, cellSize);
     _paintOccupiableObjects(canvas, cellSize);
     _paintWindows(canvas, cellSize);
   }
 
-  void _paintBlockedCells(Canvas canvas, double cellSize) {
+  void _paintNonOccupiableCells(Canvas canvas, double cellSize) {
     final paint = Paint()..color = _blockedFillColor;
-    for (final cell in layout.blockedCells) {
+    for (final cell in layout.nonOccupiableCells) {
       canvas.drawRect(_cellRect(cell, cellSize), paint);
     }
   }
 
   void _paintGridLines(Canvas canvas, double cellSize) {
     final paint = _gridPaint(cellSize);
-    for (final cell in layout.gridCells) {
+    for (final cell in layout.roomCells) {
       canvas.drawRect(_cellRect(cell, cellSize), paint);
     }
   }

@@ -7,7 +7,7 @@ import 'package:murdoku_crafter/src/print/index.dart';
 import '../create_test_puzzle.dart';
 import '../multi_cell_variant_of.dart';
 
-Cell _cell({
+Cell _createCell({
   ObjectType? type,
   ObjectVariant? variant,
   CardinalDirection? orientation,
@@ -25,7 +25,7 @@ void main() {
     final puzzle = createTestPuzzle(id: '1', name: 'Villa');
 
     group('given cells inside and outside rooms', () {
-      test('includes only cells that belong to a room in gridCells', () {
+      test('includes only cells that belong to a room in roomCells', () {
         final withGap = puzzle.withCellAt(
           const CellPosition(column: 0, row: 0),
           const Cell(),
@@ -33,9 +33,9 @@ void main() {
 
         final layout = SketchMapLayout.fromPuzzle(withGap);
 
-        expect(layout.gridCells, hasLength(15));
+        expect(layout.roomCells, hasLength(15));
         expect(
-          layout.gridCells,
+          layout.roomCells,
           isNot(contains(const CellPosition(column: 0, row: 0))),
         );
       });
@@ -79,11 +79,11 @@ void main() {
         final withObjects = puzzle
             .withCellAt(
               const CellPosition(column: 1, row: 2),
-              _cell(type: ObjectType.barrel),
+              _createCell(type: ObjectType.barrel),
             )
             .withCellAt(
               const CellPosition(column: 1, row: 1),
-              _cell(
+              _createCell(
                 type: ObjectType.chest,
                 variant: chestVariant,
                 orientation: ObjectType.defaultOrientation,
@@ -92,7 +92,7 @@ void main() {
             )
             .withCellAt(
               const CellPosition(column: 2, row: 1),
-              _cell(
+              _createCell(
                 type: ObjectType.chest,
                 variant: chestVariant,
                 orientation: ObjectType.defaultOrientation,
@@ -101,12 +101,12 @@ void main() {
             )
             .withCellAt(
               const CellPosition(column: 0, row: 0),
-              _cell(type: ObjectType.flower),
+              _createCell(type: ObjectType.flower),
             );
 
         final layout = SketchMapLayout.fromPuzzle(withObjects);
 
-        expect(layout.blockedCells, [
+        expect(layout.nonOccupiableCells, [
           const CellPosition(column: 1, row: 1),
           const CellPosition(column: 2, row: 1),
           const CellPosition(column: 1, row: 2),
@@ -119,11 +119,11 @@ void main() {
         final withFlower = puzzle
             .withCellAt(
               const CellPosition(column: 2, row: 0),
-              _cell(type: ObjectType.flower),
+              _createCell(type: ObjectType.flower),
             )
             .withCellAt(
               const CellPosition(column: 1, row: 2),
-              _cell(type: ObjectType.barrel),
+              _createCell(type: ObjectType.barrel),
             );
 
         final layout = SketchMapLayout.fromPuzzle(withFlower);
@@ -133,63 +133,49 @@ void main() {
         ]);
       });
 
-      test('combines a vertical bed into one bounding rect', () {
-        final bedVariant = ObjectType.bed.defaultVariant;
-        final withBed = puzzle
-            .withCellAt(
-              const CellPosition(column: 1, row: 1),
-              _cell(
-                type: ObjectType.bed,
-                variant: bedVariant,
-                orientation: CardinalDirection.south,
-                partIndex: 0,
-              ),
-            )
-            .withCellAt(
-              const CellPosition(column: 1, row: 2),
-              _cell(
-                type: ObjectType.bed,
-                variant: bedVariant,
-                orientation: CardinalDirection.south,
-                partIndex: 1,
-              ),
-            );
+      for (final bedCase in [
+        (
+          label: 'vertical',
+          orientation: CardinalDirection.south,
+          first: const CellPosition(column: 1, row: 1),
+          second: const CellPosition(column: 1, row: 2),
+          expected: const Rect.fromLTRB(1, 1, 2, 3),
+        ),
+        (
+          label: 'horizontal',
+          orientation: CardinalDirection.east,
+          first: const CellPosition(column: 0, row: 1),
+          second: const CellPosition(column: 1, row: 1),
+          expected: const Rect.fromLTRB(0, 1, 2, 2),
+        ),
+      ]) {
+        test('combines a ${bedCase.label} bed into one bounding rect', () {
+          final bedVariant = ObjectType.bed.defaultVariant;
+          final withBed = puzzle
+              .withCellAt(
+                bedCase.first,
+                _createCell(
+                  type: ObjectType.bed,
+                  variant: bedVariant,
+                  orientation: bedCase.orientation,
+                  partIndex: 0,
+                ),
+              )
+              .withCellAt(
+                bedCase.second,
+                _createCell(
+                  type: ObjectType.bed,
+                  variant: bedVariant,
+                  orientation: bedCase.orientation,
+                  partIndex: 1,
+                ),
+              );
 
-        final layout = SketchMapLayout.fromPuzzle(withBed);
+          final layout = SketchMapLayout.fromPuzzle(withBed);
 
-        expect(layout.occupiableObjectBounds, [
-          const Rect.fromLTRB(1, 1, 2, 3),
-        ]);
-      });
-
-      test('combines a horizontal rotated bed into one bounding rect', () {
-        final bedVariant = ObjectType.bed.defaultVariant;
-        final withBed = puzzle
-            .withCellAt(
-              const CellPosition(column: 0, row: 1),
-              _cell(
-                type: ObjectType.bed,
-                variant: bedVariant,
-                orientation: CardinalDirection.east,
-                partIndex: 0,
-              ),
-            )
-            .withCellAt(
-              const CellPosition(column: 1, row: 1),
-              _cell(
-                type: ObjectType.bed,
-                variant: bedVariant,
-                orientation: CardinalDirection.east,
-                partIndex: 1,
-              ),
-            );
-
-        final layout = SketchMapLayout.fromPuzzle(withBed);
-
-        expect(layout.occupiableObjectBounds, [
-          const Rect.fromLTRB(0, 1, 2, 2),
-        ]);
-      });
+          expect(layout.occupiableObjectBounds, [bedCase.expected]);
+        });
+      }
     });
 
     group('given border objects', () {

@@ -5,8 +5,8 @@ import '../internal/collect_room_border_edges.dart';
 
 class SketchMapLayout {
   const SketchMapLayout({
-    required this.gridCells,
-    required this.blockedCells,
+    required this.roomCells,
+    required this.nonOccupiableCells,
     required this.roomBorderEdges,
     required this.occupiableObjectBounds,
     required this.borderObjectEdges,
@@ -15,10 +15,10 @@ class SketchMapLayout {
   factory SketchMapLayout.fromPuzzle(Puzzle puzzle) {
     final rooms = computeRooms(puzzle);
     return SketchMapLayout(
-      gridCells: [for (final room in rooms) ...room.cells],
-      blockedCells: [
+      roomCells: [for (final room in rooms) ...room.cells],
+      nonOccupiableCells: [
         for (final position in puzzle.positions)
-          if (_isBlocked(puzzle.cellAt(position).objectType)) position,
+          if (_isNonOccupiable(puzzle.cellAt(position).objectType)) position,
       ],
       roomBorderEdges: collectRoomBorderEdges(puzzle, rooms),
       occupiableObjectBounds: _collectOccupiableObjectBounds(puzzle),
@@ -30,9 +30,9 @@ class SketchMapLayout {
     );
   }
 
-  final List<CellPosition> gridCells;
+  final List<CellPosition> roomCells;
 
-  final List<CellPosition> blockedCells;
+  final List<CellPosition> nonOccupiableCells;
 
   final Set<(Offset, Offset)> roomBorderEdges;
 
@@ -40,7 +40,7 @@ class SketchMapLayout {
 
   final List<BorderEdge> borderObjectEdges;
 
-  static bool _isBlocked(ObjectType? objectType) =>
+  static bool _isNonOccupiable(ObjectType? objectType) =>
       objectType != null && !objectType.isOccupiable;
 
   static List<Rect> _collectOccupiableObjectBounds(Puzzle puzzle) {
@@ -53,13 +53,13 @@ class SketchMapLayout {
       visited.addAll(footprint);
       bounds.add(
         footprint
-            .map(_cellBounds)
+            .map(_boundsOfCell)
             .reduce((combined, rect) => combined.expandToInclude(rect)),
       );
     }
     return bounds;
   }
 
-  static Rect _cellBounds(CellPosition cell) =>
+  static Rect _boundsOfCell(CellPosition cell) =>
       Rect.fromLTWH(cell.column.toDouble(), cell.row.toDouble(), 1, 1);
 }
