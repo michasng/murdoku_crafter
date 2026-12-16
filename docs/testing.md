@@ -5,7 +5,9 @@
 - Add or update tests with every behavior change
 - Verify at the cheapest meaningful test level: unit, component, integration, or acceptance
 - Cover module boundaries and cross-module contracts at component, integration, or acceptance level, not only with unit tests
-- Cover behavior, not data; avoid duplicating declarations in tests
+- Cover behavior and logic (conditions, loops, transformations), not unconditional declarations (configuration, styling)
+- Assert absence only on a conditional branch contrasted with a present state; never test unconditional absences
+- Assert against hardcoded expected values; avoid tautological tests
 - Keep tests isolated and order-independent; use cleanup only to release resources, not to restore isolation
 - Never use arbitrary waits; await the specific concrete future, promise, or event, or advance fake time explicitly
 - Follow **Arrange-Act-Assert (AAA)** and avoid conditionals in tests (split into separate tests instead)
@@ -38,7 +40,7 @@
 
 ## Changing Existing Tests
 
-- Test and name only current behavior; when behavior is removed, delete its tests rather than asserting the old behavior no longer happens
+- Test only current features; delete tests for removed features instead of asserting their absence
 - Preserve the business purpose of existing tests
 - Preserve the structure of existing tests, but suggest changes if they violate these rules
 - Keep test names in sync with their contents
