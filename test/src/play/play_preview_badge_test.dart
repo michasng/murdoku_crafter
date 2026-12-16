@@ -34,7 +34,7 @@ void main() {
       controller.selectTool(const ExclusionTool());
       await showBadge(tester);
 
-      expect(find.text('Blockieren'), findsOneWidget);
+      expect(find.text('Ausschließen'), findsOneWidget);
       expect(find.byIcon(Icons.close), findsOneWidget);
     });
 

@@ -165,7 +165,7 @@ void main() {
         (tester) async {
           await showPlayScreen(tester, size: wideSize);
 
-          await tester.tap(find.text('Blockieren'));
+          await tester.tap(find.text('Ausschließen'));
           await tester.tapAt(centerOf(tester, _topLeft));
           await tester.pump();
 

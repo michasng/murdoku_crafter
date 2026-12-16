@@ -13,7 +13,7 @@ PlayToolVisual resolvePlayToolVisual(PlayTool tool, Puzzle puzzle) =>
       ),
       ExclusionTool() => const PlayToolIconVisual(
         icon: Icons.close,
-        label: 'Blockieren',
+        label: 'Ausschließen',
       ),
       PlayEraserTool() => const PlayToolIconVisual(
         icon: Icons.auto_fix_normal,
