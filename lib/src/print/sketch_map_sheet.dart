@@ -12,10 +12,11 @@ const _titleFontSize = 20.0;
 const _columnCount = 2;
 const _rowCount = 2;
 const _gridLineWidthCellFraction = 0.02;
+const _objectOutlineWidthCellFraction = 0.015;
 const _borderLineWidthCellFraction = 0.08;
-const _windowLongSideCellFraction = 0.6;
+const _windowLongSideCellFraction = 0.8;
 const _windowShortSideCellFraction = 0.2;
-const _occupiableInsetCellFraction = 0.05;
+const _occupiableInsetCellFraction = 0.075;
 const _cornerRadiusShortSideFraction = 0.25;
 const _gridLineColor = Color(0xFF9E9E9E);
 const _blockedFillColor = Color(0xFFC8C8C8);
@@ -138,7 +139,7 @@ class _SketchMapPainter extends CustomPainter {
   }
 
   void _paintOccupiableObjects(Canvas canvas, double cellSize) {
-    final paint = _gridPaint(cellSize);
+    final paint = _objectOutlinePaint(cellSize);
     final visited = <CellPosition>{};
     for (final position in puzzle.positions) {
       if (visited.contains(position)) continue;
@@ -157,7 +158,7 @@ class _SketchMapPainter extends CustomPainter {
 
   void _paintWindows(Canvas canvas, double cellSize) {
     final fill = Paint()..color = Colors.white;
-    final outline = _gridPaint(cellSize);
+    final outline = _objectOutlinePaint(cellSize);
     for (final MapEntry(key: edge, value: objectType)
         in puzzle.borderObjects.entries) {
       if (!objectType.isBorderObject) continue;
@@ -186,6 +187,11 @@ class _SketchMapPainter extends CustomPainter {
     ..color = _gridLineColor
     ..style = PaintingStyle.stroke
     ..strokeWidth = cellSize * _gridLineWidthCellFraction;
+
+  Paint _objectOutlinePaint(double cellSize) => Paint()
+    ..color = _blockedFillColor
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = cellSize * _objectOutlineWidthCellFraction;
 
   Rect _cellRect(CellPosition cell, double cellSize) => Rect.fromLTWH(
     cell.column * cellSize,

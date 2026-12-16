@@ -13,7 +13,7 @@ import '../multi_cell_variant_of.dart';
 
 const _sheetKey = ValueKey('sheet');
 const _grayChannelTolerance = 0;
-const _grayLine = Color(0xFF9E9E9E);
+const _objectOutlineColor = Color(0xFFC8C8C8);
 
 PaintPatternPredicate _line(Offset start, Offset end, {double? strokeWidth}) =>
     (method, arguments) {
@@ -54,7 +54,7 @@ PaintPatternPredicate _roundedRect(
       (drawn.tlRadiusX - radius).abs() < 0.01 &&
       paint.style == style &&
       (style == PaintingStyle.fill ||
-          paint.color.toARGB32() == _grayLine.toARGB32()) &&
+          paint.color.toARGB32() == _objectOutlineColor.toARGB32()) &&
       (strokeWidth == null || (paint.strokeWidth - strokeWidth).abs() < 0.001);
 };
 
@@ -456,8 +456,8 @@ void main() {
           final center = Offset(1.5 * cellSize, 2 * cellSize);
           final windowRect = Rect.fromCenter(
             center: center,
-            width: cellSize * 0.6,
-            height: cellSize * 0.2,
+            width: cellSize * 0.8,
+            height: cellSize * 0.15,
           );
           expect(
             mapBox(tester, 0),
@@ -482,8 +482,8 @@ void main() {
           final cellSize = mapBox(tester, 0).size.width / 4;
           final windowRect = Rect.fromCenter(
             center: Offset(2 * cellSize, 1.5 * cellSize),
-            width: cellSize * 0.2,
-            height: cellSize * 0.6,
+            width: cellSize * 0.15,
+            height: cellSize * 0.8,
           );
           expect(
             mapBox(tester, 0),
