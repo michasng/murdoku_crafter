@@ -6,6 +6,7 @@ import '../internal/solver/human_log_builder.dart';
 import '../internal/solver/last_candidate_line_rule.dart';
 import '../internal/solver/line_axis.dart';
 import '../internal/solver/line_group_rule.dart';
+import '../internal/solver/relational_propagation_rule.dart';
 import '../internal/solver/shared_blocking_rule.dart';
 import '../internal/solver/single_placement_rule.dart';
 import '../internal/solver/solver_context.dart';
@@ -18,6 +19,7 @@ import 'solver_status.dart';
 const List<DeductionRule> _deductionRules = [
   ConditionRule(),
   UniqueRule(),
+  RelationalPropagationRule(),
   SinglePlacementRule(),
   SharedBlockingRule(),
   LastCandidateLineRule(LineAxis.row),

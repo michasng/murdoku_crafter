@@ -6,10 +6,11 @@ import 'compute_rooms.dart';
 import 'object_instance_positions.dart';
 import 'object_type.dart';
 import 'puzzle.dart';
+import 'room.dart';
 
 final class MapFacts {
-  MapFacts(this.puzzle)
-    : roomCells = [for (final room in computeRooms(puzzle)) room.cells] {
+  MapFacts(this.puzzle) : rooms = computeRooms(puzzle) {
+    roomCells = [for (final room in rooms) room.cells];
     _roomIndexByCell = {
       for (final (index, cells) in roomCells.indexed)
         for (final cell in cells) cell: index,
@@ -18,9 +19,13 @@ final class MapFacts {
 
   final Puzzle puzzle;
 
-  final List<Set<CellPosition>> roomCells;
+  final List<Room> rooms;
+
+  late final List<Set<CellPosition>> roomCells;
 
   late final Map<CellPosition, int> _roomIndexByCell;
+
+  int? roomIndexOf(CellPosition cell) => _roomIndexByCell[cell];
 
   List<CellPosition> get occupiableCells => [
     for (final position in puzzle.positions)
