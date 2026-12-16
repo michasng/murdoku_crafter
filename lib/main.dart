@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +23,10 @@ import 'src/visualization/index.dart';
 Future<void> main() async {
   usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
+  if (kIsWeb) {
+    // Suppress the browser context menu so long-press placement on mobile web and right-click panning are not interrupted.
+    await BrowserContextMenu.disableContextMenu();
+  }
   final random = Random();
   final nameSource = await AssetNameSource.load();
   final textures = await listRoomTextures(BundleAssetPathSource());
