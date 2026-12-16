@@ -34,6 +34,7 @@ final class PuzzleEditorController extends ChangeNotifier {
 
   Puzzle _puzzle;
   VerificationReport? _verificationReport;
+  SolverProgress? _verificationProgress;
   CancellationToken? _verificationToken;
   EditorTool _selectedTool;
   bool _showsExclusionMarks = false;
@@ -41,6 +42,8 @@ final class PuzzleEditorController extends ChangeNotifier {
   Puzzle get puzzle => _puzzle;
 
   VerificationReport? get verificationReport => _verificationReport;
+
+  SolverProgress? get verificationProgress => _verificationProgress;
 
   bool get isVerifying => _verificationToken != null;
 
@@ -190,10 +193,20 @@ final class PuzzleEditorController extends ChangeNotifier {
     final token = CancellationToken();
     _verificationToken = token;
     _verificationReport = null;
+    _verificationProgress = null;
     notifyListeners();
-    final result = await solver(verifiedPuzzle, cancellationToken: token);
+    final result = await solver(
+      verifiedPuzzle,
+      cancellationToken: token,
+      onProgress: (progress) {
+        if (!identical(_verificationToken, token) || token.cancelled) return;
+        _verificationProgress = progress;
+        notifyListeners();
+      },
+    );
     if (!identical(_verificationToken, token)) return;
     _verificationToken = null;
+    _verificationProgress = null;
     if (token.cancelled ||
         result == null ||
         !identical(_puzzle, verifiedPuzzle)) {
@@ -222,6 +235,7 @@ final class PuzzleEditorController extends ChangeNotifier {
     final token = _verificationToken;
     if (token == null) return;
     _verificationToken = null;
+    _verificationProgress = null;
     token.cancel();
     notifyListeners();
   }
@@ -366,6 +380,7 @@ final class PuzzleEditorController extends ChangeNotifier {
     final token = _verificationToken;
     if (token != null) {
       _verificationToken = null;
+      _verificationProgress = null;
       token.cancel();
     }
     _puzzle = editedPuzzle.copyWith(
@@ -381,6 +396,7 @@ final class PuzzleEditorController extends ChangeNotifier {
   void dispose() {
     _verificationToken?.cancel();
     _verificationToken = null;
+    _verificationProgress = null;
     super.dispose();
   }
 }

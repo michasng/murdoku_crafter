@@ -1,0 +1,1 @@
+enum SolverPhase { searching, buildingSolutionPath }

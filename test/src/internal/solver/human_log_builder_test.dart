@@ -21,6 +21,7 @@ const _cell11 = CellPosition(column: 1, row: 1);
 const _cell22 = CellPosition(column: 2, row: 2);
 const _cell01 = CellPosition(column: 0, row: 1);
 const _cell02 = CellPosition(column: 0, row: 2);
+const _cell10 = CellPosition(column: 1, row: 0);
 const _cell12 = CellPosition(column: 1, row: 2);
 const _cell20 = CellPosition(column: 2, row: 0);
 const _cell21 = CellPosition(column: 2, row: 1);
@@ -980,5 +981,498 @@ void main() {
       expect(yieldCount, 1);
       expect(steps, isEmpty);
     });
+
+    test(
+      'given one person needs fewer prerequisites than an earlier-discovered '
+      'person, then the person with fewer prerequisites is placed first',
+      () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aaa', 'aaa', 'aaa'],
+          characters: [anton(), bianka(), carla()],
+        );
+        final builder = HumanLogBuilder(
+          context: SolverContext(puzzle),
+          rules: [
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[antonId] ?? const {}).intersection({
+                _cell02,
+                _cell20,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: antonId,
+                  excludedCells: toExclude,
+                  title: 'Anton part 1',
+                ),
+              ];
+            }),
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[antonId] ?? const {}).intersection({
+                _cell22,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: antonId,
+                  excludedCells: toExclude,
+                  title: 'Anton part 2',
+                ),
+              ];
+            }),
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[biankaId] ?? const {}).difference({
+                _cell11,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: biankaId,
+                  excludedCells: toExclude,
+                  title: 'Bianka clue',
+                ),
+              ];
+            }),
+          ],
+          solution: const Solution({
+            antonId: _cell00,
+            biankaId: _cell11,
+            carlaId: _cell22,
+          }),
+        );
+
+        final steps = await builder.build();
+
+        final titles = [for (final step in steps) segmentsAsText(step.title)];
+        expect(titles, [
+          'Bianka clue',
+          'Bianka ist platziert',
+          'Anton part 1',
+          'Anton part 2',
+          'Anton ist platziert',
+          'Carla ist platziert',
+        ]);
+      },
+    );
+
+    test(
+      'given two persons need the same number of prerequisites, then the '
+      'person with lower total prerequisite difficulty weight is placed first',
+      () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aaa', 'aaa', 'aaa'],
+          characters: [anton(), bianka(), carla()],
+        );
+        final builder = HumanLogBuilder(
+          context: SolverContext(puzzle),
+          rules: [
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[antonId] ?? const {}).intersection({
+                _cell01,
+                _cell10,
+                _cell11,
+                _cell12,
+                _cell21,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: antonId,
+                  excludedCells: toExclude,
+                  title: 'Anton heavy 1',
+                ),
+              ];
+            }, difficultyWeight: 5),
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[biankaId] ?? const {}).intersection({
+                _cell00,
+                _cell01,
+                _cell02,
+                _cell10,
+                _cell20,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: biankaId,
+                  excludedCells: toExclude,
+                  title: 'Bianka light 1',
+                ),
+              ];
+            }, difficultyWeight: 1),
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[antonId] ?? const {}).intersection({
+                _cell02,
+                _cell20,
+                _cell22,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: antonId,
+                  excludedCells: toExclude,
+                  title: 'Anton heavy 2',
+                ),
+              ];
+            }, difficultyWeight: 5),
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[biankaId] ?? const {}).intersection({
+                _cell12,
+                _cell21,
+                _cell22,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: biankaId,
+                  excludedCells: toExclude,
+                  title: 'Bianka light 2',
+                ),
+              ];
+            }, difficultyWeight: 1),
+          ],
+          solution: const Solution({
+            antonId: _cell00,
+            biankaId: _cell11,
+            carlaId: _cell22,
+          }),
+        );
+
+        final steps = await builder.build();
+
+        final titles = [for (final step in steps) segmentsAsText(step.title)];
+        expect(titles, [
+          'Bianka light 1',
+          'Bianka light 2',
+          'Bianka ist platziert',
+          'Anton heavy 1',
+          'Anton heavy 2',
+          'Anton ist platziert',
+          'Carla ist platziert',
+        ]);
+      },
+    );
+
+    test(
+      'given steps are reordered across placements, then each step\'s frozen '
+      'map state reflects only prior steps in the final order',
+      () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aaa', 'aaa', 'aaa'],
+          characters: [anton(), bianka(), carla()],
+        );
+        final allCells = puzzle.positions.toSet();
+        final builder = HumanLogBuilder(
+          context: SolverContext(puzzle),
+          rules: [
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[antonId] ?? const {}).intersection({
+                _cell02,
+                _cell20,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: antonId,
+                  excludedCells: toExclude,
+                  title: 'Anton part 1',
+                ),
+              ];
+            }),
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[antonId] ?? const {}).intersection({
+                _cell22,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: antonId,
+                  excludedCells: toExclude,
+                  title: 'Anton part 2',
+                ),
+              ];
+            }),
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[biankaId] ?? const {}).difference({
+                _cell11,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: biankaId,
+                  excludedCells: toExclude,
+                  title: 'Bianka clue',
+                ),
+              ];
+            }),
+          ],
+          solution: const Solution({
+            antonId: _cell00,
+            biankaId: _cell11,
+            carlaId: _cell22,
+          }),
+        );
+
+        final steps = await builder.build();
+
+        final biankaClue = steps[0];
+        final biankaPlacement = steps[1];
+        final antonPart1 = steps[2];
+        final antonPart2 = steps[3];
+        final antonPlacement = steps[4];
+        final carlaPlacement = steps[5];
+        expect(biankaClue.optionsByCharacterId[antonId], allCells);
+        expect(biankaClue.optionsByCharacterId[biankaId], {_cell11});
+        expect(biankaPlacement.optionsByCharacterId[antonId], allCells);
+        expect(biankaPlacement.optionsByCharacterId[biankaId], {_cell11});
+        expect(antonPart1.optionsByCharacterId[antonId], {_cell00, _cell22});
+        expect(antonPart2.optionsByCharacterId[antonId], {_cell00});
+        expect(antonPlacement.optionsByCharacterId[antonId], {_cell00});
+        expect(carlaPlacement.optionsByCharacterId[carlaId], {_cell22});
+      },
+    );
+
+    test(
+      'given two persons tie on prerequisite count and total difficulty '
+      'weight, then the earlier-discovered placement is placed first',
+      () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aaa', 'aaa', 'aaa'],
+          characters: [anton(), bianka(), carla()],
+        );
+        final builder = HumanLogBuilder(
+          context: SolverContext(puzzle),
+          rules: [
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[antonId] ?? const {}).intersection({
+                _cell01,
+                _cell10,
+                _cell11,
+                _cell12,
+                _cell21,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: antonId,
+                  excludedCells: toExclude,
+                  title: 'Anton step 1',
+                ),
+              ];
+            }, difficultyWeight: 3),
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[biankaId] ?? const {}).intersection({
+                _cell00,
+                _cell01,
+                _cell02,
+                _cell10,
+                _cell20,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: biankaId,
+                  excludedCells: toExclude,
+                  title: 'Bianka step 1',
+                ),
+              ];
+            }, difficultyWeight: 3),
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[antonId] ?? const {}).intersection({
+                _cell02,
+                _cell20,
+                _cell22,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: antonId,
+                  excludedCells: toExclude,
+                  title: 'Anton step 2',
+                ),
+              ];
+            }, difficultyWeight: 3),
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[biankaId] ?? const {}).intersection({
+                _cell12,
+                _cell21,
+                _cell22,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: biankaId,
+                  excludedCells: toExclude,
+                  title: 'Bianka step 2',
+                ),
+              ];
+            }, difficultyWeight: 3),
+          ],
+          solution: const Solution({
+            antonId: _cell00,
+            biankaId: _cell11,
+            carlaId: _cell22,
+          }),
+        );
+
+        final steps = await builder.build();
+
+        final titles = [for (final step in steps) segmentsAsText(step.title)];
+        expect(titles, [
+          'Anton step 1',
+          'Anton step 2',
+          'Anton ist platziert',
+          'Bianka step 1',
+          'Bianka step 2',
+          'Bianka ist platziert',
+          'Carla ist platziert',
+        ]);
+      },
+    );
+
+    test(
+      'given a deduction is not required by any placement, then it is omitted '
+      'from the returned solution path',
+      () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aaa', 'aaa', 'aaa'],
+          characters: [anton(), bianka(), carla()],
+        );
+        final builder = HumanLogBuilder(
+          context: SolverContext(puzzle),
+          rules: [
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[carlaId] ?? const {}).intersection({
+                _cell20,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: carlaId,
+                  excludedCells: toExclude,
+                  title: 'Unused Carla deduction',
+                ),
+              ];
+            }),
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[antonId] ?? const {}).difference({
+                _cell00,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: antonId,
+                  excludedCells: toExclude,
+                  title: 'Anton clue',
+                ),
+              ];
+            }),
+          ],
+          solution: const Solution({antonId: _cell00}),
+        );
+
+        final steps = await builder.build();
+
+        final titles = [for (final step in steps) segmentsAsText(step.title)];
+        expect(titles, ['Anton clue', 'Anton ist platziert']);
+      },
+    );
+
+    test(
+      'given a multi-person step is shared by multiple placements, then it is '
+      'emitted once when first needed and not duplicated later',
+      () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aaa', 'aaa', 'aaa'],
+          characters: [anton(), bianka(), carla()],
+        );
+        final builder = HumanLogBuilder(
+          context: SolverContext(puzzle),
+          rules: [
+            DeductionRuleFake((context, options) {
+              final antonExcluded = (options[antonId] ?? const {}).intersection(
+                {_cell01, _cell10, _cell11, _cell12, _cell21},
+              );
+              final biankaExcluded = (options[biankaId] ?? const {})
+                  .intersection({_cell00, _cell01, _cell02, _cell10, _cell20});
+              if (antonExcluded.isEmpty && biankaExcluded.isEmpty) {
+                return const [];
+              }
+              return [
+                Deduction(
+                  excludedCellsByCharacterId: {
+                    antonId: antonExcluded,
+                    biankaId: biankaExcluded,
+                  },
+                  title: const [TextSegment.plain('Shared rule')],
+                  subtitle: const [],
+                  readCharacterIds: const {},
+                ),
+              ];
+            }),
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[antonId] ?? const {}).intersection({
+                _cell02,
+                _cell20,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: antonId,
+                  excludedCells: toExclude,
+                  title: 'Anton extra 1',
+                ),
+              ];
+            }),
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[antonId] ?? const {}).intersection({
+                _cell22,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: antonId,
+                  excludedCells: toExclude,
+                  title: 'Anton extra 2',
+                ),
+              ];
+            }),
+            DeductionRuleFake((context, options) {
+              final toExclude = (options[biankaId] ?? const {}).intersection({
+                _cell12,
+                _cell21,
+                _cell22,
+              });
+              if (toExclude.isEmpty) return const [];
+              return [
+                _deduction(
+                  characterId: biankaId,
+                  excludedCells: toExclude,
+                  title: 'Bianka extra',
+                ),
+              ];
+            }),
+          ],
+          solution: const Solution({
+            antonId: _cell00,
+            biankaId: _cell11,
+            carlaId: _cell22,
+          }),
+        );
+
+        final steps = await builder.build();
+
+        final titles = [for (final step in steps) segmentsAsText(step.title)];
+        expect(titles, [
+          'Shared rule',
+          'Bianka extra',
+          'Bianka ist platziert',
+          'Anton extra 1',
+          'Anton extra 2',
+          'Anton ist platziert',
+          'Carla ist platziert',
+        ]);
+      },
+    );
   });
 }
