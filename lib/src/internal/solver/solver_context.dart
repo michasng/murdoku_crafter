@@ -1,15 +1,11 @@
 import '../../domain/index.dart';
 
 final class SolverContext {
-  SolverContext(this.puzzle)
-    : mapFacts = MapFacts(puzzle),
-      rooms = computeRooms(puzzle);
+  SolverContext(this.puzzle) : mapFacts = MapFacts(puzzle);
 
   final Puzzle puzzle;
 
   final MapFacts mapFacts;
-
-  final List<Room> rooms;
 
   List<Character> get characters => puzzle.characters;
 

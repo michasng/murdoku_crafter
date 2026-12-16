@@ -79,7 +79,7 @@ void main() {
             doraId: {...allCells},
             ottoId: {...allCells},
           };
-          final roomACells = context.rooms
+          final roomACells = context.mapFacts.rooms
               .firstWhere((room) => room.label == 'a')
               .cells;
 
@@ -122,7 +122,7 @@ void main() {
           carlaId: {...allCells},
           doraId: {...allCells},
         };
-        final roomACells = context.rooms
+        final roomACells = context.mapFacts.rooms
             .firstWhere((room) => room.label == 'a')
             .cells;
 
@@ -179,7 +179,7 @@ void main() {
             doraId: {...allCells},
             ottoId: {...allCells},
           };
-          final roomACells = context.rooms
+          final roomACells = context.mapFacts.rooms
               .firstWhere((room) => room.label == 'a')
               .cells;
 
@@ -219,7 +219,7 @@ void main() {
           ),
         );
         final allCells = context.mapFacts.occupiableCells.toSet();
-        final roomACells = context.rooms
+        final roomACells = context.mapFacts.rooms
             .firstWhere((room) => room.label == 'a')
             .cells;
         final options = {
@@ -250,7 +250,7 @@ void main() {
           ),
         );
         final allCells = context.mapFacts.occupiableCells.toSet();
-        final roomACells = context.rooms
+        final roomACells = context.mapFacts.rooms
             .firstWhere((room) => room.label == 'a')
             .cells;
         final options = {
@@ -288,7 +288,7 @@ void main() {
           ),
         );
         final allCells = context.mapFacts.occupiableCells.toSet();
-        final roomACells = context.rooms
+        final roomACells = context.mapFacts.rooms
             .firstWhere((room) => room.label == 'a')
             .cells;
         final options = {
@@ -326,10 +326,10 @@ void main() {
             ],
           ),
         );
-        final roomACells = context.rooms
+        final roomACells = context.mapFacts.rooms
             .firstWhere((room) => room.label == 'a')
             .cells;
-        final roomBCells = context.rooms
+        final roomBCells = context.mapFacts.rooms
             .firstWhere((room) => room.label == 'b')
             .cells;
         final options = {
@@ -374,7 +374,7 @@ void main() {
           ),
         );
         final allCells = context.mapFacts.occupiableCells.toSet();
-        final roomACells = context.rooms
+        final roomACells = context.mapFacts.rooms
             .firstWhere((room) => room.label == 'a')
             .cells;
         final options = {
@@ -406,7 +406,7 @@ void main() {
             ),
           );
           final allCells = context.mapFacts.occupiableCells.toSet();
-          final roomACells = context.rooms
+          final roomACells = context.mapFacts.rooms
               .firstWhere((room) => room.label == 'a')
               .cells;
           final options = {
@@ -442,7 +442,7 @@ void main() {
           ),
         );
         final allCells = context.mapFacts.occupiableCells.toSet();
-        final roomACells = context.rooms
+        final roomACells = context.mapFacts.rooms
             .firstWhere((room) => room.label == 'a')
             .cells;
         final options = {
@@ -488,7 +488,7 @@ void main() {
           ),
         );
         final allCells = context.mapFacts.occupiableCells.toSet();
-        final roomACells = context.rooms
+        final roomACells = context.mapFacts.rooms
             .firstWhere((room) => room.label == 'a')
             .cells;
         final options = {
@@ -528,7 +528,7 @@ void main() {
           ),
         );
         final allCells = context.mapFacts.occupiableCells.toSet();
-        final roomACells = context.rooms
+        final roomACells = context.mapFacts.rooms
             .firstWhere((room) => room.label == 'a')
             .cells;
         final options = {
@@ -570,7 +570,7 @@ void main() {
             ),
           );
           final allCells = context.mapFacts.occupiableCells.toSet();
-          final roomACells = context.rooms
+          final roomACells = context.mapFacts.rooms
               .firstWhere((room) => room.label == 'a')
               .cells;
           final options = {
@@ -601,7 +601,7 @@ void main() {
               characters: [anton(), bianka(), carla(), dora()],
             ),
           );
-          final roomACells = context.rooms
+          final roomACells = context.mapFacts.rooms
               .firstWhere((room) => room.label == 'a')
               .cells;
           final otherCells = context.mapFacts.occupiableCells
@@ -641,7 +641,7 @@ void main() {
             characters: [anton(), bianka(), carla(), dora()],
           ),
         );
-        final roomACells = context.rooms
+        final roomACells = context.mapFacts.rooms
             .firstWhere((room) => room.label == 'a')
             .cells;
         final otherCells = context.mapFacts.occupiableCells.toSet().difference(

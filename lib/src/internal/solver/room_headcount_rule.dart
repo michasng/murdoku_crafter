@@ -17,12 +17,13 @@ final class RoomHeadcountRule implements DeductionRule {
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) {
     if (options.values.any((cells) => cells.isEmpty)) return const [];
+    final rooms = context.mapFacts.rooms;
     final singleRoomLinesByAxis = {
       for (final axis in LineAxis.values)
-        axis: _singleRoomLinesByRoom(context.rooms, options, axis),
+        axis: _singleRoomLinesByRoom(rooms, options, axis),
     };
     return [
-      for (final room in context.rooms)
+      for (final room in rooms)
         ..._deduceForRoom(context, options, room, singleRoomLinesByAxis),
     ];
   }
@@ -80,123 +81,160 @@ final class RoomHeadcountRule implements DeductionRule {
       forcedIds,
       possibleIds,
     );
-    final deductions = <Deduction>[];
-    final excludedForMin = <int, Set<CellPosition>>{};
+    final atMaxCapacity = _deduceAtMaxCapacity(
+      options,
+      room,
+      forcedIds,
+      maxBound,
+    );
+    return [
+      ?_deduceMinBoundViolations(context, options, room, minBound),
+      ?atMaxCapacity,
+      ?_deduceMaxBoundViolations(
+        context,
+        options,
+        room,
+        maxBound,
+        excludedCharacterIds:
+            atMaxCapacity?.excludedCellsByCharacterId.keys.toSet() ?? const {},
+      ),
+      ?_deduceAtMinCapacity(options, room, possibleIds, minBound),
+    ];
+  }
+
+  Deduction? _deduceMinBoundViolations(
+    SolverContext context,
+    CharacterOptions options,
+    Room room,
+    _CountBound minBound,
+  ) {
+    final excluded = <int, Set<CellPosition>>{};
     for (final character in context.characters) {
       final targetSize = _exactRoomSizeOf(character);
       if (targetSize == null || minBound.count <= targetSize) continue;
       final inRoom = (options[character.id] ?? const <CellPosition>{})
           .intersection(room.cells);
-      if (inRoom.isNotEmpty) excludedForMin[character.id] = inRoom;
+      if (inRoom.isNotEmpty) excluded[character.id] = inRoom;
     }
-    if (excludedForMin.isNotEmpty) {
-      deductions.add(
-        Deduction(
-          excludedCellsByCharacterId: excludedForMin,
-          title: _minimumTitle(room, minBound.count),
-          subtitle: [
-            TextSegment.plain(
-              'Personen mit einem Hinweis auf eine kleinere Raumgröße können '
-              'nicht ${room.definition.gender.locativePreposition} ',
-            ),
-            TextSegment.bold(room.label),
-            const TextSegment.plain(' sein.'),
-          ],
-          readCharacterIds: minBound.readCharacterIds,
+    if (excluded.isEmpty) return null;
+    return Deduction(
+      excludedCellsByCharacterId: excluded,
+      title: _minimumTitle(room, minBound.count),
+      subtitle: [
+        TextSegment.plain(
+          'Personen mit einem Hinweis auf eine kleinere Raumgröße können '
+          'nicht ${room.definition.gender.locativePreposition} ',
         ),
-      );
+        TextSegment.bold(room.label),
+        const TextSegment.plain(' sein.'),
+      ],
+      readCharacterIds: minBound.readCharacterIds,
+    );
+  }
+
+  Deduction? _deduceAtMaxCapacity(
+    CharacterOptions options,
+    Room room,
+    Set<int> forcedIds,
+    _CountBound maxBound,
+  ) {
+    if (forcedIds.length != maxBound.count) return null;
+    final excluded = <int, Set<CellPosition>>{};
+    for (final MapEntry(key: id, value: cells) in options.entries) {
+      if (forcedIds.contains(id)) continue;
+      final inRoom = cells.intersection(room.cells);
+      if (inRoom.isNotEmpty) excluded[id] = inRoom;
     }
-    final excludedAtMaxCapacity = <int, Set<CellPosition>>{};
-    if (forcedIds.length == maxBound.count) {
-      for (final MapEntry(key: id, value: cells) in options.entries) {
-        if (forcedIds.contains(id)) continue;
-        final inRoom = cells.intersection(room.cells);
-        if (inRoom.isNotEmpty) excludedAtMaxCapacity[id] = inRoom;
-      }
-    }
-    if (excludedAtMaxCapacity.isNotEmpty) {
-      deductions.add(
-        Deduction(
-          excludedCellsByCharacterId: excludedAtMaxCapacity,
-          title: _maximumTitle(room, maxBound.count),
-          subtitle: [
-            TextSegment.plain(
-              'Die maximale Personenanzahl '
-              '${room.definition.gender.locativePreposition} ',
-            ),
-            TextSegment.bold(room.label),
-            const TextSegment.plain(
-              ' ist bereits erreicht, also kann niemand anderes dort sein.',
-            ),
-          ],
-          readCharacterIds: {...maxBound.readCharacterIds, ...forcedIds},
+    if (excluded.isEmpty) return null;
+    return Deduction(
+      excludedCellsByCharacterId: excluded,
+      title: _maximumTitle(room, maxBound.count),
+      subtitle: [
+        TextSegment.plain(
+          'Die maximale Personenanzahl '
+          '${room.definition.gender.locativePreposition} ',
         ),
-      );
-    }
-    final excludedForMax = <int, Set<CellPosition>>{};
+        TextSegment.bold(room.label),
+        const TextSegment.plain(
+          ' ist bereits erreicht, also kann niemand anderes dort sein.',
+        ),
+      ],
+      readCharacterIds: {...maxBound.readCharacterIds, ...forcedIds},
+    );
+  }
+
+  Deduction? _deduceMaxBoundViolations(
+    SolverContext context,
+    CharacterOptions options,
+    Room room,
+    _CountBound maxBound, {
+    required Set<int> excludedCharacterIds,
+  }) {
+    final excluded = <int, Set<CellPosition>>{};
     for (final character in context.characters) {
-      if (excludedAtMaxCapacity.containsKey(character.id)) continue;
+      if (excludedCharacterIds.contains(character.id)) continue;
       final minimumRequired = _minimumRoomSizeOf(character);
       if (minimumRequired == null || maxBound.count >= minimumRequired) {
         continue;
       }
       final inRoom = (options[character.id] ?? const <CellPosition>{})
           .intersection(room.cells);
-      if (inRoom.isNotEmpty) excludedForMax[character.id] = inRoom;
+      if (inRoom.isNotEmpty) excluded[character.id] = inRoom;
     }
-    if (excludedForMax.isNotEmpty) {
-      deductions.add(
-        Deduction(
-          excludedCellsByCharacterId: excludedForMax,
-          title: _maximumTitle(room, maxBound.count),
-          subtitle: [
-            TextSegment.plain(
-              'Personen mit einem Hinweis auf eine größere Raumgröße können '
-              'nicht ${room.definition.gender.locativePreposition} ',
-            ),
-            TextSegment.bold(room.label),
-            const TextSegment.plain(' sein.'),
-          ],
-          readCharacterIds: maxBound.readCharacterIds,
+    if (excluded.isEmpty) return null;
+    return Deduction(
+      excludedCellsByCharacterId: excluded,
+      title: _maximumTitle(room, maxBound.count),
+      subtitle: [
+        TextSegment.plain(
+          'Personen mit einem Hinweis auf eine größere Raumgröße können '
+          'nicht ${room.definition.gender.locativePreposition} ',
         ),
+        TextSegment.bold(room.label),
+        const TextSegment.plain(' sein.'),
+      ],
+      readCharacterIds: maxBound.readCharacterIds,
+    );
+  }
+
+  Deduction? _deduceAtMinCapacity(
+    CharacterOptions options,
+    Room room,
+    Set<int> possibleIds,
+    _CountBound minBound,
+  ) {
+    if (minBound.count <= 0 || possibleIds.length != minBound.count) {
+      return null;
+    }
+    final excluded = <int, Set<CellPosition>>{};
+    for (final id in possibleIds) {
+      final outsideRoom = (options[id] ?? const <CellPosition>{}).difference(
+        room.cells,
       );
+      if (outsideRoom.isNotEmpty) excluded[id] = outsideRoom;
     }
-    if (minBound.count > 0 && possibleIds.length == minBound.count) {
-      final excludedAtMinCapacity = <int, Set<CellPosition>>{};
-      for (final id in possibleIds) {
-        final outsideRoom = (options[id] ?? const <CellPosition>{}).difference(
-          room.cells,
-        );
-        if (outsideRoom.isNotEmpty) excludedAtMinCapacity[id] = outsideRoom;
-      }
-      if (excludedAtMinCapacity.isNotEmpty) {
-        deductions.add(
-          Deduction(
-            excludedCellsByCharacterId: excludedAtMinCapacity,
-            title: _minimumTitle(room, minBound.count),
-            subtitle: [
-              const TextSegment.plain('Nur noch '),
-              TextSegment.bold('${minBound.count}'),
-              TextSegment.plain(
-                minBound.count == 1
-                    ? ' Person kann '
-                          '${room.definition.gender.locativePreposition} '
-                    : ' Personen können '
-                          '${room.definition.gender.locativePreposition} ',
-              ),
-              TextSegment.bold(room.label),
-              TextSegment.plain(
-                minBound.count == 1
-                    ? ' sein, also muss sie dort sein.'
-                    : ' sein, also müssen alle von ihnen dort sein.',
-              ),
-            ],
-            readCharacterIds: {...minBound.readCharacterIds, ...options.keys},
-          ),
-        );
-      }
-    }
-    return deductions;
+    if (excluded.isEmpty) return null;
+    return Deduction(
+      excludedCellsByCharacterId: excluded,
+      title: _minimumTitle(room, minBound.count),
+      subtitle: [
+        const TextSegment.plain('Nur noch '),
+        TextSegment.bold('${minBound.count}'),
+        TextSegment.plain(
+          minBound.count == 1
+              ? ' Person kann ${room.definition.gender.locativePreposition} '
+              : ' Personen können '
+                    '${room.definition.gender.locativePreposition} ',
+        ),
+        TextSegment.bold(room.label),
+        TextSegment.plain(
+          minBound.count == 1
+              ? ' sein, also muss sie dort sein.'
+              : ' sein, also müssen alle von ihnen dort sein.',
+        ),
+      ],
+      readCharacterIds: {...minBound.readCharacterIds, ...options.keys},
+    );
   }
 
   _CountBound _computeMaxBound(
