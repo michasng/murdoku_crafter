@@ -3,8 +3,8 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
-import '../internal/collect_room_border_edges.dart';
 import 'puzzle_sheet.dart';
+import 'sketch_map_layout.dart';
 
 const _marginPoints = 42.5;
 const _titleGapPoints = 12.0;
@@ -94,11 +94,11 @@ class _SketchMapEntryView extends StatelessWidget {
 }
 
 class _SketchMapPainter extends CustomPainter {
-  _SketchMapPainter(this.puzzle) : rooms = computeRooms(puzzle);
+  _SketchMapPainter(this.puzzle) : layout = SketchMapLayout.fromPuzzle(puzzle);
 
   final Puzzle puzzle;
 
-  final List<Room> rooms;
+  final SketchMapLayout layout;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -112,19 +112,15 @@ class _SketchMapPainter extends CustomPainter {
 
   void _paintBlockedCells(Canvas canvas, double cellSize) {
     final paint = Paint()..color = _blockedFillColor;
-    for (final position in puzzle.positions) {
-      final objectType = puzzle.cellAt(position).objectType;
-      if (objectType == null || objectType.isOccupiable) continue;
-      canvas.drawRect(_cellRect(position, cellSize), paint);
+    for (final cell in layout.blockedCells) {
+      canvas.drawRect(_cellRect(cell, cellSize), paint);
     }
   }
 
   void _paintGridLines(Canvas canvas, double cellSize) {
     final paint = _gridPaint(cellSize);
-    for (final room in rooms) {
-      for (final cell in room.cells) {
-        canvas.drawRect(_cellRect(cell, cellSize), paint);
-      }
+    for (final cell in layout.gridCells) {
+      canvas.drawRect(_cellRect(cell, cellSize), paint);
     }
   }
 
@@ -133,22 +129,20 @@ class _SketchMapPainter extends CustomPainter {
       ..color = Colors.black
       ..strokeWidth = cellSize * _borderLineWidthCellFraction
       ..strokeCap = StrokeCap.square;
-    for (final (start, end) in collectRoomBorderEdges(puzzle, rooms)) {
+    for (final (start, end) in layout.roomBorderEdges) {
       canvas.drawLine(start * cellSize, end * cellSize, paint);
     }
   }
 
   void _paintOccupiableObjects(Canvas canvas, double cellSize) {
     final paint = _objectOutlinePaint(cellSize);
-    final visited = <CellPosition>{};
-    for (final position in puzzle.positions) {
-      if (visited.contains(position)) continue;
-      if (puzzle.cellAt(position).objectType?.isOccupiable != true) continue;
-      final footprint = objectInstancePositions(puzzle, position);
-      visited.addAll(footprint);
-      final bounds = footprint
-          .map((cell) => _cellRect(cell, cellSize))
-          .reduce((combined, rect) => combined.expandToInclude(rect));
+    for (final gridBounds in layout.occupiableObjectBounds) {
+      final bounds = Rect.fromLTRB(
+        gridBounds.left * cellSize,
+        gridBounds.top * cellSize,
+        gridBounds.right * cellSize,
+        gridBounds.bottom * cellSize,
+      );
       canvas.drawRRect(
         _roundedRect(bounds.deflate(cellSize * _occupiableInsetCellFraction)),
         paint,
@@ -159,9 +153,7 @@ class _SketchMapPainter extends CustomPainter {
   void _paintWindows(Canvas canvas, double cellSize) {
     final fill = Paint()..color = Colors.white;
     final outline = _objectOutlinePaint(cellSize);
-    for (final MapEntry(key: edge, value: objectType)
-        in puzzle.borderObjects.entries) {
-      if (!objectType.isBorderObject) continue;
+    for (final edge in layout.borderObjectEdges) {
       final midpoint = edge.midpoint;
       const longSide = _windowLongSideCellFraction;
       const shortSide = _windowShortSideCellFraction;
