@@ -189,6 +189,8 @@ img.Image buildPersonTexture(img.Image spriteSheet, {SkinModel? model}) {
       targetHeight: part.height * personTextureBaseScale,
     );
   }
+  if (isLegacy && _isSolidBlackHeadOverlay(normalized)) return canvas;
+
   for (final part in parts) {
     final inflation = personTextureBaseScale ~/ part.overlayInflationDivisor;
     _compositeScaled(
@@ -305,4 +307,29 @@ SkinModel _detectSkinModel(img.Image spriteSheet) {
     }
   }
   return SkinModel.slim;
+}
+
+// Legacy skins saved without transparency fill unused head overlays with
+// opaque black.
+bool _isSolidBlackHeadOverlay(img.Image spriteSheet) {
+  for (
+    var y = _headPart.overlayY;
+    y < _headPart.overlayY + _headPart.height;
+    y++
+  ) {
+    for (
+      var x = _headPart.overlayX;
+      x < _headPart.overlayX + _headPart.width;
+      x++
+    ) {
+      final pixel = spriteSheet.getPixel(x, y);
+      if (pixel.r != 0 ||
+          pixel.g != 0 ||
+          pixel.b != 0 ||
+          pixel.a != _maxChannelValue) {
+        return false;
+      }
+    }
+  }
+  return true;
 }

@@ -341,6 +341,61 @@ void main() {
       expect(_rgbaAt(texture, 131, 100), [40, 50, 60, 255]);
     });
 
+    test('given a legacy 64x32 skin with a solid black head overlay, then it '
+        'skips the head overlay', () {
+      final legacySheet = img.Image(width: 64, height: 32, numChannels: 4);
+      _paintRect(
+        legacySheet,
+        x: 8,
+        y: 8,
+        width: 8,
+        height: 8,
+        color: _headColor,
+      );
+      _paintRect(
+        legacySheet,
+        x: 40,
+        y: 8,
+        width: 8,
+        height: 8,
+        color: [0, 0, 0, 255],
+      );
+
+      final texture = buildPersonTexture(legacySheet);
+
+      expect(_rgbaAt(texture, 32, 0), _transparent);
+      expect(_rgbaAt(texture, 36, 4), _headColor);
+      expect(_rgbaAt(texture, 99, 67), _headColor);
+      expect(_rgbaAt(texture, 103, 71), _transparent);
+    });
+
+    test('given a legacy 64x32 skin with a non-black head overlay, then it '
+        'draws the head overlay', () {
+      final legacySheet = img.Image(width: 64, height: 32, numChannels: 4);
+      const overlayColor = [255, 0, 0, 255];
+      _paintRect(
+        legacySheet,
+        x: 8,
+        y: 8,
+        width: 8,
+        height: 8,
+        color: _headColor,
+      );
+      _paintRect(
+        legacySheet,
+        x: 40,
+        y: 8,
+        width: 8,
+        height: 8,
+        color: overlayColor,
+      );
+
+      final texture = buildPersonTexture(legacySheet);
+
+      expect(_rgbaAt(texture, 32, 0), overlayColor);
+      expect(_rgbaAt(texture, 103, 71), overlayColor);
+    });
+
     test('given a sprite sheet smaller than 64x32, then it throws an '
         'ArgumentError', () {
       final tinySheet = img.Image(width: 32, height: 32, numChannels: 4);
