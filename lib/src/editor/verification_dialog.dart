@@ -95,7 +95,7 @@ class _VerificationDialogState extends State<VerificationDialog> {
     final phase = progress?.phase ?? SolverPhase.searching;
     final placedPersonCount = progress?.placedPersonCount;
     final totalPersonCount = progress?.totalPersonCount;
-    final showCounter =
+    final counterShown =
         phase == SolverPhase.buildingSolutionPath &&
         placedPersonCount != null &&
         totalPersonCount != null;
@@ -126,7 +126,7 @@ class _VerificationDialogState extends State<VerificationDialog> {
                       spacing: _counterSpacingPixels,
                       children: [
                         Text(formatSolverPhase(phase)),
-                        if (showCounter)
+                        if (counterShown)
                           Text(
                             '$placedPersonCount / $totalPersonCount '
                             'Personen platziert',
