@@ -232,11 +232,8 @@ final class PuzzleEditorController extends ChangeNotifier {
   }
 
   void cancelVerification() {
-    final token = _verificationToken;
-    if (token == null) return;
-    _verificationToken = null;
-    _verificationProgress = null;
-    token.cancel();
+    if (!isVerifying) return;
+    _cancelActiveVerification();
     notifyListeners();
   }
 
@@ -376,13 +373,16 @@ final class PuzzleEditorController extends ChangeNotifier {
   Character? _characterWithId(int? id) =>
       _puzzle.characters.firstWhereOrNull((character) => character.id == id);
 
-  void _applyEdit(Puzzle editedPuzzle) {
+  void _cancelActiveVerification() {
     final token = _verificationToken;
-    if (token != null) {
-      _verificationToken = null;
-      _verificationProgress = null;
-      token.cancel();
-    }
+    if (token == null) return;
+    _verificationToken = null;
+    _verificationProgress = null;
+    token.cancel();
+  }
+
+  void _applyEdit(Puzzle editedPuzzle) {
+    _cancelActiveVerification();
     _puzzle = editedPuzzle.copyWith(
       status: PuzzleStatus.unchecked,
       solution: () => null,
@@ -394,9 +394,7 @@ final class PuzzleEditorController extends ChangeNotifier {
 
   @override
   void dispose() {
-    _verificationToken?.cancel();
-    _verificationToken = null;
-    _verificationProgress = null;
+    _cancelActiveVerification();
     super.dispose();
   }
 }
