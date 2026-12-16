@@ -6,6 +6,7 @@ import '../internal/solver/human_log_builder.dart';
 import '../internal/solver/last_candidate_line_rule.dart';
 import '../internal/solver/line_axis.dart';
 import '../internal/solver/line_group_rule.dart';
+import '../internal/solver/room_headcount_rule.dart';
 import '../internal/solver/shared_blocking_rule.dart';
 import '../internal/solver/single_placement_rule.dart';
 import '../internal/solver/solver_context.dart';
@@ -22,6 +23,7 @@ const List<DeductionRule> _deductionRules = [
   SharedBlockingRule(),
   LastCandidateLineRule(LineAxis.row),
   LastCandidateLineRule(LineAxis.column),
+  RoomHeadcountRule(),
   LineGroupRule(LineAxis.row),
   LineGroupRule(LineAxis.column),
 ];

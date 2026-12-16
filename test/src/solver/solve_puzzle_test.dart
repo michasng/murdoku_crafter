@@ -1638,23 +1638,44 @@ void main() {
 
     group('human log', () {
       final puzzleNeedingHypothesis = buildTestPuzzle(
-        roomRows: ['bbaa', 'abab', 'abab', 'baaa'],
+        roomRows: ['aabb', 'aabb', 'bbaa', 'bbaa'],
         objects: {
-          for (final (column, row) in [
-            (2, 0),
-            (3, 1),
-            (1, 2),
-            (2, 2),
-            (0, 3),
-            (1, 3),
-            (3, 3),
-          ])
-            CellPosition(column: column, row: row): ObjectType.cactus,
+          const CellPosition(column: 0, row: 0): ObjectType.flower,
+          const CellPosition(column: 2, row: 0): ObjectType.flower,
+          const CellPosition(column: 1, row: 1): ObjectType.rail,
+          const CellPosition(column: 1, row: 2): ObjectType.rail,
+          const CellPosition(column: 1, row: 3): ObjectType.rail,
+          const CellPosition(column: 2, row: 2): ObjectType.torch,
+          const CellPosition(column: 3, row: 1): ObjectType.torch,
+          const CellPosition(column: 0, row: 1): ObjectType.cactus,
+          const CellPosition(column: 0, row: 2): ObjectType.cactus,
+          const CellPosition(column: 2, row: 1): ObjectType.cactus,
+          const CellPosition(column: 2, row: 3): ObjectType.cactus,
+          const CellPosition(column: 3, row: 2): ObjectType.cactus,
+          const CellPosition(column: 3, row: 3): ObjectType.cactus,
         },
         characters: [
-          anton(inColumnClue(1)),
-          bianka(inRowClue(0)),
-          carla(),
+          anton(
+            Clue([
+              const InColumnCondition(column: 1, isNegated: false),
+              OnCondition(
+                objectTypes: const {ObjectType.rail},
+                isUnique: false,
+                isNegated: false,
+              ),
+            ]),
+          ),
+          bianka(
+            Clue([
+              const InRowCondition(row: 0, isNegated: false),
+              OnCondition(
+                objectTypes: const {ObjectType.flower},
+                isUnique: false,
+                isNegated: false,
+              ),
+            ]),
+          ),
+          carla(onObjectClue(ObjectType.torch)),
           otto,
         ],
       );
@@ -1805,6 +1826,64 @@ void main() {
         expect(
           result.difficulty,
           result.steps.fold<int>(0, (sum, step) => sum + step.difficultyWeight),
+        );
+      });
+
+      test('given a puzzle requiring room headcount bounds, then it solves '
+          'purely by deduction without hypotheses or guesses', () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
+          objects: {
+            const CellPosition(column: 0, row: 0): ObjectType.flower,
+            const CellPosition(column: 0, row: 3): ObjectType.flower,
+            const CellPosition(column: 1, row: 1): ObjectType.rail,
+            const CellPosition(column: 1, row: 3): ObjectType.rail,
+            const CellPosition(column: 4, row: 4): ObjectType.cactus,
+          },
+          characters: [
+            anton(
+              Clue([
+                const InColumnCondition(column: 0, isNegated: false),
+                OnCondition(
+                  objectTypes: const {ObjectType.flower},
+                  isUnique: false,
+                  isNegated: false,
+                ),
+              ]),
+            ),
+            bianka(
+              Clue([
+                const InColumnCondition(column: 1, isNegated: false),
+                OnCondition(
+                  objectTypes: const {ObjectType.rail},
+                  isUnique: false,
+                  isNegated: false,
+                ),
+              ]),
+            ),
+            carla(
+              Clue([
+                const InColumnCondition(column: 2, isNegated: false),
+                const DirectionCondition(
+                  directions: {CardinalDirection.south},
+                  person: NamedPerson(biankaId),
+                  isUnique: false,
+                ),
+              ]),
+            ),
+            dora(rowColumnClue(4, 3)),
+            otto,
+          ],
+        );
+
+        final result = await _solve(puzzle);
+
+        expect(result.status, SolverStatus.unique);
+        expect(
+          result.steps.map((step) => step.kind),
+          isNot(
+            anyElement(isIn([SolverStepKind.hypothesis, SolverStepKind.guess])),
+          ),
         );
       });
     });
