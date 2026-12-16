@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 
 import '../../domain/index.dart';
+import '../../solver/solver_phase.dart';
 import '../../solver/solver_step.dart';
 import '../../solver/solver_step_kind.dart';
 import 'deduction_rule.dart';
@@ -8,6 +9,7 @@ import 'minimize_deduction_premises.dart';
 import 'reasoning_state.dart';
 import 'refutation.dart';
 import 'solver_context.dart';
+import 'solver_progress_reporter.dart';
 import 'solver_yielder.dart';
 
 const _maximumHypothesisDepth = 2;
@@ -23,6 +25,7 @@ final class HumanLogBuilder {
     required this.rules,
     required this.solution,
     SolverYielder? yielder,
+    this.progressReporter,
   }) : _yielder = yielder ?? SolverYielder();
 
   final SolverContext context;
@@ -33,16 +36,15 @@ final class HumanLogBuilder {
 
   final SolverYielder _yielder;
 
+  final SolverProgressReporter? progressReporter;
+
   final List<SolverStep> _steps = [];
 
   final Set<int> _loggedPlacementIds = {};
 
-  final Map<int, Set<CellPosition>> _shownOptionsByCharacterId = {};
-
   Future<List<SolverStep>> build() async {
     _steps.clear();
     _loggedPlacementIds.clear();
-    _shownOptionsByCharacterId.clear();
     final state = ReasoningState(
       options: {
         for (final character in context.characters)
@@ -51,29 +53,73 @@ final class HumanLogBuilder {
       occupiableCells: context.mapFacts.occupiableCells,
     );
     _logPendingPlacements(state);
+    _reportProgress(state, force: true);
     while (true) {
       if (!await _yielder.yieldIfNeeded()) return const [];
       await _deduceUntilStable(state, logged: true);
       if (_yielder.cancelled) return const [];
+      _reportProgress(state);
       if (state.undecidedCharacterIds.isEmpty) break;
       if (await _ruleOutByHypothesis(state)) continue;
       if (_yielder.cancelled) return const [];
       if (!_placeByTrial(state)) break;
     }
-    return _keepRelevant();
+    _reportProgress(state, force: true);
+    return _rebuildSnapshots(_orderByPlacement());
   }
 
-  List<SolverStep> _keepRelevant() {
-    final relevantSteps = <SolverStep>{};
-    final pending = [
+  List<SolverStep> _orderByPlacement() {
+    final indexByStep = {
+      for (var index = 0; index < _steps.length; index++) _steps[index]: index,
+    };
+    final remainingPlacements = [
       for (final step in _steps)
         if (step.kind == SolverStepKind.placement) step,
     ];
-    while (pending.isNotEmpty) {
-      final step = pending.removeLast();
-      if (relevantSteps.add(step)) pending.addAll(step.premises);
+    final emitted = <SolverStep>{};
+    final orderedSteps = <SolverStep>[];
+    while (remainingPlacements.isNotEmpty) {
+      var bestPlacement = remainingPlacements.first;
+      var bestPrerequisites = _unemittedPrerequisitesOf(bestPlacement, emitted);
+      var bestWeight = _totalDifficultyWeight(bestPrerequisites);
+      for (final placement in remainingPlacements.skip(1)) {
+        final prerequisites = _unemittedPrerequisitesOf(placement, emitted);
+        final weight = _totalDifficultyWeight(prerequisites);
+        if (prerequisites.length < bestPrerequisites.length ||
+            (prerequisites.length == bestPrerequisites.length &&
+                weight < bestWeight)) {
+          bestPlacement = placement;
+          bestPrerequisites = prerequisites;
+          bestWeight = weight;
+        }
+      }
+      final sortedPrerequisites = bestPrerequisites.sortedBy<num>(
+        (step) => indexByStep[step] ?? 0,
+      );
+      for (final prerequisite in sortedPrerequisites) {
+        if (emitted.add(prerequisite)) orderedSteps.add(prerequisite);
+      }
+      remainingPlacements.remove(bestPlacement);
+      if (emitted.add(bestPlacement)) orderedSteps.add(bestPlacement);
     }
-    return List.unmodifiable(_steps.where(relevantSteps.contains));
+    return List.unmodifiable(orderedSteps);
+  }
+
+  int _totalDifficultyWeight(Iterable<SolverStep> steps) =>
+      steps.fold(0, (sum, step) => sum + step.difficultyWeight);
+
+  Set<SolverStep> _unemittedPrerequisitesOf(
+    SolverStep step,
+    Set<SolverStep> emitted,
+  ) {
+    final prerequisites = <SolverStep>{};
+    final pending = [...step.premises];
+    while (pending.isNotEmpty) {
+      final premise = pending.removeLast();
+      if (emitted.contains(premise) || !prerequisites.add(premise)) continue;
+      pending.addAll(premise.premises);
+    }
+    return prerequisites;
   }
 
   // Unlogged runs only track which logged steps the options depend on.
@@ -107,7 +153,6 @@ final class HumanLogBuilder {
               candidatePremises: candidatePremises,
             );
             final step = _buildStep(
-              state,
               kind: SolverStepKind.deduction,
               characterId: excludedByCharacterId.keys.singleOrNull,
               cells: {
@@ -209,7 +254,6 @@ final class HumanLogBuilder {
     int depth,
   ) {
     final step = _buildStep(
-      state,
       kind: SolverStepKind.hypothesis,
       characterId: characterId,
       cells: {cell},
@@ -251,7 +295,6 @@ final class HumanLogBuilder {
     if (characterId == null || cell == null || cells == null) return false;
     final excludedCells = cells.difference({cell});
     final step = _buildStep(
-      state,
       kind: SolverStepKind.guess,
       characterId: characterId,
       cells: excludedCells,
@@ -292,7 +335,6 @@ final class HumanLogBuilder {
       if (characterId == null) return;
       _loggedPlacementIds.add(characterId);
       final step = _buildStep(
-        state,
         kind: SolverStepKind.placement,
         characterId: characterId,
         cells: const {},
@@ -310,6 +352,7 @@ final class HumanLogBuilder {
       );
       _logStep(state, step);
       state.propagatePlacement(characterId, {step});
+      _reportProgress(state);
     }
   }
 
@@ -317,21 +360,72 @@ final class HumanLogBuilder {
   // places at most one.
   Map<int, Set<CellPosition>> _shownOptions(
     ReasoningState state,
-    Map<int, Set<CellPosition>> excludedCellsByCharacterId,
-  ) => {
+    Map<int, Set<CellPosition>> excludedCellsByCharacterId, {
+    required Set<int> placedCharacterIds,
+    required Map<int, Set<CellPosition>> shownOptionsByCharacterId,
+  }) => {
     for (final MapEntry(:key, :value) in state.options.entries)
       key: Set<CellPosition>.unmodifiable(
         switch (excludedCellsByCharacterId[key]) {
           final excludedCells? => value.difference(excludedCells),
-          null when value.length == 1 && !_loggedPlacementIds.contains(key) =>
-            _shownOptionsByCharacterId[key] ?? state.occupiableCells.toSet(),
+          null when value.length == 1 && !placedCharacterIds.contains(key) =>
+            shownOptionsByCharacterId[key] ?? state.occupiableCells.toSet(),
           null => value,
         },
       ),
   };
 
-  SolverStep _buildStep(
-    ReasoningState state, {
+  List<SolverStep> _rebuildSnapshots(List<SolverStep> orderedSteps) {
+    final replayState = ReasoningState(
+      options: {
+        for (final character in context.characters)
+          character.id: {...context.mapFacts.occupiableCells},
+      },
+      occupiableCells: context.mapFacts.occupiableCells,
+    );
+    final placedCharacterIds = <int>{};
+    final shownOptionsByCharacterId = <int, Set<CellPosition>>{};
+    final rebuiltByOriginal = <SolverStep, SolverStep>{};
+    final rebuiltSteps = <SolverStep>[];
+    for (final step in orderedSteps) {
+      final characterId = step.characterId;
+      if (step.kind == SolverStepKind.placement && characterId != null) {
+        placedCharacterIds.add(characterId);
+      }
+      final optionsByCharacterId = _shownOptions(
+        replayState,
+        step.excludedCellsByCharacterId,
+        placedCharacterIds: placedCharacterIds,
+        shownOptionsByCharacterId: shownOptionsByCharacterId,
+      );
+      final rebuiltStep = SolverStep(
+        kind: step.kind,
+        characterId: characterId,
+        cells: step.cells,
+        excludedCellsByCharacterId: step.excludedCellsByCharacterId,
+        title: step.title,
+        subtitle: step.subtitle,
+        optionsByCharacterId: Map.unmodifiable(optionsByCharacterId),
+        premises: List.unmodifiable([
+          for (final premise in step.premises) ?rebuiltByOriginal[premise],
+        ]),
+        difficultyWeight: step.difficultyWeight,
+      );
+      shownOptionsByCharacterId.addAll(rebuiltStep.optionsByCharacterId);
+      rebuiltByOriginal[step] = rebuiltStep;
+      rebuiltSteps.add(rebuiltStep);
+      for (final MapEntry(key: excludedCharacterId, value: excludedCells)
+          in step.excludedCellsByCharacterId.entries) {
+        replayState.excludeCells(excludedCharacterId, excludedCells, const {});
+      }
+      if (step.kind == SolverStepKind.placement && characterId != null) {
+        replayState.propagatePlacement(characterId, const {});
+      }
+    }
+    return List.unmodifiable(rebuiltSteps);
+  }
+
+  SolverStep _buildStep({
     required SolverStepKind kind,
     required int? characterId,
     required Set<CellPosition> cells,
@@ -351,9 +445,7 @@ final class HumanLogBuilder {
     }),
     title: title,
     subtitle: subtitle,
-    optionsByCharacterId: Map.unmodifiable(
-      _shownOptions(state, excludedCellsByCharacterId),
-    ),
+    optionsByCharacterId: const {},
     premises: List.unmodifiable(premises),
     difficultyWeight: difficultyWeight,
   );
@@ -363,11 +455,24 @@ final class HumanLogBuilder {
     SolverStep step, {
     Map<int, Set<CellPosition>> excludedCellsByCharacterId = const {},
   }) {
-    _shownOptionsByCharacterId.addAll(step.optionsByCharacterId);
     _steps.add(step);
     for (final MapEntry(key: characterId, value: cells)
         in excludedCellsByCharacterId.entries) {
       state.excludeCells(characterId, cells, {step});
     }
+  }
+
+  void _reportProgress(ReasoningState state, {bool force = false}) {
+    if (_yielder.cancelled) return;
+    progressReporter?.report(
+      phase: SolverPhase.buildingSolutionPath,
+      positionsByCharacterId: () => {
+        for (final characterId in _loggedPlacementIds)
+          characterId: ?state.options[characterId]?.singleOrNull,
+      },
+      placedPersonCount: _loggedPlacementIds.length,
+      totalPersonCount: context.characters.length,
+      force: force,
+    );
   }
 }

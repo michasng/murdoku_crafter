@@ -1360,6 +1360,153 @@ void main() {
           }),
         ]);
       });
+
+      test('given a direction clue referencing a named person, then inverse '
+          'propagation solves it without hypothesis or guess', () async {
+        final result = await _solve(
+          buildTestPuzzle(
+            roomRows: ['aaa', 'bbb', 'bbb'],
+            characters: [
+              anton(
+                Clue([
+                  const InRowCondition(row: 1, isNegated: false),
+                  const InColumnCondition(column: 1, isNegated: false),
+                  DirectionCondition(
+                    directions: const {
+                      CardinalDirection.south,
+                      CardinalDirection.east,
+                    },
+                    person: const NamedPerson(biankaId),
+                    isUnique: false,
+                  ),
+                ]),
+              ),
+              bianka(),
+              otto,
+            ],
+          ),
+        );
+
+        expect(result.status, SolverStatus.unique);
+        expect(
+          result.steps.map((step) => step.kind),
+          isNot(
+            anyElement(isIn([SolverStepKind.hypothesis, SolverStepKind.guess])),
+          ),
+        );
+        expectSolvedWithoutGuessBy(
+          result,
+          'Auf diesen Feldern für Bianka gäbe es kein passendes Feld für '
+          'Anton.',
+        );
+        expect(result.solutions, [
+          _solution(anton: _middle, bianka: _topLeft, otto: _bottomRight3By3),
+        ]);
+      });
+
+      test(
+        'given an alone-with group forced into a room, then relational '
+        'propagation excludes third persons without hypothesis or guess',
+        () async {
+          final result = await _solve(
+            buildTestPuzzle(
+              roomRows: ['aaab', 'aaab', 'aaab', 'bbbb'],
+              characters: [
+                anton(
+                  Clue([
+                    const AloneWithCondition(
+                      persons: [NamedPerson(biankaId)],
+                      isNegated: false,
+                    ),
+                    const InRowCondition(row: 0, isNegated: false),
+                    const InColumnCondition(column: 0, isNegated: false),
+                  ]),
+                ),
+                bianka(rowColumnClue(1, 1)),
+                carla(inColumnClue(2)),
+                otto,
+              ],
+            ),
+          );
+
+          expect(result.status, SolverStatus.unique);
+          expect(
+            result.steps.map((step) => step.kind),
+            isNot(
+              anyElement(
+                isIn([SolverStepKind.hypothesis, SolverStepKind.guess]),
+              ),
+            ),
+          );
+          expectSolvedWithoutGuessBy(
+            result,
+            'Anton und Bianka müssen in der a sein, also kann keine andere '
+            'Person in diesem Raum sein.',
+          );
+          expect(result.solutions, [
+            const Solution({
+              antonId: CellPosition(column: 0, row: 0),
+              biankaId: CellPosition(column: 1, row: 1),
+              carlaId: CellPosition(column: 2, row: 3),
+              ottoId: CellPosition(column: 3, row: 2),
+            }),
+          ]);
+        },
+      );
+
+      test(
+        'given a third person forced into a room, then relational propagation '
+        'excludes the alone-with group without hypothesis or guess',
+        () async {
+          final result = await _solve(
+            buildTestPuzzle(
+              roomRows: ['aaaa', 'aaaa', 'bbbb', 'bbbb'],
+              characters: [
+                anton(
+                  Clue([
+                    const AloneWithCondition(
+                      persons: [NamedPerson(biankaId)],
+                      isNegated: false,
+                    ),
+                    const InColumnCondition(column: 0, isNegated: false),
+                    DirectionCondition(
+                      directions: const {CardinalDirection.north},
+                      person: const NamedPerson(biankaId),
+                      isUnique: false,
+                    ),
+                  ]),
+                ),
+                bianka(inColumnClue(1)),
+                carla(rowColumnClue(0, 2)),
+                otto,
+              ],
+            ),
+          );
+
+          expect(result.status, SolverStatus.unique);
+          expect(
+            result.steps.map((step) => step.kind),
+            isNot(
+              anyElement(
+                isIn([SolverStepKind.hypothesis, SolverStepKind.guess]),
+              ),
+            ),
+          );
+          expectSolvedWithoutGuessBy(
+            result,
+            'Carla muss in der a sein, also können Anton und Bianka nicht in '
+            'diesem Raum sein.',
+          );
+          expect(result.solutions, [
+            const Solution({
+              antonId: CellPosition(column: 0, row: 2),
+              biankaId: CellPosition(column: 1, row: 3),
+              carlaId: CellPosition(column: 2, row: 0),
+              ottoId: CellPosition(column: 3, row: 1),
+            }),
+          ]);
+        },
+      );
       test('given Anton is alone with a woman, then the clue rule solves '
           'it with the gendered clue text', () async {
         final result = await _solve(
@@ -2144,6 +2291,76 @@ void main() {
         final result = await solvePuzzle(puzzle, cancellationToken: token);
 
         expect(result, isNull);
+      });
+    });
+
+    group('progress', () {
+      test('given a unique puzzle, then progress is reported across search '
+          'and solution path phases', () async {
+        final updates = <SolverProgress>[];
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aa', 'aa'],
+          objects: _tablesOffDiagonal,
+          characters: [anton(inRowClue(1)), otto],
+        );
+
+        final result = await solvePuzzle(puzzle, onProgress: updates.add);
+
+        expect(result, isNotNull);
+        final searchUpdates = updates
+            .where((update) => update.phase == SolverPhase.searching)
+            .toList();
+        final pathUpdates = updates
+            .where((update) => update.phase == SolverPhase.buildingSolutionPath)
+            .toList();
+        expect(searchUpdates, isNotEmpty);
+        expect(pathUpdates, isNotEmpty);
+        expect(updates.first.phase, SolverPhase.searching);
+        expect(updates.last.phase, SolverPhase.buildingSolutionPath);
+        expect(
+          searchUpdates.every(
+            (update) =>
+                update.placedPersonCount == null &&
+                update.totalPersonCount == null,
+          ),
+          isTrue,
+        );
+        expect(
+          pathUpdates.every(
+            (update) =>
+                update.placedPersonCount != null &&
+                update.totalPersonCount == puzzle.characters.length,
+          ),
+          isTrue,
+        );
+        expect(pathUpdates.last.placedPersonCount, puzzle.characters.length);
+        expect(
+          pathUpdates.last.positionsByCharacterId,
+          result?.solutions.single.positionsByCharacterId,
+        );
+      });
+
+      test('given a puzzle without a unique solution, then progress stays in '
+          'the search phase', () async {
+        final updates = <SolverProgress>[];
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aa', 'aa'],
+          characters: [anton(), otto],
+        );
+
+        final result = await solvePuzzle(puzzle, onProgress: updates.add);
+
+        expect(result?.status, SolverStatus.multiple);
+        expect(updates, isNotEmpty);
+        expect(
+          updates.every(
+            (update) =>
+                update.phase == SolverPhase.searching &&
+                update.placedPersonCount == null &&
+                update.totalPersonCount == null,
+          ),
+          isTrue,
+        );
       });
     });
   });

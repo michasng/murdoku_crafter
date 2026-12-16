@@ -2294,6 +2294,53 @@ void main() {
           },
         );
       }
+
+      test('exposes verification progress while running and clears it on '
+          'completion', () async {
+        final pendingResult = solver.pendingResult = Completer();
+        var notifications = 0;
+        controller.addListener(() => notifications++);
+        final progress = SolverProgress(
+          phase: SolverPhase.buildingSolutionPath,
+          positionsByCharacterId: {0: draftPosition},
+          placedPersonCount: 1,
+          totalPersonCount: 2,
+        );
+
+        final verification = controller.verifyPuzzle();
+        notifications = 0;
+        solver.progressCallbacks.single?.call(progress);
+
+        expect(controller.verificationProgress, progress);
+        expect(notifications, 1);
+
+        pendingResult.complete(resultWith([]));
+        await verification;
+
+        expect(controller.verificationProgress, isNull);
+      });
+
+      test('clears verification progress and ignores later updates when '
+          'cancelled', () async {
+        final pendingResult = solver.pendingResult = Completer();
+        final progress = SolverProgress(
+          phase: SolverPhase.searching,
+          positionsByCharacterId: {0: draftPosition},
+        );
+
+        final verification = controller.verifyPuzzle();
+        final onProgress = solver.progressCallbacks.single;
+        onProgress?.call(progress);
+        controller.cancelVerification();
+
+        expect(controller.verificationProgress, isNull);
+
+        onProgress?.call(progress);
+        expect(controller.verificationProgress, isNull);
+
+        pendingResult.complete(null);
+        await verification;
+      });
     });
   });
 }
