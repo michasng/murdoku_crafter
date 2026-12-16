@@ -98,7 +98,8 @@ class _EditCharacterDialogState extends State<EditCharacterDialog> {
         children: [
           TextFormField(
             controller: _nameController,
-            autofocus: true,
+            // Avoid opening the on-screen keyboard on mobile devices without a physical keyboard.
+            autofocus: false,
             decoration: const InputDecoration(labelText: 'Name'),
             validator: _validateName,
             onFieldSubmitted: (_) => _save(),

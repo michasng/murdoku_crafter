@@ -59,7 +59,8 @@ class _PuzzleSettingsDialogState extends State<PuzzleSettingsDialog> {
             children: [
               TextFormField(
                 controller: _nameController,
-                autofocus: true,
+                // Avoid opening the on-screen keyboard on mobile devices without a physical keyboard.
+                autofocus: false,
                 decoration: const InputDecoration(labelText: 'Name'),
                 validator: (name) => (name ?? '').trim().isEmpty
                     ? 'Bitte einen Namen eingeben'
