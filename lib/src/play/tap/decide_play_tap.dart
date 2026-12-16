@@ -44,6 +44,8 @@ List<PlayTapEffect> decidePlayTap({
             .firstWhereOrNull((entry) => entry.value == position)
             ?.key,
         hasExclusionMark: manualExclusionMarks.contains(position),
+        candidateCharacterIds:
+            candidateCharacterIdsByPosition[position] ?? const {},
       );
   }
 }

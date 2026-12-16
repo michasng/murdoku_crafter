@@ -247,6 +247,42 @@ void main() {
 
         expect(controller.exclusionMarks, isEmpty);
       });
+
+      test('when the eraser is used on a cell with candidate marks, then all '
+          'candidate marks are removed at once', () {
+        controller
+          ..selectTool(const PlayCharacterTool(antonId))
+          ..tapCell(_middle)
+          ..selectTool(const PlayCharacterTool(biankaId))
+          ..tapCell(_middle)
+          ..selectTool(const PlayEraserTool())
+          ..tapCell(_middle);
+
+        expect(controller.candidateMarks, isEmpty);
+      });
+
+      test('when the eraser is used on a cell with both an exclusion mark and '
+          'candidate marks, then the exclusion mark is removed first and all '
+          'candidate marks on the next tap', () {
+        controller
+          ..selectTool(const PlayCharacterTool(antonId))
+          ..tapCell(_middle)
+          ..selectTool(const PlayCharacterTool(biankaId))
+          ..tapCell(_middle)
+          ..selectTool(const ExclusionTool())
+          ..tapCell(_middle)
+          ..selectTool(const PlayEraserTool())
+          ..tapCell(_middle);
+
+        expect(controller.exclusionMarks, isEmpty);
+        expect(controller.candidateMarks, {
+          _middle: [anton(), bianka()],
+        });
+
+        controller.tapCell(_middle);
+
+        expect(controller.candidateMarks, isEmpty);
+      });
     });
 
     group('cursor preview', () {
@@ -393,13 +429,44 @@ void main() {
         });
 
         test('when a cell holding only candidate marks is hovered, then '
-            'nothing is previewed', () {
+            'removing all of them is previewed', () {
           controller
+            ..selectTool(const PlayCharacterTool(antonId))
+            ..tapCell(_middle)
             ..selectTool(const PlayCharacterTool(biankaId))
             ..tapCell(_middle)
             ..selectTool(const PlayEraserTool());
 
-          expect(controller.cursorPreviewAt(_middle), CursorPreview.none);
+          expect(
+            controller.cursorPreviewAt(_middle),
+            CursorPreview({
+              _middle: CellCursorPreview(
+                erased: {
+                  const CandidateInitialVisual(antonId),
+                  const CandidateInitialVisual(biankaId),
+                },
+              ),
+            }),
+          );
+        });
+
+        test('when a cell holding an exclusion mark and candidate marks is '
+            'hovered, then only removing the exclusion mark is previewed', () {
+          controller
+            ..selectTool(const PlayCharacterTool(biankaId))
+            ..tapCell(_middle)
+            ..selectTool(const ExclusionTool())
+            ..tapCell(_middle)
+            ..selectTool(const PlayEraserTool());
+
+          expect(
+            controller.cursorPreviewAt(_middle),
+            CursorPreview({
+              _middle: CellCursorPreview(
+                erased: {const ExclusionIconVisual()},
+              ),
+            }),
+          );
         });
 
         test('when a blocked cell is hovered, then nothing is previewed', () {

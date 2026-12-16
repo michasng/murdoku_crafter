@@ -28,29 +28,25 @@ CursorPreview computePlayCursorPreview({
 CursorPreview _previewOf(
   CellPosition position,
   List<PlayTapEffect> effects,
-) => switch (effects) {
-  [] => CursorPreview.none,
-  [AddCandidateMark(:final characterId)] => CursorPreview({
-    position: CellCursorPreview(placed: {CandidateInitialVisual(characterId)}),
-  }),
-  [AddExclusionMark()] => CursorPreview({
-    position: CellCursorPreview(placed: {const ExclusionIconVisual()}),
-  }),
-  [RemoveCandidateMark(:final characterId)] => CursorPreview({
-    position: CellCursorPreview(erased: {CandidateInitialVisual(characterId)}),
-  }),
-  [RemoveExclusionMark()] => CursorPreview({
-    position: CellCursorPreview(erased: {const ExclusionIconVisual()}),
-  }),
-  [RemovePlacement(:final characterId)] => CursorPreview({
-    position: CellCursorPreview(erased: {PersonTokenVisual(characterId)}),
-  }),
-  [RemovePlacement(:final characterId), RemoveExclusionMark()] => CursorPreview(
-    {
-      position: CellCursorPreview(
-        erased: {PersonTokenVisual(characterId), const ExclusionIconVisual()},
-      ),
-    },
-  ),
-  _ => CursorPreview.none,
-};
+) {
+  if (effects.isEmpty) return CursorPreview.none;
+  final placed = <CursorPreviewVisual>{};
+  final erased = <CursorPreviewVisual>{};
+  for (final effect in effects) {
+    switch (effect) {
+      case AddCandidateMark(:final characterId):
+        placed.add(CandidateInitialVisual(characterId));
+      case AddExclusionMark():
+        placed.add(const ExclusionIconVisual());
+      case RemoveCandidateMark(:final characterId):
+        erased.add(CandidateInitialVisual(characterId));
+      case RemoveExclusionMark():
+        erased.add(const ExclusionIconVisual());
+      case RemovePlacement(:final characterId):
+        erased.add(PersonTokenVisual(characterId));
+    }
+  }
+  return CursorPreview({
+    position: CellCursorPreview(placed: placed, erased: erased),
+  });
+}
