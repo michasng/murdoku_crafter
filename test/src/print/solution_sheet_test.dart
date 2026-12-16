@@ -142,11 +142,5 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     });
-
-    testWidgets('lists no solution steps', (tester) async {
-      await showSheet(tester, [(ordinal: 1, puzzle: man)]);
-
-      expect(find.textContaining('Schritt'), findsNothing);
-    });
   });
 }

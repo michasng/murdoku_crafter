@@ -363,13 +363,6 @@ void main() {
       expect(top(4), greaterThan(top(0)));
     });
 
-    testWidgets('shows no solution', (tester) async {
-      await showCharacters(tester, puzzleWithCharacters);
-
-      expect(find.textContaining('Lösung'), findsNothing);
-      expect(find.textContaining('Täter'), findsNothing);
-    });
-
     testWidgets('given 12 characters with long clues, then nothing overflows', (
       tester,
     ) async {

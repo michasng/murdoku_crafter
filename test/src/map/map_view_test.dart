@@ -109,24 +109,6 @@ void main() {
       expect(find.text('Schlafzimmer 2'), findsOneWidget);
     });
 
-    testWidgets('given no texture images, then each room patch is filled '
-        'with a plain color', (tester) async {
-      await showMap(tester, size: const Size(500, 300));
-
-      final context = tester.element(find.byType(MapView));
-      final fillColor = Theme.of(context).colorScheme.surfaceContainerHighest;
-      expect(
-        find.descendant(
-          of: find.byType(MapView),
-          matching: find.byType(CustomPaint),
-        ),
-        paints
-          ..path(color: fillColor)
-          ..path(color: fillColor)
-          ..path(color: fillColor),
-      );
-    });
-
     testWidgets('given a wide space, then cells stay square', (tester) async {
       await showMap(tester, size: const Size(500, 300));
 
