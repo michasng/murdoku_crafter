@@ -19,6 +19,7 @@ import 'cell_cursor_preview.dart';
 import 'cursor_preview.dart';
 import 'cursor_preview_visual.dart';
 import 'decorate_placed_character.dart';
+import 'exclusion_mark.dart';
 import 'map_view_layout.dart';
 import 'object_part_picture.dart';
 import 'object_picture.dart';
@@ -28,10 +29,9 @@ import 'window_picture.dart';
 const _numberFontSizeCellFraction = 0.4;
 const _labelFontSizeCellFraction = 0.25;
 const _numberBandCount = 1;
-const _exclusionMarkSizeCellFraction = 0.6;
 const _candidateMarkFontSizeCellFraction = 0.2;
 const _candidateMarkPaddingCellFraction = 0.05;
-const _blockedCellShadeOpacity = 0.25;
+const _blockedCellShadeOpacity = 0.4;
 const _highlightedCellOpacity = 0.4;
 const _previewOpacity = 0.5;
 const _halfCellFraction = 0.5;
@@ -321,11 +321,7 @@ class MapView extends StatelessWidget {
                   _buildCellPositioned(
                     position,
                     cellSize,
-                    Icon(
-                      Icons.close,
-                      size: cellSize * _exclusionMarkSizeCellFraction,
-                      color: colorScheme.error,
-                    ),
+                    ExclusionMark(color: colorScheme.onSurface),
                   ),
               for (final MapEntry(key: position, value: character)
                   in placementsByRow)
@@ -527,11 +523,7 @@ class MapView extends StatelessWidget {
           ),
         ),
       },
-      ExclusionIconVisual() => Icon(
-        Icons.close,
-        size: cellSize * _exclusionMarkSizeCellFraction,
-        color: colorScheme.error,
-      ),
+      ExclusionIconVisual() => ExclusionMark(color: colorScheme.onSurface),
     },
   );
 

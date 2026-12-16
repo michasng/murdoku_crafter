@@ -557,7 +557,7 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.descendant(of: map, matching: find.byIcon(Icons.close)),
+          find.descendant(of: map, matching: find.byType(ExclusionMark)),
           findsNWidgets(6),
         );
       },

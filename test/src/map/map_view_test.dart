@@ -288,7 +288,7 @@ void main() {
       testWidgets('then each exclusion mark is shown', (tester) async {
         await showFurnishedMap(tester);
 
-        expect(find.byIcon(Icons.close), findsNWidgets(2));
+        expect(find.byType(ExclusionMark), findsNWidgets(2));
       });
     });
 

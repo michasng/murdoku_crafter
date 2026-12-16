@@ -5,6 +5,7 @@ export 'cell_cursor_preview.dart';
 export 'cursor_preview.dart';
 export 'cursor_preview_visual.dart';
 export 'decorate_placed_character.dart';
+export 'exclusion_mark.dart';
 export 'iron_sword_picture.dart';
 export 'iron_sword_swing_picture.dart';
 export 'load_room_texture_images.dart';
