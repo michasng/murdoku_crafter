@@ -2067,5 +2067,75 @@ void main() {
         expect(result, isNull);
       });
     });
+
+    group('progress', () {
+      test('given a unique puzzle, then progress is reported across search '
+          'and solution path phases', () async {
+        final updates = <SolverProgress>[];
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aa', 'aa'],
+          objects: _tablesOffDiagonal,
+          characters: [anton(inRowClue(1)), otto],
+        );
+
+        final result = await solvePuzzle(puzzle, onProgress: updates.add);
+
+        expect(result, isNotNull);
+        final searchUpdates = updates
+            .where((update) => update.phase == SolverPhase.searching)
+            .toList();
+        final pathUpdates = updates
+            .where((update) => update.phase == SolverPhase.buildingSolutionPath)
+            .toList();
+        expect(searchUpdates, isNotEmpty);
+        expect(pathUpdates, isNotEmpty);
+        expect(updates.first.phase, SolverPhase.searching);
+        expect(updates.last.phase, SolverPhase.buildingSolutionPath);
+        expect(
+          searchUpdates.every(
+            (update) =>
+                update.placedPersonCount == null &&
+                update.totalPersonCount == null,
+          ),
+          isTrue,
+        );
+        expect(
+          pathUpdates.every(
+            (update) =>
+                update.placedPersonCount != null &&
+                update.totalPersonCount == puzzle.characters.length,
+          ),
+          isTrue,
+        );
+        expect(pathUpdates.last.placedPersonCount, puzzle.characters.length);
+        expect(
+          pathUpdates.last.positionsByCharacterId,
+          result?.solutions.single.positionsByCharacterId,
+        );
+      });
+
+      test('given a puzzle without a unique solution, then progress stays in '
+          'the search phase', () async {
+        final updates = <SolverProgress>[];
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aa', 'aa'],
+          characters: [anton(), otto],
+        );
+
+        final result = await solvePuzzle(puzzle, onProgress: updates.add);
+
+        expect(result?.status, SolverStatus.multiple);
+        expect(updates, isNotEmpty);
+        expect(
+          updates.every(
+            (update) =>
+                update.phase == SolverPhase.searching &&
+                update.placedPersonCount == null &&
+                update.totalPersonCount == null,
+          ),
+          isTrue,
+        );
+      });
+    });
   });
 }

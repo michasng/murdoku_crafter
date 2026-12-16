@@ -9,9 +9,11 @@ import '../internal/solver/line_group_rule.dart';
 import '../internal/solver/shared_blocking_rule.dart';
 import '../internal/solver/single_placement_rule.dart';
 import '../internal/solver/solver_context.dart';
+import '../internal/solver/solver_progress_reporter.dart';
 import '../internal/solver/solver_yielder.dart';
 import '../internal/solver/unique_rule.dart';
 import 'cancellation_token.dart';
+import 'solver_progress.dart';
 import 'solver_result.dart';
 import 'solver_status.dart';
 
@@ -35,14 +37,17 @@ final List<DeductionRule> _humanRules = [
 Future<SolverResult?> solvePuzzle(
   Puzzle puzzle, {
   CancellationToken? cancellationToken,
+  void Function(SolverProgress progress)? onProgress,
 }) async {
   final yielder = SolverYielder(cancellationToken: cancellationToken);
   if (yielder.cancelled) return null;
+  final progressReporter = SolverProgressReporter(onProgress: onProgress);
   final context = SolverContext(puzzle);
   final search = BacktrackingSearch(
     context: context,
     rules: _deductionRules,
     yielder: yielder,
+    progressReporter: progressReporter,
   );
   await search.run();
   if (yielder.cancelled) return null;
@@ -55,6 +60,7 @@ Future<SolverResult?> solvePuzzle(
           rules: _humanRules,
           solution: solution,
           yielder: yielder,
+          progressReporter: progressReporter,
         ).build();
   if (yielder.cancelled) return null;
   return SolverResult(

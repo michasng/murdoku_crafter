@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 
 import '../../domain/index.dart';
+import '../../solver/solver_phase.dart';
 import '../../solver/solver_step.dart';
 import '../../solver/solver_step_kind.dart';
 import 'deduction_rule.dart';
@@ -8,6 +9,7 @@ import 'minimize_deduction_premises.dart';
 import 'reasoning_state.dart';
 import 'refutation.dart';
 import 'solver_context.dart';
+import 'solver_progress_reporter.dart';
 import 'solver_yielder.dart';
 
 const _maximumHypothesisDepth = 2;
@@ -23,6 +25,7 @@ final class HumanLogBuilder {
     required this.rules,
     required this.solution,
     SolverYielder? yielder,
+    this.progressReporter,
   }) : _yielder = yielder ?? SolverYielder();
 
   final SolverContext context;
@@ -32,6 +35,8 @@ final class HumanLogBuilder {
   final Solution solution;
 
   final SolverYielder _yielder;
+
+  final SolverProgressReporter? progressReporter;
 
   final List<SolverStep> _steps = [];
 
@@ -51,15 +56,18 @@ final class HumanLogBuilder {
       occupiableCells: context.mapFacts.occupiableCells,
     );
     _logPendingPlacements(state);
+    _reportProgress(state, force: true);
     while (true) {
       if (!await _yielder.yieldIfNeeded()) return const [];
       await _deduceUntilStable(state, logged: true);
       if (_yielder.cancelled) return const [];
+      _reportProgress(state);
       if (state.undecidedCharacterIds.isEmpty) break;
       if (await _ruleOutByHypothesis(state)) continue;
       if (_yielder.cancelled) return const [];
       if (!_placeByTrial(state)) break;
     }
+    _reportProgress(state, force: true);
     return _keepRelevant();
   }
 
@@ -310,6 +318,7 @@ final class HumanLogBuilder {
       );
       _logStep(state, step);
       state.propagatePlacement(characterId, {step});
+      _reportProgress(state);
     }
   }
 
@@ -369,5 +378,19 @@ final class HumanLogBuilder {
         in excludedCellsByCharacterId.entries) {
       state.excludeCells(characterId, cells, {step});
     }
+  }
+
+  void _reportProgress(ReasoningState state, {bool force = false}) {
+    if (_yielder.cancelled) return;
+    progressReporter?.report(
+      phase: SolverPhase.buildingSolutionPath,
+      positionsByCharacterId: () => {
+        for (final characterId in _loggedPlacementIds)
+          characterId: ?state.options[characterId]?.singleOrNull,
+      },
+      placedPersonCount: _loggedPlacementIds.length,
+      totalPersonCount: context.characters.length,
+      force: force,
+    );
   }
 }

@@ -1,8 +1,11 @@
 export 'cancellation_token.dart';
 export 'find_correct_character_ids.dart';
+export 'format_solver_phase.dart';
 export 'format_solver_status.dart';
 export 'puzzle_solver.dart';
 export 'solve_puzzle.dart';
+export 'solver_phase.dart';
+export 'solver_progress.dart';
 export 'solver_result.dart';
 export 'solver_status.dart';
 export 'solver_step.dart';

@@ -1,10 +1,12 @@
 import 'package:collection/collection.dart';
 
 import '../../domain/index.dart';
+import '../../solver/solver_phase.dart';
 import '../../solver/solver_step.dart';
 import '../../solver/solver_step_kind.dart';
 import 'deduction_rule.dart';
 import 'solver_context.dart';
+import 'solver_progress_reporter.dart';
 import 'solver_yielder.dart';
 
 const _maximumSolutionCount = 2;
@@ -14,6 +16,7 @@ final class BacktrackingSearch {
     required this.context,
     required this.rules,
     SolverYielder? yielder,
+    this.progressReporter,
   }) : _yielder = yielder ?? SolverYielder();
 
   final SolverContext context;
@@ -21,6 +24,8 @@ final class BacktrackingSearch {
   final List<DeductionRule> rules;
 
   final SolverYielder _yielder;
+
+  final SolverProgressReporter? progressReporter;
 
   final List<Solution> _solutions = [];
   final List<SolverStep> _steps = [];
@@ -31,10 +36,12 @@ final class BacktrackingSearch {
 
   Future<void> run() async {
     final occupiableCells = context.mapFacts.occupiableCells;
-    await _search({
+    final initialOptions = {
       for (final character in context.characters)
         character.id: {...occupiableCells},
-    });
+    };
+    _reportProgress(initialOptions, force: true);
+    await _search(initialOptions);
   }
 
   bool get _isDone =>
@@ -42,7 +49,9 @@ final class BacktrackingSearch {
 
   Future<void> _search(CharacterOptions options) async {
     if (!await _yielder.yieldIfNeeded()) return;
+    _reportProgress(options);
     if (!await _deduceUntilStable(options)) return;
+    _reportProgress(options);
     final undecidedCharacterIds = options.keys
         .where((characterId) => (options[characterId] ?? {}).length > 1)
         .toList();
@@ -130,6 +139,7 @@ final class BacktrackingSearch {
             options[characterId]?.removeAll(excludedCells);
           }
           hasChanged = true;
+          _reportProgress(options);
           _record(
             options,
             kind: SolverStepKind.deduction,
@@ -211,6 +221,18 @@ final class BacktrackingSearch {
             characterId: Set<CellPosition>.unmodifiable(cells),
         }),
       ),
+    );
+  }
+
+  void _reportProgress(CharacterOptions options, {bool force = false}) {
+    if (_yielder.cancelled) return;
+    progressReporter?.report(
+      phase: SolverPhase.searching,
+      positionsByCharacterId: () => {
+        for (final MapEntry(key: characterId, value: cells) in options.entries)
+          if (cells.length == 1) characterId: cells.single,
+      },
+      force: force,
     );
   }
 }
