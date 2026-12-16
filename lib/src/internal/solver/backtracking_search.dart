@@ -5,6 +5,7 @@ import '../../solver/solver_phase.dart';
 import '../../solver/solver_step.dart';
 import '../../solver/solver_step_kind.dart';
 import 'deduction_rule.dart';
+import 'freeze_cell_sets_by_character_id.dart';
 import 'solver_context.dart';
 import 'solver_progress_reporter.dart';
 import 'solver_yielder.dart';
@@ -48,7 +49,8 @@ final class BacktrackingSearch {
       _solutions.length >= _maximumSolutionCount || _yielder.cancelled;
 
   Future<void> _search(CharacterOptions options) async {
-    if (!await _yielder.yieldIfNeeded()) return;
+    await _yielder.yieldIfNeeded();
+    if (_yielder.cancelled) return;
     _reportProgress(options);
     if (!await _deduceUntilStable(options)) return;
     _reportProgress(options);
@@ -130,7 +132,8 @@ final class BacktrackingSearch {
     while (hasChanged) {
       hasChanged = false;
       for (final rule in rules) {
-        if (!await _yielder.yieldIfNeeded()) return false;
+        await _yielder.yieldIfNeeded();
+        if (_yielder.cancelled) return false;
         for (final deduction in rule.deduce(context, options)) {
           final excludedByCharacterId = deduction.effectiveExclusions(options);
           if (excludedByCharacterId.isEmpty) continue;
@@ -208,18 +211,12 @@ final class BacktrackingSearch {
         kind: kind,
         characterId: characterId,
         cells: Set.unmodifiable(cells),
-        excludedCellsByCharacterId: Map.unmodifiable({
-          for (final MapEntry(key: id, value: excluded)
-              in excludedCellsByCharacterId.entries)
-            id: Set<CellPosition>.unmodifiable(excluded),
-        }),
+        excludedCellsByCharacterId: freezeCellSetsByCharacterId(
+          excludedCellsByCharacterId,
+        ),
         title: title,
         subtitle: subtitle,
-        optionsByCharacterId: Map.unmodifiable({
-          for (final MapEntry(key: characterId, value: cells)
-              in options.entries)
-            characterId: Set<CellPosition>.unmodifiable(cells),
-        }),
+        optionsByCharacterId: freezeCellSetsByCharacterId(options),
       ),
     );
   }
