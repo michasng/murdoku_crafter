@@ -51,9 +51,9 @@ An object that spans multiple adjacent cells in one room, such as a bed or a lar
 **Object variant (German: Objekt-Variante)**:
 A purely visual alternative appearance (and, for large chests, footprint) of an **Object** type, such as different ores or rail directions. Never distinguished by **Clues**.
 
-**Blocked cell (German: Gesperrtes Feld)**:
+**Blocked cell (German: Blockiertes Feld)**:
 A cell in a row or column where another person is already placed, so no further person can be placed there.
-_Avoid_: Occupied cell
+_Avoid_: Occupied cell, Gesperrtes Feld
 
 ## People
 
