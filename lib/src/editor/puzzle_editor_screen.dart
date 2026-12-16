@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,7 +14,7 @@ import 'editor_tool_panel.dart';
 import 'puzzle_editor_controller.dart';
 import 'puzzle_settings_dialog.dart';
 import 'tool/index.dart';
-import 'verification_result_dialog.dart';
+import 'verification_dialog.dart';
 
 const _labeledActionsMinimumWidthPixels = 960.0;
 const _mapPaddingPixels = 16.0;
@@ -90,18 +92,17 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
   }
 
   Future<void> _verifyPuzzle(BuildContext context) async {
-    await controller.verifyPuzzle();
-    final report = controller.verificationReport;
-    if (report == null || !context.mounted) return;
+    unawaited(controller.verifyPuzzle());
     await showDialog<void>(
       context: context,
-      builder: (context) => VerificationResultDialog(
-        puzzle: controller.puzzle,
-        report: report,
+      barrierDismissible: false,
+      builder: (context) => VerificationDialog(
+        controller: controller,
         createReplayController: widget.createReplayController,
         onSave: () => _savePuzzle(context),
       ),
     );
+    controller.cancelVerification();
   }
 
   Widget _buildActionBar(BuildContext context, {required bool isCompact}) =>

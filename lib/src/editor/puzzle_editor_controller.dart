@@ -34,7 +34,7 @@ final class PuzzleEditorController extends ChangeNotifier {
 
   Puzzle _puzzle;
   VerificationReport? _verificationReport;
-  bool _isVerifying = false;
+  CancellationToken? _verificationToken;
   EditorTool _selectedTool;
   bool _showsExclusionMarks = false;
 
@@ -42,7 +42,7 @@ final class PuzzleEditorController extends ChangeNotifier {
 
   VerificationReport? get verificationReport => _verificationReport;
 
-  bool get isVerifying => _isVerifying;
+  bool get isVerifying => _verificationToken != null;
 
   EditorTool get selectedTool => _selectedTool;
 
@@ -183,14 +183,20 @@ final class PuzzleEditorController extends ChangeNotifier {
     );
   }
 
-  // An edit made while solving discards the outcome, so it is never stale.
+  // An edit or abort made while solving cancels and discards the outcome.
   Future<void> verifyPuzzle() async {
+    _verificationToken?.cancel();
     final verifiedPuzzle = _puzzle;
-    _isVerifying = true;
+    final token = CancellationToken();
+    _verificationToken = token;
+    _verificationReport = null;
     notifyListeners();
-    final result = await solver(verifiedPuzzle);
-    _isVerifying = false;
-    if (!identical(_puzzle, verifiedPuzzle)) {
+    final result = await solver(verifiedPuzzle, cancellationToken: token);
+    if (!identical(_verificationToken, token)) return;
+    _verificationToken = null;
+    if (token.cancelled ||
+        result == null ||
+        !identical(_puzzle, verifiedPuzzle)) {
       notifyListeners();
       return;
     }
@@ -209,6 +215,14 @@ final class PuzzleEditorController extends ChangeNotifier {
       differsFromDraft:
           uniqueSolution != null && _differsFromDraft(uniqueSolution),
     );
+    notifyListeners();
+  }
+
+  void cancelVerification() {
+    final token = _verificationToken;
+    if (token == null) return;
+    _verificationToken = null;
+    token.cancel();
     notifyListeners();
   }
 
@@ -349,6 +363,11 @@ final class PuzzleEditorController extends ChangeNotifier {
       _puzzle.characters.firstWhereOrNull((character) => character.id == id);
 
   void _applyEdit(Puzzle editedPuzzle) {
+    final token = _verificationToken;
+    if (token != null) {
+      _verificationToken = null;
+      token.cancel();
+    }
     _puzzle = editedPuzzle.copyWith(
       status: PuzzleStatus.unchecked,
       solution: () => null,
@@ -356,5 +375,12 @@ final class PuzzleEditorController extends ChangeNotifier {
     );
     _verificationReport = null;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _verificationToken?.cancel();
+    _verificationToken = null;
+    super.dispose();
   }
 }
