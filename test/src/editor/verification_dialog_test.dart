@@ -61,81 +61,88 @@ void main() {
       );
     }
 
-    testWidgets(
-      'given searching progress, then shows the search phase, live placements, '
-      'and hides the placed-person counter',
-      (tester) async {
+    group('given searching progress', () {
+      testWidgets(
+        'shows the search phase, live placements, and hides the placed-person '
+        'counter',
+        (tester) async {
+          final pendingResult = solver.pendingResult = Completer();
+          final character = controller.puzzle.characters.first;
+          unawaited(controller.verifyPuzzle());
+          await showDialogWidget(tester);
+
+          solver.progressCallbacks.single?.call(
+            SolverProgress(
+              phase: SolverPhase.searching,
+              positionsByCharacterId: {character.id: _topLeft},
+            ),
+          );
+          await tester.pump();
+
+          expect(find.text('Suche nach Lösungen…'), findsOneWidget);
+          expect(find.textContaining('Personen platziert'), findsNothing);
+          final mapView = tester.widget<MapView>(find.byType(MapView));
+          expect(mapView.placements, {_topLeft: character});
+
+          pendingResult.complete(null);
+          await tester.pump();
+        },
+      );
+    });
+
+    group('given solution-path progress', () {
+      testWidgets(
+        'shows the solution-path phase, placed-person counter, and updated '
+        'live placements',
+        (tester) async {
+          final pendingResult = solver.pendingResult = Completer();
+          final [first, second, ..._] = controller.puzzle.characters;
+          unawaited(controller.verifyPuzzle());
+          await showDialogWidget(tester);
+
+          solver.progressCallbacks.single?.call(
+            SolverProgress(
+              phase: SolverPhase.buildingSolutionPath,
+              positionsByCharacterId: {
+                first.id: _topLeft,
+                second.id: _secondCell,
+              },
+              placedPersonCount: 2,
+              totalPersonCount: controller.puzzle.characters.length,
+            ),
+          );
+          await tester.pump();
+
+          expect(find.text('Erstelle Lösungsweg…'), findsOneWidget);
+          expect(
+            find.text(
+              '2 / ${controller.puzzle.characters.length} Personen platziert',
+            ),
+            findsOneWidget,
+          );
+          final mapView = tester.widget<MapView>(find.byType(MapView));
+          expect(mapView.placements, {_topLeft: first, _secondCell: second});
+
+          pendingResult.complete(null);
+          await tester.pump();
+        },
+      );
+    });
+
+    group('given a narrow window while verifying', () {
+      testWidgets('fits the dialog content without overflow', (tester) async {
         final pendingResult = solver.pendingResult = Completer();
-        final character = controller.puzzle.characters.first;
         unawaited(controller.verifyPuzzle());
-        await showDialogWidget(tester);
-
-        solver.progressCallbacks.single?.call(
-          SolverProgress(
-            phase: SolverPhase.searching,
-            positionsByCharacterId: {character.id: _topLeft},
-          ),
+        await showDialogWidget(
+          tester,
+          size: const Size(_narrowWidthPixels, 900),
         );
-        await tester.pump();
 
-        expect(find.text('Suche nach Lösungen…'), findsOneWidget);
-        expect(find.textContaining('Personen platziert'), findsNothing);
-        final mapView = tester.widget<MapView>(find.byType(MapView));
-        expect(mapView.placements, {_topLeft: character});
+        expect(tester.takeException(), isNull);
 
         pendingResult.complete(null);
         await tester.pump();
-      },
-    );
-
-    testWidgets(
-      'given solution-path progress, then shows the solution-path phase, '
-      'placed-person counter, and updated live placements',
-      (tester) async {
-        final pendingResult = solver.pendingResult = Completer();
-        final [first, second, ..._] = controller.puzzle.characters;
-        unawaited(controller.verifyPuzzle());
-        await showDialogWidget(tester);
-
-        solver.progressCallbacks.single?.call(
-          SolverProgress(
-            phase: SolverPhase.buildingSolutionPath,
-            positionsByCharacterId: {
-              first.id: _topLeft,
-              second.id: _secondCell,
-            },
-            placedPersonCount: 2,
-            totalPersonCount: controller.puzzle.characters.length,
-          ),
-        );
-        await tester.pump();
-
-        expect(find.text('Erstelle Lösungsweg…'), findsOneWidget);
-        expect(
-          find.text(
-            '2 / ${controller.puzzle.characters.length} Personen platziert',
-          ),
-          findsOneWidget,
-        );
-        final mapView = tester.widget<MapView>(find.byType(MapView));
-        expect(mapView.placements, {_topLeft: first, _secondCell: second});
-
-        pendingResult.complete(null);
-        await tester.pump();
-      },
-    );
-
-    testWidgets('given a narrow window while verifying, then the content fits', (
-      tester,
-    ) async {
-      final pendingResult = solver.pendingResult = Completer();
-      unawaited(controller.verifyPuzzle());
-      await showDialogWidget(tester, size: const Size(_narrowWidthPixels, 900));
-
-      expect(tester.takeException(), isNull);
-
-      pendingResult.complete(null);
-      await tester.pump();
+      });
     });
   });
 }

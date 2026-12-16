@@ -11,58 +11,61 @@ import '../../solver/build_test_puzzle.dart';
 
 void main() {
   group('BacktrackingSearch', () {
-    test('when cancelled during a yield, then search stops before finding '
-        'solutions', () async {
-      final token = CancellationToken();
-      var yieldCount = 0;
-      final puzzle = buildTestPuzzle(
-        roomRows: ['aaa', 'aaa', 'aaa'],
-        characters: [anton(), bianka(), otto],
-      );
-      final search = BacktrackingSearch(
-        context: SolverContext(puzzle),
-        rules: const [ConditionRule(), SinglePlacementRule()],
-        yielder: SolverYielder(
-          cancellationToken: token,
-          yieldInterval: Duration.zero,
-          yieldToEventLoop: () async {
-            yieldCount++;
-            if (yieldCount == 2) token.cancel();
-          },
-        ),
-      );
+    group('when cancelled during a yield', () {
+      test('stops before finding solutions', () async {
+        final token = CancellationToken();
+        var yieldCount = 0;
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aaa', 'aaa', 'aaa'],
+          characters: [anton(), bianka(), otto],
+        );
+        final search = BacktrackingSearch(
+          context: SolverContext(puzzle),
+          rules: const [ConditionRule(), SinglePlacementRule()],
+          yielder: SolverYielder(
+            cancellationToken: token,
+            yieldInterval: Duration.zero,
+            yieldToEventLoop: () async {
+              yieldCount++;
+              if (yieldCount == 2) token.cancel();
+            },
+          ),
+        );
 
-      await search.run();
+        await search.run();
 
-      expect(yieldCount, 2);
-      expect(search.solutions, isEmpty);
+        expect(yieldCount, 2);
+        expect(search.solutions, isEmpty);
+      });
     });
 
-    test('reports current placements during search', () async {
-      final updates = <SolverProgress>[];
-      final puzzle = buildTestPuzzle(
-        roomRows: ['aa', 'aa'],
-        characters: [anton(inRowClue(0)), otto],
-      );
-      final search = BacktrackingSearch(
-        context: SolverContext(puzzle),
-        rules: const [ConditionRule(), SinglePlacementRule()],
-        progressReporter: SolverProgressReporter(
-          onProgress: updates.add,
-          throttleInterval: Duration.zero,
-        ),
-      );
+    group('given a solvable puzzle', () {
+      test('reports current placements during search', () async {
+        final updates = <SolverProgress>[];
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aa', 'aa'],
+          characters: [anton(inRowClue(0)), otto],
+        );
+        final search = BacktrackingSearch(
+          context: SolverContext(puzzle),
+          rules: const [ConditionRule(), SinglePlacementRule()],
+          progressReporter: SolverProgressReporter(
+            onProgress: updates.add,
+            throttleInterval: Duration.zero,
+          ),
+        );
 
-      await search.run();
+        await search.run();
 
-      expect(
-        updates.any((update) => update.positionsByCharacterId.isNotEmpty),
-        isTrue,
-      );
-      expect(
-        updates.every((update) => update.phase == SolverPhase.searching),
-        isTrue,
-      );
+        expect(
+          updates.any((update) => update.positionsByCharacterId.isNotEmpty),
+          isTrue,
+        );
+        expect(
+          updates.every((update) => update.phase == SolverPhase.searching),
+          isTrue,
+        );
+      });
     });
   });
 }
