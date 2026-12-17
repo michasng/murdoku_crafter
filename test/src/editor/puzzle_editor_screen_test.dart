@@ -1953,5 +1953,197 @@ void main() {
         );
       },
     );
+
+    group('condition diagnostics', () {
+      const wallCondition = AtWallCondition(isUnique: false, isNegated: false);
+      const cornerCondition = InCornerCondition(
+        isUnique: false,
+        isNegated: false,
+      );
+
+      Finder tileFor(Character character) =>
+          find.byKey(ValueKey(character.id));
+
+      testWidgets(
+        'given conflicting conditions, then affected person tiles show the '
+        'conflict indicator without changing tile height and opening their '
+        'clue dialog highlights the conflicting row',
+        (tester) async {
+          final [first, second, ..._] = controller.puzzle.characters;
+          controller.changeClue(
+            first.id,
+            const Clue([wallCondition, cornerCondition]),
+          );
+          solver.result = SolverResult(
+            status: SolverStatus.none,
+            solutions: const [],
+            steps: const [],
+            conflictingConditions: {
+              ConditionReference(characterId: first.id, conditionIndex: 1),
+            },
+          );
+          await showEditor(tester);
+
+          expect(
+            find.descendant(
+              of: tileFor(first),
+              matching: find.byTooltip('Widerspruch'),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: tileFor(second),
+              matching: find.byTooltip('Widerspruch'),
+            ),
+            findsNothing,
+          );
+
+          final heightWithIndicator = tester.getSize(tileFor(first)).height;
+          await tester.tap(find.text('Vorschau'));
+          await tester.pumpAndSettle();
+          expect(tester.getSize(tileFor(first)).height, heightWithIndicator);
+
+          await tester.tap(find.text('Vorschau'));
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.descendant(
+              of: tileFor(first),
+              matching: find.byType(TextButton),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(
+            find.descendant(
+              of: find.byType(ClueDialog),
+              matching: find.text('Widerspruch'),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: find.byType(ClueDialog),
+              matching: find.text('Redundant'),
+            ),
+            findsNothing,
+          );
+        },
+      );
+
+      testWidgets(
+        'given redundant conditions on a valid puzzle, then affected person '
+        'tiles show the redundancy indicator without changing tile height and '
+        'opening their clue dialog highlights the redundant row',
+        (tester) async {
+          final [first, second, ..._] = controller.puzzle.characters;
+          controller.changeClue(first.id, const Clue([wallCondition]));
+          solver.result = SolverResult(
+            status: SolverStatus.unique,
+            solutions: [
+              Solution({
+                for (final (index, character)
+                    in controller.puzzle.characters.indexed)
+                  character.id: CellPosition(column: index, row: index),
+              }),
+            ],
+            steps: const [],
+            redundantConditions: {
+              ConditionReference(characterId: first.id, conditionIndex: 0),
+            },
+          );
+          await showEditor(tester);
+
+          expect(
+            find.descendant(
+              of: tileFor(first),
+              matching: find.byTooltip('Redundant'),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: tileFor(second),
+              matching: find.byTooltip('Redundant'),
+            ),
+            findsNothing,
+          );
+
+          final heightWithIndicator = tester.getSize(tileFor(first)).height;
+          await tester.tap(find.text('Vorschau'));
+          await tester.pumpAndSettle();
+          expect(tester.getSize(tileFor(first)).height, heightWithIndicator);
+
+          await tester.tap(find.text('Vorschau'));
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.descendant(
+              of: tileFor(first),
+              matching: find.byType(TextButton),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(
+            find.descendant(
+              of: find.byType(ClueDialog),
+              matching: find.text('Redundant'),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: find.byType(ClueDialog),
+              matching: find.text('Widerspruch'),
+            ),
+            findsNothing,
+          );
+        },
+      );
+
+      testWidgets(
+        'when a person overlay is toggled off, then their indicator stays '
+        'visible, and when Vorschau is disabled or recomputing, then '
+        'indicators are hidden',
+        (tester) async {
+          final [first, ..._] = controller.puzzle.characters;
+          final conflictResult = SolverResult(
+            status: SolverStatus.none,
+            solutions: const [],
+            steps: const [],
+            conflictingConditions: {
+              ConditionReference(characterId: first.id, conditionIndex: 0),
+            },
+          );
+          solver.result = conflictResult;
+          await showEditor(tester);
+
+          expect(find.byTooltip('Widerspruch'), findsOneWidget);
+
+          await tester.tap(find.text('${first.name} (Er)'));
+          await tester.pumpAndSettle();
+          expect(
+            controller.solutionPreview.isCharacterVisible(first.id),
+            isFalse,
+          );
+          expect(find.byTooltip('Widerspruch'), findsOneWidget);
+
+          await tester.tap(find.text('Vorschau'));
+          await tester.pumpAndSettle();
+          expect(controller.solutionPreview.enabled, isFalse);
+          expect(find.byTooltip('Widerspruch'), findsNothing);
+
+          final pending = solver.pendingResult = Completer();
+          await tester.tap(find.text('Vorschau'));
+          await tester.pump();
+          expect(controller.solutionPreview.computing, isTrue);
+          expect(find.byTooltip('Widerspruch'), findsNothing);
+
+          pending.complete(conflictResult);
+          await tester.pumpAndSettle();
+          expect(find.byTooltip('Widerspruch'), findsOneWidget);
+        },
+      );
+    });
   });
 }

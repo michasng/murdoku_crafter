@@ -5,7 +5,9 @@ import '../internal/clue_text.dart';
 import '../internal/tile_leading.dart';
 import '../map/index.dart';
 
+const _diagnosticIconSizePixels = 18.0;
 const _trailingSpacingPixels = 4.0;
+const _redundantAccentColor = Color(0xFFB45309);
 const _pillMinWidthPixels = 28.0;
 const _pillHeightPixels = 24.0;
 const _pillRadiusPixels = 12.0;
@@ -26,6 +28,8 @@ class CharacterListTile extends StatelessWidget {
     required this.onClueTapped,
     this.candidateCount,
     this.murderer = false,
+    this.conflicting = false,
+    this.redundant = false,
   });
 
   final Character character;
@@ -44,19 +48,51 @@ class CharacterListTile extends StatelessWidget {
 
   final bool murderer;
 
-  Widget _buildTrailing() => Row(
-    mainAxisSize: MainAxisSize.min,
-    spacing: _trailingSpacingPixels,
-    children: [
-      if (candidateCount case final count?)
-        _CandidateCountPill(count: count, murderer: murderer),
-      IconButton(
-        tooltip: 'Person bearbeiten',
-        icon: const Icon(Icons.edit_outlined),
-        onPressed: onEdited,
-      ),
-    ],
-  );
+  final bool conflicting;
+
+  final bool redundant;
+
+  Widget? _buildDiagnosticIndicator(BuildContext context) {
+    if (conflicting) {
+      return Tooltip(
+        message: 'Widerspruch',
+        child: Icon(
+          Icons.error_outline,
+          size: _diagnosticIconSizePixels,
+          color: Theme.of(context).colorScheme.error,
+        ),
+      );
+    }
+    if (redundant) {
+      return const Tooltip(
+        message: 'Redundant',
+        child: Icon(
+          Icons.info_outline,
+          size: _diagnosticIconSizePixels,
+          color: _redundantAccentColor,
+        ),
+      );
+    }
+    return null;
+  }
+
+  Widget _buildTrailing(BuildContext context) {
+    final indicator = _buildDiagnosticIndicator(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: _trailingSpacingPixels,
+      children: [
+        ?indicator,
+        if (candidateCount case final count?)
+          _CandidateCountPill(count: count, murderer: murderer),
+        IconButton(
+          tooltip: 'Person bearbeiten',
+          icon: const Icon(Icons.edit_outlined),
+          onPressed: onEdited,
+        ),
+      ],
+    );
+  }
 
   Widget _buildClue() {
     final clue = character.clue;
@@ -95,7 +131,7 @@ class CharacterListTile extends StatelessWidget {
     subtitle: _buildClue(),
     selected: previewVisible,
     onTap: onPreviewToggled,
-    trailing: _buildTrailing(),
+    trailing: _buildTrailing(context),
   );
 }
 

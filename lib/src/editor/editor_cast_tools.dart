@@ -14,6 +14,7 @@ class EditorCastTools extends StatelessWidget {
 
   Future<void> _editClue(BuildContext context, Character character) async {
     final puzzle = controller.puzzle;
+    final preview = controller.solutionPreview;
     final editedClue = await showDialog<EditedClue>(
       context: context,
       builder: (context) => ClueDialog(
@@ -22,6 +23,12 @@ class EditorCastTools extends StatelessWidget {
         columnCount: puzzle.columnCount,
         rowCount: puzzle.rowCount,
         rooms: computeRooms(puzzle),
+        conflictingConditionIndices: preview.conflictingConditionIndices(
+          character.id,
+        ),
+        redundantConditionIndices: preview.redundantConditionIndices(
+          character.id,
+        ),
       ),
     );
     if (editedClue == null) return;
@@ -52,6 +59,8 @@ class EditorCastTools extends StatelessWidget {
       previewVisible: preview.isCharacterVisible(character.id),
       candidateCount: preview.candidateCountFor(character.id),
       murderer: preview.murdererId == character.id,
+      conflicting: preview.conflictingConditionIndices(character.id).isNotEmpty,
+      redundant: preview.redundantConditionIndices(character.id).isNotEmpty,
       onPreviewToggled: () => preview.toggleCharacter(character.id),
       onEdited: () => _editCharacter(context, character),
       onClueTapped: () => _editClue(context, character),
