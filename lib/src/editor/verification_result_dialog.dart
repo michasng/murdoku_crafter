@@ -53,23 +53,30 @@ class VerificationResultDialog extends StatelessWidget {
     ];
   }
 
-  Widget _buildSolutionMap(Solution solution) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      SizedBox.square(
-        dimension: _solutionMapSizePixels,
-        child: MapView(
-          puzzle: puzzle,
-          placements: {
-            for (final MapEntry(key: characterId, value: position)
-                in solution.positionsByCharacterId.entries)
-              position: ?puzzle.characters.firstWhereOrNull(
-                (character) => character.id == characterId,
-              ),
-          },
-        ),
+  double? _contentWidth(int solutionCount) {
+    if (solutionCount == 0) return null;
+    return solutionCount * _solutionMapSizePixels +
+        (solutionCount - 1) * _spacingPixels;
+  }
+
+  Widget _buildSolutionMap(Solution solution) => ConstrainedBox(
+    constraints: const BoxConstraints(
+      maxWidth: _solutionMapSizePixels,
+      maxHeight: _solutionMapSizePixels,
+    ),
+    child: AspectRatio(
+      aspectRatio: 1,
+      child: MapView(
+        puzzle: puzzle,
+        placements: {
+          for (final MapEntry(key: characterId, value: position)
+              in solution.positionsByCharacterId.entries)
+            position: ?puzzle.characters.firstWhereOrNull(
+              (character) => character.id == characterId,
+            ),
+        },
       ),
-    ],
+    ),
   );
 
   @override
@@ -93,7 +100,7 @@ class VerificationResultDialog extends StatelessWidget {
       ),
       content: SingleChildScrollView(
         child: SizedBox(
-          width: double.maxFinite,
+          width: _contentWidth(solutions.length),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
