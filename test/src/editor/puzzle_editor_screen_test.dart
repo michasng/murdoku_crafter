@@ -738,7 +738,10 @@ void main() {
         expect(find.text('Eindeutig lösbar'), findsOneWidget);
         expect(find.text('Ohne Annahmen · Schwierigkeit 15'), findsOneWidget);
 
-        final murdererTile = find.byKey(ValueKey(murderer.id));
+        final murdererTile = find.ancestor(
+          of: find.text(formatCharacterName(murderer)),
+          matching: find.byType(CharacterListTile),
+        );
         expect(
           find.descendant(of: murdererTile, matching: find.text('1')),
           findsOneWidget,
@@ -747,7 +750,10 @@ void main() {
           find.descendant(of: murdererTile, matching: find.byTooltip('Mörder')),
           findsOneWidget,
         );
-        final otherTile = find.byKey(ValueKey(other.id));
+        final otherTile = find.ancestor(
+          of: find.text(formatCharacterName(other)),
+          matching: find.byType(CharacterListTile),
+        );
         expect(
           find.descendant(of: otherTile, matching: find.text('2')),
           findsOneWidget,
@@ -1283,8 +1289,52 @@ void main() {
         expect(find.text('Schließen'), findsOneWidget);
       });
 
-      testWidgets('when aborted during verification, then the solver is '
-          'cancelled, the dialog closes, and puzzle status stays unchanged', (
+      testWidgets('when aborted during standalone verification with preview '
+          'disabled, then the solver is cancelled, the dialog closes, and '
+          'puzzle status stays unchanged', (
+        tester,
+      ) async {
+        final savedSolution = solutionPlacingFirstCharacterAt(0);
+        const savedDifficulty = 17;
+        controller = PuzzleEditorController(
+          repository: repository,
+          solver: solver.solve,
+          nameGenerator: controller.nameGenerator,
+          skinPicker: controller.skinPicker,
+          puzzle: controller.puzzle.copyWith(
+            status: PuzzleStatus.valid,
+            solution: () => savedSolution,
+            difficulty: () => savedDifficulty,
+          ),
+        );
+        controller.solutionPreview.toggleEnabled();
+        final pendingResult = solver.pendingResult = Completer();
+        await showEditor(tester, settle: false);
+
+        await tester.tap(find.text('Prüfen'));
+        await tester.pump();
+
+        await tester.tap(find.text('Abbrechen'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(solver.cancellationTokens.single?.cancelled, isTrue);
+
+        pendingResult.complete(
+          const SolverResult(
+            status: SolverStatus.none,
+            solutions: [],
+            steps: [],
+          ),
+        );
+        await tester.pump();
+
+        expect(controller.puzzle.status, PuzzleStatus.valid);
+      });
+
+      testWidgets('when aborted while attached to an in-flight preview solve, '
+          'then the dialog closes without cancelling the preview and puzzle '
+          'status stays unchanged', (
         tester,
       ) async {
         final savedSolution = solutionPlacingFirstCharacterAt(0);
@@ -1307,10 +1357,10 @@ void main() {
         await tester.pump();
 
         await tester.tap(find.text('Abbrechen'));
-        await tester.pumpAndSettle();
+        await tester.pump();
 
         expect(find.byType(AlertDialog), findsNothing);
-        expect(solver.cancellationTokens.single?.cancelled, isTrue);
+        expect(solver.cancellationTokens.single?.cancelled, isFalse);
 
         pendingResult.complete(
           const SolverResult(
@@ -1319,8 +1369,9 @@ void main() {
             steps: [],
           ),
         );
-        await tester.pump();
+        await tester.pumpAndSettle();
 
+        expect(find.text('Keine Lösung'), findsOneWidget);
         expect(controller.puzzle.status, PuzzleStatus.valid);
         expect(controller.puzzle.solution, savedSolution);
         expect(controller.puzzle.difficulty, savedDifficulty);
@@ -1961,8 +2012,10 @@ void main() {
         isNegated: false,
       );
 
-      Finder tileFor(Character character) =>
-          find.byKey(ValueKey(character.id));
+      Finder tileFor(Character character) => find.ancestor(
+        of: find.textContaining(character.name),
+        matching: find.byType(CharacterListTile),
+      );
 
       testWidgets(
         'given conflicting conditions, then affected person tiles show the '
