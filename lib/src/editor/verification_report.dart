@@ -1,12 +1,7 @@
 import '../solver/index.dart';
 
 final class VerificationReport {
-  const VerificationReport({
-    required this.result,
-    required this.differsFromDraft,
-  });
+  const VerificationReport({required this.result});
 
   final SolverResult result;
-
-  final bool differsFromDraft;
 }

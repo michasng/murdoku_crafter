@@ -40,7 +40,6 @@ void main() {
                 solutions: [Solution({})],
                 steps: [],
               ),
-              differsFromDraft: false,
             ),
             createReplayController: (puzzle, result) =>
                 throw UnimplementedError(),
@@ -66,7 +65,6 @@ void main() {
                   solutions: [_solution],
                   steps: [],
                 ),
-                differsFromDraft: false,
               ),
               createReplayController: (puzzle, result) =>
                   throw UnimplementedError(),
@@ -93,7 +91,6 @@ void main() {
                   solutions: [_solution],
                   steps: [],
                 ),
-                differsFromDraft: false,
               ),
               createReplayController: (puzzle, result) =>
                   throw UnimplementedError(),

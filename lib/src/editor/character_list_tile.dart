@@ -2,16 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../internal/clue_text.dart';
-import 'editor_tool_visual.dart';
+import '../internal/tile_leading.dart';
+import '../map/index.dart';
 
 class CharacterListTile extends StatelessWidget {
   const CharacterListTile({
     super.key,
     required this.character,
     required this.characters,
-    required this.visual,
-    required this.isSelected,
-    required this.onSelected,
     required this.onEdited,
     required this.onClueTapped,
   });
@@ -19,12 +17,6 @@ class CharacterListTile extends StatelessWidget {
   final Character character;
 
   final List<Character> characters;
-
-  final EditorToolVisual visual;
-
-  final bool isSelected;
-
-  final VoidCallback onSelected;
 
   final VoidCallback onEdited;
 
@@ -61,11 +53,12 @@ class CharacterListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: visual.tileLeading,
-    title: Text(visual.label),
+    leading: SkinPicture(
+      skin: character.skin,
+      sizePixels: tileLeadingSizePixels,
+    ),
+    title: Text(formatCharacterName(character)),
     subtitle: _buildClue(),
-    selected: isSelected,
-    onTap: onSelected,
     trailing: _buildTrailing(),
   );
 }

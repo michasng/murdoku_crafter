@@ -48,8 +48,6 @@ class VerificationResultDialog extends StatelessWidget {
     return [
       if (murderer != null)
         Text('Der Mörder ist ${formatCharacterName(murderer)}.'),
-      if (report.differsFromDraft)
-        const Text('Die Lösung weicht von deinen Platzierungen ab.'),
     ];
   }
 

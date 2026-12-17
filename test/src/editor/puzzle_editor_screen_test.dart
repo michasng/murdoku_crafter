@@ -544,30 +544,6 @@ void main() {
       );
     });
 
-    testWidgets(
-      'when a character is placed and exclusion marks are toggled on, '
-      'then its row and column are marked',
-      (tester) async {
-        await showEditor(tester);
-        final firstCharacter = controller.puzzle.characters.first;
-
-        await tester.tap(find.text('${firstCharacter.name} (Er)'));
-        await tester.tapAt(centerOf(tester, _topLeft));
-        await tester.tap(find.text('Blockierungen'));
-        await tester.pumpAndSettle();
-
-        final map = find.byType(MapView);
-        expect(
-          find.descendant(of: map, matching: find.text(firstCharacter.initial)),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(of: map, matching: find.byType(ExclusionMark)),
-          findsNWidgets(6),
-        );
-      },
-    );
-
     testWidgets('when exclusion marks are toggled on, then the eye opens', (
       tester,
     ) async {
@@ -926,29 +902,7 @@ void main() {
           findsOneWidget,
         );
         expect(dialogMaps(), findsOneWidget);
-        expect(find.textContaining('weicht'), findsNothing);
         expect(controller.puzzle.status, PuzzleStatus.valid);
-      });
-
-      testWidgets('given a unique solution unlike the draft, then the '
-          'difference is reported', (tester) async {
-        solver.result = SolverResult(
-          status: SolverStatus.unique,
-          solutions: [solutionPlacingFirstCharacterAt(1)],
-          steps: const [],
-        );
-        await showEditor(tester);
-        await tester.tap(
-          find.text('${controller.puzzle.characters.first.name} (Er)'),
-        );
-        await tester.tapAt(centerOf(tester, _topLeft));
-
-        await verify(tester);
-
-        expect(
-          find.text('Die Lösung weicht von deinen Platzierungen ab.'),
-          findsOneWidget,
-        );
       });
 
       testWidgets('given several solutions, then two are shown', (
@@ -1604,8 +1558,6 @@ void main() {
         controller
           ..selectTool(ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const CharacterTool(0))
-          ..applySelectedToolAt(_topLeft)
           ..selectTool(ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(topWall);
         final topLeftBefore = controller.puzzle.cellAt(_topLeft);
@@ -1655,8 +1607,6 @@ void main() {
         controller
           ..selectTool(ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const CharacterTool(0))
-          ..applySelectedToolAt(_topLeft)
           ..selectTool(ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(topWall);
 
@@ -1665,14 +1615,6 @@ void main() {
         await tester.pumpAndSettle();
 
         final cellCenter = centerOf(tester, _topLeft);
-        await tester.tapAt(cellCenter);
-        await tester.pumpAndSettle();
-        expect(controller.puzzle.cellAt(_topLeft).draftCharacterId, isNull);
-        expect(
-          controller.puzzle.cellAt(_topLeft).objectType,
-          ObjectType.flower,
-        );
-
         await tester.tapAt(cellCenter);
         await tester.pumpAndSettle();
         expect(controller.puzzle.cellAt(_topLeft).objectType, isNull);
@@ -1743,6 +1685,31 @@ void main() {
 
         expect(castTop, lessThan(roomsTop));
         expect(castTop, lessThan(objectsTop));
+      },
+    );
+
+    testWidgets(
+      'when a person tile is tapped, then the selected tool stays unchanged '
+      'and clicking the map does not place the person',
+      (tester) async {
+        await showEditor(tester);
+        final initialTool = controller.selectedTool;
+        final firstCharacter = controller.puzzle.characters.first;
+
+        await tester.tap(find.text('${firstCharacter.name} (Er)'));
+        await tester.pumpAndSettle();
+        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.pumpAndSettle();
+
+        expect(controller.selectedTool, initialTool);
+        expect(controller.puzzle.cellAt(_topLeft).draftCharacterId, isNull);
+        expect(
+          find.descendant(
+            of: find.byType(MapView),
+            matching: find.text(firstCharacter.initial),
+          ),
+          findsNothing,
+        );
       },
     );
   });

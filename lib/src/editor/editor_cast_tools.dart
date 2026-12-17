@@ -6,8 +6,6 @@ import 'clue_dialog.dart';
 import 'edit_character_dialog.dart';
 import 'edited_clue.dart';
 import 'puzzle_editor_controller.dart';
-import 'resolve_editor_tool_visual.dart';
-import 'tool/index.dart';
 
 class EditorCastTools extends StatelessWidget {
   const EditorCastTools({super.key, required this.controller});
@@ -45,19 +43,14 @@ class EditorCastTools extends StatelessWidget {
     controller.changeCharacter(editedCharacter);
   }
 
-  Widget _buildTile(BuildContext context, Character character) {
-    final tool = CharacterTool(character.id);
-    return CharacterListTile(
-      key: ValueKey(tool),
-      character: character,
-      characters: controller.puzzle.characters,
-      visual: resolveEditorToolVisual(tool, controller.puzzle),
-      isSelected: controller.selectedTool == tool,
-      onSelected: () => controller.selectTool(tool),
-      onEdited: () => _editCharacter(context, character),
-      onClueTapped: () => _editClue(context, character),
-    );
-  }
+  Widget _buildTile(BuildContext context, Character character) =>
+      CharacterListTile(
+        key: ValueKey(character.id),
+        character: character,
+        characters: controller.puzzle.characters,
+        onEdited: () => _editCharacter(context, character),
+        onClueTapped: () => _editClue(context, character),
+      );
 
   @override
   Widget build(BuildContext context) => Column(

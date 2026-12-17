@@ -52,15 +52,6 @@ void main() {
       expect(find.byType(ObjectPicture), findsOneWidget);
     });
 
-    testWidgets('given the selected person, then the formatted name and '
-        'skin are shown', (tester) async {
-      controller.selectTool(const CharacterTool(0));
-      await showBadge(tester);
-
-      expect(find.text('Anton (Er)'), findsOneWidget);
-      expect(find.byType(SkinPicture), findsOneWidget);
-    });
-
     testWidgets('given the selected eraser, then its name and icon are '
         'shown', (tester) async {
       controller.selectTool(const EraserTool());
@@ -80,21 +71,6 @@ void main() {
 
       expect(find.text('Radierer'), findsOneWidget);
       expect(find.text('Wald'), findsNothing);
-    });
-
-    testWidgets('when the selected person is re-rolled, then the new name '
-        'is shown', (tester) async {
-      controller.selectTool(const CharacterTool(0));
-      await showBadge(tester);
-      expect(find.text('Anton (Er)'), findsOneWidget);
-
-      controller.changeCharacter(
-        controller.rerolledCharacter(controller.puzzle.characters.first),
-      );
-      await tester.pump();
-
-      expect(find.text('Anton (Er)'), findsNothing);
-      expect(find.text('Anna (Sie)'), findsOneWidget);
     });
 
     testWidgets('when a new room is created, then its name is shown', (
@@ -131,11 +107,10 @@ void main() {
     testWidgets('then the selection is announced as "Ausgewählt: <name>"', (
       tester,
     ) async {
-      controller.selectTool(const CharacterTool(0));
       await showBadge(tester);
 
-      expect(find.bySemanticsLabel('Ausgewählt: Anton (Er)'), findsOneWidget);
-      expect(find.bySemanticsLabel('Anton (Er)'), findsNothing);
+      expect(find.bySemanticsLabel('Ausgewählt: Wald'), findsOneWidget);
+      expect(find.bySemanticsLabel('Wald'), findsNothing);
     });
 
     testWidgets('when the selection changes, then only the new selection is '
@@ -268,7 +243,6 @@ void main() {
       ('a room', const RoomTool(0)),
       ('a single-cell object', ObjectTool(ObjectType.craftingTable)),
       ('a window', ObjectTool(ObjectType.window)),
-      ('a person', const CharacterTool(0)),
       ('the eraser', const EraserTool()),
     ]) {
       testWidgets('given $label, then no rotation buttons are shown', (
