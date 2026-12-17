@@ -9,6 +9,7 @@ import 'verification_report.dart';
 
 const _solutionMapSizePixels = 320.0;
 const _spacingPixels = 12.0;
+const _summaryRunSpacingPixels = 4.0;
 
 class VerificationResultDialog extends StatelessWidget {
   const VerificationResultDialog({
@@ -43,31 +44,51 @@ class VerificationResultDialog extends StatelessWidget {
     replayController.dispose();
   }
 
-  List<Widget> _buildUniqueSolutionNotes(Solution solution) {
+  Widget? _buildMurdererSubtitle(BuildContext context, Solution solution) {
     final murderer = findMurderer(puzzle, solution);
-    return [
-      if (murderer != null)
-        Text('Der Mörder ist ${formatCharacterName(murderer)}.'),
-    ];
+    if (murderer == null) return null;
+    return Text(
+      'Der Mörder ist ${formatCharacterName(murderer)}.',
+      style: Theme.of(context).textTheme.titleMedium,
+    );
   }
 
-  Widget _buildSolutionMap(Solution solution) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      SizedBox.square(
-        dimension: _solutionMapSizePixels,
-        child: MapView(
-          puzzle: puzzle,
-          placements: {
-            for (final MapEntry(key: characterId, value: position)
-                in solution.positionsByCharacterId.entries)
-              position: ?puzzle.characters.firstWhereOrNull(
-                (character) => character.id == characterId,
-              ),
-          },
-        ),
+  Widget _buildUniqueSolutionSummary(BuildContext context) {
+    final difficulty = report.result.difficulty;
+    return Wrap(
+      spacing: _spacingPixels,
+      runSpacing: _summaryRunSpacingPixels,
+      children: [
+        Text(formatAssumptionsRequired(report.result.assumptionsRequired)),
+        if (difficulty != null) Text('Schwierigkeit: $difficulty'),
+      ],
+    );
+  }
+
+  double? _contentWidth(int solutionCount) {
+    if (solutionCount == 0) return null;
+    return solutionCount * _solutionMapSizePixels +
+        (solutionCount - 1) * _spacingPixels;
+  }
+
+  Widget _buildSolutionMap(Solution solution) => ConstrainedBox(
+    constraints: const BoxConstraints(
+      maxWidth: _solutionMapSizePixels,
+      maxHeight: _solutionMapSizePixels,
+    ),
+    child: AspectRatio(
+      aspectRatio: 1,
+      child: MapView(
+        puzzle: puzzle,
+        placements: {
+          for (final MapEntry(key: characterId, value: position)
+              in solution.positionsByCharacterId.entries)
+            position: ?puzzle.characters.firstWhereOrNull(
+              (character) => character.id == characterId,
+            ),
+        },
       ),
-    ],
+    ),
   );
 
   @override
@@ -91,14 +112,14 @@ class VerificationResultDialog extends StatelessWidget {
       ),
       content: SingleChildScrollView(
         child: SizedBox(
-          width: double.maxFinite,
+          width: _contentWidth(solutions.length),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: _spacingPixels,
             children: [
               if (uniqueSolution != null)
-                ..._buildUniqueSolutionNotes(uniqueSolution),
+                ?_buildMurdererSubtitle(context, uniqueSolution),
               Wrap(
                 spacing: _spacingPixels,
                 runSpacing: _spacingPixels,
@@ -106,6 +127,7 @@ class VerificationResultDialog extends StatelessWidget {
                   for (final solution in solutions) _buildSolutionMap(solution),
                 ],
               ),
+              if (uniqueSolution != null) _buildUniqueSolutionSummary(context),
             ],
           ),
         ),
