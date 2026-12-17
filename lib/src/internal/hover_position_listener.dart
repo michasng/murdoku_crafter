@@ -17,8 +17,16 @@ class _HoverPositionListenerState extends State<HoverPositionListener> {
   var _pressedPointerCount = 0;
   var _isPanZooming = false;
 
+  bool _supportsHover(PointerDeviceKind kind) =>
+      kind == PointerDeviceKind.mouse || kind == PointerDeviceKind.stylus;
+
   void _hover(PointerHoverEvent event) {
-    if (_pressedPointerCount > 0 || _isPanZooming) return;
+    // Touch pointers can emit hover events on web when leaving after release.
+    if (!_supportsHover(event.kind) ||
+        _pressedPointerCount > 0 ||
+        _isPanZooming) {
+      return;
+    }
     widget.onHoverPositionChanged(event.localPosition);
   }
 

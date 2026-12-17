@@ -108,5 +108,80 @@ void main() {
         const CellPosition(column: 2, row: 0),
       ]);
     });
+
+    testWidgets(
+      'when a touch leaves with a hover event after release, then no cell is '
+      'reported',
+      (tester) async {
+        await showGrid(tester);
+
+        final touch = await tester.startGesture(
+          const Offset(150, 50),
+          kind: PointerDeviceKind.touch,
+        );
+        await tester.pump();
+        await touch.up();
+        await tester.pump();
+        await tester.sendEventToBinding(
+          const PointerHoverEvent(
+            kind: PointerDeviceKind.touch,
+            device: 99,
+            position: Offset(150, 50),
+          ),
+        );
+        await tester.pump();
+
+        expect(reportedCells, isEmpty);
+      },
+    );
+
+    testWidgets('when a stylus hovers, then the hovered cell is reported', (
+      tester,
+    ) async {
+      await showGrid(tester);
+      final stylus = await tester.createGesture(kind: PointerDeviceKind.stylus);
+      await stylus.addPointer();
+      addTearDown(stylus.removePointer);
+
+      await stylus.moveTo(const Offset(150, 50));
+      await tester.pump();
+
+      expect(reportedCells, [const CellPosition(column: 1, row: 0)]);
+    });
+
+    testWidgets(
+      'when touch follows a mouse hover, then the cell stays cleared until '
+      'the mouse moves again',
+      (tester) async {
+        await showGrid(tester);
+        final mouse = await hoverPointer(tester);
+        await mouse.moveTo(const Offset(150, 50));
+        await tester.pump();
+
+        final touch = await tester.startGesture(
+          const Offset(250, 150),
+          kind: PointerDeviceKind.touch,
+        );
+        await tester.pump();
+        await touch.up();
+        await tester.pump();
+        await tester.sendEventToBinding(
+          const PointerHoverEvent(
+            kind: PointerDeviceKind.touch,
+            device: 99,
+            position: Offset(250, 150),
+          ),
+        );
+        await tester.pump();
+        await mouse.moveTo(const Offset(50, 50));
+        await tester.pump();
+
+        expect(reportedCells, [
+          const CellPosition(column: 1, row: 0),
+          null,
+          const CellPosition(column: 0, row: 0),
+        ]);
+      },
+    );
   });
 }
