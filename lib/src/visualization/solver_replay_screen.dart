@@ -7,6 +7,7 @@ import '../solver/index.dart';
 import 'solver_replay_controller.dart';
 
 const _paddingPixels = 16.0;
+const _summarySpacingPixels = 4.0;
 
 class SolverReplayScreen extends StatelessWidget {
   const SolverReplayScreen({super.key, required this.controller});
@@ -33,17 +34,20 @@ class SolverReplayScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(_paddingPixels),
                 child: Column(
                   crossAxisAlignment: .start,
+                  spacing: _summarySpacingPixels,
                   children: [
                     Text(
                       'Ergebnis: '
                       '${formatSolverStatus(controller.result.status)}',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    if (difficulty != null)
-                      Text(
-                        'Schwierigkeit: $difficulty',
-                        style: Theme.of(context).textTheme.titleMedium,
+                    Text(
+                      formatAssumptionsRequired(
+                        controller.result.assumptionsRequired,
                       ),
+                    ),
+                    if (difficulty != null) Text('Schwierigkeit: $difficulty'),
+                    Text('Schritte: ${steps.length}'),
                   ],
                 ),
               ),

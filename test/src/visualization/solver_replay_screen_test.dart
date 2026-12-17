@@ -192,5 +192,34 @@ void main() {
 
       expect(find.textContaining('Schwierigkeit'), findsNothing);
     });
+
+    testWidgets(
+      'when opened without assumption steps, then the header shows solvable '
+      'without assumptions and the step count',
+      (tester) async {
+        await showReplay(
+          tester,
+          replayedResult: SolverResult(
+            status: SolverStatus.unique,
+            solutions: const [],
+            steps: [step(SolverStepKind.placement, 'Anton ist platziert')],
+          ),
+        );
+
+        expect(find.text('Ohne Annahmen lösbar'), findsOneWidget);
+        expect(find.text('Schritte: 1'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'when opened with assumption steps, then the header shows assumptions '
+      'required and the step count',
+      (tester) async {
+        await showReplay(tester);
+
+        expect(find.text('Erfordert Annahmen'), findsOneWidget);
+        expect(find.text('Schritte: 3'), findsOneWidget);
+      },
+    );
   });
 }

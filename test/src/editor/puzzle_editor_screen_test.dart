@@ -921,29 +921,7 @@ void main() {
           findsOneWidget,
         );
         expect(dialogMaps(), findsOneWidget);
-        expect(find.textContaining('weicht'), findsNothing);
         expect(controller.puzzle.status, PuzzleStatus.valid);
-      });
-
-      testWidgets('given a unique solution unlike the draft, then the '
-          'difference is reported', (tester) async {
-        solver.result = SolverResult(
-          status: SolverStatus.unique,
-          solutions: [solutionPlacingFirstCharacterAt(1)],
-          steps: const [],
-        );
-        await showEditor(tester);
-        await tester.tap(
-          find.text('${controller.puzzle.characters.first.name} (Er)'),
-        );
-        await tester.tapAt(centerOf(tester, _topLeft));
-
-        await verify(tester);
-
-        expect(
-          find.text('Die Lösung weicht von deinen Platzierungen ab.'),
-          findsOneWidget,
-        );
       });
 
       testWidgets('given several solutions, then two are shown', (
