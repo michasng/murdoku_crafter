@@ -4,7 +4,17 @@ import 'package:murdoku_crafter/src/persistence/index.dart';
 class PuzzleRepositoryFake implements PuzzleRepository {
   final Map<String, Puzzle> puzzlesById = {};
 
+  final Map<String, OutdatedPuzzle> outdatedPuzzlesById = {};
+
   List<String> order = [];
+
+  @override
+  Future<List<OutdatedPuzzle>> listOutdatedPuzzles() async =>
+      outdatedPuzzlesById.values.toList();
+
+  @override
+  Future<void> saveOutdatedPuzzle(OutdatedPuzzle puzzle) async =>
+      outdatedPuzzlesById[puzzle.id] = puzzle;
 
   @override
   Future<List<Puzzle>> listPuzzles() async {
@@ -31,5 +41,8 @@ class PuzzleRepositoryFake implements PuzzleRepository {
   Future<void> savePuzzleOrder(List<String> ids) async => order = ids;
 
   @override
-  Future<void> deletePuzzle(String id) async => puzzlesById.remove(id);
+  Future<void> deletePuzzle(String id) async {
+    puzzlesById.remove(id);
+    outdatedPuzzlesById.remove(id);
+  }
 }
