@@ -134,9 +134,7 @@ final class SolutionPreviewController extends ChangeNotifier {
     final characterIds = {for (final character in puzzle.characters) character.id};
     _hiddenCharacterIds.removeWhere((id) => !characterIds.contains(id));
     if (_enabled && _allCharactersHidden) _enabled = false;
-    _cancelDebounce();
-    _cancelInFlight();
-    _clearResults();
+    _resetRun();
     if (_active && _enabled) {
       _computing = true;
       _debounceTimer = _createTimer(_debounceDelay, () {
@@ -151,9 +149,7 @@ final class SolutionPreviewController extends ChangeNotifier {
   void toggleEnabled() {
     if (_enabled) {
       _enabled = false;
-      _cancelDebounce();
-      _cancelInFlight();
-      _clearResults();
+      _resetRun();
       notifyListeners();
       return;
     }
@@ -176,9 +172,7 @@ final class SolutionPreviewController extends ChangeNotifier {
     _hiddenCharacterIds.add(characterId);
     if (_allCharactersHidden) {
       _enabled = false;
-      _cancelDebounce();
-      _cancelInFlight();
-      _clearResults();
+      _resetRun();
     }
     notifyListeners();
   }
@@ -258,6 +252,12 @@ final class SolutionPreviewController extends ChangeNotifier {
     }
     notifyListeners();
     return result;
+  }
+
+  void _resetRun() {
+    _cancelDebounce();
+    _cancelInFlight();
+    _clearResults();
   }
 
   void _cancelDebounce() {
