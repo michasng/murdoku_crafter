@@ -2143,8 +2143,20 @@ void main() {
       test('reuses a completed solution preview result without re-solving', () async {
         final solution = Solution({0: draftPosition});
         solver.result = resultWith([solution]);
+        final previewDone = Completer<void>();
+        void onPreviewChange() {
+          if (!controller.solutionPreview.computing &&
+              !previewDone.isCompleted) {
+            previewDone.complete();
+          }
+        }
+
+        controller.solutionPreview.addListener(onPreviewChange);
+        addTearDown(
+          () => controller.solutionPreview.removeListener(onPreviewChange),
+        );
         controller.solutionPreview.start();
-        await Future<void>.delayed(Duration.zero);
+        await previewDone.future;
         expect(solver.solvedPuzzles, hasLength(1));
 
         await controller.verifyPuzzle();

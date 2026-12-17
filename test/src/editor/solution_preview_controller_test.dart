@@ -68,6 +68,19 @@ final class _FakeClock {
   }
 }
 
+Future<void> _waitUntilSolved(SolutionPreviewController preview) {
+  if (!preview.computing) return Future.value();
+  final completer = Completer<void>();
+  void listener() {
+    if (preview.computing) return;
+    preview.removeListener(listener);
+    if (!completer.isCompleted) completer.complete();
+  }
+
+  preview.addListener(listener);
+  return completer.future;
+}
+
 void main() {
   group('SolutionPreviewController', () {
     late Puzzle puzzle;
@@ -124,7 +137,7 @@ void main() {
         );
 
         preview.start();
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
 
         expect(preview.computing, isFalse);
         expect(preview.result, solver.result);
@@ -171,7 +184,7 @@ void main() {
           deducedOptionsByCharacterId: deducedOptions,
         );
         pendingResult.complete(finalResult);
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
 
         expect(preview.computing, isFalse);
         expect(preview.result, finalResult);
@@ -193,7 +206,7 @@ void main() {
           },
         );
         preview.start();
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
         expect(preview.placements, {_topLeft: first});
 
         final edited = puzzle.copyWith(name: 'Schloss');
@@ -211,7 +224,7 @@ void main() {
         expect(solver.solvedPuzzles, [puzzle]);
 
         clock.elapse(const Duration(milliseconds: 1));
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
         expect(solver.solvedPuzzles, [puzzle, edited]);
         expect(preview.computing, isFalse);
         expect(preview.result, solver.result);
@@ -220,7 +233,7 @@ void main() {
       test('resets debounce on rapid edits and solves only the latest '
           'puzzle', () async {
         preview.start();
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
         solver.solvedPuzzles.clear();
 
         final firstEdit = puzzle.copyWith(name: 'Edit 1');
@@ -232,7 +245,7 @@ void main() {
         expect(solver.solvedPuzzles, isEmpty);
 
         clock.elapse(const Duration(milliseconds: 100));
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
         expect(solver.solvedPuzzles, [secondEdit]);
       });
 
@@ -253,7 +266,7 @@ void main() {
             steps: [],
           ),
         );
-        await Future<void>.delayed(Duration.zero);
+        await firstPending.future;
         expect(preview.result, isNull);
         expect(preview.computing, isTrue);
 
@@ -264,7 +277,7 @@ void main() {
           steps: [],
         );
         secondPending.complete(secondResult);
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
 
         expect(preview.computing, isFalse);
         expect(preview.result, secondResult);
@@ -285,7 +298,7 @@ void main() {
           },
         );
         preview.start();
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
 
         preview.toggleCharacter(first.id);
 
@@ -335,7 +348,7 @@ void main() {
 
         solver.pendingResult = null;
         preview.toggleEnabled();
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
 
         expect(preview.enabled, isTrue);
         for (final character in puzzle.characters) {
@@ -349,7 +362,7 @@ void main() {
           'preview or start solving', () async {
         final [first, second, ..._] = puzzle.characters;
         preview.start();
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
         solver.solvedPuzzles.clear();
         preview.toggleEnabled();
         expect(preview.enabled, isFalse);
@@ -367,7 +380,7 @@ void main() {
     group('when explicit verification is requested', () {
       test('reuses completed background result without re-solving', () async {
         preview.start();
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
         expect(solver.solvedPuzzles, hasLength(1));
 
         final verified = await preview.verify();
@@ -398,7 +411,7 @@ void main() {
 
       test('cancels a pending debounce timer and solves immediately', () async {
         preview.start();
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
         solver.solvedPuzzles.clear();
 
         final edited = puzzle.copyWith(name: 'Sofort');
@@ -476,7 +489,7 @@ void main() {
       test('cancels pending debounce timer and in-flight solve without '
           'changing enabled state', () async {
         preview.start();
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
         solver.solvedPuzzles.clear();
 
         preview.onPuzzleChanged(puzzle.copyWith(name: 'Stopped'));
@@ -505,7 +518,7 @@ void main() {
         );
 
         preview.start();
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
         preview.toggleCharacter(second.id);
 
         expect(preview.candidateCountFor(first.id), 0);
@@ -534,7 +547,7 @@ void main() {
         );
 
         preview.start();
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
 
         expect(preview.murdererId, suspect.id);
 
@@ -559,7 +572,7 @@ void main() {
         );
 
         preview.start();
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
 
         expect(preview.murdererId, isNull);
       });
@@ -582,7 +595,7 @@ void main() {
         );
 
         preview.start();
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
 
         expect(preview.conflictingConditionIndices(first.id), {1});
         expect(preview.conflictingConditionIndices(second.id), isEmpty);
@@ -610,7 +623,7 @@ void main() {
           },
         );
         preview.start();
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
 
         preview.onPuzzleChanged(puzzle.copyWith(name: 'Geändert'));
         expect(preview.computing, isTrue);
@@ -618,7 +631,7 @@ void main() {
         expect(preview.redundantConditionIndices(second.id), isEmpty);
 
         clock.elapse(_debounceDelay);
-        await Future<void>.delayed(Duration.zero);
+        await _waitUntilSolved(preview);
         expect(preview.conflictingConditionIndices(first.id), {0});
 
         preview.toggleEnabled();
