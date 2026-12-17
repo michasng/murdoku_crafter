@@ -48,71 +48,71 @@ void main() {
       return theme;
     }
 
-    testWidgets('hides candidate pill and murderer icon when count is null', (
-      tester,
-    ) async {
-      await pumpTile(tester);
+    group('given no candidate count', () {
+      testWidgets('hides candidate pill and murderer icon', (tester) async {
+        await pumpTile(tester);
 
-      expect(find.text('0'), findsNothing);
-      expect(find.text('1'), findsNothing);
-      expect(find.byTooltip('Mörder'), findsNothing);
+        expect(find.text('0'), findsNothing);
+        expect(find.text('1'), findsNothing);
+        expect(find.byTooltip('Mörder'), findsNothing);
+      });
     });
 
-    testWidgets('shows zero candidate count in error color', (tester) async {
-      final theme = await pumpTile(tester, candidateCount: 0);
+    group('given a candidate count', () {
+      testWidgets('shows zero in error color', (tester) async {
+        final theme = await pumpTile(tester, candidateCount: 0);
 
-      final countText = tester.widget<Text>(find.text('0'));
-      expect(countText.style?.color, theme.colorScheme.error);
-      expect(find.byTooltip('Mörder'), findsNothing);
+        final countText = tester.widget<Text>(find.text('0'));
+        expect(countText.style?.color, theme.colorScheme.error);
+        expect(find.byTooltip('Mörder'), findsNothing);
+      });
+
+      testWidgets('shows one in a distinct positive color', (tester) async {
+        final theme = await pumpTile(tester, candidateCount: 1);
+
+        final countText = tester.widget<Text>(find.text('1'));
+        final color = countText.style?.color;
+        expect(color, isNotNull);
+        expect(color, isNot(theme.colorScheme.error));
+        expect(color, isNot(theme.colorScheme.onSurfaceVariant));
+        expect(find.byTooltip('Mörder'), findsNothing);
+      });
+
+      testWidgets('shows multiple candidates in neutral color', (tester) async {
+        final theme = await pumpTile(tester, candidateCount: 5);
+
+        final countText = tester.widget<Text>(find.text('5'));
+        expect(countText.style?.color, theme.colorScheme.onSurfaceVariant);
+        expect(find.byTooltip('Mörder'), findsNothing);
+      });
     });
 
-    testWidgets('shows single candidate count in a distinct positive color', (
-      tester,
-    ) async {
-      final theme = await pumpTile(tester, candidateCount: 1);
+    group('when identified as the murderer', () {
+      testWidgets('includes murderer icon in the pill', (tester) async {
+        await pumpTile(tester, candidateCount: 1, murderer: true);
 
-      final countText = tester.widget<Text>(find.text('1'));
-      final color = countText.style?.color;
-      expect(color, isNotNull);
-      expect(color, isNot(theme.colorScheme.error));
-      expect(color, isNot(theme.colorScheme.onSurfaceVariant));
-      expect(find.byTooltip('Mörder'), findsNothing);
+        expect(find.text('1'), findsOneWidget);
+        expect(find.byTooltip('Mörder'), findsOneWidget);
+      });
     });
 
-    testWidgets('shows multi-candidate count in neutral color', (tester) async {
-      final theme = await pumpTile(tester, candidateCount: 5);
+    group('when preview states change', () {
+      testWidgets('keeps tile height stable', (tester) async {
+        final heights = <double>[];
 
-      final countText = tester.widget<Text>(find.text('5'));
-      expect(countText.style?.color, theme.colorScheme.onSurfaceVariant);
-      expect(find.byTooltip('Mörder'), findsNothing);
-    });
+        for (final (count, murderer) in [
+          (null, false),
+          (0, false),
+          (1, false),
+          (1, true),
+          (12, false),
+        ]) {
+          await pumpTile(tester, candidateCount: count, murderer: murderer);
+          heights.add(tester.getSize(find.byType(CharacterListTile)).height);
+        }
 
-    testWidgets('includes murderer icon in pill when identified as murderer', (
-      tester,
-    ) async {
-      await pumpTile(tester, candidateCount: 1, murderer: true);
-
-      expect(find.text('1'), findsOneWidget);
-      expect(find.byTooltip('Mörder'), findsOneWidget);
-    });
-
-    testWidgets('keeps tile height stable across all preview states', (
-      tester,
-    ) async {
-      final heights = <double>[];
-
-      for (final (count, murderer) in [
-        (null, false),
-        (0, false),
-        (1, false),
-        (1, true),
-        (12, false),
-      ]) {
-        await pumpTile(tester, candidateCount: count, murderer: murderer);
-        heights.add(tester.getSize(find.byType(CharacterListTile)).height);
-      }
-
-      expect(heights.toSet(), hasLength(1));
+        expect(heights.toSet(), hasLength(1));
+      });
     });
   });
 }
