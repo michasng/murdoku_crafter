@@ -102,7 +102,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(DraggableScrollableSheet),
-          matching: find.text('Neuer Raum'),
+          matching: find.byType(EditorToolPanel),
         ),
         findsOneWidget,
       );
@@ -164,6 +164,11 @@ void main() {
       'picked, then the room gets it',
       (tester) async {
         await showEditor(tester, size: const Size(400, 700));
+        await tester.drag(
+          find.byType(EditorToolPanel),
+          const Offset(0, -300),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Neuer Raum'));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextFormField), 'Keller');
@@ -786,7 +791,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byType(DraggableScrollableSheet),
-            matching: find.text('Neuer Raum'),
+            matching: find.byType(EditorToolPanel),
           ),
           findsOneWidget,
         );
@@ -1721,5 +1726,24 @@ void main() {
         expect(controller.puzzle.borderObjects, {innerWall: ObjectType.window});
       });
     });
+
+    testWidgets(
+      'then the persons and clues section appears above room definitions and '
+      'objects in the tool panel',
+      (tester) async {
+        await showEditor(tester);
+
+        final castTop = tester.getTopLeft(find.byType(EditorCastTools)).dy;
+        final roomsTop = tester
+            .getTopLeft(find.byType(EditorRoomDefinitionTools))
+            .dy;
+        final objectsTop = tester
+            .getTopLeft(find.byType(EditorObjectTypeTools))
+            .dy;
+
+        expect(castTop, lessThan(roomsTop));
+        expect(castTop, lessThan(objectsTop));
+      },
+    );
   });
 }
