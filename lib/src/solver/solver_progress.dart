@@ -3,12 +3,17 @@ import 'package:collection/collection.dart';
 import '../domain/index.dart';
 import 'solver_phase.dart';
 
+const _optionsEquality = MapEquality<int, Set<CellPosition>>(
+  values: SetEquality<CellPosition>(),
+);
+
 final class SolverProgress {
   const SolverProgress({
     required this.phase,
     required this.positionsByCharacterId,
     this.placedPersonCount,
     this.totalPersonCount,
+    this.deducedOptionsByCharacterId,
   });
 
   final SolverPhase phase;
@@ -19,6 +24,8 @@ final class SolverProgress {
 
   final int? totalPersonCount;
 
+  final Map<int, Set<CellPosition>>? deducedOptionsByCharacterId;
+
   @override
   bool operator ==(Object other) =>
       other is SolverProgress &&
@@ -28,7 +35,11 @@ final class SolverProgress {
         positionsByCharacterId,
       ) &&
       other.placedPersonCount == placedPersonCount &&
-      other.totalPersonCount == totalPersonCount;
+      other.totalPersonCount == totalPersonCount &&
+      _optionsEquality.equals(
+        other.deducedOptionsByCharacterId,
+        deducedOptionsByCharacterId,
+      );
 
   @override
   int get hashCode => Object.hash(
@@ -36,5 +47,6 @@ final class SolverProgress {
     const MapEquality<int, CellPosition>().hash(positionsByCharacterId),
     placedPersonCount,
     totalPersonCount,
+    _optionsEquality.hash(deducedOptionsByCharacterId),
   );
 }

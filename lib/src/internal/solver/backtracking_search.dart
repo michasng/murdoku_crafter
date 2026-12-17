@@ -30,10 +30,14 @@ final class BacktrackingSearch {
 
   final List<Solution> _solutions = [];
   final List<SolverStep> _steps = [];
+  Map<int, Set<CellPosition>> _deducedOptionsByCharacterId = const {};
 
   List<Solution> get solutions => List.unmodifiable(_solutions);
 
   List<SolverStep> get steps => List.unmodifiable(_steps);
+
+  Map<int, Set<CellPosition>> get deducedOptionsByCharacterId =>
+      _deducedOptionsByCharacterId;
 
   Future<void> run() async {
     final occupiableCells = context.mapFacts.occupiableCells;
@@ -42,7 +46,18 @@ final class BacktrackingSearch {
         character.id: {...occupiableCells},
     };
     _reportProgress(initialOptions, force: true);
-    await _search(initialOptions);
+    await _yielder.yieldIfNeeded();
+    if (_yielder.cancelled) return;
+    final deduced = await _deduceUntilStable(initialOptions);
+    if (_yielder.cancelled) return;
+    _deducedOptionsByCharacterId = freezeCellSetsByCharacterId(initialOptions);
+    _reportProgress(
+      initialOptions,
+      deducedOptionsByCharacterId: _deducedOptionsByCharacterId,
+      force: true,
+    );
+    if (!deduced) return;
+    await _branchOrRecordSolution(initialOptions);
   }
 
   bool get _isDone =>
@@ -54,6 +69,10 @@ final class BacktrackingSearch {
     _reportProgress(options);
     if (!await _deduceUntilStable(options)) return;
     _reportProgress(options);
+    await _branchOrRecordSolution(options);
+  }
+
+  Future<void> _branchOrRecordSolution(CharacterOptions options) async {
     final undecidedCharacterIds = options.keys
         .where((characterId) => (options[characterId] ?? {}).length > 1)
         .toList();
@@ -221,7 +240,11 @@ final class BacktrackingSearch {
     );
   }
 
-  void _reportProgress(CharacterOptions options, {bool force = false}) {
+  void _reportProgress(
+    CharacterOptions options, {
+    Map<int, Set<CellPosition>>? deducedOptionsByCharacterId,
+    bool force = false,
+  }) {
     if (_yielder.cancelled) return;
     progressReporter?.report(
       phase: SolverPhase.searching,
@@ -229,6 +252,7 @@ final class BacktrackingSearch {
         for (final MapEntry(key: characterId, value: cells) in options.entries)
           if (cells.length == 1) characterId: cells.single,
       },
+      deducedOptionsByCharacterId: deducedOptionsByCharacterId,
       force: force,
     );
   }

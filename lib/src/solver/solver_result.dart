@@ -9,6 +9,7 @@ final class SolverResult {
     required this.solutions,
     required this.steps,
     this.difficulty,
+    this.deducedOptionsByCharacterId = const {},
   });
 
   final SolverStatus status;
@@ -19,6 +20,8 @@ final class SolverResult {
   final List<SolverStep> steps;
 
   final int? difficulty;
+
+  final Map<int, Set<CellPosition>> deducedOptionsByCharacterId;
 
   bool get assumptionsRequired => steps.any(
     (step) =>

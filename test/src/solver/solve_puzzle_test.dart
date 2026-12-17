@@ -2442,6 +2442,77 @@ void main() {
         );
       });
     });
+
+    group('diagnostics', () {
+      test('given initial deduction leaves multiple candidates, then '
+          'pre-hypothesis options are reported on early progress and on the '
+          'final result', () async {
+        final updates = <SolverProgress>[];
+        final puzzle = buildTestPuzzle(
+          roomRows: ['abb', 'bbb', 'bbb'],
+          characters: [anton(rowColumnClue(0, 0)), bianka(), otto],
+        );
+
+        final result = await solvePuzzle(puzzle, onProgress: updates.add);
+
+        final expectedOptions = {
+          antonId: {const CellPosition(column: 0, row: 0)},
+          biankaId: {
+            const CellPosition(column: 1, row: 1),
+            const CellPosition(column: 2, row: 1),
+            const CellPosition(column: 1, row: 2),
+            const CellPosition(column: 2, row: 2),
+          },
+          ottoId: {
+            const CellPosition(column: 1, row: 1),
+            const CellPosition(column: 2, row: 1),
+            const CellPosition(column: 1, row: 2),
+            const CellPosition(column: 2, row: 2),
+          },
+        };
+        final snapshotUpdates = updates
+            .where((update) => update.deducedOptionsByCharacterId != null)
+            .toList();
+        expect(snapshotUpdates, hasLength(1));
+        expect(
+          snapshotUpdates.single.deducedOptionsByCharacterId,
+          expectedOptions,
+        );
+        expect(
+          snapshotUpdates.single.positionsByCharacterId,
+          {antonId: const CellPosition(column: 0, row: 0)},
+        );
+        expect(result?.deducedOptionsByCharacterId, expectedOptions);
+      });
+
+      test('given initial deduction reaches a contradiction, then early '
+          'progress and final result report an empty candidate set for the '
+          'stuck person', () async {
+        final updates = <SolverProgress>[];
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aa', 'aa'],
+          characters: [
+            anton(
+              Clue([
+                const InRowCondition(row: 0, isNegated: false),
+                const InRowCondition(row: 1, isNegated: false),
+              ]),
+            ),
+            otto,
+          ],
+        );
+
+        final result = await solvePuzzle(puzzle, onProgress: updates.add);
+
+        final snapshotUpdates = updates
+            .where((update) => update.deducedOptionsByCharacterId != null)
+            .toList();
+        expect(snapshotUpdates, hasLength(1));
+        expect(snapshotUpdates.single.deducedOptionsByCharacterId?[antonId], isEmpty);
+        expect(result?.status, SolverStatus.none);
+        expect(result?.deducedOptionsByCharacterId[antonId], isEmpty);
+      });
+    });
   });
 }
 
