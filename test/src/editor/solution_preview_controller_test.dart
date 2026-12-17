@@ -345,21 +345,22 @@ void main() {
         expect(preview.result, solver.result);
       });
 
-      test('toggling a person while preview is disabled re-enables preview for '
-          'only that person', () async {
+      test('toggling a person while preview is disabled does not re-enable '
+          'preview or start solving', () async {
         final [first, second, ..._] = puzzle.characters;
         preview.start();
         await Future<void>.delayed(Duration.zero);
+        solver.solvedPuzzles.clear();
         preview.toggleEnabled();
         expect(preview.enabled, isFalse);
 
         preview.toggleCharacter(first.id);
-        await Future<void>.delayed(Duration.zero);
 
-        expect(preview.enabled, isTrue);
-        expect(preview.isCharacterVisible(first.id), isTrue);
+        expect(preview.enabled, isFalse);
+        expect(preview.isCharacterVisible(first.id), isFalse);
         expect(preview.isCharacterVisible(second.id), isFalse);
-        expect(preview.result, solver.result);
+        expect(preview.result, isNull);
+        expect(solver.solvedPuzzles, isEmpty);
       });
     });
 

@@ -166,22 +166,7 @@ final class SolutionPreviewController extends ChangeNotifier {
   }
 
   void toggleCharacter(int characterId) {
-    if (!_enabled) {
-      _enabled = true;
-      _hiddenCharacterIds
-        ..clear()
-        ..addAll(
-          _puzzle.characters
-              .where((character) => character.id != characterId)
-              .map((character) => character.id),
-        );
-      if (_active) {
-        unawaited(_startSolve(recordForPreview: true));
-        return;
-      }
-      notifyListeners();
-      return;
-    }
+    if (!_enabled) return;
     if (_hiddenCharacterIds.contains(characterId)) {
       _hiddenCharacterIds.remove(characterId);
       notifyListeners();
