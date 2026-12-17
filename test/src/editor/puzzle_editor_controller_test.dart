@@ -759,6 +759,108 @@ void main() {
         expect(clueCondition().rooms.single.id, roomId);
         expect(clueCondition().rooms.single.name, 'Küche');
       });
+
+      group('when an edit would split it', () {
+        const middle = CellPosition(column: 2, row: 3);
+
+        setUp(() {
+          controller.applySelectedToolAt(middle);
+          controller.applySelectedToolAt(const CellPosition(column: 1, row: 3));
+          controller.selectTool(const EraserTool());
+        });
+
+        test('then the cursor preview is empty', () {
+          expect(controller.cursorPreviewAt(middle), CursorPreview.none);
+        });
+
+        test('then applying it changes nothing', () {
+          final before = controller.puzzle;
+
+          controller.applySelectedToolAt(middle);
+
+          expect(controller.puzzle, before);
+        });
+
+        test('given a different room definition, then it is blocked', () {
+          controller.selectTool(
+            RoomTool(controller.puzzle.roomDefinitions.first.id),
+          );
+
+          expect(controller.cursorPreviewAt(middle), CursorPreview.none);
+        });
+      });
+
+      group('when an edit would merge it with another room', () {
+        const bridge = CellPosition(column: 3, row: 2);
+
+        setUp(() {
+          controller.applySelectedToolAt(const CellPosition(column: 3, row: 1));
+        });
+
+        test('then the cursor preview is empty', () {
+          expect(controller.cursorPreviewAt(bridge), CursorPreview.none);
+        });
+
+        test('given the clue names the room with the higher id, then it is '
+            'blocked', () {
+          final otherRoom = computeRooms(controller.puzzle).firstWhere(
+            (room) =>
+                room.cells.contains(const CellPosition(column: 3, row: 1)),
+          );
+          controller.changeClue(
+            0,
+            Clue([
+              InRoomCondition(
+                rooms: {RoomReference.of(otherRoom)},
+                isUnique: false,
+                isNegated: false,
+              ),
+            ]),
+          );
+
+          expect(controller.cursorPreviewAt(bridge), CursorPreview.none);
+        });
+      });
+
+      test('when its last cell would be erased, then the edit is blocked', () {
+        controller.selectTool(const EraserTool());
+
+        expect(controller.cursorPreviewAt(bottomRight), CursorPreview.none);
+      });
+
+      test('when it shrinks but stays connected, then its id is kept', () {
+        final roomId = clueCondition().rooms.single.id;
+        controller.applySelectedToolAt(const CellPosition(column: 2, row: 3));
+        controller.selectTool(const EraserTool());
+
+        controller.applySelectedToolAt(const CellPosition(column: 2, row: 3));
+
+        expect(clueCondition().rooms.single.id, roomId);
+        expect(controller.puzzle.cellAt(bottomRight).roomId, roomId);
+        expect(
+          controller.puzzle
+              .cellAt(const CellPosition(column: 2, row: 3))
+              .isEmpty,
+          isTrue,
+        );
+      });
+
+      test('when a sibling room is split, then it is renumbered', () {
+        controller.applySelectedToolAt(const CellPosition(column: 0, row: 0));
+        controller.applySelectedToolAt(const CellPosition(column: 1, row: 0));
+        controller.applySelectedToolAt(const CellPosition(column: 2, row: 0));
+        controller.selectTool(const EraserTool());
+
+        controller.applySelectedToolAt(const CellPosition(column: 1, row: 0));
+
+        expect(computeRooms(controller.puzzle).map((room) => room.label), [
+          'Küche 1',
+          'Küche 2',
+          'Wald',
+          'Küche 3',
+        ]);
+        expect(clueCondition().rooms.single.name, 'Küche 3');
+      });
     });
 
     group('given a room definition in use', () {

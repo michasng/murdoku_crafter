@@ -1,9 +1,58 @@
 import 'package:collection/collection.dart';
 
 import '../domain/index.dart';
+import 'normalize_room_ids.dart';
 import 'tool/index.dart';
 
 Map<CellPosition, Cell> computeWouldBeEdit(
+  Puzzle puzzle,
+  EditorTool tool,
+  CellPosition position,
+) {
+  final wouldBeEdit = _computeToolEdit(puzzle, tool, position);
+  if (_wouldBreakReferencedRoom(puzzle, wouldBeEdit)) return const {};
+  return wouldBeEdit;
+}
+
+// Clues point to rooms by id, so a referenced room must stay one room and keep
+// at least one cell.
+bool _wouldBreakReferencedRoom(
+  Puzzle puzzle,
+  Map<CellPosition, Cell> wouldBeEdit,
+) {
+  if (wouldBeEdit.isEmpty) return false;
+  final referencedRoomIds = {
+    for (final character in puzzle.characters)
+      ...character.clue.referencedRoomIds,
+  };
+  if (referencedRoomIds.isEmpty) return false;
+  final editedPuzzle = normalizeRoomIds(
+    puzzle.copyWith(
+      cells: [
+        for (final position in puzzle.positions)
+          wouldBeEdit[position] ?? puzzle.cellAt(position),
+      ],
+    ),
+  );
+  final remainingRoomIds = {
+    for (final position in editedPuzzle.positions)
+      editedPuzzle.cellAt(position).roomId,
+  };
+  if (!remainingRoomIds.containsAll(referencedRoomIds)) return true;
+  return puzzle.positions.any((position) {
+    final cell = puzzle.cellAt(position);
+    final editedCell = editedPuzzle.cellAt(position);
+    final keptDefinition =
+        cell.roomDefinitionId != null &&
+        cell.roomDefinitionId == editedCell.roomDefinitionId;
+    return keptDefinition &&
+        cell.roomId != editedCell.roomId &&
+        (referencedRoomIds.contains(cell.roomId) ||
+            referencedRoomIds.contains(editedCell.roomId));
+  });
+}
+
+Map<CellPosition, Cell> _computeToolEdit(
   Puzzle puzzle,
   EditorTool tool,
   CellPosition position,

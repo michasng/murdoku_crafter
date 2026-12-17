@@ -25,10 +25,7 @@ CursorPreview computePlayCursorPreview({
   ),
 );
 
-CursorPreview _previewOf(
-  CellPosition position,
-  List<PlayTapEffect> effects,
-) {
+CursorPreview _previewOf(CellPosition position, List<PlayTapEffect> effects) {
   if (effects.isEmpty) return CursorPreview.none;
   final placed = <CursorPreviewVisual>{};
   final erased = <CursorPreviewVisual>{};

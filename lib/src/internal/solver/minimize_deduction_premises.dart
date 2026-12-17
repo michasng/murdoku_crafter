@@ -19,7 +19,12 @@ Set<SolverStep> minimizeDeductionPremises({
       ...droppedPremises,
       premise,
     });
-    if (_stillExcludes(rule, context, trialOptions, excludedCellsByCharacterId)) {
+    if (_stillExcludes(
+      rule,
+      context,
+      trialOptions,
+      excludedCellsByCharacterId,
+    )) {
       droppedPremises.add(premise);
     } else {
       requiredPremises.add(premise);

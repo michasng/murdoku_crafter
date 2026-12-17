@@ -462,9 +462,7 @@ void main() {
           expect(
             controller.cursorPreviewAt(_middle),
             CursorPreview({
-              _middle: CellCursorPreview(
-                erased: {const ExclusionIconVisual()},
-              ),
+              _middle: CellCursorPreview(erased: {const ExclusionIconVisual()}),
             }),
           );
         });

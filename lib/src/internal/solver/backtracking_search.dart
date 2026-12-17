@@ -147,9 +147,7 @@ final class BacktrackingSearch {
             options,
             kind: SolverStepKind.deduction,
             characterId: excludedByCharacterId.keys.singleOrNull,
-            cells: {
-              for (final cells in excludedByCharacterId.values) ...cells,
-            },
+            cells: {for (final cells in excludedByCharacterId.values) ...cells},
             excludedCellsByCharacterId: excludedByCharacterId,
             title: deduction.title,
             subtitle: deduction.subtitle,
