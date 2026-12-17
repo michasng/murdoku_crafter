@@ -1,6 +1,7 @@
 import '../domain/index.dart';
 import 'solver_status.dart';
 import 'solver_step.dart';
+import 'solver_step_kind.dart';
 
 final class SolverResult {
   const SolverResult({
@@ -18,4 +19,10 @@ final class SolverResult {
   final List<SolverStep> steps;
 
   final int? difficulty;
+
+  bool get assumptionsRequired => steps.any(
+    (step) =>
+        step.kind == SolverStepKind.hypothesis ||
+        step.kind == SolverStepKind.guess,
+  );
 }
