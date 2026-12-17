@@ -193,5 +193,110 @@ void main() {
         expect(find.text('Der Mörder ist Anton.'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'given a unique solution without assumptions and a difficulty, '
+      'then the summary shows both',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: VerificationResultDialog(
+              puzzle: puzzleWhoseMurdererIsAnton(inRowClue(1)),
+              report: const VerificationReport(
+                result: SolverResult(
+                  status: SolverStatus.unique,
+                  solutions: [_solution],
+                  steps: [
+                    SolverStep(
+                      kind: SolverStepKind.placement,
+                      characterId: antonId,
+                      cells: {},
+                      title: [TextSegment.plain('Anton ist platziert')],
+                      subtitle: [TextSegment.plain('Ein Feld bleibt.')],
+                      optionsByCharacterId: {},
+                    ),
+                  ],
+                  difficulty: 12,
+                ),
+                differsFromDraft: false,
+              ),
+              createReplayController: (puzzle, result) =>
+                  throw UnimplementedError(),
+              onSave: () async {},
+            ),
+          ),
+        );
+
+        expect(find.text('Ohne Annahmen lösbar'), findsOneWidget);
+        expect(find.text('Schwierigkeit: 12'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'given a unique solution requiring assumptions and no difficulty, '
+      'then the summary shows assumptions required without difficulty',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: VerificationResultDialog(
+              puzzle: puzzleWhoseMurdererIsAnton(inRowClue(1)),
+              report: const VerificationReport(
+                result: SolverResult(
+                  status: SolverStatus.unique,
+                  solutions: [_solution],
+                  steps: [
+                    SolverStep(
+                      kind: SolverStepKind.hypothesis,
+                      characterId: antonId,
+                      cells: {},
+                      title: [TextSegment.plain('Annahme')],
+                      subtitle: [TextSegment.plain('Widerspruch.')],
+                      optionsByCharacterId: {},
+                    ),
+                  ],
+                ),
+                differsFromDraft: false,
+              ),
+              createReplayController: (puzzle, result) =>
+                  throw UnimplementedError(),
+              onSave: () async {},
+            ),
+          ),
+        );
+
+        expect(find.text('Erfordert Annahmen'), findsOneWidget);
+        expect(find.textContaining('Schwierigkeit'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'given a non-unique solution, then no assumption or difficulty summary '
+      'is shown',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: VerificationResultDialog(
+              puzzle: createTestPuzzle(id: 'a', name: 'Fall'),
+              report: const VerificationReport(
+                result: SolverResult(
+                  status: SolverStatus.multiple,
+                  solutions: [_solution, _otherSolution],
+                  steps: [],
+                  difficulty: 5,
+                ),
+                differsFromDraft: false,
+              ),
+              createReplayController: (puzzle, result) =>
+                  throw UnimplementedError(),
+              onSave: () async {},
+            ),
+          ),
+        );
+
+        expect(find.text('Ohne Annahmen lösbar'), findsNothing);
+        expect(find.text('Erfordert Annahmen'), findsNothing);
+        expect(find.textContaining('Schwierigkeit'), findsNothing);
+      },
+    );
   });
 }
