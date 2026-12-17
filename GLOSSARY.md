@@ -25,8 +25,12 @@ A horizontal line of cells on the map; a vertical border object belongs to the r
 **Column (German: Spalte)**:
 A vertical line of cells on the map; a horizontal border object belongs to the column it spans, while a vertical border object belongs to no column.
 
+**Room definition (German: Raumdefinition)**:
+A reusable room palette entry defining a name, texture and grammatical gender; painting it on the map creates one or more rooms.
+_Avoid_: Room type, room template, Raumtyp
+
 **Room (German: Raum)**:
-A named region of the map that groups cells and shows a texture; it may represent a place on the outside, such as a forest.
+A connected region of cells sharing the same room definition; it may represent a place on the outside, such as a forest. Multiple rooms with the same room definition are numbered on the map.
 _Avoid_: Area, zone, Bereich
 
 **Room border (German: Raumgrenze)**:
@@ -49,7 +53,7 @@ An object that sits on a room border instead of a cell, such as a window; it can
 An object that spans multiple adjacent cells in one room, such as a bed or a large chest. Placed and erased as a whole, and treated as one object by clues.
 
 **Object variant (German: Objekt-Variante)**:
-A purely visual alternative appearance (and, for large chests, footprint) of an **Object** type, such as different ores or rail directions. Never distinguished by **Clues**.
+A purely visual alternative appearance (and, for large chests, footprint) of an object type, such as different ores or rail directions. Never distinguished by clues.
 
 **Blocked cell (German: Blockiertes Feld)**:
 A cell in a row or column where another person is already placed, so no further person can be placed there.
