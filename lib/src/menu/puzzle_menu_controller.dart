@@ -197,17 +197,20 @@ final class PuzzleMenuController extends ChangeNotifier {
     final json = await fileExchange.pickFile();
     if (json == null) return;
     // An uploaded file's ID may clash with an existing puzzle's.
-    final id = generatePuzzleId();
+    await _saveUploaded(json, generatePuzzleId());
+    await loadPuzzles();
+  }
+
+  Future<void> _saveUploaded(String json, String id) async {
     final outdated = codec.decodeOutdated(json);
     if (outdated == null) {
-      await repository.savePuzzle(codec.decode(json).copyWith(id: id));
-    } else if (outdated.upgradeable) {
-      await repository.saveOutdatedPuzzle(outdated.copyWith(id: id));
-    } else {
+      return repository.savePuzzle(codec.decode(json).copyWith(id: id));
+    }
+    if (!outdated.upgradeable) {
       throw FormatException(
         'Unsupported schema version ${outdated.schemaVersion}',
       );
     }
-    await loadPuzzles();
+    return repository.saveOutdatedPuzzle(outdated.copyWith(id: id));
   }
 }
