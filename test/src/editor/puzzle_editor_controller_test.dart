@@ -2139,6 +2139,54 @@ void main() {
         pendingResult.complete(null);
         await verification;
       });
+
+      test('reuses a completed solution preview result without re-solving', () async {
+        final solution = Solution({0: draftPosition});
+        solver.result = resultWith([solution]);
+        controller.solutionPreview.start();
+        await Future<void>.delayed(Duration.zero);
+        expect(solver.solvedPuzzles, hasLength(1));
+
+        await controller.verifyPuzzle();
+
+        expect(solver.solvedPuzzles, hasLength(1));
+        expect(controller.puzzle.status, PuzzleStatus.valid);
+        expect(controller.puzzle.solution, solution);
+        expect(controller.verificationReport?.result, solver.result);
+      });
+
+      test('attaches to an in-flight solution preview run without starting a '
+          'second solve', () async {
+        final pendingResult = solver.pendingResult = Completer();
+        controller.solutionPreview.start();
+        expect(solver.solvedPuzzles, hasLength(1));
+
+        final verification = controller.verifyPuzzle();
+        expect(controller.isVerifying, isTrue);
+        expect(solver.solvedPuzzles, hasLength(1));
+
+        final solution = Solution({0: draftPosition});
+        pendingResult.complete(resultWith([solution]));
+        await verification;
+
+        expect(controller.isVerifying, isFalse);
+        expect(controller.puzzle.status, PuzzleStatus.valid);
+        expect(controller.verificationReport?.result.solutions, [solution]);
+      });
+
+      test('toggling a person in solution preview leaves the selected tool '
+          'unchanged', () {
+        final initialTool = controller.selectedTool;
+        final character = controller.puzzle.characters.first;
+
+        controller.solutionPreview.toggleCharacter(character.id);
+
+        expect(controller.selectedTool, initialTool);
+        expect(
+          controller.solutionPreview.isCharacterVisible(character.id),
+          isFalse,
+        );
+      });
     });
   });
 }

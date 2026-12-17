@@ -8,6 +8,7 @@ class EditorActionButton extends StatelessWidget {
     required this.onPressed,
     required this.isCompact,
     this.isPrimary = false,
+    this.tooltip,
   });
 
   final String label;
@@ -20,20 +21,22 @@ class EditorActionButton extends StatelessWidget {
 
   final bool isPrimary;
 
+  final String? tooltip;
+
   @override
   Widget build(BuildContext context) {
     final iconWidget = Icon(icon);
     final labelWidget = Text(label);
     if (isCompact && isPrimary) {
       return IconButton.filled(
-        tooltip: label,
+        tooltip: tooltip ?? label,
         onPressed: onPressed,
         icon: iconWidget,
       );
     }
     if (isCompact) {
       return IconButton.filledTonal(
-        tooltip: label,
+        tooltip: tooltip ?? label,
         onPressed: onPressed,
         icon: iconWidget,
       );

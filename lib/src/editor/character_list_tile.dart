@@ -10,6 +10,8 @@ class CharacterListTile extends StatelessWidget {
     super.key,
     required this.character,
     required this.characters,
+    required this.previewVisible,
+    required this.onPreviewToggled,
     required this.onEdited,
     required this.onClueTapped,
   });
@@ -17,6 +19,10 @@ class CharacterListTile extends StatelessWidget {
   final Character character;
 
   final List<Character> characters;
+
+  final bool previewVisible;
+
+  final VoidCallback onPreviewToggled;
 
   final VoidCallback onEdited;
 
@@ -59,6 +65,8 @@ class CharacterListTile extends StatelessWidget {
     ),
     title: Text(formatCharacterName(character)),
     subtitle: _buildClue(),
+    selected: previewVisible,
+    onTap: onPreviewToggled,
     trailing: _buildTrailing(),
   );
 }

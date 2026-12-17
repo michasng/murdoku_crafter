@@ -48,6 +48,11 @@ class EditorCastTools extends StatelessWidget {
         key: ValueKey(character.id),
         character: character,
         characters: controller.puzzle.characters,
+        previewVisible: controller.solutionPreview.isCharacterVisible(
+          character.id,
+        ),
+        onPreviewToggled: () =>
+            controller.solutionPreview.toggleCharacter(character.id),
         onEdited: () => _editCharacter(context, character),
         onClueTapped: () => _editClue(context, character),
       );

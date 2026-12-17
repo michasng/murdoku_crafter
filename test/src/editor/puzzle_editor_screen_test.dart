@@ -544,18 +544,6 @@ void main() {
       );
     });
 
-    testWidgets('when exclusion marks are toggled on, then the eye opens', (
-      tester,
-    ) async {
-      await showEditor(tester);
-
-      await tester.tap(find.text('Blockierungen'));
-      await tester.pumpAndSettle();
-
-      expect(find.byIcon(Icons.visibility_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.visibility_off_rounded), findsNothing);
-    });
-
     testWidgets('given a small screen, then the actions show only icons', (
       tester,
     ) async {
@@ -563,6 +551,138 @@ void main() {
 
       expect(find.text('Speichern'), findsNothing);
       expect(find.byTooltip('Speichern'), findsOneWidget);
+      expect(find.text('Vorschau'), findsNothing);
+      expect(find.byTooltip('Lösungsvorschau'), findsOneWidget);
+    });
+
+    group('solution preview', () {
+      const middle = CellPosition(column: 1, row: 1);
+      const bottomRight = CellPosition(column: 2, row: 2);
+
+      testWidgets('starts enabled and toggles off and back on via Vorschau', (
+        tester,
+      ) async {
+        final [first, second, ..._] = controller.puzzle.characters;
+        solver.result = SolverResult(
+          status: SolverStatus.multiple,
+          solutions: const [],
+          steps: const [],
+          deducedOptionsByCharacterId: {
+            first.id: {_topLeft},
+            second.id: {middle, bottomRight},
+          },
+        );
+        await showEditor(tester);
+
+        expect(find.text('Vorschau'), findsOneWidget);
+        expect(find.byIcon(Icons.visibility_rounded), findsOneWidget);
+        final initialMap = tester.widget<MapView>(find.byType(MapView));
+        expect(initialMap.placements, {_topLeft: first});
+        expect(initialMap.blockedCells, isNotEmpty);
+        expect(initialMap.candidateMarks, {
+          middle: [second],
+          bottomRight: [second],
+        });
+
+        await tester.tap(find.text('Vorschau'));
+        await tester.pumpAndSettle();
+
+        expect(find.byIcon(Icons.visibility_off_rounded), findsOneWidget);
+        final hiddenMap = tester.widget<MapView>(find.byType(MapView));
+        expect(hiddenMap.placements, isEmpty);
+        expect(hiddenMap.blockedCells, isEmpty);
+        expect(hiddenMap.candidateMarks, isEmpty);
+
+        await tester.tap(find.text('Vorschau'));
+        await tester.pumpAndSettle();
+
+        expect(find.byIcon(Icons.visibility_rounded), findsOneWidget);
+        final restoredMap = tester.widget<MapView>(find.byType(MapView));
+        expect(restoredMap.placements, {_topLeft: first});
+      });
+
+      testWidgets('tapping persons toggles only their map visuals and turns '
+          'Vorschau off when the last person is disabled', (tester) async {
+        final [first, second, ...rest] = controller.puzzle.characters;
+        solver.result = SolverResult(
+          status: SolverStatus.multiple,
+          solutions: const [],
+          steps: const [],
+          deducedOptionsByCharacterId: {
+            first.id: {_topLeft},
+            second.id: {middle, bottomRight},
+          },
+        );
+        await showEditor(tester);
+        final initialTool = controller.selectedTool;
+
+        await tester.tap(find.text(formatCharacterName(first)));
+        await tester.pump();
+
+        expect(controller.selectedTool, initialTool);
+        final filteredMap = tester.widget<MapView>(find.byType(MapView));
+        expect(filteredMap.placements, isEmpty);
+        expect(filteredMap.blockedCells, isEmpty);
+        expect(filteredMap.candidateMarks, {
+          middle: [second],
+          bottomRight: [second],
+        });
+
+        for (final character in [second, ...rest]) {
+          await tester.tap(find.text(formatCharacterName(character)));
+          await tester.pump();
+        }
+
+        expect(controller.solutionPreview.enabled, isFalse);
+        expect(find.byIcon(Icons.visibility_off_rounded), findsOneWidget);
+
+        await tester.tap(find.text('Vorschau'));
+        await tester.pumpAndSettle();
+
+        expect(controller.solutionPreview.enabled, isTrue);
+        for (final character in controller.puzzle.characters) {
+          expect(
+            controller.solutionPreview.isCharacterVisible(character.id),
+            isTrue,
+          );
+        }
+      });
+
+      testWidgets('clicking Prüfen reuses a completed background verification '
+          'without re-solving', (tester) async {
+        await showEditor(tester);
+        expect(solver.solvedPuzzles, hasLength(1));
+
+        await tester.tap(find.text('Prüfen'));
+        await tester.pumpAndSettle();
+
+        expect(solver.solvedPuzzles, hasLength(1));
+        expect(find.text('Keine Lösung'), findsOneWidget);
+      });
+
+      testWidgets('clicking Prüfen attaches to an in-flight background '
+          'verification without starting a second solve', (tester) async {
+        final pendingResult = solver.pendingResult = Completer();
+        await showEditor(tester);
+        expect(solver.solvedPuzzles, hasLength(1));
+
+        await tester.tap(find.text('Prüfen'));
+        await tester.pump();
+
+        expect(solver.solvedPuzzles, hasLength(1));
+        expect(find.text('Abbrechen'), findsOneWidget);
+
+        pendingResult.complete(
+          const SolverResult(
+            status: SolverStatus.none,
+            solutions: [],
+            steps: [],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Keine Lösung'), findsOneWidget);
+      });
     });
 
     testWidgets('when the settings are changed, then the name is shown and '

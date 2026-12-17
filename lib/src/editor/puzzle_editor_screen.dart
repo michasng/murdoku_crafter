@@ -68,7 +68,27 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
       _rotateSelectedObject((direction) => direction.rotatedCounterClockwise);
 
   @override
+  void initState() {
+    super.initState();
+    scheduleMicrotask(() {
+      if (mounted) controller.solutionPreview.start();
+    });
+  }
+
+  @override
+  void didUpdateWidget(PuzzleEditorScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.solutionPreview.stop();
+      scheduleMicrotask(() {
+        if (mounted) widget.controller.solutionPreview.start();
+      });
+    }
+  }
+
+  @override
   void dispose() {
+    controller.solutionPreview.stop();
     _viewTransformController.dispose();
     super.dispose();
   }
@@ -113,11 +133,12 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
           spacing: _actionSpacingPixels,
           children: [
             EditorActionButton(
-              label: 'Blockierungen',
-              icon: controller.showsExclusionMarks
+              label: 'Vorschau',
+              tooltip: 'Lösungsvorschau',
+              icon: controller.solutionPreview.enabled
                   ? Icons.visibility_rounded
                   : Icons.visibility_off_rounded,
-              onPressed: controller.toggleExclusionMarks,
+              onPressed: controller.solutionPreview.toggleEnabled,
               isCompact: isCompact,
             ),
             EditorActionButton(
@@ -216,6 +237,10 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
                       ),
                       child: MapView(
                         puzzle: controller.puzzle,
+                        placements: controller.solutionPreview.placements,
+                        blockedCells: controller.solutionPreview.blockedCells,
+                        candidateMarks:
+                            controller.solutionPreview.candidateMarks,
                         cursorPreview: _cursorPreview(),
                         onCellPointed: _isBorderObjectTool
                             ? null

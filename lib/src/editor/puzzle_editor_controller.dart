@@ -12,6 +12,7 @@ import 'compute_cursor_preview.dart';
 import 'compute_would_be_border_edit.dart';
 import 'compute_would_be_edit.dart';
 import 'normalize_room_ids.dart';
+import 'solution_preview_controller.dart';
 import 'tool/index.dart';
 import 'verification_report.dart';
 
@@ -23,7 +24,12 @@ final class PuzzleEditorController extends ChangeNotifier {
     required this.solver,
     required Puzzle puzzle,
   }) : _puzzle = puzzle,
-       _selectedTool = _initialToolFor(puzzle);
+       _selectedTool = _initialToolFor(puzzle) {
+    solutionPreview = SolutionPreviewController(
+      solver: solver,
+      puzzle: _puzzle,
+    )..addListener(notifyListeners);
+  }
 
   final PuzzleRepository repository;
 
@@ -33,20 +39,21 @@ final class PuzzleEditorController extends ChangeNotifier {
 
   final PuzzleSolver solver;
 
+  late final SolutionPreviewController solutionPreview;
+
   Puzzle _puzzle;
   VerificationReport? _verificationReport;
-  SolverProgress? _verificationProgress;
-  CancellationToken? _verificationToken;
+  Object? _activeVerification;
   EditorTool _selectedTool;
-  bool _showsExclusionMarks = false;
 
   Puzzle get puzzle => _puzzle;
 
   VerificationReport? get verificationReport => _verificationReport;
 
-  SolverProgress? get verificationProgress => _verificationProgress;
+  SolverProgress? get verificationProgress =>
+      isVerifying ? solutionPreview.progress : null;
 
-  bool get isVerifying => _verificationToken != null;
+  bool get isVerifying => _activeVerification != null;
 
   EditorTool get selectedTool => _selectedTool;
 
@@ -174,31 +181,33 @@ final class PuzzleEditorController extends ChangeNotifier {
 
   // An edit or abort made while solving cancels and discards the outcome.
   Future<void> verifyPuzzle() async {
-    _verificationToken?.cancel();
+    final completedResult = solutionPreview.result;
+    if (completedResult != null) {
+      _applyVerificationResult(_puzzle, completedResult);
+      return;
+    }
     final verifiedPuzzle = _puzzle;
-    final token = CancellationToken();
-    _verificationToken = token;
+    final verification = Object();
+    _activeVerification = verification;
     _verificationReport = null;
-    _verificationProgress = null;
     notifyListeners();
-    final result = await solver(
-      verifiedPuzzle,
-      cancellationToken: token,
-      onProgress: (progress) {
-        if (!identical(_verificationToken, token) || token.cancelled) return;
-        _verificationProgress = progress;
-        notifyListeners();
-      },
-    );
-    if (!identical(_verificationToken, token)) return;
-    _verificationToken = null;
-    _verificationProgress = null;
-    if (token.cancelled ||
-        result == null ||
-        !identical(_puzzle, verifiedPuzzle)) {
+    final result = await solutionPreview.verify();
+    if (!identical(_activeVerification, verification)) return;
+    _activeVerification = null;
+    if (result == null || !identical(_puzzle, verifiedPuzzle)) {
       notifyListeners();
       return;
     }
+    _applyVerificationResult(verifiedPuzzle, result);
+  }
+
+  void cancelVerification() {
+    if (!isVerifying) return;
+    _activeVerification = null;
+    solutionPreview.cancelActiveRun();
+  }
+
+  void _applyVerificationResult(Puzzle verifiedPuzzle, SolverResult result) {
     final uniqueSolution = result.status == SolverStatus.unique
         ? result.solutions.single
         : null;
@@ -210,12 +219,6 @@ final class PuzzleEditorController extends ChangeNotifier {
       difficulty: () => uniqueSolution == null ? null : result.difficulty,
     );
     _verificationReport = VerificationReport(result: result);
-    notifyListeners();
-  }
-
-  void cancelVerification() {
-    if (!isVerifying) return;
-    _cancelActiveVerification();
     notifyListeners();
   }
 
@@ -314,26 +317,11 @@ final class PuzzleEditorController extends ChangeNotifier {
   CursorPreview cursorPreviewAtEdge(BorderEdge edge) =>
       computeBorderCursorPreview(_puzzle, _selectedTool, edge);
 
-  bool get showsExclusionMarks => _showsExclusionMarks;
-
-  void toggleExclusionMarks() {
-    _showsExclusionMarks = !_showsExclusionMarks;
-    notifyListeners();
-  }
-
   Iterable<(CellPosition, Cell)> get _positionedCells =>
       _puzzle.positions.map((position) => (position, _puzzle.cellAt(position)));
 
-  void _cancelActiveVerification() {
-    final token = _verificationToken;
-    if (token == null) return;
-    _verificationToken = null;
-    _verificationProgress = null;
-    token.cancel();
-  }
-
   void _applyEdit(Puzzle editedPuzzle) {
-    _cancelActiveVerification();
+    _activeVerification = null;
     final normalizedPuzzle = normalizeRoomIds(editedPuzzle);
     final rooms = computeRooms(normalizedPuzzle);
     _puzzle = normalizedPuzzle.copyWith(
@@ -346,12 +334,15 @@ final class PuzzleEditorController extends ChangeNotifier {
       difficulty: () => null,
     );
     _verificationReport = null;
-    notifyListeners();
+    solutionPreview.onPuzzleChanged(_puzzle);
   }
 
   @override
   void dispose() {
-    _cancelActiveVerification();
+    _activeVerification = null;
+    solutionPreview
+      ..removeListener(notifyListeners)
+      ..dispose();
     super.dispose();
   }
 }
