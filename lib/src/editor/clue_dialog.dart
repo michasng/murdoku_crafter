@@ -7,6 +7,7 @@ import '../internal/condition_form.dart';
 import '../internal/condition_strategy/condition_strategies.dart';
 import 'condition_strategy/index.dart';
 import 'edited_clue.dart';
+import 'solution_preview_colors.dart';
 
 const _screenMarginPixels = 24.0;
 const _maxWidthPixels = 720.0;
@@ -18,7 +19,6 @@ const _diagnosticTagHorizontalPaddingPixels = 8.0;
 const _diagnosticTagVerticalPaddingPixels = 2.0;
 const _diagnosticTagCornerRadiusPixels = 999.0;
 const _diagnosticTagSpacingPixels = 4.0;
-const _redundantAccentColor = Color(0xFFB45309);
 const _redundantTintOpacity = 0.14;
 const _diagnosticTagBackgroundOpacity = 0.12;
 
@@ -148,7 +148,10 @@ class _ClueDialogState extends State<ClueDialog> {
     final colorScheme = Theme.of(context).colorScheme;
     final (label, accentColor) = switch (diagnostic) {
       _ConditionDiagnostic.conflict => ('Widerspruch', colorScheme.error),
-      _ConditionDiagnostic.redundant => ('Redundant', _redundantAccentColor),
+      _ConditionDiagnostic.redundant => (
+        'Redundant',
+        SolutionPreviewColors.redundant,
+      ),
     };
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -182,7 +185,9 @@ class _ClueDialogState extends State<ClueDialog> {
       null => null,
       _ConditionDiagnostic.conflict => colorScheme.errorContainer,
       _ConditionDiagnostic.redundant => Color.alphaBlend(
-        _redundantAccentColor.withValues(alpha: _redundantTintOpacity),
+        SolutionPreviewColors.redundant.withValues(
+          alpha: _redundantTintOpacity,
+        ),
         colorScheme.surface,
       ),
     };

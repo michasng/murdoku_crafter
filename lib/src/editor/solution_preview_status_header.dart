@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../solver/index.dart';
+import 'solution_preview_colors.dart';
 import 'solution_preview_controller.dart';
 
 const _headerHeightPixels = 64.0;
@@ -9,7 +10,6 @@ const _spinnerStrokeWidthPixels = 2.0;
 const _horizontalPaddingPixels = 16.0;
 const _contentSpacingPixels = 12.0;
 const _lineSpacingPixels = 2.0;
-const _positiveColor = Color(0xFF2E8B57);
 
 class SolutionPreviewStatusHeader extends StatelessWidget {
   const SolutionPreviewStatusHeader({super.key, required this.preview});
@@ -53,7 +53,7 @@ class SolutionPreviewStatusHeader extends StatelessWidget {
         const Icon(
           Icons.check_circle_outline_rounded,
           size: _indicatorSizePixels,
-          color: _positiveColor,
+          color: SolutionPreviewColors.positive,
         ),
         formatSolverStatus(SolverStatus.unique),
         _uniqueSubtitle(result),

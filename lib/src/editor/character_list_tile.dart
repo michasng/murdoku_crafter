@@ -4,17 +4,16 @@ import '../domain/index.dart';
 import '../internal/clue_text.dart';
 import '../internal/tile_leading.dart';
 import '../map/index.dart';
+import 'solution_preview_colors.dart';
 
 const _diagnosticIconSizePixels = 18.0;
 const _trailingSpacingPixels = 4.0;
-const _redundantAccentColor = Color(0xFFB45309);
 const _pillMinWidthPixels = 28.0;
 const _pillHeightPixels = 24.0;
 const _pillRadiusPixels = 12.0;
 const _pillHorizontalPaddingPixels = 8.0;
 const _pillContentSpacingPixels = 4.0;
 const _murdererIconSizePixels = 14.0;
-const _positiveColor = Color(0xFF2E8B57);
 const _positiveContainerOpacity = 0.16;
 
 class CharacterListTile extends StatelessWidget {
@@ -69,7 +68,7 @@ class CharacterListTile extends StatelessWidget {
         child: Icon(
           Icons.info_outline,
           size: _diagnosticIconSizePixels,
-          color: _redundantAccentColor,
+          color: SolutionPreviewColors.redundant,
         ),
       );
     }
@@ -149,10 +148,12 @@ class _CandidateCountPill extends StatelessWidget {
     if (count == 1) {
       return (
         Color.alphaBlend(
-          _positiveColor.withValues(alpha: _positiveContainerOpacity),
+          SolutionPreviewColors.positive.withValues(
+            alpha: _positiveContainerOpacity,
+          ),
           colorScheme.surface,
         ),
-        _positiveColor,
+        SolutionPreviewColors.positive,
       );
     }
     return (colorScheme.surfaceContainerHighest, colorScheme.onSurfaceVariant);
