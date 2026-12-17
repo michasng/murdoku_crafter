@@ -71,6 +71,7 @@ void main() {
     Future<void> showEditor(
       WidgetTester tester, {
       Size size = const Size(1200, 3600),
+      bool settle = true,
     }) async {
       tester.view
         ..physicalSize = size
@@ -91,7 +92,11 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      if (settle) {
+        await tester.pumpAndSettle();
+      } else {
+        await tester.pump();
+      }
     }
 
     testWidgets('given a narrow window, then the tools are in a sheet', (
@@ -168,6 +173,8 @@ void main() {
           find.byType(EditorToolPanel),
           const Offset(0, -300),
         );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Neuer Raum'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Neuer Raum'));
         await tester.pumpAndSettle();
@@ -657,13 +664,19 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(solver.solvedPuzzles, hasLength(1));
-        expect(find.text('Keine Lösung'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('Keine Lösung'),
+          ),
+          findsOneWidget,
+        );
       });
 
       testWidgets('clicking Prüfen attaches to an in-flight background '
           'verification without starting a second solve', (tester) async {
         final pendingResult = solver.pendingResult = Completer();
-        await showEditor(tester);
+        await showEditor(tester, settle: false);
         expect(solver.solvedPuzzles, hasLength(1));
 
         await tester.tap(find.text('Prüfen'));
@@ -681,7 +694,91 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Keine Lösung'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('Keine Lösung'),
+          ),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('shows status header above persons and person candidate and '
+          'murderer badges when preview is enabled, and hides them when '
+          'disabled', (tester) async {
+        final victim = controller.puzzle.characters.firstWhere(
+          (character) => character.isVictim,
+        );
+        final murderer = controller.puzzle.characters.firstWhere(
+          (character) => !character.isVictim,
+        );
+        final other = controller.puzzle.characters.firstWhere(
+          (character) => !character.isVictim && character.id != murderer.id,
+        );
+        solver.result = SolverResult(
+          status: SolverStatus.unique,
+          solutions: [
+            Solution({victim.id: _topLeft, murderer.id: middle}),
+          ],
+          steps: const [],
+          difficulty: 15,
+          deducedOptionsByCharacterId: {
+            victim.id: {_topLeft},
+            murderer.id: {middle},
+            other.id: {middle, bottomRight},
+          },
+        );
+        await showEditor(tester);
+
+        expect(find.byType(SolutionPreviewStatusHeader), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.byType(SolutionPreviewStatusHeader)).dy,
+          lessThan(tester.getTopLeft(find.byType(EditorCastTools)).dy),
+        );
+        expect(find.text('Eindeutig lösbar'), findsOneWidget);
+        expect(find.text('Ohne Annahmen · Schwierigkeit 15'), findsOneWidget);
+
+        final murdererTile = find.byKey(ValueKey(murderer.id));
+        expect(
+          find.descendant(of: murdererTile, matching: find.text('1')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: murdererTile, matching: find.byTooltip('Mörder')),
+          findsOneWidget,
+        );
+        final otherTile = find.byKey(ValueKey(other.id));
+        expect(
+          find.descendant(of: otherTile, matching: find.text('2')),
+          findsOneWidget,
+        );
+
+        // Toggling a person's map overlay off keeps their badge visible.
+        await tester.tap(find.text(formatCharacterName(murderer)));
+        await tester.pump();
+        expect(
+          find.descendant(of: murdererTile, matching: find.text('1')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: murdererTile, matching: find.byTooltip('Mörder')),
+          findsOneWidget,
+        );
+
+        // Disabling Vorschau hides both status header and person badges.
+        await tester.tap(find.text('Vorschau'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(SolutionPreviewStatusHeader), findsNothing);
+        expect(find.byTooltip('Mörder'), findsNothing);
+        expect(
+          find.descendant(of: murdererTile, matching: find.text('1')),
+          findsNothing,
+        );
+        expect(
+          find.descendant(of: otherTile, matching: find.text('2')),
+          findsNothing,
+        );
       });
     });
 
@@ -1014,7 +1111,13 @@ void main() {
         await verify(tester);
 
         final murderer = controller.puzzle.characters[2];
-        expect(find.text('Eindeutig lösbar'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('Eindeutig lösbar'),
+          ),
+          findsOneWidget,
+        );
         expect(
           find.text(
             'Der Mörder ist ${murderer.name} (${murderer.gender.pronoun}).',
@@ -1040,7 +1143,13 @@ void main() {
 
         await verify(tester);
 
-        expect(find.text('Mehrere Lösungen'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('Mehrere Lösungen'),
+          ),
+          findsOneWidget,
+        );
         expect(dialogMaps(), findsNWidgets(2));
         expect(controller.puzzle.status, PuzzleStatus.invalid);
       });
@@ -1126,7 +1235,13 @@ void main() {
 
         await verify(tester);
 
-        expect(find.text('Keine Lösung'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('Keine Lösung'),
+          ),
+          findsOneWidget,
+        );
         expect(dialogMaps(), findsNothing);
         await tester.tap(find.text('Schließen'));
         await tester.pumpAndSettle();
@@ -1138,7 +1253,7 @@ void main() {
         tester,
       ) async {
         final pendingResult = solver.pendingResult = Completer();
-        await showEditor(tester);
+        await showEditor(tester, settle: false);
 
         await tester.tap(find.text('Prüfen'));
         await tester.pump();
@@ -1157,7 +1272,13 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(AlertDialog), findsOneWidget);
-        expect(find.text('Eindeutig lösbar'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('Eindeutig lösbar'),
+          ),
+          findsOneWidget,
+        );
         expect(find.text('Abbrechen'), findsNothing);
         expect(find.text('Schließen'), findsOneWidget);
       });
@@ -1180,7 +1301,7 @@ void main() {
           ),
         );
         final pendingResult = solver.pendingResult = Completer();
-        await showEditor(tester);
+        await showEditor(tester, settle: false);
 
         await tester.tap(find.text('Prüfen'));
         await tester.pump();

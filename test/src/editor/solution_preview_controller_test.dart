@@ -452,6 +452,82 @@ void main() {
       });
     });
 
+    group('when querying candidate counts and murderer', () {
+      test('returns deduced candidate counts including zero and keeps them '
+          'when a person overlay is toggled off', () async {
+        final [first, second, third, ..._] = puzzle.characters;
+        solver.result = SolverResult(
+          status: SolverStatus.none,
+          solutions: const [],
+          steps: const [],
+          deducedOptionsByCharacterId: {
+            first.id: const {},
+            second.id: {_topLeft},
+            third.id: {_topLeft, _middle, _bottomRight},
+          },
+        );
+
+        preview.start();
+        await Future<void>.delayed(Duration.zero);
+        preview.toggleCharacter(second.id);
+
+        expect(preview.candidateCountFor(first.id), 0);
+        expect(preview.candidateCountFor(second.id), 1);
+        expect(preview.candidateCountFor(third.id), 3);
+
+        preview.toggleEnabled();
+        expect(preview.candidateCountFor(first.id), isNull);
+        expect(preview.candidateCountFor(second.id), isNull);
+      });
+
+      test('identifies the murderer only for a unique solution when preview '
+          'is enabled', () async {
+        final victim = puzzle.characters.firstWhere(
+          (character) => character.isVictim,
+        );
+        final suspect = puzzle.characters.firstWhere(
+          (character) => !character.isVictim,
+        );
+        solver.result = SolverResult(
+          status: SolverStatus.unique,
+          solutions: [
+            Solution({victim.id: _topLeft, suspect.id: _middle}),
+          ],
+          steps: const [],
+        );
+
+        preview.start();
+        await Future<void>.delayed(Duration.zero);
+
+        expect(preview.murdererId, suspect.id);
+
+        preview.toggleEnabled();
+        expect(preview.murdererId, isNull);
+      });
+
+      test('returns null murderer for multiple solutions', () async {
+        final victim = puzzle.characters.firstWhere(
+          (character) => character.isVictim,
+        );
+        final suspect = puzzle.characters.firstWhere(
+          (character) => !character.isVictim,
+        );
+        solver.result = SolverResult(
+          status: SolverStatus.multiple,
+          solutions: [
+            Solution({victim.id: _topLeft, suspect.id: _middle}),
+            Solution({victim.id: _middle, suspect.id: _topLeft}),
+          ],
+          steps: const [],
+        );
+
+        preview.start();
+        await Future<void>.delayed(Duration.zero);
+
+        expect(preview.murdererId, isNull);
+      });
+    });
+
     group('condition diagnostics', () {
       test('exposes conflicting and redundant condition indices per person and '
           'keeps them visible when that person overlay is toggled off', () async {

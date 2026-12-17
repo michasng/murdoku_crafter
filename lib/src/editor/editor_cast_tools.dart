@@ -57,6 +57,8 @@ class EditorCastTools extends StatelessWidget {
       character: character,
       characters: controller.puzzle.characters,
       previewVisible: preview.isCharacterVisible(character.id),
+      candidateCount: preview.candidateCountFor(character.id),
+      murderer: preview.murdererId == character.id,
       conflicting: preview.conflictingConditionIndices(character.id).isNotEmpty,
       redundant: preview.redundantConditionIndices(character.id).isNotEmpty,
       onPreviewToggled: () => preview.toggleCharacter(character.id),

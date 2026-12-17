@@ -8,6 +8,14 @@ import '../map/index.dart';
 const _diagnosticIconSizePixels = 18.0;
 const _trailingSpacingPixels = 4.0;
 const _redundantAccentColor = Color(0xFFB45309);
+const _pillMinWidthPixels = 28.0;
+const _pillHeightPixels = 24.0;
+const _pillRadiusPixels = 12.0;
+const _pillHorizontalPaddingPixels = 8.0;
+const _pillContentSpacingPixels = 4.0;
+const _murdererIconSizePixels = 14.0;
+const _positiveColor = Color(0xFF2E8B57);
+const _positiveContainerOpacity = 0.16;
 
 class CharacterListTile extends StatelessWidget {
   const CharacterListTile({
@@ -18,6 +26,8 @@ class CharacterListTile extends StatelessWidget {
     required this.onPreviewToggled,
     required this.onEdited,
     required this.onClueTapped,
+    this.candidateCount,
+    this.murderer = false,
     this.conflicting = false,
     this.redundant = false,
   });
@@ -33,6 +43,10 @@ class CharacterListTile extends StatelessWidget {
   final VoidCallback onEdited;
 
   final VoidCallback onClueTapped;
+
+  final int? candidateCount;
+
+  final bool murderer;
 
   final bool conflicting;
 
@@ -64,16 +78,19 @@ class CharacterListTile extends StatelessWidget {
 
   Widget _buildTrailing(BuildContext context) {
     final indicator = _buildDiagnosticIndicator(context);
-    final editButton = IconButton(
-      tooltip: 'Person bearbeiten',
-      icon: const Icon(Icons.edit_outlined),
-      onPressed: onEdited,
-    );
-    if (indicator == null) return editButton;
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: _trailingSpacingPixels,
-      children: [indicator, editButton],
+      children: [
+        ?indicator,
+        if (candidateCount case final count?)
+          _CandidateCountPill(count: count, murderer: murderer),
+        IconButton(
+          tooltip: 'Person bearbeiten',
+          icon: const Icon(Icons.edit_outlined),
+          onPressed: onEdited,
+        ),
+      ],
     );
   }
 
@@ -106,10 +123,81 @@ class CharacterListTile extends StatelessWidget {
       skin: character.skin,
       sizePixels: tileLeadingSizePixels,
     ),
-    title: Text(formatCharacterName(character)),
+    title: Text(
+      formatCharacterName(character),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    ),
     subtitle: _buildClue(),
     selected: previewVisible,
     onTap: onPreviewToggled,
     trailing: _buildTrailing(context),
   );
+}
+
+class _CandidateCountPill extends StatelessWidget {
+  const _CandidateCountPill({required this.count, required this.murderer});
+
+  final int count;
+
+  final bool murderer;
+
+  (Color, Color) _colors(ColorScheme colorScheme) {
+    if (count == 0) {
+      return (colorScheme.errorContainer, colorScheme.error);
+    }
+    if (count == 1) {
+      return (
+        Color.alphaBlend(
+          _positiveColor.withValues(alpha: _positiveContainerOpacity),
+          colorScheme.surface,
+        ),
+        _positiveColor,
+      );
+    }
+    return (colorScheme.surfaceContainerHighest, colorScheme.onSurfaceVariant);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final (background, foreground) = _colors(theme.colorScheme);
+    return Container(
+      constraints: const BoxConstraints(
+        minWidth: _pillMinWidthPixels,
+        minHeight: _pillHeightPixels,
+      ),
+      padding: const EdgeInsets.symmetric(
+        horizontal: _pillHorizontalPaddingPixels,
+      ),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(_pillRadiusPixels),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: _pillContentSpacingPixels,
+        children: [
+          if (murderer)
+            Tooltip(
+              message: 'Mörder',
+              child: Icon(
+                Icons.gavel_rounded,
+                size: _murdererIconSizePixels,
+                color: foreground,
+                semanticLabel: 'Mörder',
+              ),
+            ),
+          Text(
+            '$count',
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: foreground,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

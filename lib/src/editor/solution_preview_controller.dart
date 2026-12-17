@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/index.dart';
@@ -43,6 +44,21 @@ final class SolutionPreviewController extends ChangeNotifier {
       _deducedOptionsByCharacterId;
 
   SolverResult? get result => _result;
+
+  int? candidateCountFor(int characterId) {
+    if (!_enabled) return null;
+    return _deducedOptionsByCharacterId?[characterId]?.length;
+  }
+
+  int? get murdererId {
+    final result = _result;
+    if (!_enabled || result == null || result.status != SolverStatus.unique) {
+      return null;
+    }
+    final solution = result.solutions.singleOrNull;
+    if (solution == null) return null;
+    return findMurderer(_puzzle, solution)?.id;
+  }
 
   bool isCharacterVisible(int characterId) =>
       _enabled && !_hiddenCharacterIds.contains(characterId);
