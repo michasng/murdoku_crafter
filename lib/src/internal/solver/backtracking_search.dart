@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 
 import '../../domain/index.dart';
+import '../../solver/condition_reference.dart';
 import '../../solver/solver_phase.dart';
 import '../../solver/solver_step.dart';
 import '../../solver/solver_step_kind.dart';
@@ -30,10 +31,17 @@ final class BacktrackingSearch {
 
   final List<Solution> _solutions = [];
   final List<SolverStep> _steps = [];
+  Map<int, Set<CellPosition>> _deducedOptionsByCharacterId = const {};
+  Set<ConditionReference> _conflictingConditions = const {};
 
   List<Solution> get solutions => List.unmodifiable(_solutions);
 
   List<SolverStep> get steps => List.unmodifiable(_steps);
+
+  Map<int, Set<CellPosition>> get deducedOptionsByCharacterId =>
+      _deducedOptionsByCharacterId;
+
+  Set<ConditionReference> get conflictingConditions => _conflictingConditions;
 
   Future<void> run() async {
     final occupiableCells = context.mapFacts.occupiableCells;
@@ -42,7 +50,32 @@ final class BacktrackingSearch {
         character.id: {...occupiableCells},
     };
     _reportProgress(initialOptions, force: true);
-    await _search(initialOptions);
+    await _yielder.yieldIfNeeded();
+    if (_yielder.cancelled) return;
+    final conditionOriginsByCharacterId = <int, Set<ConditionReference>>{};
+    final deduced = await _deduceUntilStable(
+      initialOptions,
+      conditionOriginsByCharacterId: conditionOriginsByCharacterId,
+    );
+    if (_yielder.cancelled) return;
+    _deducedOptionsByCharacterId = freezeCellSetsByCharacterId(initialOptions);
+    _reportProgress(
+      initialOptions,
+      deducedOptionsByCharacterId: _deducedOptionsByCharacterId,
+      force: true,
+    );
+    if (!deduced) {
+      final stuckCharacterId = initialOptions.keys.firstWhereOrNull(
+        (characterId) => (initialOptions[characterId] ?? {}).isEmpty,
+      );
+      if (stuckCharacterId != null) {
+        _conflictingConditions = Set.unmodifiable(
+          conditionOriginsByCharacterId[stuckCharacterId] ?? const {},
+        );
+      }
+      return;
+    }
+    await _branchOrRecordSolution(initialOptions);
   }
 
   bool get _isDone =>
@@ -54,6 +87,10 @@ final class BacktrackingSearch {
     _reportProgress(options);
     if (!await _deduceUntilStable(options)) return;
     _reportProgress(options);
+    await _branchOrRecordSolution(options);
+  }
+
+  Future<void> _branchOrRecordSolution(CharacterOptions options) async {
     final undecidedCharacterIds = options.keys
         .where((characterId) => (options[characterId] ?? {}).length > 1)
         .toList();
@@ -126,7 +163,10 @@ final class BacktrackingSearch {
         character.clue.conditions.isNotEmpty,
   );
 
-  Future<bool> _deduceUntilStable(CharacterOptions options) async {
+  Future<bool> _deduceUntilStable(
+    CharacterOptions options, {
+    Map<int, Set<ConditionReference>>? conditionOriginsByCharacterId,
+  }) async {
     if (!_haveCellsLeft(options)) return false;
     var hasChanged = true;
     while (hasChanged) {
@@ -137,6 +177,20 @@ final class BacktrackingSearch {
         for (final deduction in rule.deduce(context, options)) {
           final excludedByCharacterId = deduction.effectiveExclusions(options);
           if (excludedByCharacterId.isEmpty) continue;
+          if (conditionOriginsByCharacterId != null) {
+            final origins = {
+              ...deduction.sourceConditions,
+              for (final readId in deduction.readCharacterIds)
+                ...?conditionOriginsByCharacterId[readId],
+            };
+            if (origins.isNotEmpty) {
+              for (final characterId in excludedByCharacterId.keys) {
+                conditionOriginsByCharacterId
+                    .putIfAbsent(characterId, () => {})
+                    .addAll(origins);
+              }
+            }
+          }
           for (final MapEntry(key: characterId, value: excludedCells)
               in excludedByCharacterId.entries) {
             options[characterId]?.removeAll(excludedCells);
@@ -221,7 +275,11 @@ final class BacktrackingSearch {
     );
   }
 
-  void _reportProgress(CharacterOptions options, {bool force = false}) {
+  void _reportProgress(
+    CharacterOptions options, {
+    Map<int, Set<CellPosition>>? deducedOptionsByCharacterId,
+    bool force = false,
+  }) {
     if (_yielder.cancelled) return;
     progressReporter?.report(
       phase: SolverPhase.searching,
@@ -229,6 +287,7 @@ final class BacktrackingSearch {
         for (final MapEntry(key: characterId, value: cells) in options.entries)
           if (cells.length == 1) characterId: cells.single,
       },
+      deducedOptionsByCharacterId: deducedOptionsByCharacterId,
       force: force,
     );
   }

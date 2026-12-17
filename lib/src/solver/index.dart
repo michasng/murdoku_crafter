@@ -1,4 +1,5 @@
 export 'cancellation_token.dart';
+export 'condition_reference.dart';
 export 'find_correct_character_ids.dart';
 export 'format_assumptions_required.dart';
 export 'format_solver_phase.dart';

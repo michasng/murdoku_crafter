@@ -1,4 +1,5 @@
 import '../../domain/index.dart';
+import '../../solver/condition_reference.dart';
 import '../condition/join_german_segments.dart';
 import '../condition/merge_text_segments.dart';
 import 'deduction.dart';
@@ -18,8 +19,18 @@ final class RelationalPropagationRule implements DeductionRule {
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) => [
     for (final character in context.characters)
-      for (final condition in character.clue.conditions)
-        ..._deduceFromCondition(context, options, character, condition),
+      for (final (conditionIndex, condition)
+          in character.clue.conditions.indexed)
+        ..._deduceFromCondition(
+          context,
+          options,
+          character,
+          condition,
+          ConditionReference(
+            characterId: character.id,
+            conditionIndex: conditionIndex,
+          ),
+        ),
   ];
 
   List<Deduction> _deduceFromCondition(
@@ -27,18 +38,21 @@ final class RelationalPropagationRule implements DeductionRule {
     CharacterOptions options,
     Character owner,
     Condition condition,
+    ConditionReference conditionReference,
   ) => switch (condition) {
     final DirectionCondition direction => _deduceFromDirection(
       context,
       options,
       owner,
       direction,
+      conditionReference,
     ),
     final AloneWithCondition aloneWith => _deduceFromAloneWith(
       context,
       options,
       owner,
       aloneWith,
+      conditionReference,
     ),
     _ => const [],
   };
@@ -48,6 +62,7 @@ final class RelationalPropagationRule implements DeductionRule {
     CharacterOptions options,
     Character owner,
     DirectionCondition condition,
+    ConditionReference conditionReference,
   ) {
     final person = condition.person;
     if (person is! NamedPerson) return const [];
@@ -78,6 +93,7 @@ final class RelationalPropagationRule implements DeductionRule {
           const TextSegment.plain('.'),
         ],
         readCharacterIds: trackedOptions.readCharacterIds,
+        sourceConditions: {conditionReference},
       ),
     ];
   }
@@ -96,6 +112,7 @@ final class RelationalPropagationRule implements DeductionRule {
     CharacterOptions options,
     Character owner,
     AloneWithCondition condition,
+    ConditionReference conditionReference,
   ) {
     if (condition.isNegated || condition.persons.isEmpty) return const [];
     if (!condition.persons.every((person) => person is NamedPerson)) {
@@ -118,6 +135,7 @@ final class RelationalPropagationRule implements DeductionRule {
       owner,
       condition,
       groupIds,
+      conditionReference,
     );
     final groupForcedRoomDeduction = _deduceThirdPartiesExcludedFromGroupRoom(
       context,
@@ -126,6 +144,7 @@ final class RelationalPropagationRule implements DeductionRule {
       condition,
       groupIds,
       thirdPartyIds,
+      conditionReference,
     );
     return [
       ?sharedRoomDeduction,
@@ -136,6 +155,7 @@ final class RelationalPropagationRule implements DeductionRule {
         condition,
         groupIds,
         thirdPartyIds,
+        conditionReference,
       ),
       ?groupForcedRoomDeduction,
     ];
@@ -147,6 +167,7 @@ final class RelationalPropagationRule implements DeductionRule {
     Character owner,
     AloneWithCondition condition,
     List<int> groupIds,
+    ConditionReference conditionReference,
   ) {
     final trackedOptions = ReadTrackingOptions(options);
     Set<int>? commonRoomIndices;
@@ -177,6 +198,7 @@ final class RelationalPropagationRule implements DeductionRule {
         const TextSegment.plain(' müssen im selben Raum sein.'),
       ]),
       readCharacterIds: trackedOptions.readCharacterIds,
+      sourceConditions: {conditionReference},
     );
   }
 
@@ -196,6 +218,7 @@ final class RelationalPropagationRule implements DeductionRule {
     AloneWithCondition condition,
     List<int> groupIds,
     List<int> thirdPartyIds,
+    ConditionReference conditionReference,
   ) {
     final forcedThirdPartiesByRoom = <int, List<int>>{};
     for (final thirdPartyId in thirdPartyIds) {
@@ -240,6 +263,7 @@ final class RelationalPropagationRule implements DeductionRule {
             ...forcedThirdPartyIds,
             ...excludedCellsByCharacterId.keys,
           },
+          sourceConditions: {conditionReference},
         ),
       );
     }
@@ -253,6 +277,7 @@ final class RelationalPropagationRule implements DeductionRule {
     AloneWithCondition condition,
     List<int> groupIds,
     List<int> thirdPartyIds,
+    ConditionReference conditionReference,
   ) {
     final forcedRoomIndices = {
       for (final memberId in groupIds)
@@ -287,6 +312,7 @@ final class RelationalPropagationRule implements DeductionRule {
         ),
       ]),
       readCharacterIds: {...groupIds, ...excludedCellsByCharacterId.keys},
+      sourceConditions: {conditionReference},
     );
   }
 

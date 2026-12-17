@@ -2442,6 +2442,242 @@ void main() {
         );
       });
     });
+
+    group('diagnostics', () {
+      test('given initial deduction leaves multiple candidates, then '
+          'pre-hypothesis options are reported on early progress and on the '
+          'final result', () async {
+        final updates = <SolverProgress>[];
+        final puzzle = buildTestPuzzle(
+          roomRows: ['abb', 'bbb', 'bbb'],
+          characters: [anton(rowColumnClue(0, 0)), bianka(), otto],
+        );
+
+        final result = await solvePuzzle(puzzle, onProgress: updates.add);
+
+        final expectedOptions = {
+          antonId: {const CellPosition(column: 0, row: 0)},
+          biankaId: {
+            const CellPosition(column: 1, row: 1),
+            const CellPosition(column: 2, row: 1),
+            const CellPosition(column: 1, row: 2),
+            const CellPosition(column: 2, row: 2),
+          },
+          ottoId: {
+            const CellPosition(column: 1, row: 1),
+            const CellPosition(column: 2, row: 1),
+            const CellPosition(column: 1, row: 2),
+            const CellPosition(column: 2, row: 2),
+          },
+        };
+        final snapshotUpdates = updates
+            .where((update) => update.deducedOptionsByCharacterId != null)
+            .toList();
+        expect(snapshotUpdates, hasLength(1));
+        expect(
+          snapshotUpdates.single.deducedOptionsByCharacterId,
+          expectedOptions,
+        );
+        expect(
+          snapshotUpdates.single.positionsByCharacterId,
+          {antonId: const CellPosition(column: 0, row: 0)},
+        );
+        expect(result?.deducedOptionsByCharacterId, expectedOptions);
+      });
+
+      test('given initial deduction reaches a contradiction, then early '
+          'progress and final result report an empty candidate set for the '
+          'stuck person', () async {
+        final updates = <SolverProgress>[];
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aa', 'aa'],
+          characters: [
+            anton(
+              Clue([
+                const InRowCondition(row: 0, isNegated: false),
+                const InRowCondition(row: 1, isNegated: false),
+              ]),
+            ),
+            otto,
+          ],
+        );
+
+        final result = await solvePuzzle(puzzle, onProgress: updates.add);
+
+        final snapshotUpdates = updates
+            .where((update) => update.deducedOptionsByCharacterId != null)
+            .toList();
+        expect(snapshotUpdates, hasLength(1));
+        expect(snapshotUpdates.single.deducedOptionsByCharacterId?[antonId], isEmpty);
+        expect(result?.status, SolverStatus.none);
+        expect(result?.deducedOptionsByCharacterId[antonId], isEmpty);
+      });
+
+      test('given a valid puzzle with an unused condition, then only the '
+          'unused condition is reported as redundant', () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aa', 'aa'],
+          objects: _tablesOffDiagonal,
+          characters: [
+            anton(
+              Clue([
+                const InRowCondition(row: 1, isNegated: false),
+                const InColumnCondition(column: 1, isNegated: false),
+              ]),
+            ),
+            otto,
+          ],
+        );
+
+        final result = await _solve(puzzle);
+
+        expect(result.status, SolverStatus.unique);
+        expect(result.assumptionsRequired, isFalse);
+        expect(result.redundantConditions, {
+          const ConditionReference(characterId: antonId, conditionIndex: 1),
+        });
+      });
+
+      test('given a valid puzzle where every condition is needed, then '
+          'redundantConditions is empty', () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aa', 'aa'],
+          characters: [anton(rowColumnClue(0, 0)), otto],
+        );
+
+        final result = await _solve(puzzle);
+
+        expect(result.status, SolverStatus.unique);
+        expect(result.assumptionsRequired, isFalse);
+        expect(result.redundantConditions, isEmpty);
+      });
+
+      test('given a valid puzzle requiring a hypothesis, then '
+          'assumptionsRequired is true and deduced options reflect the '
+          'pre-hypothesis state', () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aabb', 'aabb', 'bbaa', 'bbaa'],
+          objects: {
+            const CellPosition(column: 0, row: 0): ObjectType.flower,
+            const CellPosition(column: 2, row: 0): ObjectType.flower,
+            const CellPosition(column: 1, row: 1): ObjectType.rail,
+            const CellPosition(column: 1, row: 2): ObjectType.rail,
+            const CellPosition(column: 1, row: 3): ObjectType.rail,
+            const CellPosition(column: 2, row: 2): ObjectType.torch,
+            const CellPosition(column: 3, row: 1): ObjectType.torch,
+            const CellPosition(column: 0, row: 1): ObjectType.cactus,
+            const CellPosition(column: 0, row: 2): ObjectType.cactus,
+            const CellPosition(column: 2, row: 1): ObjectType.cactus,
+            const CellPosition(column: 2, row: 3): ObjectType.cactus,
+            const CellPosition(column: 3, row: 2): ObjectType.cactus,
+            const CellPosition(column: 3, row: 3): ObjectType.cactus,
+          },
+          characters: [
+            anton(
+              Clue([
+                const InColumnCondition(column: 1, isNegated: false),
+                OnCondition(
+                  objectTypes: const {ObjectType.rail},
+                  isUnique: false,
+                  isNegated: false,
+                ),
+              ]),
+            ),
+            bianka(
+              Clue([
+                const InRowCondition(row: 0, isNegated: false),
+                OnCondition(
+                  objectTypes: const {ObjectType.flower},
+                  isUnique: false,
+                  isNegated: false,
+                ),
+              ]),
+            ),
+            carla(onObjectClue(ObjectType.torch)),
+            otto,
+          ],
+        );
+
+        final result = await _solve(puzzle);
+
+        expect(result.status, SolverStatus.unique);
+        expect(result.assumptionsRequired, isTrue);
+        expect(result.deducedOptionsByCharacterId[biankaId], {
+          const CellPosition(column: 0, row: 0),
+          const CellPosition(column: 2, row: 0),
+        });
+        expect(result.redundantConditions, isEmpty);
+      });
+
+      test('given a direct deduction contradiction on one person, then only '
+          'the conflicting conditions are reported', () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['abb', 'bbb', 'bbb'],
+          characters: [
+            anton(
+              Clue([
+                const InRowCondition(row: 0, isNegated: false),
+                const InRowCondition(row: 1, isNegated: false),
+              ]),
+            ),
+            bianka(inRowClue(2)),
+            otto,
+          ],
+        );
+
+        final result = await _solve(puzzle);
+
+        expect(result.status, SolverStatus.none);
+        expect(result.conflictingConditions, {
+          const ConditionReference(characterId: antonId, conditionIndex: 0),
+          const ConditionReference(characterId: antonId, conditionIndex: 1),
+        });
+      });
+
+      test('given an indirect deduction contradiction across persons, then '
+          'all conditions in the premise chain are reported', () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
+          characters: [
+            anton(rowColumnClue(0, 0)),
+            bianka(inRowClue(0)),
+            carla(inRowClue(3)),
+            otto,
+          ],
+        );
+
+        final result = await _solve(puzzle);
+
+        expect(result.status, SolverStatus.none);
+        expect(result.conflictingConditions, {
+          const ConditionReference(characterId: antonId, conditionIndex: 0),
+          const ConditionReference(characterId: antonId, conditionIndex: 1),
+          const ConditionReference(characterId: biankaId, conditionIndex: 0),
+        });
+      });
+
+      test('given a puzzle proven impossible only via backtracking, then '
+          'status is none and conflictingConditions is empty', () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
+          characters: [
+            anton(aloneClue()),
+            bianka(aloneClue()),
+            carla(aloneClue()),
+            otto,
+          ],
+        );
+
+        final result = await _solve(puzzle);
+
+        expect(result.status, SolverStatus.none);
+        expect(result.conflictingConditions, isEmpty);
+        expect(
+          result.deducedOptionsByCharacterId.values,
+          everyElement(isNotEmpty),
+        );
+      });
+    });
   });
 }
 

@@ -1,4 +1,5 @@
 import '../../domain/index.dart';
+import '../../solver/condition_reference.dart';
 import 'deduction.dart';
 import 'deduction_rule.dart';
 import 'describe_person_condition.dart';
@@ -17,8 +18,18 @@ final class ConditionRule implements DeductionRule {
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) => [
     for (final character in context.characters)
-      for (final condition in character.clue.conditions)
-        ..._deduceFromCondition(context, options, character, condition),
+      for (final (conditionIndex, condition)
+          in character.clue.conditions.indexed)
+        ..._deduceFromCondition(
+          context,
+          options,
+          character,
+          condition,
+          ConditionReference(
+            characterId: character.id,
+            conditionIndex: conditionIndex,
+          ),
+        ),
   ];
 
   List<Deduction> _deduceFromCondition(
@@ -26,6 +37,7 @@ final class ConditionRule implements DeductionRule {
     CharacterOptions options,
     Character character,
     Condition condition,
+    ConditionReference conditionReference,
   ) {
     final collector = ExclusionCollector(options);
     final trackedOptions = ReadTrackingOptions(options);
@@ -51,6 +63,7 @@ final class ConditionRule implements DeductionRule {
         const TextSegment.plain(' nicht zu.'),
       ],
       readCharacterIds: trackedOptions.readCharacterIds,
+      sourceConditions: [conditionReference],
     );
     return collector.toDeductions();
   }

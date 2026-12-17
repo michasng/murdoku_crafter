@@ -57,15 +57,16 @@ Future<SolverResult?> solvePuzzle(
   if (yielder.cancelled) return null;
   final solutions = search.solutions;
   final solution = solutions.singleOrNull;
-  final steps = solution == null
-      ? search.steps
-      : await HumanLogBuilder(
+  final logBuilder = solution == null
+      ? null
+      : HumanLogBuilder(
           context: context,
           rules: _humanRules,
           solution: solution,
           yielder: yielder,
           progressReporter: progressReporter,
-        ).build();
+        );
+  final steps = logBuilder == null ? search.steps : await logBuilder.build();
   if (yielder.cancelled) return null;
   return SolverResult(
     status: switch (solutions.length) {
@@ -78,5 +79,8 @@ Future<SolverResult?> solvePuzzle(
     difficulty: solution == null
         ? null
         : steps.fold<int>(0, (sum, step) => sum + step.difficultyWeight),
+    deducedOptionsByCharacterId: search.deducedOptionsByCharacterId,
+    conflictingConditions: search.conflictingConditions,
+    redundantConditions: logBuilder?.redundantConditions ?? const {},
   );
 }

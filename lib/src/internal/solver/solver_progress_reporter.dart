@@ -23,6 +23,7 @@ final class SolverProgressReporter {
     required Map<int, CellPosition> Function() positionsByCharacterId,
     int? placedPersonCount,
     int? totalPersonCount,
+    Map<int, Set<CellPosition>>? deducedOptionsByCharacterId,
     bool force = false,
   }) {
     final callback = onProgress;
@@ -44,6 +45,7 @@ final class SolverProgressReporter {
         positionsByCharacterId: Map.unmodifiable(positionsByCharacterId()),
         placedPersonCount: placedPersonCount,
         totalPersonCount: totalPersonCount,
+        deducedOptionsByCharacterId: deducedOptionsByCharacterId,
       ),
     );
   }

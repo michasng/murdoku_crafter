@@ -1,4 +1,5 @@
 import '../../domain/index.dart';
+import '../../solver/condition_reference.dart';
 import 'deduction.dart';
 import 'deduction_rule.dart';
 import 'describe_person_condition.dart';
@@ -16,9 +17,19 @@ final class UniqueRule implements DeductionRule {
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) => [
     for (final character in context.characters)
-      for (final condition in character.clue.conditions)
+      for (final (conditionIndex, condition)
+          in character.clue.conditions.indexed)
         if (condition.isUnique)
-          ..._deduceFromCondition(context, options, character, condition),
+          ..._deduceFromCondition(
+            context,
+            options,
+            character,
+            condition,
+            ConditionReference(
+              characterId: character.id,
+              conditionIndex: conditionIndex,
+            ),
+          ),
   ];
 
   List<Deduction> _deduceFromCondition(
@@ -26,6 +37,7 @@ final class UniqueRule implements DeductionRule {
     CharacterOptions options,
     Character character,
     Condition condition,
+    ConditionReference conditionReference,
   ) {
     final excludedCellsByCharacterId = <int, Set<CellPosition>>{};
     final readCharacterIds = <int>{};
@@ -62,6 +74,7 @@ final class UniqueRule implements DeductionRule {
           const TextSegment.plain(' kann diese Bedingung erfüllen.'),
         ],
         readCharacterIds: readCharacterIds,
+        sourceConditions: {conditionReference},
       ),
     ];
   }
