@@ -16,6 +16,7 @@ const _chestTypes = [ObjectType.chest, ObjectType.christmasChest];
 
 Cell _part(ObjectType type, int partIndex) => Cell(
   roomDefinitionId: 1,
+  roomId: 1,
   objectType: type,
   objectVariant: multiCellVariantOf(type),
   objectOrientation: ObjectType.defaultOrientation,

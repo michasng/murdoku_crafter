@@ -141,6 +141,7 @@ void main() {
           givenTopLeftCell(
             const Cell(
               roomDefinitionId: 0,
+              roomId: 0,
               objectType: ObjectType.flower,
               draftCharacterId: 0,
             ),
@@ -154,8 +155,12 @@ void main() {
           ];
 
           expect(erasedCells, [
-            const Cell(roomDefinitionId: 0, objectType: ObjectType.flower),
-            const Cell(roomDefinitionId: 0),
+            const Cell(
+              roomDefinitionId: 0,
+              roomId: 0,
+              objectType: ObjectType.flower,
+            ),
+            const Cell(roomDefinitionId: 0, roomId: 0),
             Cell.empty,
           ]);
         },
@@ -176,6 +181,7 @@ void main() {
         givenTopLeftCell(
           const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.flower,
             draftCharacterId: 0,
           ),
@@ -194,7 +200,11 @@ void main() {
         'picture is previewed for removal',
         () {
           givenTopLeftCell(
-            const Cell(roomDefinitionId: 0, objectType: ObjectType.flower),
+            const Cell(
+              roomDefinitionId: 0,
+              roomId: 0,
+              objectType: ObjectType.flower,
+            ),
           );
 
           expect(
@@ -236,7 +246,11 @@ void main() {
 
         expect(
           controller.puzzle.cellAt(_topLeft),
-          const Cell(roomDefinitionId: 0, objectType: ObjectType.craftingTable),
+          const Cell(
+            roomDefinitionId: 0,
+            roomId: 0,
+            objectType: ObjectType.craftingTable,
+          ),
         );
       });
 
@@ -283,6 +297,7 @@ void main() {
           controller.puzzle.cellAt(_topLeft),
           const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.flower,
             draftCharacterId: 0,
           ),
@@ -356,6 +371,7 @@ void main() {
             controller.puzzle.cellAt(_topLeft),
             const Cell(
               roomDefinitionId: 0,
+              roomId: 0,
               objectType: ObjectType.flower,
               objectVariant: poppy,
             ),
@@ -380,7 +396,11 @@ void main() {
 
           expect(
             controller.puzzle.cellAt(_topLeft),
-            const Cell(roomDefinitionId: 0, objectType: ObjectType.flower),
+            const Cell(
+              roomDefinitionId: 0,
+              roomId: 0,
+              objectType: ObjectType.flower,
+            ),
           );
         });
 
@@ -619,8 +639,65 @@ void main() {
       );
     });
 
-    group('given a room definition named in a clue', () {
+    group('when painting rooms of one definition', () {
+      const bottomRight = CellPosition(column: 3, row: 3);
+      const nextToBottomRight = CellPosition(column: 2, row: 3);
+
+      List<int?> roomIdsAt(List<CellPosition> positions) => [
+        for (final position in positions)
+          controller.puzzle.cellAt(position).roomId,
+      ];
+
+      setUp(() {
+        controller.createRoomDefinition(
+          name: 'Küche',
+          texture: RoomTexture('wasser'),
+        );
+        controller.applySelectedToolAt(bottomRight);
+      });
+
+      test('given a disconnected cell, then it gets a fresh room id', () {
+        controller.applySelectedToolAt(_topLeft);
+
+        expect(roomIdsAt([_topLeft, bottomRight]), [2, 1]);
+      });
+
+      test('given an adjacent cell, then it inherits the room id', () {
+        controller.applySelectedToolAt(nextToBottomRight);
+
+        expect(roomIdsAt([nextToBottomRight, bottomRight]), [1, 1]);
+      });
+
+      test('given a bridging cell, then the rooms merge into one id', () {
+        const leftOfBridge = CellPosition(column: 1, row: 3);
+        controller.applySelectedToolAt(leftOfBridge);
+
+        controller.applySelectedToolAt(nextToBottomRight);
+
+        expect(roomIdsAt([leftOfBridge, bottomRight]), [1, 1]);
+      });
+
+      test('given an erased bridge, then the split-off part is renumbered', () {
+        controller.applySelectedToolAt(nextToBottomRight);
+        controller.applySelectedToolAt(const CellPosition(column: 1, row: 3));
+        controller.selectTool(const EraserTool());
+
+        controller.applySelectedToolAt(nextToBottomRight);
+
+        expect(
+          roomIdsAt([const CellPosition(column: 1, row: 3), bottomRight]),
+          [1, 2],
+        );
+      });
+    });
+
+    group('given a room named in a clue', () {
+      const bottomRight = CellPosition(column: 3, row: 3);
       late RoomDefinition kitchen;
+
+      InRoomCondition clueCondition() =>
+          controller.puzzle.characters.first.clue.conditions.single
+              as InRoomCondition;
 
       setUp(() {
         controller.createRoomDefinition(
@@ -629,15 +706,15 @@ void main() {
           gender: GrammaticalGender.feminine,
         );
         kitchen = controller.puzzle.roomDefinitions.last;
+        controller.applySelectedToolAt(bottomRight);
         controller.changeClue(
           0,
           Clue([
             InRoomCondition(
               rooms: {
-                RoomReference(
-                  id: kitchen.id,
-                  name: kitchen.name,
-                  gender: kitchen.gender,
+                RoomReference.of(
+                  computeRooms(controller.puzzle)
+                      .firstWhere((room) => room.definition == kitchen),
                 ),
               },
               isUnique: false,
@@ -647,23 +724,7 @@ void main() {
         );
       });
 
-      test('then the clue owner is named as the reason', () {
-        final owner = controller.puzzle.characters.first.name;
-
-        expect(
-          controller.roomDefinitionNamingReason(kitchen.id),
-          'Wird im Hinweis von $owner erwähnt',
-        );
-        expect(controller.isRoomDefinitionDeletable(kitchen.id), isFalse);
-      });
-
-      test('when it is deleted, then the deletion is refused', () {
-        controller.deleteRoomDefinition(kitchen.id);
-
-        expect(controller.puzzle.roomDefinitions, contains(kitchen));
-      });
-
-      test('when it is renamed, then the clue names it anew', () {
+      test('when its definition is renamed, then the clue names it anew', () {
         controller.updateRoomDefinition(
           kitchen.id,
           name: 'Keller',
@@ -671,18 +732,32 @@ void main() {
           gender: GrammaticalGender.masculine,
         );
 
-        // The clue's single condition is known to be an InRoomCondition.
-        final condition =
-            controller.puzzle.characters.first.clue.conditions.single
-                as InRoomCondition;
-        expect(condition.rooms.single.name, 'Keller');
-        expect(condition.rooms.single.gender, GrammaticalGender.masculine);
+        expect(clueCondition().rooms.single.name, 'Keller');
+        expect(
+          clueCondition().rooms.single.gender,
+          GrammaticalGender.masculine,
+        );
       });
 
-      test('when the clue is cleared, then it can be deleted', () {
-        controller.changeClue(0, Clue.none);
+      test(
+        'when a sibling room is painted above it, then the clue is renumbered',
+        () {
+          final roomId = clueCondition().rooms.single.id;
 
-        expect(controller.isRoomDefinitionDeletable(kitchen.id), isTrue);
+          controller.applySelectedToolAt(_topLeft);
+
+          expect(clueCondition().rooms.single.id, roomId);
+          expect(clueCondition().rooms.single.name, 'Küche 2');
+        },
+      );
+
+      test('when the room grows, then the clue still points to it', () {
+        final roomId = clueCondition().rooms.single.id;
+
+        controller.applySelectedToolAt(const CellPosition(column: 3, row: 2));
+
+        expect(clueCondition().rooms.single.id, roomId);
+        expect(clueCondition().rooms.single.name, 'Küche');
       });
     });
 
@@ -1034,6 +1109,7 @@ void main() {
 
       Cell part(int partIndex) => Cell(
         roomDefinitionId: 0,
+        roomId: 0,
         objectType: ObjectType.chest,
         objectVariant: largeChest,
         objectOrientation: ObjectType.defaultOrientation,
@@ -1113,11 +1189,11 @@ void main() {
 
         expect(
           controller.puzzle.cellAt(_topLeft),
-          const Cell(roomDefinitionId: 0),
+          const Cell(roomDefinitionId: 0, roomId: 0),
         );
         expect(
           controller.puzzle.cellAt(rightOfTopLeft),
-          const Cell(roomDefinitionId: 0),
+          const Cell(roomDefinitionId: 0, roomId: 0),
         );
       });
 
@@ -1130,11 +1206,15 @@ void main() {
 
         expect(
           controller.puzzle.cellAt(_topLeft),
-          const Cell(roomDefinitionId: 0),
+          const Cell(roomDefinitionId: 0, roomId: 0),
         );
         expect(
           controller.puzzle.cellAt(rightOfTopLeft),
-          const Cell(roomDefinitionId: 0, objectType: ObjectType.chest),
+          const Cell(
+            roomDefinitionId: 0,
+            roomId: 0,
+            objectType: ObjectType.chest,
+          ),
         );
       });
 
@@ -1158,7 +1238,7 @@ void main() {
 
         expect(
           controller.puzzle.cellAt(_topLeft),
-          const Cell(roomDefinitionId: 0),
+          const Cell(roomDefinitionId: 0, roomId: 0),
         );
         expect(controller.puzzle.cellAt(rightOfTopLeft), part(0));
         expect(
@@ -1210,6 +1290,7 @@ void main() {
           controller.puzzle.cellAt(_topLeft),
           const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
@@ -1219,6 +1300,7 @@ void main() {
           controller.puzzle.cellAt(belowTopLeft),
           const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 1,
@@ -1284,6 +1366,7 @@ void main() {
           controller.puzzle.cellAt(belowTopLeft),
           const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 1,
@@ -1334,6 +1417,7 @@ void main() {
             controller.puzzle.cellAt(_secondRowSecondColumn),
             Cell(
               roomDefinitionId: 0,
+              roomId: 0,
               objectType: ObjectType.bed,
               objectOrientation: orientation,
               objectPartIndex: 0,
@@ -1343,6 +1427,7 @@ void main() {
             controller.puzzle.cellAt(expectedFoot),
             Cell(
               roomDefinitionId: 0,
+              roomId: 0,
               objectType: ObjectType.bed,
               objectOrientation: orientation,
               objectPartIndex: 1,
@@ -1417,11 +1502,11 @@ void main() {
 
             expect(
               controller.puzzle.cellAt(_topLeft),
-              const Cell(roomDefinitionId: 0),
+              const Cell(roomDefinitionId: 0, roomId: 0),
             );
             expect(
               controller.puzzle.cellAt(belowTopLeft),
-              const Cell(roomDefinitionId: 0),
+              const Cell(roomDefinitionId: 0, roomId: 0),
             );
           },
         );
@@ -1453,6 +1538,7 @@ void main() {
             controller.puzzle.cellAt(_topLeft),
             const Cell(
               roomDefinitionId: 0,
+              roomId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 0,
@@ -1462,6 +1548,7 @@ void main() {
             controller.puzzle.cellAt(belowTopLeft),
             const Cell(
               roomDefinitionId: 0,
+              roomId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 1,
@@ -1502,11 +1589,11 @@ void main() {
 
           expect(
             controller.puzzle.cellAt(_topLeft),
-            const Cell(roomDefinitionId: 0, draftCharacterId: 0),
+            const Cell(roomDefinitionId: 0, roomId: 0, draftCharacterId: 0),
           );
           expect(
             controller.puzzle.cellAt(belowTopLeft),
-            const Cell(roomDefinitionId: 0),
+            const Cell(roomDefinitionId: 0, roomId: 0),
           );
         });
       });
@@ -1549,11 +1636,15 @@ void main() {
 
         expect(
           controller.puzzle.cellAt(_topLeft),
-          const Cell(roomDefinitionId: 0, objectType: ObjectType.craftingTable),
+          const Cell(
+            roomDefinitionId: 0,
+            roomId: 0,
+            objectType: ObjectType.craftingTable,
+          ),
         );
         expect(
           controller.puzzle.cellAt(belowTopLeft),
-          const Cell(roomDefinitionId: 0),
+          const Cell(roomDefinitionId: 0, roomId: 0),
         );
       });
 
@@ -1636,12 +1727,13 @@ void main() {
 
         expect(
           controller.puzzle.cellAt(_topLeft),
-          const Cell(roomDefinitionId: 0),
+          const Cell(roomDefinitionId: 0, roomId: 0),
         );
         expect(
           controller.puzzle.cellAt(belowTopLeft),
           const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
@@ -1651,12 +1743,16 @@ void main() {
           controller.puzzle.cellAt(row2),
           const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 1,
           ),
         );
-        expect(controller.puzzle.cellAt(row3), const Cell(roomDefinitionId: 0));
+        expect(
+          controller.puzzle.cellAt(row3),
+          const Cell(roomDefinitionId: 0, roomId: 0),
+        );
       });
 
       for (final (label, cellPosition) in [
@@ -1698,18 +1794,21 @@ void main() {
             position.row * controller.puzzle.columnCount + position.column;
         cells[indexOf(_topLeft)] = const Cell(
           roomDefinitionId: 0,
+          roomId: 0,
           objectType: ObjectType.bed,
           objectOrientation: CardinalDirection.south,
           objectPartIndex: 0,
         );
         cells[indexOf(belowTopLeft)] = const Cell(
           roomDefinitionId: 0,
+          roomId: 0,
           objectType: ObjectType.bed,
           objectOrientation: CardinalDirection.south,
           objectPartIndex: 0,
         );
         cells[indexOf(row2)] = const Cell(
           roomDefinitionId: 0,
+          roomId: 0,
           objectType: ObjectType.bed,
           objectOrientation: CardinalDirection.south,
           objectPartIndex: 1,
@@ -1746,12 +1845,13 @@ void main() {
 
         expect(
           controller.puzzle.cellAt(_topLeft),
-          const Cell(roomDefinitionId: 0),
+          const Cell(roomDefinitionId: 0, roomId: 0),
         );
         expect(
           controller.puzzle.cellAt(belowTopLeft),
           const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
@@ -1761,6 +1861,7 @@ void main() {
           controller.puzzle.cellAt(row2),
           const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 1,
@@ -1792,12 +1893,17 @@ void main() {
 
         expect(
           controller.puzzle.cellAt(_topLeft),
-          const Cell(roomDefinitionId: 0, objectType: ObjectType.craftingTable),
+          const Cell(
+            roomDefinitionId: 0,
+            roomId: 0,
+            objectType: ObjectType.craftingTable,
+          ),
         );
         expect(
           controller.puzzle.cellAt(belowTopLeft),
           const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
@@ -1807,6 +1913,7 @@ void main() {
           controller.puzzle.cellAt(row2),
           const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 1,
@@ -1835,6 +1942,7 @@ void main() {
           controller.puzzle.cellAt(_topLeft),
           Cell(
             roomDefinitionId: hallId,
+            roomId: hallId,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
@@ -1844,6 +1952,7 @@ void main() {
           controller.puzzle.cellAt(belowTopLeft),
           const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,

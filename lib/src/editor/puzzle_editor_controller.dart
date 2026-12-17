@@ -11,6 +11,7 @@ import 'compute_border_cursor_preview.dart';
 import 'compute_cursor_preview.dart';
 import 'compute_would_be_border_edit.dart';
 import 'compute_would_be_edit.dart';
+import 'normalize_room_ids.dart';
 import 'tool/index.dart';
 import 'verification_report.dart';
 
@@ -175,6 +176,7 @@ final class PuzzleEditorController extends ChangeNotifier {
             cell.draftCharacterId == suspect.id
                 ? Cell(
                     roomDefinitionId: cell.roomDefinitionId,
+                    roomId: cell.roomId,
                     objectType: cell.objectType,
                     objectVariant: cell.objectVariant,
                     objectOrientation: cell.objectOrientation,
@@ -249,17 +251,8 @@ final class PuzzleEditorController extends ChangeNotifier {
     notifyListeners();
   }
 
-  String? roomDefinitionNamingReason(int id) {
-    final namingCharacter = _puzzle.characters.firstWhereOrNull(
-      (character) => character.clue.referencedRoomIds.contains(id),
-    );
-    if (namingCharacter == null) return null;
-    return 'Wird im Hinweis von ${namingCharacter.name} erwähnt';
-  }
-
   bool isRoomDefinitionDeletable(int id) =>
-      _puzzle.cells.every((cell) => cell.roomDefinitionId != id) &&
-      roomDefinitionNamingReason(id) == null;
+      _puzzle.cells.every((cell) => cell.roomDefinitionId != id);
 
   void deleteRoomDefinition(int id) {
     if (!isRoomDefinitionDeletable(id)) return;
@@ -291,10 +284,6 @@ final class PuzzleEditorController extends ChangeNotifier {
         roomDefinitions: [
           for (final definition in _puzzle.roomDefinitions)
             definition.id == id ? renamed : definition,
-        ],
-        characters: [
-          for (final character in _puzzle.characters)
-            character.copyWith(clue: character.clue.withRoomRenamed(renamed)),
         ],
       ),
     );
@@ -383,7 +372,13 @@ final class PuzzleEditorController extends ChangeNotifier {
 
   void _applyEdit(Puzzle editedPuzzle) {
     _cancelActiveVerification();
-    _puzzle = editedPuzzle.copyWith(
+    final normalizedPuzzle = normalizeRoomIds(editedPuzzle);
+    final rooms = computeRooms(normalizedPuzzle);
+    _puzzle = normalizedPuzzle.copyWith(
+      characters: [
+        for (final character in normalizedPuzzle.characters)
+          character.copyWith(clue: character.clue.withRoomsSynced(rooms)),
+      ],
       status: PuzzleStatus.unchecked,
       solution: () => null,
       difficulty: () => null,

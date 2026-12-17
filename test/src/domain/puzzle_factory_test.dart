@@ -42,7 +42,10 @@ void main() {
             gender: GrammaticalGender.masculine,
           ),
         ]);
-        expect(puzzle.cells, everyElement(const Cell(roomDefinitionId: 0)));
+        expect(
+          puzzle.cells,
+          everyElement(const Cell(roomDefinitionId: 0, roomId: 0)),
+        );
       });
 
       test('then it has four suspects A to D and a victim with O', () {

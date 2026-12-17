@@ -45,12 +45,15 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPaintingRoom(
   final cell = puzzle.cellAt(position);
   if (cell.roomDefinitionId == roomDefinitionId) return const {};
   if (objectInstancePositions(puzzle, position).length > 1) return const {};
-  if (_wouldRemoveWallWithBorderObject(puzzle, position, roomDefinitionId)) {
+  final roomId = _roomIdForPainting(puzzle, position, roomDefinitionId);
+  final paintedCell = Cell(roomDefinitionId: roomDefinitionId, roomId: roomId);
+  if (_wouldRemoveWallWithBorderObject(puzzle, position, paintedCell)) {
     return const {};
   }
   return {
     position: Cell(
       roomDefinitionId: roomDefinitionId,
+      roomId: roomId,
       objectType: cell.objectType,
       objectVariant: cell.objectVariant,
       objectOrientation: cell.objectOrientation,
@@ -78,6 +81,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
       ..._clearedMultiCellObjectsAt(puzzle, [position]),
       position: Cell(
         roomDefinitionId: cell.roomDefinitionId,
+        roomId: cell.roomId,
         objectType: objectType,
         objectVariant: objectType.storedVariant(variant),
         draftCharacterId: cell.draftCharacterId,
@@ -103,6 +107,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
     for (final (partIndex, partPosition) in footprint.indexed)
       partPosition: Cell(
         roomDefinitionId: puzzle.cellAt(partPosition).roomDefinitionId,
+        roomId: puzzle.cellAt(partPosition).roomId,
         objectType: objectType,
         objectVariant: objectType.storedVariant(variant),
         objectOrientation: orientation,
@@ -172,6 +177,7 @@ Cell _cellAfterPlacingCharacter(
   CellPosition cellPosition,
 ) => Cell(
   roomDefinitionId: cell.roomDefinitionId,
+  roomId: cell.roomId,
   objectType: cell.objectType,
   objectVariant: cell.objectVariant,
   objectOrientation: cell.objectOrientation,
@@ -204,6 +210,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterErasing(
     return {
       position: Cell(
         roomDefinitionId: cell.roomDefinitionId,
+        roomId: cell.roomId,
         objectType: cell.objectType,
         objectVariant: cell.objectVariant,
         objectOrientation: cell.objectOrientation,
@@ -218,7 +225,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterErasing(
     };
   }
   if (cell.isEmpty) return const {};
-  if (_wouldRemoveWallWithBorderObject(puzzle, position, null)) {
+  if (_wouldRemoveWallWithBorderObject(puzzle, position, Cell.empty)) {
     return const {};
   }
   return {position: Cell.empty};
@@ -227,7 +234,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterErasing(
 bool _wouldRemoveWallWithBorderObject(
   Puzzle puzzle,
   CellPosition position,
-  int? newRoomDefinitionId,
+  Cell candidateCell,
 ) {
   if (puzzle.borderObjects.isEmpty) return false;
   final occupiedTouchingEdges = [
@@ -235,14 +242,32 @@ bool _wouldRemoveWallWithBorderObject(
       if (puzzle.borderObjects.containsKey(edge)) edge,
   ];
   if (occupiedTouchingEdges.isEmpty) return false;
-  final candidatePuzzle = puzzle.withCellAt(
-    position,
-    Cell(roomDefinitionId: newRoomDefinitionId),
-  );
+  final candidatePuzzle = puzzle.withCellAt(position, candidateCell);
   return occupiedTouchingEdges.any((edge) => !edge.isWallOn(candidatePuzzle));
 }
 
 Cell _cellWithoutObject(Cell cell) => Cell(
   roomDefinitionId: cell.roomDefinitionId,
+  roomId: cell.roomId,
   draftCharacterId: cell.draftCharacterId,
 );
+
+int _roomIdForPainting(
+  Puzzle puzzle,
+  CellPosition position,
+  int roomDefinitionId,
+) {
+  final neighboringRoomId =
+      [
+            CellPosition(column: position.column - 1, row: position.row),
+            CellPosition(column: position.column + 1, row: position.row),
+            CellPosition(column: position.column, row: position.row - 1),
+            CellPosition(column: position.column, row: position.row + 1),
+          ]
+          .where((neighbor) => _isOnMap(puzzle, neighbor))
+          .map(puzzle.cellAt)
+          .where((cell) => cell.roomDefinitionId == roomDefinitionId)
+          .map((cell) => cell.roomId)
+          .firstOrNull;
+  return neighboringRoomId ?? puzzle.nextRoomId;
+}

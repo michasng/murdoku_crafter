@@ -292,7 +292,7 @@ final class RoomHeadcountRule implements DeductionRule {
       condition is InRoomCondition &&
       condition.isUnique &&
       !condition.isNegated &&
-      condition.referencedRoomIds.contains(room.definition.id);
+      condition.referencedRoomIds.contains(room.id);
 
   _CountBound _preferLowerBound(_CountBound current, _CountBound candidate) {
     if (candidate.count < current.count) return candidate;

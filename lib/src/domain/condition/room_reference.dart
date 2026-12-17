@@ -1,6 +1,6 @@
 import '../../internal/decode_enum.dart';
 import '../grammatical_gender.dart';
-import '../room_definition.dart';
+import '../room.dart';
 
 // Independent of the map, so a reference can be described without it.
 final class RoomReference {
@@ -10,10 +10,10 @@ final class RoomReference {
     required this.gender,
   });
 
-  RoomReference.of(RoomDefinition definition)
-    : id = definition.id,
-      name = definition.name,
-      gender = definition.gender;
+  RoomReference.of(Room room)
+    : id = room.id,
+      name = room.label,
+      gender = room.definition.gender;
 
   factory RoomReference.fromJson(Object? json) {
     if (json case {

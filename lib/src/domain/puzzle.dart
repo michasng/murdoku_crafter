@@ -61,6 +61,11 @@ final class Puzzle {
         CellPosition(column: index % columnCount, row: index ~/ columnCount),
   );
 
+  int get nextRoomId {
+    final highestRoomId = cells.map((cell) => cell.roomId).nonNulls.maxOrNull;
+    return highestRoomId == null ? 0 : highestRoomId + 1;
+  }
+
   Cell cellAt(CellPosition position) =>
       cells[position.row * columnCount + position.column];
 

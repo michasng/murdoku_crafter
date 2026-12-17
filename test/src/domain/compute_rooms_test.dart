@@ -21,8 +21,8 @@ Puzzle _puzzleFromRows(List<String> rows) => Puzzle(
     for (final row in rows)
       for (final symbol in row.split(''))
         switch (symbol) {
-          'B' => Cell(roomDefinitionId: _bedroom.id),
-          'K' => Cell(roomDefinitionId: _kitchen.id),
+          'B' => Cell(roomDefinitionId: _bedroom.id, roomId: _bedroom.id),
+          'K' => Cell(roomDefinitionId: _kitchen.id, roomId: _kitchen.id),
           _ => Cell.empty,
         },
   ],
@@ -35,6 +35,31 @@ CellPosition _at(int column, int row) => CellPosition(column: column, row: row);
 
 void main() {
   group('computeRooms', () {
+    test('given stored room ids, then rooms keep them while labels follow '
+        'reading order', () {
+      final puzzle = Puzzle(
+        id: 'id',
+        name: 'Villa',
+        columnCount: 3,
+        rowCount: 1,
+        cells: const [
+          Cell(roomDefinitionId: 1, roomId: 7),
+          Cell(roomDefinitionId: 2, roomId: 5),
+          Cell(roomDefinitionId: 1, roomId: 3),
+        ],
+        roomDefinitions: const [_bedroom, _kitchen],
+        characters: const [],
+        status: PuzzleStatus.unchecked,
+      );
+
+      final rooms = computeRooms(puzzle);
+
+      expect(
+        {for (final room in rooms) room.id: room.label},
+        {7: 'Schlafzimmer 1', 5: 'Küche', 3: 'Schlafzimmer 2'},
+      );
+    });
+
     test(
       'given one connected patch, then it forms one room without ordinal',
       () {

@@ -23,7 +23,7 @@ class EditorCastTools extends StatelessWidget {
         characters: puzzle.characters,
         columnCount: puzzle.columnCount,
         rowCount: puzzle.rowCount,
-        roomDefinitions: puzzle.roomDefinitions,
+        rooms: computeRooms(puzzle),
       ),
     );
     if (editedClue == null) return;

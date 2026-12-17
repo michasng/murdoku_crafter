@@ -120,6 +120,7 @@ void main() {
         CardinalDirection orientation = CardinalDirection.south,
       }) => Cell(
         roomDefinitionId: 0,
+        roomId: 0,
         objectType: ObjectType.bed,
         objectOrientation: orientation,
         objectPartIndex: partIndex,
@@ -269,6 +270,7 @@ void main() {
             puzzleWithCells({
               brokenHead: const Cell(
                 roomDefinitionId: 0,
+                roomId: 0,
                 objectType: ObjectType.bed,
               ),
             }),

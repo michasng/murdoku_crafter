@@ -14,7 +14,9 @@ Puzzle _rowPuzzle(List<int?> roomDefinitionIds) => Puzzle(
   name: 'Villa',
   columnCount: roomDefinitionIds.length,
   rowCount: 1,
-  cells: [for (final id in roomDefinitionIds) Cell(roomDefinitionId: id)],
+  cells: [
+    for (final id in roomDefinitionIds) Cell(roomDefinitionId: id, roomId: id),
+  ],
   roomDefinitions: const [_hall, _kitchen],
   characters: const [],
   status: PuzzleStatus.unchecked,

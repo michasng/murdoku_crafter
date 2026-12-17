@@ -2039,7 +2039,10 @@ void main() {
         test(
           'solves uniquely purely by deduction without hypotheses or guesses',
           () async {
-            final puzzle = PuzzleJsonCodec().decode(_cavingPuzzleJson);
+            const codec = PuzzleJsonCodec();
+            final puzzle = codec.upgrade(
+              codec.decodeOutdated(_cavingPuzzleJson)!,
+            );
 
             final result = await _solve(puzzle);
 
@@ -2179,6 +2182,57 @@ void main() {
         );
       });
 
+      group('given two rooms of one definition', () {
+        const firstRoom = RoomReference(
+          id: 0,
+          name: 'a 1',
+          gender: GrammaticalGender.feminine,
+        );
+
+        Future<List<Solution>> solutionsWith(Clue biankaClue) async =>
+            (await _solve(
+              buildTestPuzzle(
+                roomRows: ['aabaa', 'aabaa', 'aabaa'],
+                characters: [
+                  anton(
+                    Clue([
+                      inRooms({firstRoom}, isUnique: true),
+                      const InRowCondition(row: 0, isNegated: false),
+                    ]),
+                  ),
+                  bianka(biankaClue),
+                  otto,
+                ],
+              ),
+            )).solutions;
+
+        test('as the only one in a room, then others may be in the other '
+            'room', () async {
+          final solutions = await solutionsWith(
+            Clue([
+              const InColumnCondition(column: 3, isNegated: false),
+              const InRowCondition(row: 1, isNegated: false),
+            ]),
+          );
+
+          expect(solutions, isNotEmpty);
+        });
+
+        test(
+          'as the only one in a room, then others cannot be in it',
+          () async {
+            final solutions = await solutionsWith(
+              Clue([
+                const InColumnCondition(column: 0, isNegated: false),
+                const InRowCondition(row: 1, isNegated: false),
+              ]),
+            );
+
+            expect(solutions, isEmpty);
+          },
+        );
+      });
+
       test(
         'as the only one not in a room, then everyone else is in it',
         () async {
@@ -2225,6 +2279,7 @@ void main() {
 
       Cell bedPart(int partIndex) => Cell(
         roomDefinitionId: 0,
+        roomId: 0,
         objectType: ObjectType.bed,
         objectOrientation: CardinalDirection.south,
         objectPartIndex: partIndex,

@@ -5,7 +5,7 @@ import 'puzzle.dart';
 import 'room.dart';
 import 'room_definition.dart';
 
-typedef _Patch = ({RoomDefinition definition, Set<CellPosition> cells});
+typedef _Patch = ({int id, RoomDefinition definition, Set<CellPosition> cells});
 
 List<Room> computeRooms(Puzzle puzzle) {
   final patches = _collectPatches(puzzle);
@@ -13,6 +13,7 @@ List<Room> computeRooms(Puzzle puzzle) {
   return [
     for (final patch in patches)
       Room(
+        id: patch.id,
         definition: patch.definition,
         cells: patch.cells,
         label: _labelOf(patch, patchesByDefinition[patch.definition] ?? []),
@@ -54,13 +55,16 @@ List<_Patch> _collectPatches(Puzzle puzzle) {
   final patches = <_Patch>[];
   for (final start in puzzle.positions) {
     final definitionId = puzzle.cellAt(start).roomDefinitionId;
-    if (definitionId == null || visited.contains(start)) continue;
+    final roomId = puzzle.cellAt(start).roomId;
+    if (definitionId == null || roomId == null || visited.contains(start)) {
+      continue;
+    }
     final cells = _collectPatch(puzzle, start, definitionId);
     visited.addAll(cells);
     final definition = puzzle.roomDefinitions.firstWhere(
       (definition) => definition.id == definitionId,
     );
-    patches.add((definition: definition, cells: cells));
+    patches.add((id: roomId, definition: definition, cells: cells));
   }
   return patches;
 }

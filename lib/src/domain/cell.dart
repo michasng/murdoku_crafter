@@ -5,16 +5,23 @@ import 'object_variant.dart';
 final class Cell {
   const Cell({
     this.roomDefinitionId,
+    this.roomId,
     this.objectType,
     this.objectVariant,
     this.objectOrientation,
     this.objectPartIndex,
     this.draftCharacterId,
-  });
+  }) : assert(
+         (roomDefinitionId == null) == (roomId == null),
+         'A cell has a room definition and a room, or neither',
+       );
 
   static const empty = Cell();
 
   final int? roomDefinitionId;
+
+  // Stable across edits, unlike the room's displayed label.
+  final int? roomId;
 
   final ObjectType? objectType;
 
@@ -35,6 +42,7 @@ final class Cell {
   bool operator ==(Object other) =>
       other is Cell &&
       other.roomDefinitionId == roomDefinitionId &&
+      other.roomId == roomId &&
       other.objectType == objectType &&
       other.objectVariant == objectVariant &&
       other.objectOrientation == objectOrientation &&
@@ -44,6 +52,7 @@ final class Cell {
   @override
   int get hashCode => Object.hash(
     roomDefinitionId,
+    roomId,
     objectType,
     objectVariant,
     objectOrientation,

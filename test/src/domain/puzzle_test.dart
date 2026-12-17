@@ -45,7 +45,7 @@ void main() {
         status: PuzzleStatus.unchecked,
       );
       const targetPosition = CellPosition(column: 1, row: 1);
-      const updatedCell = Cell(roomDefinitionId: 1);
+      const updatedCell = Cell(roomDefinitionId: 1, roomId: 1);
 
       final updatedPuzzle = puzzle.withCellAt(targetPosition, updatedCell);
 

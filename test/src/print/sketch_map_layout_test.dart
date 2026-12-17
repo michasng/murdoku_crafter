@@ -14,6 +14,7 @@ Cell _createCell({
   int? partIndex,
 }) => Cell(
   roomDefinitionId: 0,
+  roomId: 0,
   objectType: type,
   objectVariant: variant,
   objectOrientation: orientation,
@@ -56,7 +57,7 @@ void main() {
             )
             .withCellAt(
               const CellPosition(column: 3, row: 3),
-              const Cell(roomDefinitionId: 1),
+              const Cell(roomDefinitionId: 1, roomId: 1),
             );
 
         final layout = SketchMapLayout.fromPuzzle(twoRooms);

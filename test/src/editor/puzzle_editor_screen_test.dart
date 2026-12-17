@@ -899,7 +899,7 @@ void main() {
               for (final (index, cell) in puzzle.cells.indexed)
                 index < puzzle.cells.length ~/ 2
                     ? cell
-                    : const Cell(roomDefinitionId: hallId),
+                    : const Cell(roomDefinitionId: hallId, roomId: hallId),
             ],
           ),
         );
@@ -1348,6 +1348,7 @@ void main() {
           controller.puzzle.cellAt(anchor),
           const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.west,
             objectPartIndex: 0,
@@ -1357,6 +1358,7 @@ void main() {
           controller.puzzle.cellAt(westFoot),
           const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.west,
             objectPartIndex: 1,
@@ -1399,6 +1401,7 @@ void main() {
             controller.puzzle.cellAt(anchor),
             Cell(
               roomDefinitionId: 0,
+              roomId: 0,
               objectType: ObjectType.bed,
               objectOrientation: expectedOrientation,
               objectPartIndex: 0,
@@ -1408,6 +1411,7 @@ void main() {
             controller.puzzle.cellAt(expectedFoot),
             Cell(
               roomDefinitionId: 0,
+              roomId: 0,
               objectType: ObjectType.bed,
               objectOrientation: expectedOrientation,
               objectPartIndex: 1,
