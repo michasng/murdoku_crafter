@@ -43,19 +43,20 @@ class EditorCastTools extends StatelessWidget {
     controller.changeCharacter(editedCharacter);
   }
 
-  Widget _buildTile(BuildContext context, Character character) =>
-      CharacterListTile(
-        key: ValueKey(character.id),
-        character: character,
-        characters: controller.puzzle.characters,
-        previewVisible: controller.solutionPreview.isCharacterVisible(
-          character.id,
-        ),
-        onPreviewToggled: () =>
-            controller.solutionPreview.toggleCharacter(character.id),
-        onEdited: () => _editCharacter(context, character),
-        onClueTapped: () => _editClue(context, character),
-      );
+  Widget _buildTile(BuildContext context, Character character) {
+    final preview = controller.solutionPreview;
+    return CharacterListTile(
+      key: ValueKey(character.id),
+      character: character,
+      characters: controller.puzzle.characters,
+      previewVisible: preview.isCharacterVisible(character.id),
+      candidateCount: preview.candidateCountFor(character.id),
+      murderer: preview.murdererId == character.id,
+      onPreviewToggled: () => preview.toggleCharacter(character.id),
+      onEdited: () => _editCharacter(context, character),
+      onClueTapped: () => _editClue(context, character),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Column(
