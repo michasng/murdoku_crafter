@@ -34,23 +34,35 @@ bool _wouldBreakReferencedRoom(
       ],
     ),
   );
+  return _losesReferencedRoom(editedPuzzle, referencedRoomIds) ||
+      _reassignsReferencedRoom(puzzle, editedPuzzle, referencedRoomIds);
+}
+
+bool _losesReferencedRoom(Puzzle editedPuzzle, Set<int> referencedRoomIds) {
   final remainingRoomIds = {
     for (final position in editedPuzzle.positions)
       editedPuzzle.cellAt(position).roomId,
   };
-  if (!remainingRoomIds.containsAll(referencedRoomIds)) return true;
-  return puzzle.positions.any((position) {
-    final cell = puzzle.cellAt(position);
-    final editedCell = editedPuzzle.cellAt(position);
-    final keptDefinition =
-        cell.roomDefinitionId != null &&
-        cell.roomDefinitionId == editedCell.roomDefinitionId;
-    return keptDefinition &&
-        cell.roomId != editedCell.roomId &&
-        (referencedRoomIds.contains(cell.roomId) ||
-            referencedRoomIds.contains(editedCell.roomId));
-  });
+  return !remainingRoomIds.containsAll(referencedRoomIds);
 }
+
+// A cell keeping its room definition but switching between room ids means the
+// edit split or merged a room involving a referenced id.
+bool _reassignsReferencedRoom(
+  Puzzle puzzle,
+  Puzzle editedPuzzle,
+  Set<int> referencedRoomIds,
+) => puzzle.positions.any((position) {
+  final cell = puzzle.cellAt(position);
+  final editedCell = editedPuzzle.cellAt(position);
+  final keptDefinition =
+      cell.roomDefinitionId != null &&
+      cell.roomDefinitionId == editedCell.roomDefinitionId;
+  return keptDefinition &&
+      cell.roomId != editedCell.roomId &&
+      (referencedRoomIds.contains(cell.roomId) ||
+          referencedRoomIds.contains(editedCell.roomId));
+});
 
 Map<CellPosition, Cell> _computeToolEdit(
   Puzzle puzzle,
@@ -100,14 +112,9 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPaintingRoom(
     return const {};
   }
   return {
-    position: Cell(
-      roomDefinitionId: roomDefinitionId,
-      roomId: roomId,
-      objectType: cell.objectType,
-      objectVariant: cell.objectVariant,
-      objectOrientation: cell.objectOrientation,
-      objectPartIndex: cell.objectPartIndex,
-      draftCharacterId: cell.draftCharacterId,
+    position: cell.copyWith(
+      roomDefinitionId: () => roomDefinitionId,
+      roomId: () => roomId,
     ),
   };
 }
@@ -128,12 +135,9 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
     if (isRefused) return const {};
     return {
       ..._clearedMultiCellObjectsAt(puzzle, [position]),
-      position: Cell(
-        roomDefinitionId: cell.roomDefinitionId,
-        roomId: cell.roomId,
-        objectType: objectType,
-        objectVariant: objectType.storedVariant(variant),
-        draftCharacterId: cell.draftCharacterId,
+      position: _cellWithoutObject(cell).copyWith(
+        objectType: () => objectType,
+        objectVariant: () => objectType.storedVariant(variant),
       ),
     };
   }
@@ -141,7 +145,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
   final anchorCell = puzzle.cellAt(position);
   if (anchorCell.isEmpty) return const {};
   for (final partPosition in footprint) {
-    if (!_isOnMap(puzzle, partPosition)) return const {};
+    if (!puzzle.contains(partPosition)) return const {};
     final partCell = puzzle.cellAt(partPosition);
     if (partCell.isEmpty ||
         partCell.roomDefinitionId != anchorCell.roomDefinitionId) {
@@ -154,14 +158,11 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
   return {
     ..._clearedMultiCellObjectsAt(puzzle, footprint),
     for (final (partIndex, partPosition) in footprint.indexed)
-      partPosition: Cell(
-        roomDefinitionId: puzzle.cellAt(partPosition).roomDefinitionId,
-        roomId: puzzle.cellAt(partPosition).roomId,
-        objectType: objectType,
-        objectVariant: objectType.storedVariant(variant),
-        objectOrientation: orientation,
-        objectPartIndex: partIndex,
-        draftCharacterId: puzzle.cellAt(partPosition).draftCharacterId,
+      partPosition: _cellWithoutObject(puzzle.cellAt(partPosition)).copyWith(
+        objectType: () => objectType,
+        objectVariant: () => objectType.storedVariant(variant),
+        objectOrientation: () => orientation,
+        objectPartIndex: () => partIndex,
       ),
   };
 }
@@ -175,12 +176,6 @@ Map<CellPosition, Cell> _clearedMultiCellObjectsAt(
       for (final instancePosition in objectInstancePositions(puzzle, position))
         instancePosition: _cellWithoutObject(puzzle.cellAt(instancePosition)),
 };
-
-bool _isOnMap(Puzzle puzzle, CellPosition position) =>
-    position.column >= 0 &&
-    position.column < puzzle.columnCount &&
-    position.row >= 0 &&
-    position.row < puzzle.rowCount;
 
 Map<CellPosition, Cell> _wouldBeCellsAfterPlacingCharacter(
   Puzzle puzzle,
@@ -224,14 +219,8 @@ Cell _cellAfterPlacingCharacter(
   int characterId,
   CellPosition placedPosition,
   CellPosition cellPosition,
-) => Cell(
-  roomDefinitionId: cell.roomDefinitionId,
-  roomId: cell.roomId,
-  objectType: cell.objectType,
-  objectVariant: cell.objectVariant,
-  objectOrientation: cell.objectOrientation,
-  objectPartIndex: cell.objectPartIndex,
-  draftCharacterId: _draftCharacterIdAfterPlacing(
+) => cell.copyWith(
+  draftCharacterId: () => _draftCharacterIdAfterPlacing(
     characterId,
     placedPosition,
     cellPosition,
@@ -256,16 +245,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterErasing(
 ) {
   final cell = puzzle.cellAt(position);
   if (cell.draftCharacterId != null) {
-    return {
-      position: Cell(
-        roomDefinitionId: cell.roomDefinitionId,
-        roomId: cell.roomId,
-        objectType: cell.objectType,
-        objectVariant: cell.objectVariant,
-        objectOrientation: cell.objectOrientation,
-        objectPartIndex: cell.objectPartIndex,
-      ),
-    };
+    return {position: cell.copyWith(draftCharacterId: () => null)};
   }
   if (cell.objectType != null) {
     return {
@@ -295,10 +275,11 @@ bool _wouldRemoveWallWithBorderObject(
   return occupiedTouchingEdges.any((edge) => !edge.isWallOn(candidatePuzzle));
 }
 
-Cell _cellWithoutObject(Cell cell) => Cell(
-  roomDefinitionId: cell.roomDefinitionId,
-  roomId: cell.roomId,
-  draftCharacterId: cell.draftCharacterId,
+Cell _cellWithoutObject(Cell cell) => cell.copyWith(
+  objectType: () => null,
+  objectVariant: () => null,
+  objectOrientation: () => null,
+  objectPartIndex: () => null,
 );
 
 int _roomIdForPainting(
@@ -306,17 +287,11 @@ int _roomIdForPainting(
   CellPosition position,
   int roomDefinitionId,
 ) {
-  final neighboringRoomId =
-      [
-            CellPosition(column: position.column - 1, row: position.row),
-            CellPosition(column: position.column + 1, row: position.row),
-            CellPosition(column: position.column, row: position.row - 1),
-            CellPosition(column: position.column, row: position.row + 1),
-          ]
-          .where((neighbor) => _isOnMap(puzzle, neighbor))
-          .map(puzzle.cellAt)
-          .where((cell) => cell.roomDefinitionId == roomDefinitionId)
-          .map((cell) => cell.roomId)
-          .firstOrNull;
+  final neighboringRoomId = puzzle
+      .neighborsOf(position)
+      .map(puzzle.cellAt)
+      .where((cell) => cell.roomDefinitionId == roomDefinitionId)
+      .map((cell) => cell.roomId)
+      .firstOrNull;
   return neighboringRoomId ?? puzzle.nextRoomId;
 }
