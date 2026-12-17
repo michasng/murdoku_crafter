@@ -47,6 +47,24 @@ final class SolutionPreviewController extends ChangeNotifier {
   bool isCharacterVisible(int characterId) =>
       _enabled && !_hiddenCharacterIds.contains(characterId);
 
+  Set<int> conflictingConditionIndices(int characterId) =>
+      _conditionIndicesFor(characterId, (result) => result.conflictingConditions);
+
+  Set<int> redundantConditionIndices(int characterId) =>
+      _conditionIndicesFor(characterId, (result) => result.redundantConditions);
+
+  Set<int> _conditionIndicesFor(
+    int characterId,
+    Set<ConditionReference> Function(SolverResult) select,
+  ) {
+    final result = _result;
+    if (!_enabled || _computing || result == null) return const {};
+    return {
+      for (final reference in select(result))
+        if (reference.characterId == characterId) reference.conditionIndex,
+    };
+  }
+
   Map<CellPosition, Character> get placements {
     final optionsByCharacterId = _deducedOptionsByCharacterId;
     if (!_enabled || optionsByCharacterId == null) return const {};

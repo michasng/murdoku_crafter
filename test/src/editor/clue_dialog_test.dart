@@ -62,6 +62,8 @@ void main() {
       required List<ConditionStrategy> strategies,
       Clue clue = Clue.none,
       List<Room>? rooms,
+      Set<int> conflictingConditionIndices = const {},
+      Set<int> redundantConditionIndices = const {},
     }) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1;
@@ -86,6 +88,8 @@ void main() {
                   rowCount: 4,
                   rooms: rooms ?? [_kitchenRoom, _hallRoom],
                   strategies: strategies,
+                  conflictingConditionIndices: conflictingConditionIndices,
+                  redundantConditionIndices: redundantConditionIndices,
                 ),
               ),
               child: const Text('Öffnen'),
@@ -1135,5 +1139,83 @@ void main() {
         );
       },
     );
+
+    group('condition diagnostics', () {
+      const firstCondition = AtWallCondition(isUnique: false, isNegated: false);
+      const secondCondition = InCornerCondition(
+        isUnique: false,
+        isNegated: false,
+      );
+
+      testWidgets(
+        'given a conflicting condition index, then only that row shows '
+        'Widerspruch with error tint',
+        (tester) async {
+          await openDialog(
+            tester,
+            strategies: const [],
+            clue: const Clue([firstCondition, secondCondition]),
+            conflictingConditionIndices: const {1},
+          );
+
+          final tiles = tester
+              .widgetList<ListTile>(find.byType(ListTile))
+              .toList();
+          final colorScheme = Theme.of(
+            tester.element(find.byType(ClueDialog)),
+          ).colorScheme;
+
+          expect(tiles[0].tileColor, isNull);
+          expect(tiles[1].tileColor, colorScheme.errorContainer);
+          expect(find.text('Widerspruch'), findsOneWidget);
+          expect(find.text('Redundant'), findsNothing);
+        },
+      );
+
+      testWidgets(
+        'given a redundant condition index, then only that row shows '
+        'Redundant with a tinted background',
+        (tester) async {
+          await openDialog(
+            tester,
+            strategies: const [],
+            clue: const Clue([firstCondition, secondCondition]),
+            redundantConditionIndices: const {0},
+          );
+
+          final tiles = tester
+              .widgetList<ListTile>(find.byType(ListTile))
+              .toList();
+          final colorScheme = Theme.of(
+            tester.element(find.byType(ClueDialog)),
+          ).colorScheme;
+
+          expect(tiles[0].tileColor, isNotNull);
+          expect(tiles[0].tileColor, isNot(colorScheme.errorContainer));
+          expect(tiles[1].tileColor, isNull);
+          expect(find.text('Redundant'), findsOneWidget);
+          expect(find.text('Widerspruch'), findsNothing);
+        },
+      );
+
+      testWidgets(
+        'when an unaffected earlier condition is removed, then the diagnostic '
+        'stays attached to the remaining flagged condition',
+        (tester) async {
+          await openDialog(
+            tester,
+            strategies: const [],
+            clue: const Clue([firstCondition, secondCondition]),
+            conflictingConditionIndices: const {1},
+          );
+
+          await tester.tap(find.byTooltip('Bedingung entfernen').first);
+          await tester.pumpAndSettle();
+
+          expect(find.byType(ListTile), findsOneWidget);
+          expect(find.text('Widerspruch'), findsOneWidget);
+        },
+      );
+    });
   });
 }

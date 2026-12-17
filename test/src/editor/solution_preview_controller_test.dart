@@ -451,5 +451,68 @@ void main() {
         expect(solver.solvedPuzzles, isEmpty);
       });
     });
+
+    group('condition diagnostics', () {
+      test('exposes conflicting and redundant condition indices per person and '
+          'keeps them visible when that person overlay is toggled off', () async {
+        final [first, second, ..._] = puzzle.characters;
+        solver.result = SolverResult(
+          status: SolverStatus.none,
+          solutions: const [],
+          steps: const [],
+          conflictingConditions: {
+            ConditionReference(characterId: first.id, conditionIndex: 1),
+          },
+          redundantConditions: {
+            ConditionReference(characterId: second.id, conditionIndex: 0),
+          },
+        );
+
+        preview.start();
+        await Future<void>.delayed(Duration.zero);
+
+        expect(preview.conflictingConditionIndices(first.id), {1});
+        expect(preview.conflictingConditionIndices(second.id), isEmpty);
+        expect(preview.redundantConditionIndices(second.id), {0});
+        expect(preview.redundantConditionIndices(first.id), isEmpty);
+
+        preview.toggleCharacter(first.id);
+
+        expect(preview.isCharacterVisible(first.id), isFalse);
+        expect(preview.conflictingConditionIndices(first.id), {1});
+        expect(preview.redundantConditionIndices(second.id), {0});
+      });
+
+      test('hides condition diagnostics while disabled or recomputing', () async {
+        final [first, second, ..._] = puzzle.characters;
+        solver.result = SolverResult(
+          status: SolverStatus.none,
+          solutions: const [],
+          steps: const [],
+          conflictingConditions: {
+            ConditionReference(characterId: first.id, conditionIndex: 0),
+          },
+          redundantConditions: {
+            ConditionReference(characterId: second.id, conditionIndex: 0),
+          },
+        );
+        preview.start();
+        await Future<void>.delayed(Duration.zero);
+
+        preview.onPuzzleChanged(puzzle.copyWith(name: 'Geändert'));
+        expect(preview.computing, isTrue);
+        expect(preview.conflictingConditionIndices(first.id), isEmpty);
+        expect(preview.redundantConditionIndices(second.id), isEmpty);
+
+        clock.elapse(_debounceDelay);
+        await Future<void>.delayed(Duration.zero);
+        expect(preview.conflictingConditionIndices(first.id), {0});
+
+        preview.toggleEnabled();
+        expect(preview.enabled, isFalse);
+        expect(preview.conflictingConditionIndices(first.id), isEmpty);
+        expect(preview.redundantConditionIndices(second.id), isEmpty);
+      });
+    });
   });
 }
