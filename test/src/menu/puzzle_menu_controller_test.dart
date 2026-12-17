@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
@@ -364,6 +365,12 @@ void main() {
 
           await expectLater(controller.uploadPuzzle(), throwsFormatException);
 
+          expect(repository.puzzlesById.keys, ['1']);
+          expect(controller.puzzles.map((puzzle) => puzzle.id), ['1']);
+        });
+      }
+    });
+
     group('given outdated puzzles', () {
       const migratingCodec = PuzzleJsonCodec(
         migrations: SchemaMigrationRegistry(
@@ -376,9 +383,8 @@ void main() {
       String encodeAtVersion(String id, String name, int version) =>
           jsonEncode({
             ...jsonDecode(
-                  migratingCodec.encode(createTestPuzzle(id: id, name: name)),
-                )
-                as Map<String, Object?>,
+              migratingCodec.encode(createTestPuzzle(id: id, name: name)),
+            ) as Map<String, Object?>,
             'schemaVersion': version,
           });
 
@@ -395,19 +401,27 @@ void main() {
         controller = createController(migratingCodec);
       });
 
-      test('when puzzles are loaded, then they are exposed separately', () async {
-        repository.puzzlesById['1'] = createTestPuzzle(id: '1', name: 'Villa');
-        repository.outdatedPuzzlesById['old'] = outdatedAt(
-          'old',
-          'Altbau',
-          supportedVersion,
-        );
+      test(
+        'when puzzles are loaded, then they are exposed separately',
+        () async {
+          repository.puzzlesById['1'] = createTestPuzzle(
+            id: '1',
+            name: 'Villa',
+          );
+          repository.outdatedPuzzlesById['old'] = outdatedAt(
+            'old',
+            'Altbau',
+            supportedVersion,
+          );
 
-        await controller.loadPuzzles();
+          await controller.loadPuzzles();
 
-        expect(controller.puzzles.map((puzzle) => puzzle.id), ['1']);
-        expect(controller.outdatedPuzzles.map((puzzle) => puzzle.id), ['old']);
-      });
+          expect(controller.puzzles.map((puzzle) => puzzle.id), ['1']);
+          expect(controller.outdatedPuzzles.map((puzzle) => puzzle.id), [
+            'old',
+          ]);
+        },
+      );
 
       test('when one is deleted, then it is removed from storage', () async {
         repository.outdatedPuzzlesById['old'] = outdatedAt('old', 'Altbau', 1);
@@ -431,7 +445,7 @@ void main() {
           await controller.upgradePuzzle(outdated);
 
           final upgraded = controller.puzzles.single;
-          expect(upgraded.id, 'new-id');
+          expect(upgraded.id, 'uploaded-1');
           expect(upgraded.name, 'Altbau (aktualisiert)');
         });
 
@@ -464,10 +478,7 @@ void main() {
       test('when one without a migration path is upgraded, then it throws', () {
         final outdated = outdatedAt('old', 'Altbau', 1);
 
-        expect(
-          () => controller.upgradePuzzle(outdated),
-          throwsFormatException,
-        );
+        expect(() => controller.upgradePuzzle(outdated), throwsFormatException);
       });
 
       test('when a supported older file is uploaded, then it is stored as-is '
