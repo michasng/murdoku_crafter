@@ -9,6 +9,7 @@ import '../create_test_puzzle.dart';
 import '../solver/build_test_puzzle.dart';
 
 const _narrowWidthPixels = 400.0;
+const _intermediateWidthPixels = 700.0;
 const _wideWidthPixels = 1200.0;
 
 const _solution = Solution({
@@ -134,6 +135,41 @@ void main() {
         );
 
         expect(_dialogWidth(tester), inInclusiveRange(652, 800));
+      },
+    );
+
+    testWidgets(
+      'given an intermediate window with two solutions, when shown, then the '
+      'dialog constrains its width to the single wrapped column',
+      (tester) async {
+        tester.view
+          ..physicalSize = const Size(_intermediateWidthPixels, 900)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: VerificationResultDialog(
+              puzzle: createTestPuzzle(id: 'a', name: 'Fall'),
+              report: const VerificationReport(
+                result: SolverResult(
+                  status: SolverStatus.multiple,
+                  solutions: [_solution, _otherSolution],
+                  steps: [],
+                ),
+              ),
+              createReplayController: (puzzle, result) =>
+                  throw UnimplementedError(),
+              onSave: () async {},
+            ),
+          ),
+        );
+
+        expect(_dialogWidth(tester), lessThan(500));
+        final maps = find.byType(MapView);
+        expect(maps, findsNWidgets(2));
+        expect(tester.getSize(maps.first), const Size(320, 320));
+        expect(tester.getTopLeft(maps.first).dx, tester.getTopLeft(maps.last).dx);
       },
     );
 

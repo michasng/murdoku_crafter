@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +12,9 @@ import 'verification_report.dart';
 const _solutionMapSizePixels = 320.0;
 const _spacingPixels = 12.0;
 const _summaryRunSpacingPixels = 4.0;
+const _dialogInsetPadding = EdgeInsets.symmetric(horizontal: 40, vertical: 24);
+const _dialogContentPadding = EdgeInsets.fromLTRB(24, 16, 24, 24);
+const _dialogHorizontalChromePixels = 128.0;
 
 class VerificationResultDialog extends StatelessWidget {
   const VerificationResultDialog({
@@ -65,10 +70,20 @@ class VerificationResultDialog extends StatelessWidget {
     );
   }
 
-  double? _contentWidth(int solutionCount) {
+  double? _fittedContentWidth(double maxWidth, int solutionCount) {
     if (solutionCount == 0) return null;
-    return solutionCount * _solutionMapSizePixels +
+    final fullWidth =
+        solutionCount * _solutionMapSizePixels +
         (solutionCount - 1) * _spacingPixels;
+    if (!maxWidth.isFinite) return fullWidth;
+    final columns =
+        ((maxWidth + _spacingPixels) ~/
+                (_solutionMapSizePixels + _spacingPixels))
+            .clamp(1, solutionCount);
+    return min(
+      maxWidth,
+      columns * _solutionMapSizePixels + (columns - 1) * _spacingPixels,
+    );
   }
 
   Widget _buildSolutionMap(Solution solution) => ConstrainedBox(
@@ -97,51 +112,62 @@ class VerificationResultDialog extends StatelessWidget {
     final uniqueSolution = report.result.status == SolverStatus.unique
         ? solutions.singleOrNull
         : null;
-    return AlertDialog(
-      title: Row(
-        spacing: _spacingPixels,
-        children: [
-          Expanded(child: Text(formatSolverStatus(report.result.status))),
-          if (uniqueSolution != null)
-            TextButton.icon(
-              onPressed: () => _replaySolverSteps(context),
-              icon: const Icon(Icons.route_rounded),
-              label: const Text('Lösungsweg'),
-            ),
-        ],
-      ),
-      content: SingleChildScrollView(
-        child: SizedBox(
-          width: _contentWidth(solutions.length),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxContentWidth = constraints.maxWidth.isFinite
+            ? max(0.0, constraints.maxWidth - _dialogHorizontalChromePixels)
+            : double.infinity;
+        return AlertDialog(
+          insetPadding: _dialogInsetPadding,
+          contentPadding: _dialogContentPadding,
+          title: Row(
             spacing: _spacingPixels,
             children: [
+              Expanded(child: Text(formatSolverStatus(report.result.status))),
               if (uniqueSolution != null)
-                ?_buildMurdererSubtitle(context, uniqueSolution),
-              Wrap(
-                spacing: _spacingPixels,
-                runSpacing: _spacingPixels,
-                children: [
-                  for (final solution in solutions) _buildSolutionMap(solution),
-                ],
-              ),
-              if (uniqueSolution != null) _buildUniqueSolutionSummary(context),
+                TextButton.icon(
+                  onPressed: () => _replaySolverSteps(context),
+                  icon: const Icon(Icons.route_rounded),
+                  label: const Text('Lösungsweg'),
+                ),
             ],
           ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Schließen'),
-        ),
-        FilledButton(
-          onPressed: () => _save(context),
-          child: const Text('Speichern'),
-        ),
-      ],
+          content: SingleChildScrollView(
+            child: SizedBox(
+              width: _fittedContentWidth(maxContentWidth, solutions.length),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: _spacingPixels,
+                children: [
+                  if (uniqueSolution != null)
+                    ?_buildMurdererSubtitle(context, uniqueSolution),
+                  Wrap(
+                    spacing: _spacingPixels,
+                    runSpacing: _spacingPixels,
+                    children: [
+                      for (final solution in solutions)
+                        _buildSolutionMap(solution),
+                    ],
+                  ),
+                  if (uniqueSolution != null)
+                    _buildUniqueSolutionSummary(context),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Schließen'),
+            ),
+            FilledButton(
+              onPressed: () => _save(context),
+              child: const Text('Speichern'),
+            ),
+          ],
+        );
+      },
     );
   }
 }
