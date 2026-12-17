@@ -171,6 +171,10 @@ The badge over the map in the editor and play screens showing the image and name
 The semi-transparent image on the map at the hovered cell, showing exactly what a click would add or remove — the selected room, object, person or mark, or whatever the eraser would erase. Never shown when a click would change nothing.
 _Avoid_: Ghost, hover preview
 
+**Solution preview (German: Lösungsvorschau)**:
+Live solver feedback in the editor showing each person's deduced placement, blocked cells, candidate marks, and clue diagnostics while editing.
+_Avoid_: Editor preview
+
 **Sketch map (German: Skizzenkarte)**:
 A minimal grayscale version of the map without textures, room names, or row and column numbers, showing room borders, and hinting at objects, used for paper note-taking.
 _Avoid_: Scratch map, note map, sketch pad
