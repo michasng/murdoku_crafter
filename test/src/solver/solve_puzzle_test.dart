@@ -2512,6 +2512,102 @@ void main() {
         expect(result?.status, SolverStatus.none);
         expect(result?.deducedOptionsByCharacterId[antonId], isEmpty);
       });
+
+      test('given a valid puzzle with an unused condition, then only the '
+          'unused condition is reported as redundant', () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aa', 'aa'],
+          objects: _tablesOffDiagonal,
+          characters: [
+            anton(
+              Clue([
+                const InRowCondition(row: 1, isNegated: false),
+                const InColumnCondition(column: 1, isNegated: false),
+              ]),
+            ),
+            otto,
+          ],
+        );
+
+        final result = await _solve(puzzle);
+
+        expect(result.status, SolverStatus.unique);
+        expect(result.assumptionsRequired, isFalse);
+        expect(result.redundantConditions, {
+          const ConditionReference(characterId: antonId, conditionIndex: 1),
+        });
+      });
+
+      test('given a valid puzzle where every condition is needed, then '
+          'redundantConditions is empty', () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aa', 'aa'],
+          characters: [anton(rowColumnClue(0, 0)), otto],
+        );
+
+        final result = await _solve(puzzle);
+
+        expect(result.status, SolverStatus.unique);
+        expect(result.assumptionsRequired, isFalse);
+        expect(result.redundantConditions, isEmpty);
+      });
+
+      test('given a valid puzzle requiring a hypothesis, then '
+          'assumptionsRequired is true and deduced options reflect the '
+          'pre-hypothesis state', () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aabb', 'aabb', 'bbaa', 'bbaa'],
+          objects: {
+            const CellPosition(column: 0, row: 0): ObjectType.flower,
+            const CellPosition(column: 2, row: 0): ObjectType.flower,
+            const CellPosition(column: 1, row: 1): ObjectType.rail,
+            const CellPosition(column: 1, row: 2): ObjectType.rail,
+            const CellPosition(column: 1, row: 3): ObjectType.rail,
+            const CellPosition(column: 2, row: 2): ObjectType.torch,
+            const CellPosition(column: 3, row: 1): ObjectType.torch,
+            const CellPosition(column: 0, row: 1): ObjectType.cactus,
+            const CellPosition(column: 0, row: 2): ObjectType.cactus,
+            const CellPosition(column: 2, row: 1): ObjectType.cactus,
+            const CellPosition(column: 2, row: 3): ObjectType.cactus,
+            const CellPosition(column: 3, row: 2): ObjectType.cactus,
+            const CellPosition(column: 3, row: 3): ObjectType.cactus,
+          },
+          characters: [
+            anton(
+              Clue([
+                const InColumnCondition(column: 1, isNegated: false),
+                OnCondition(
+                  objectTypes: const {ObjectType.rail},
+                  isUnique: false,
+                  isNegated: false,
+                ),
+              ]),
+            ),
+            bianka(
+              Clue([
+                const InRowCondition(row: 0, isNegated: false),
+                OnCondition(
+                  objectTypes: const {ObjectType.flower},
+                  isUnique: false,
+                  isNegated: false,
+                ),
+              ]),
+            ),
+            carla(onObjectClue(ObjectType.torch)),
+            otto,
+          ],
+        );
+
+        final result = await _solve(puzzle);
+
+        expect(result.status, SolverStatus.unique);
+        expect(result.assumptionsRequired, isTrue);
+        expect(result.deducedOptionsByCharacterId[biankaId], {
+          const CellPosition(column: 0, row: 0),
+          const CellPosition(column: 2, row: 0),
+        });
+        expect(result.redundantConditions, isEmpty);
+      });
     });
   });
 }

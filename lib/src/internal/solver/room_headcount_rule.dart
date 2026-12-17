@@ -1,4 +1,5 @@
 import '../../domain/index.dart';
+import '../../solver/condition_reference.dart';
 import 'deduction.dart';
 import 'deduction_rule.dart';
 import 'line_axis.dart';
@@ -6,7 +7,13 @@ import 'solver_context.dart';
 
 const _difficultyWeight = 4;
 
-typedef _CountBound = ({int count, Set<int> readCharacterIds});
+typedef _CountBound = ({
+  int count,
+  Set<int> readCharacterIds,
+  Set<ConditionReference> sourceConditions,
+});
+
+typedef _RoomSizeCondition = ({int size, ConditionReference condition});
 
 final class RoomHeadcountRule implements DeductionRule {
   const RoomHeadcountRule();
@@ -109,12 +116,16 @@ final class RoomHeadcountRule implements DeductionRule {
     _CountBound minBound,
   ) {
     final excluded = <int, Set<CellPosition>>{};
+    final sourceConditions = {...minBound.sourceConditions};
     for (final character in context.characters) {
-      final targetSize = _exactRoomSizeOf(character);
-      if (targetSize == null || minBound.count <= targetSize) continue;
+      final target = _exactRoomSizeOf(character);
+      if (target == null || minBound.count <= target.size) continue;
       final inRoom = (options[character.id] ?? const <CellPosition>{})
           .intersection(room.cells);
-      if (inRoom.isNotEmpty) excluded[character.id] = inRoom;
+      if (inRoom.isNotEmpty) {
+        excluded[character.id] = inRoom;
+        sourceConditions.add(target.condition);
+      }
     }
     if (excluded.isEmpty) return null;
     return Deduction(
@@ -129,6 +140,7 @@ final class RoomHeadcountRule implements DeductionRule {
         const TextSegment.plain(' sein.'),
       ],
       readCharacterIds: minBound.readCharacterIds,
+      sourceConditions: sourceConditions,
     );
   }
 
@@ -160,6 +172,7 @@ final class RoomHeadcountRule implements DeductionRule {
         ),
       ],
       readCharacterIds: {...maxBound.readCharacterIds, ...forcedIds},
+      sourceConditions: maxBound.sourceConditions,
     );
   }
 
@@ -171,15 +184,19 @@ final class RoomHeadcountRule implements DeductionRule {
     required Set<int> excludedCharacterIds,
   }) {
     final excluded = <int, Set<CellPosition>>{};
+    final sourceConditions = {...maxBound.sourceConditions};
     for (final character in context.characters) {
       if (excludedCharacterIds.contains(character.id)) continue;
       final minimumRequired = _minimumRoomSizeOf(character);
-      if (minimumRequired == null || maxBound.count >= minimumRequired) {
+      if (minimumRequired == null || maxBound.count >= minimumRequired.size) {
         continue;
       }
       final inRoom = (options[character.id] ?? const <CellPosition>{})
           .intersection(room.cells);
-      if (inRoom.isNotEmpty) excluded[character.id] = inRoom;
+      if (inRoom.isNotEmpty) {
+        excluded[character.id] = inRoom;
+        sourceConditions.add(minimumRequired.condition);
+      }
     }
     if (excluded.isEmpty) return null;
     return Deduction(
@@ -194,6 +211,7 @@ final class RoomHeadcountRule implements DeductionRule {
         const TextSegment.plain(' sein.'),
       ],
       readCharacterIds: maxBound.readCharacterIds,
+      sourceConditions: sourceConditions,
     );
   }
 
@@ -234,6 +252,7 @@ final class RoomHeadcountRule implements DeductionRule {
         ),
       ],
       readCharacterIds: {...minBound.readCharacterIds, ...options.keys},
+      sourceConditions: minBound.sourceConditions,
     );
   }
 
@@ -245,7 +264,11 @@ final class RoomHeadcountRule implements DeductionRule {
     Set<int> possibleIds,
   ) {
     final allIds = options.keys.toSet();
-    var best = (count: possibleIds.length, readCharacterIds: allIds);
+    var best = (
+      count: possibleIds.length,
+      readCharacterIds: allIds,
+      sourceConditions: const <ConditionReference>{},
+    );
     final candidateRows = <int>{};
     final candidateColumns = <int>{};
     for (final id in possibleIds) {
@@ -258,31 +281,41 @@ final class RoomHeadcountRule implements DeductionRule {
     best = _preferLowerBound(best, (
       count: candidateRows.length,
       readCharacterIds: allIds,
+      sourceConditions: const {},
     ));
     best = _preferLowerBound(best, (
       count: candidateColumns.length,
       readCharacterIds: allIds,
+      sourceConditions: const {},
     ));
     for (final character in context.characters) {
       if (!forcedIds.contains(character.id)) continue;
       final maximum = _maximumRoomSizeOf(character, room);
       if (maximum == null) continue;
       best = _preferLowerBound(best, (
-        count: maximum,
+        count: maximum.size,
         readCharacterIds: {character.id},
+        sourceConditions: {maximum.condition},
       ));
     }
     return best;
   }
 
-  int? _maximumRoomSizeOf(Character character, Room room) {
-    int? maximum;
-    for (final condition in character.clue.conditions) {
+  _RoomSizeCondition? _maximumRoomSizeOf(Character character, Room room) {
+    _RoomSizeCondition? maximum;
+    for (final (conditionIndex, condition)
+        in character.clue.conditions.indexed) {
       final size =
           _conditionExactRoomSize(character, condition) ??
           (_isUniqueInRoom(condition, room) ? 1 : null);
-      if (size != null && (maximum == null || size < maximum)) {
-        maximum = size;
+      if (size != null && (maximum == null || size < maximum.size)) {
+        maximum = (
+          size: size,
+          condition: ConditionReference(
+            characterId: character.id,
+            conditionIndex: conditionIndex,
+          ),
+        );
       }
     }
     return maximum;
@@ -310,7 +343,11 @@ final class RoomHeadcountRule implements DeductionRule {
     Set<int> forcedIds,
     Map<LineAxis, Map<Room, Set<int>>> singleRoomLinesByAxis,
   ) {
-    var best = (count: forcedIds.length, readCharacterIds: forcedIds);
+    var best = (
+      count: forcedIds.length,
+      readCharacterIds: forcedIds,
+      sourceConditions: const <ConditionReference>{},
+    );
     final allIds = options.keys.toSet();
     for (final axis in LineAxis.values) {
       final lines = singleRoomLinesByAxis[axis]?[room];
@@ -325,6 +362,7 @@ final class RoomHeadcountRule implements DeductionRule {
       best = _preferHigherBound(best, (
         count: lines.length + extraForcedCount,
         readCharacterIds: allIds,
+        sourceConditions: const {},
       ));
     }
     for (final character in context.characters) {
@@ -332,8 +370,9 @@ final class RoomHeadcountRule implements DeductionRule {
       final minimum = _minimumRoomSizeOf(character);
       if (minimum == null) continue;
       best = _preferHigherBound(best, (
-        count: minimum,
+        count: minimum.size,
         readCharacterIds: {character.id},
+        sourceConditions: {minimum.condition},
       ));
     }
     return best;
@@ -348,14 +387,21 @@ final class RoomHeadcountRule implements DeductionRule {
     return current;
   }
 
-  int? _minimumRoomSizeOf(Character character) {
-    int? minimum;
-    for (final condition in character.clue.conditions) {
+  _RoomSizeCondition? _minimumRoomSizeOf(Character character) {
+    _RoomSizeCondition? minimum;
+    for (final (conditionIndex, condition)
+        in character.clue.conditions.indexed) {
       final size =
           _conditionExactRoomSize(character, condition) ??
           (_isNotAlone(condition) ? 2 : null);
-      if (size != null && (minimum == null || size > minimum)) {
-        minimum = size;
+      if (size != null && (minimum == null || size > minimum.size)) {
+        minimum = (
+          size: size,
+          condition: ConditionReference(
+            characterId: character.id,
+            conditionIndex: conditionIndex,
+          ),
+        );
       }
     }
     return minimum;
@@ -366,10 +412,19 @@ final class RoomHeadcountRule implements DeductionRule {
       condition.isNegated &&
       condition.count == 0;
 
-  int? _exactRoomSizeOf(Character character) {
-    for (final condition in character.clue.conditions) {
+  _RoomSizeCondition? _exactRoomSizeOf(Character character) {
+    for (final (conditionIndex, condition)
+        in character.clue.conditions.indexed) {
       final size = _conditionExactRoomSize(character, condition);
-      if (size != null) return size;
+      if (size != null) {
+        return (
+          size: size,
+          condition: ConditionReference(
+            characterId: character.id,
+            conditionIndex: conditionIndex,
+          ),
+        );
+      }
     }
     return null;
   }
