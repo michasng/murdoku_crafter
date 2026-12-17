@@ -2212,6 +2212,29 @@ void main() {
           isFalse,
         );
       });
+
+      test('uses an injected solution preview controller and leaves its '
+          'lifecycle to the caller', () {
+        final injectedPreview = SolutionPreviewController(
+          solver: solver.solve,
+          puzzle: controller.puzzle,
+        );
+        addTearDown(injectedPreview.dispose);
+        final editor = PuzzleEditorController(
+          repository: repository,
+          nameGenerator: controller.nameGenerator,
+          skinPicker: controller.skinPicker,
+          solver: solver.solve,
+          puzzle: controller.puzzle,
+          solutionPreview: injectedPreview,
+        );
+
+        expect(editor.solutionPreview, same(injectedPreview));
+
+        editor.dispose();
+        injectedPreview.toggleEnabled();
+        expect(injectedPreview.enabled, isFalse);
+      });
     });
   });
 }

@@ -23,12 +23,14 @@ final class PuzzleEditorController extends ChangeNotifier {
     required this.skinPicker,
     required this.solver,
     required Puzzle puzzle,
+    SolutionPreviewController? solutionPreview,
   }) : _puzzle = puzzle,
-       _selectedTool = _initialToolFor(puzzle) {
-    solutionPreview = SolutionPreviewController(
-      solver: solver,
-      puzzle: _puzzle,
-    )..addListener(notifyListeners);
+       _selectedTool = _initialToolFor(puzzle),
+       _ownsSolutionPreview = solutionPreview == null,
+       solutionPreview =
+           solutionPreview ??
+           SolutionPreviewController(solver: solver, puzzle: puzzle) {
+    this.solutionPreview.addListener(notifyListeners);
   }
 
   final PuzzleRepository repository;
@@ -39,7 +41,9 @@ final class PuzzleEditorController extends ChangeNotifier {
 
   final PuzzleSolver solver;
 
-  late final SolutionPreviewController solutionPreview;
+  final SolutionPreviewController solutionPreview;
+
+  final bool _ownsSolutionPreview;
 
   Puzzle _puzzle;
   VerificationReport? _verificationReport;
@@ -341,9 +345,8 @@ final class PuzzleEditorController extends ChangeNotifier {
   @override
   void dispose() {
     _activeVerification = null;
-    solutionPreview
-      ..removeListener(notifyListeners)
-      ..dispose();
+    solutionPreview.removeListener(notifyListeners);
+    if (_ownsSolutionPreview) solutionPreview.dispose();
     super.dispose();
   }
 }
