@@ -211,10 +211,10 @@ void main() {
 
         final outdatedPuzzles = await repository.listOutdatedPuzzles();
 
-        expect({for (final p in outdatedPuzzles) p.id: p.upgradeable}, {
-          'v4': true,
-          'future': false,
-        });
+        expect(
+          {for (final p in outdatedPuzzles) p.id: p.upgradeable},
+          {'v4': true, 'future': false},
+        );
       });
 
       test('then listing separates them from normal puzzles', () async {
