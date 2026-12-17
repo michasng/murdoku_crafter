@@ -301,25 +301,14 @@ final class RoomHeadcountRule implements DeductionRule {
     return best;
   }
 
-  _RoomSizeCondition? _maximumRoomSizeOf(Character character, Room room) {
-    _RoomSizeCondition? maximum;
-    for (final (conditionIndex, condition)
-        in character.clue.conditions.indexed) {
-      final size =
-          _conditionExactRoomSize(character, condition) ??
-          (_isUniqueInRoom(condition, room) ? 1 : null);
-      if (size != null && (maximum == null || size < maximum.size)) {
-        maximum = (
-          size: size,
-          condition: ConditionReference(
-            characterId: character.id,
-            conditionIndex: conditionIndex,
-          ),
-        );
-      }
-    }
-    return maximum;
-  }
+  _RoomSizeCondition? _maximumRoomSizeOf(Character character, Room room) =>
+      _findRoomSizeCondition(
+        character,
+        sizeOf: (condition) =>
+            _conditionExactRoomSize(character, condition) ??
+            (_isUniqueInRoom(condition, room) ? 1 : null),
+        isBetter: (candidate, current) => candidate < current,
+      );
 
   bool _isUniqueInRoom(Condition condition, Room room) =>
       condition is InRoomCondition &&
@@ -387,37 +376,38 @@ final class RoomHeadcountRule implements DeductionRule {
     return current;
   }
 
-  _RoomSizeCondition? _minimumRoomSizeOf(Character character) {
-    _RoomSizeCondition? minimum;
-    for (final (conditionIndex, condition)
-        in character.clue.conditions.indexed) {
-      final size =
-          _conditionExactRoomSize(character, condition) ??
-          (_isNotAlone(condition) ? 2 : null);
-      if (size != null && (minimum == null || size > minimum.size)) {
-        minimum = (
-          size: size,
-          condition: ConditionReference(
-            characterId: character.id,
-            conditionIndex: conditionIndex,
-          ),
-        );
-      }
-    }
-    return minimum;
-  }
+  _RoomSizeCondition? _minimumRoomSizeOf(Character character) =>
+      _findRoomSizeCondition(
+        character,
+        sizeOf: (condition) =>
+            _conditionExactRoomSize(character, condition) ??
+            (_isNotAlone(condition) ? 2 : null),
+        isBetter: (candidate, current) => candidate > current,
+      );
 
   bool _isNotAlone(Condition condition) =>
       condition is AloneWithCountCondition &&
       condition.isNegated &&
       condition.count == 0;
 
-  _RoomSizeCondition? _exactRoomSizeOf(Character character) {
+  _RoomSizeCondition? _exactRoomSizeOf(Character character) =>
+      _findRoomSizeCondition(
+        character,
+        sizeOf: (condition) => _conditionExactRoomSize(character, condition),
+        isBetter: (_, _) => false,
+      );
+
+  _RoomSizeCondition? _findRoomSizeCondition(
+    Character character, {
+    required int? Function(Condition condition) sizeOf,
+    required bool Function(int candidate, int current) isBetter,
+  }) {
+    _RoomSizeCondition? best;
     for (final (conditionIndex, condition)
         in character.clue.conditions.indexed) {
-      final size = _conditionExactRoomSize(character, condition);
-      if (size != null) {
-        return (
+      final size = sizeOf(condition);
+      if (size != null && (best == null || isBetter(size, best.size))) {
+        best = (
           size: size,
           condition: ConditionReference(
             characterId: character.id,
@@ -426,7 +416,7 @@ final class RoomHeadcountRule implements DeductionRule {
         );
       }
     }
-    return null;
+    return best;
   }
 
   int? _conditionExactRoomSize(Character character, Condition condition) =>
