@@ -26,6 +26,7 @@ final class SolutionPreviewController extends ChangeNotifier {
   bool _enabled = true;
   bool _active = false;
   bool _computing = false;
+  bool _activeRunForPreview = false;
   final Set<int> _hiddenCharacterIds = {};
   Timer? _debounceTimer;
   CancellationToken? _activeToken;
@@ -187,10 +188,11 @@ final class SolutionPreviewController extends ChangeNotifier {
     _cancelDebounce();
     final activeRun = _activeRun;
     if (activeRun != null) return activeRun;
-    return _startSolve(recordForPreview: _enabled);
+    return _startSolve(recordForPreview: _active && _enabled);
   }
 
-  void cancelActiveRun() {
+  void cancelVerification() {
+    if (_activeRunForPreview) return;
     if (_debounceTimer == null && _activeToken == null && !_computing) return;
     _cancelDebounce();
     _cancelInFlight();
@@ -208,6 +210,7 @@ final class SolutionPreviewController extends ChangeNotifier {
     final solvedPuzzle = _puzzle;
     final token = CancellationToken();
     _activeToken = token;
+    _activeRunForPreview = recordForPreview;
     _progress = null;
     if (recordForPreview) _computing = true;
     notifyListeners();
@@ -242,6 +245,7 @@ final class SolutionPreviewController extends ChangeNotifier {
     if (!identical(_activeToken, token)) return null;
     _activeToken = null;
     _activeRun = null;
+    _activeRunForPreview = false;
     _progress = null;
     _computing = false;
     if (token.cancelled || result == null || !identical(_puzzle, solvedPuzzle)) {
@@ -265,6 +269,7 @@ final class SolutionPreviewController extends ChangeNotifier {
     final token = _activeToken;
     _activeToken = null;
     _activeRun = null;
+    _activeRunForPreview = false;
     _progress = null;
     _computing = false;
     token?.cancel();

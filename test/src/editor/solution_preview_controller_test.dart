@@ -434,6 +434,42 @@ void main() {
         expect(preview.result, isNull);
         expect(preview.placements, isEmpty);
       });
+
+      test('cancelling verification keeps an in-flight preview solve running',
+          () async {
+        final pendingResult = solver.pendingResult = Completer();
+        preview.start();
+        final verification = preview.verify();
+
+        preview.cancelVerification();
+
+        expect(solver.cancellationTokens.single?.cancelled, isFalse);
+        expect(preview.computing, isTrue);
+
+        const expected = SolverResult(
+          status: SolverStatus.unique,
+          solutions: [],
+          steps: [],
+        );
+        pendingResult.complete(expected);
+        await verification;
+
+        expect(preview.computing, isFalse);
+        expect(preview.result, expected);
+      });
+
+      test('cancelling verification stops a standalone run when preview is '
+          'disabled', () async {
+        final pendingResult = solver.pendingResult = Completer();
+        preview.toggleEnabled();
+        final verification = preview.verify();
+
+        preview.cancelVerification();
+
+        expect(solver.cancellationTokens.single?.cancelled, isTrue);
+        pendingResult.complete(null);
+        expect(await verification, isNull);
+      });
     });
 
     group('when stopped', () {

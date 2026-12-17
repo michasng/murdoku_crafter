@@ -204,7 +204,8 @@ final class PuzzleEditorController extends ChangeNotifier {
   void cancelVerification() {
     if (!isVerifying) return;
     _activeVerification = null;
-    solutionPreview.cancelActiveRun();
+    solutionPreview.cancelVerification();
+    notifyListeners();
   }
 
   void _applyVerificationResult(Puzzle verifiedPuzzle, SolverResult result) {

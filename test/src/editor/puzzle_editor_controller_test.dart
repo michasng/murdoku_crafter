@@ -2174,6 +2174,31 @@ void main() {
         expect(controller.verificationReport?.result.solutions, [solution]);
       });
 
+      test('when cancelled while attached to an in-flight solution preview '
+          'run, then verification detaches without cancelling the preview',
+          () async {
+        final pendingResult = solver.pendingResult = Completer();
+        controller.solutionPreview.start();
+
+        final verification = controller.verifyPuzzle();
+        controller.cancelVerification();
+
+        expect(controller.isVerifying, isFalse);
+        expect(controller.verificationProgress, isNull);
+        expect(solver.cancellationTokens.single?.cancelled, isFalse);
+        expect(controller.solutionPreview.computing, isTrue);
+
+        final solution = Solution({0: draftPosition});
+        final expected = resultWith([solution]);
+        pendingResult.complete(expected);
+        await verification;
+
+        expect(controller.verificationReport, isNull);
+        expect(controller.puzzle.status, PuzzleStatus.unchecked);
+        expect(controller.solutionPreview.computing, isFalse);
+        expect(controller.solutionPreview.result, expected);
+      });
+
       test('toggling a person in solution preview leaves the selected tool '
           'unchanged', () {
         final initialTool = controller.selectedTool;
