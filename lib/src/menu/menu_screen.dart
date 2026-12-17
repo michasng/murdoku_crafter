@@ -16,6 +16,7 @@ import 'puzzle_card.dart';
 import 'puzzle_menu_controller.dart';
 
 const _listPadding = EdgeInsets.only(top: 8);
+const _outdatedHeadingPadding = EdgeInsets.fromLTRB(16, 16, 16, 4);
 const _outdatedListBottomPadding = EdgeInsets.only(bottom: 96);
 
 class MenuScreen extends StatefulWidget {
@@ -230,6 +231,16 @@ class _MenuScreenState extends State<MenuScreen> {
                 },
               ),
             ),
+            if (outdatedPuzzles.isNotEmpty)
+              SliverPadding(
+                padding: _outdatedHeadingPadding,
+                sliver: SliverToBoxAdapter(
+                  child: Text(
+                    'Veraltet',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ),
             SliverList.builder(
               itemCount: outdatedPuzzles.length,
               itemBuilder: (context, index) {

@@ -632,12 +632,12 @@ void main() {
         );
       });
 
-      Future<void> openOutdatedMenu(WidgetTester tester) async {
-        await tester.tap(find.byTooltip('Veraltetes Rätsel Aktionen'));
-        await tester.pumpAndSettle();
-      }
+      final outdatedDelete = find.descendant(
+        of: find.widgetWithText(Card, 'Altbau'),
+        matching: find.byTooltip('Löschen'),
+      );
 
-      testWidgets('then they are listed below normal puzzles with a note', (
+      testWidgets('then they are listed below normal puzzles under a heading', (
         tester,
       ) async {
         await showMenu(tester, codec: migratingCodec);
@@ -646,13 +646,7 @@ void main() {
           tester.getTopLeft(find.text('Altbau')).dy,
           greaterThan(tester.getTopLeft(find.text('Villa')).dy),
         );
-        expect(
-          find.descendant(
-            of: find.widgetWithText(ListTile, 'Altbau'),
-            matching: find.text('veraltet'),
-          ),
-          findsOneWidget,
-        );
+        expect(find.text('Veraltet'), findsOneWidget);
       });
 
       testWidgets('given only outdated puzzles, then they are still listed', (
@@ -666,47 +660,47 @@ void main() {
         expect(find.text('Noch keine Rätsel'), findsNothing);
       });
 
-      testWidgets('when it is upgradeable, then its menu offers Upgrade and '
-          'Delete', (tester) async {
-        await showMenu(tester, codec: migratingCodec);
+      testWidgets(
+        'when it is upgradeable, then it offers Aktualisieren and Delete',
+        (tester) async {
+          await showMenu(tester, codec: migratingCodec);
 
-        await openOutdatedMenu(tester);
+          expect(find.text('Aktualisieren'), findsOneWidget);
+          expect(outdatedDelete, findsOneWidget);
+        },
+      );
 
-        expect(find.text('Upgrade'), findsOneWidget);
-        expect(find.text('Löschen'), findsOneWidget);
-      });
-
-      testWidgets('when it is not upgradeable, then its menu offers only '
-          'Delete', (tester) async {
+      testWidgets('when it is not upgradeable, then it offers only Delete', (
+        tester,
+      ) async {
         await repository.saveOutdatedPuzzle(outdatedAt('old', 'Altbau', 1));
         await showMenu(tester, codec: migratingCodec);
 
-        await openOutdatedMenu(tester);
-
-        expect(find.text('Upgrade'), findsNothing);
-        expect(find.text('Löschen'), findsOneWidget);
+        expect(find.text('Aktualisieren'), findsNothing);
+        expect(outdatedDelete, findsOneWidget);
       });
 
-      testWidgets('when Upgrade is chosen, then the copy joins the normal '
-          'puzzles and the original remains', (tester) async {
-        await showMenu(tester, codec: migratingCodec);
+      testWidgets(
+        'when Aktualisieren is pressed, then the copy joins the normal '
+        'puzzles and the original remains',
+        (tester) async {
+          await showMenu(tester, codec: migratingCodec);
 
-        await openOutdatedMenu(tester);
-        await tester.tap(find.text('Upgrade'));
-        await tester.pumpAndSettle();
+          await tester.tap(find.text('Aktualisieren'));
+          await tester.pumpAndSettle();
 
-        expect(find.text('Altbau (aktualisiert)'), findsOneWidget);
-        expect(find.text('Altbau'), findsOneWidget);
-        expect(repository.outdatedPuzzlesById.keys, ['old']);
-      });
+          expect(find.text('Altbau (aktualisiert)'), findsOneWidget);
+          expect(find.text('Altbau'), findsOneWidget);
+          expect(repository.outdatedPuzzlesById.keys, ['old']);
+        },
+      );
 
       testWidgets('when Delete is confirmed, then it disappears', (
         tester,
       ) async {
         await showMenu(tester, codec: migratingCodec);
 
-        await openOutdatedMenu(tester);
-        await tester.tap(find.text('Löschen'));
+        await tester.tap(outdatedDelete);
         await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(FilledButton, 'Löschen'));
         await tester.pumpAndSettle();

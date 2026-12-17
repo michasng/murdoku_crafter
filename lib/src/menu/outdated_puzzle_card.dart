@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../persistence/index.dart';
-import 'status_badge.dart';
 
 enum OutdatedPuzzleAction {
   // Offered only when a migration path exists.
@@ -27,18 +26,20 @@ class OutdatedPuzzleCard extends StatelessWidget {
     return Card(
       child: ListTile(
         title: Text(puzzle.name),
-        subtitle: StatusBadge(
-          label: 'veraltet',
-          backgroundColor: colorScheme.surfaceContainerHighest,
-          foregroundColor: colorScheme.onSurfaceVariant,
-        ),
-        trailing: PopupMenuButton<OutdatedPuzzleAction>(
-          tooltip: 'Veraltetes Rätsel Aktionen',
-          onSelected: onActionSelected,
-          itemBuilder: (context) => [
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
             if (puzzle.upgradeable)
-              const PopupMenuItem(value: .upgrade, child: Text('Upgrade')),
-            const PopupMenuItem(value: .delete, child: Text('Löschen')),
+              FilledButton(
+                onPressed: () => onActionSelected(.upgrade),
+                child: const Text('Aktualisieren'),
+              ),
+            IconButton(
+              onPressed: () => onActionSelected(.delete),
+              tooltip: 'Löschen',
+              color: colorScheme.error,
+              icon: const Icon(Icons.delete_outline_rounded),
+            ),
           ],
         ),
       ),
