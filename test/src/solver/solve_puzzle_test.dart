@@ -2608,6 +2608,75 @@ void main() {
         });
         expect(result.redundantConditions, isEmpty);
       });
+
+      test('given a direct deduction contradiction on one person, then only '
+          'the conflicting conditions are reported', () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['abb', 'bbb', 'bbb'],
+          characters: [
+            anton(
+              Clue([
+                const InRowCondition(row: 0, isNegated: false),
+                const InRowCondition(row: 1, isNegated: false),
+              ]),
+            ),
+            bianka(inRowClue(2)),
+            otto,
+          ],
+        );
+
+        final result = await _solve(puzzle);
+
+        expect(result.status, SolverStatus.none);
+        expect(result.conflictingConditions, {
+          const ConditionReference(characterId: antonId, conditionIndex: 0),
+          const ConditionReference(characterId: antonId, conditionIndex: 1),
+        });
+      });
+
+      test('given an indirect deduction contradiction across persons, then '
+          'all conditions in the premise chain are reported', () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
+          characters: [
+            anton(rowColumnClue(0, 0)),
+            bianka(inRowClue(0)),
+            carla(inRowClue(3)),
+            otto,
+          ],
+        );
+
+        final result = await _solve(puzzle);
+
+        expect(result.status, SolverStatus.none);
+        expect(result.conflictingConditions, {
+          const ConditionReference(characterId: antonId, conditionIndex: 0),
+          const ConditionReference(characterId: antonId, conditionIndex: 1),
+          const ConditionReference(characterId: biankaId, conditionIndex: 0),
+        });
+      });
+
+      test('given a puzzle proven impossible only via backtracking, then '
+          'status is none and conflictingConditions is empty', () async {
+        final puzzle = buildTestPuzzle(
+          roomRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
+          characters: [
+            anton(aloneClue()),
+            bianka(aloneClue()),
+            carla(aloneClue()),
+            otto,
+          ],
+        );
+
+        final result = await _solve(puzzle);
+
+        expect(result.status, SolverStatus.none);
+        expect(result.conflictingConditions, isEmpty);
+        expect(
+          result.deducedOptionsByCharacterId.values,
+          everyElement(isNotEmpty),
+        );
+      });
     });
   });
 }

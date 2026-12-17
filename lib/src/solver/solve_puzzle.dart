@@ -80,6 +80,7 @@ Future<SolverResult?> solvePuzzle(
         ? null
         : steps.fold<int>(0, (sum, step) => sum + step.difficultyWeight),
     deducedOptionsByCharacterId: search.deducedOptionsByCharacterId,
+    conflictingConditions: search.conflictingConditions,
     redundantConditions: logBuilder?.redundantConditions ?? const {},
   );
 }
