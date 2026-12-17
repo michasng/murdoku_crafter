@@ -23,7 +23,8 @@ final class SharedPreferencesPuzzleRepository implements PuzzleRepository {
   Future<List<Puzzle>> listPuzzles() async {
     final alphabetical = [
       for (final json in await _readStoredJson())
-        if (codec.decodeOutdated(json) == null) codec.decode(json),
+        if (_inspect(json) case (isReadable: true, outdated: null))
+          codec.decode(json),
     ]..sort(_compareByLowercasedName);
     final savedOrder = await _readOrder();
     final puzzlesById = {for (final puzzle in alphabetical) puzzle.id: puzzle};
@@ -34,7 +35,7 @@ final class SharedPreferencesPuzzleRepository implements PuzzleRepository {
   @override
   Future<List<OutdatedPuzzle>> listOutdatedPuzzles() async {
     final outdated = [
-      for (final json in await _readStoredJson()) ?codec.decodeOutdated(json),
+      for (final json in await _readStoredJson()) ?_inspect(json).outdated,
     ];
     return outdated..sort(
       (first, second) =>
@@ -82,6 +83,15 @@ final class SharedPreferencesPuzzleRepository implements PuzzleRepository {
       for (final json in jsonByKey.values)
         if (json is String) json,
     ];
+  }
+
+  // Entries without puzzle metadata must not break listing the others.
+  ({bool isReadable, OutdatedPuzzle? outdated}) _inspect(String json) {
+    try {
+      return (isReadable: true, outdated: codec.decodeOutdated(json));
+    } on FormatException {
+      return (isReadable: false, outdated: null);
+    }
   }
 
   Future<List<String>> _listIds() async {

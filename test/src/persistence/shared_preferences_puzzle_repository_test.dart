@@ -81,6 +81,21 @@ void main() {
     });
 
     test(
+      'given entries without puzzle metadata, then they are skipped',
+      () async {
+        await preferences.setString('puzzle.bad', '{"foo":1}');
+        await preferences.setString('puzzle.garbage', 'not json');
+        await repository.savePuzzle(createTestPuzzle(id: '1', name: 'Villa'));
+
+        final puzzles = await repository.listPuzzles();
+        final outdatedPuzzles = await repository.listOutdatedPuzzles();
+
+        expect(puzzles.map((puzzle) => puzzle.id), ['1']);
+        expect(outdatedPuzzles, isEmpty);
+      },
+    );
+
+    test(
       'given a new repository on the same storage, then puzzles remain',
       () async {
         await repository.savePuzzle(createTestPuzzle(id: '1', name: 'Villa'));
@@ -182,6 +197,24 @@ void main() {
           upgradeable: false,
           json: '{"schemaVersion":1,"id":"old","name":"Altbau"}',
         );
+      });
+
+      test('then only versions with a migration are upgradeable', () async {
+        await preferences.setString(
+          'puzzle.v4',
+          '{"schemaVersion":4,"id":"v4","name":"Vier"}',
+        );
+        await preferences.setString(
+          'puzzle.future',
+          '{"schemaVersion":99,"id":"future","name":"Zukunft"}',
+        );
+
+        final outdatedPuzzles = await repository.listOutdatedPuzzles();
+
+        expect({for (final p in outdatedPuzzles) p.id: p.upgradeable}, {
+          'v4': true,
+          'future': false,
+        });
       });
 
       test('then listing separates them from normal puzzles', () async {
