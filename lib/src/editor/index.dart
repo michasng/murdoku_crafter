@@ -20,6 +20,7 @@ export 'puzzle_settings_dialog.dart';
 export 'resolve_editor_tool_visual.dart';
 export 'room_definition_dialog.dart';
 export 'room_definition_settings.dart';
+export 'solution_preview_controller.dart';
 export 'tool/index.dart';
 export 'verification_dialog.dart';
 export 'verification_report.dart';
