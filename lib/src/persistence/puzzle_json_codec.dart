@@ -4,11 +4,19 @@ import '../domain/index.dart';
 import '../internal/decode_enum.dart';
 import '../theme/app_palette.dart';
 import 'condition_decoders.dart';
+import 'outdated_puzzle.dart';
+import 'schema_migration_registry.dart';
 
 final class PuzzleJsonCodec {
-  const PuzzleJsonCodec();
+  const PuzzleJsonCodec({
+    this.migrations = const SchemaMigrationRegistry(
+      latestVersion: schemaVersion,
+    ),
+  });
 
   static const schemaVersion = 4;
+
+  final SchemaMigrationRegistry migrations;
 
   String encode(Puzzle puzzle) => jsonEncode({
     'schemaVersion': schemaVersion,
@@ -39,6 +47,34 @@ final class PuzzleJsonCodec {
     },
     'difficulty': puzzle.difficulty,
   });
+
+  // Null for the latest schema version, which decode handles.
+  OutdatedPuzzle? decodeOutdated(String json) {
+    final decoded = jsonDecode(json);
+    if (decoded case {
+      'schemaVersion': final int version,
+      'id': final String id,
+      'name': final String name,
+    }) {
+      if (version == schemaVersion) return null;
+      return OutdatedPuzzle(
+        id: id,
+        name: name,
+        schemaVersion: version,
+        upgradeable: migrations.supports(version),
+        json: json,
+      );
+    }
+    throw const FormatException('Missing puzzle metadata');
+  }
+
+  Puzzle upgrade(OutdatedPuzzle outdated) {
+    final decoded = jsonDecode(outdated.json);
+    if (decoded is! Map<String, Object?>) {
+      throw const FormatException('Puzzle JSON is not an object');
+    }
+    return decode(jsonEncode(migrations.migrate(decoded)));
+  }
 
   Puzzle decode(String json) {
     final decoded = jsonDecode(json);

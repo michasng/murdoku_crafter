@@ -841,5 +841,78 @@ void main() {
 
       expect(() => codec.decode(json), throwsFormatException);
     });
+
+    group('given an older schema version', () {
+      const migratingCodec = PuzzleJsonCodec(
+        migrations: SchemaMigrationRegistry(
+          latestVersion: PuzzleJsonCodec.schemaVersion,
+          steps: {PuzzleJsonCodec.schemaVersion - 1: _keepJson},
+        ),
+      );
+
+      String encodeAtVersion(int version) => jsonEncode({
+        ...jsonDecode(codec.encode(puzzle)) as Map<String, Object?>,
+        'schemaVersion': version,
+      });
+
+      test('when its metadata is decoded, then it is outdated', () {
+        final json = encodeAtVersion(PuzzleJsonCodec.schemaVersion - 1);
+
+        final outdated = migratingCodec.decodeOutdated(json);
+
+        expect(outdated?.id, 'puzzle-1');
+        expect(outdated?.name, 'Villa');
+        expect(outdated?.schemaVersion, PuzzleJsonCodec.schemaVersion - 1);
+        expect(outdated?.upgradeable, isTrue);
+        expect(outdated?.json, json);
+      });
+
+      test('without a migration path, then it is not upgradeable', () {
+        final json = encodeAtVersion(1);
+
+        expect(codec.decodeOutdated(json)?.upgradeable, isFalse);
+      });
+
+      test('when a future version is decoded, then it is not upgradeable', () {
+        final json = encodeAtVersion(PuzzleJsonCodec.schemaVersion + 1);
+
+        expect(codec.decodeOutdated(json)?.upgradeable, isFalse);
+      });
+
+      test('when it is upgraded, then the latest puzzle is decoded', () {
+        final outdated = migratingCodec.decodeOutdated(
+          encodeAtVersion(PuzzleJsonCodec.schemaVersion - 1),
+        );
+
+        expect(outdated, isNotNull);
+        expect(migratingCodec.upgrade(outdated!), puzzle);
+      });
+
+      test('when its ID is replaced, then the stored JSON follows', () {
+        final outdated = codec.decodeOutdated(encodeAtVersion(1));
+
+        final replaced = outdated?.copyWith(id: 'other');
+
+        expect(replaced?.id, 'other');
+        expect(jsonDecode(replaced!.json), containsPair('id', 'other'));
+        expect(jsonDecode(replaced.json), containsPair('schemaVersion', 1));
+      });
+    });
+
+    test('given the latest schema version, then it is not outdated', () {
+      expect(codec.decodeOutdated(codec.encode(puzzle)), isNull);
+    });
+
+    for (final (description, json) in [
+      ('invalid JSON', '{not json'),
+      ('no version', '{"id": "1", "name": "Villa"}'),
+      ('no name', '{"schemaVersion": 1, "id": "1"}'),
+    ]) {
+      test('given $description, when metadata is decoded, then it fails', () {
+        expect(() => codec.decodeOutdated(json), throwsFormatException);
+      });
+    }
   });
 }
+
+Map<String, Object?> _keepJson(Map<String, Object?> json) => json;
