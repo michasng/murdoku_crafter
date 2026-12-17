@@ -47,7 +47,7 @@ final class InRoomConditionStrategy implements ConditionStrategy {
   @override
   Condition? build(ConditionFormState state, ConditionFormContext context) {
     final rooms = {
-      for (final room in context.roomDefinitions)
+      for (final room in context.rooms)
         if (state.roomIds.contains(room.id)) RoomReference.of(room),
     };
     if (rooms.isEmpty) return null;

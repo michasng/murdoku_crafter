@@ -3,13 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import '../internal/tile_leading.dart';
 import '../map/index.dart';
+import 'card_layout.dart';
 import 'puzzle_action.dart';
 import 'puzzle_action_bar.dart';
 import 'status_badge.dart';
-
-const _wideLayoutMinimumWidthPixels = 840.0;
-const _padding = EdgeInsets.all(8);
-const _actionBarPadding = EdgeInsets.only(right: 8, bottom: 8);
 
 class PuzzleCard extends StatelessWidget {
   const PuzzleCard({
@@ -77,7 +74,7 @@ class PuzzleCard extends StatelessWidget {
     );
     return Card(
       child: Padding(
-        padding: _padding,
+        padding: cardPadding,
         child: Row(
           children: [
             Checkbox(
@@ -96,7 +93,8 @@ class PuzzleCard extends StatelessWidget {
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  if (constraints.maxWidth >= _wideLayoutMinimumWidthPixels) {
+                  if (constraints.maxWidth >=
+                      wideCardLayoutMinimumWidthPixels) {
                     return Row(
                       children: [
                         Expanded(child: summary),
@@ -108,7 +106,7 @@ class PuzzleCard extends StatelessWidget {
                     crossAxisAlignment: .end,
                     children: [
                       summary,
-                      Padding(padding: _actionBarPadding, child: actionBar),
+                      Padding(padding: cardActionBarPadding, child: actionBar),
                     ],
                   );
                 },

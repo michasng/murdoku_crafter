@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 
-const _room = Cell(roomDefinitionId: 0);
+const _room = Cell(roomDefinitionId: 0, roomId: 0);
 
 final _puzzle = Puzzle(
   id: 'id',

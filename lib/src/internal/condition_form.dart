@@ -19,7 +19,7 @@ class ConditionForm extends StatefulWidget {
     required this.characters,
     required this.columnCount,
     required this.rowCount,
-    this.roomDefinitions = const [],
+    this.rooms = const [],
   });
 
   final Character character;
@@ -30,7 +30,7 @@ class ConditionForm extends StatefulWidget {
 
   final int rowCount;
 
-  final List<RoomDefinition> roomDefinitions;
+  final List<Room> rooms;
 
   final ValueChanged<Condition> onApply;
 
@@ -53,7 +53,7 @@ class _ConditionFormState extends State<ConditionForm> {
     characters: widget.characters,
     columnCount: widget.columnCount,
     rowCount: widget.rowCount,
-    roomDefinitions: widget.roomDefinitions,
+    rooms: widget.rooms,
   );
 
   @override
@@ -213,12 +213,12 @@ class _ConditionFormState extends State<ConditionForm> {
       label: label,
       selectionHint: _selectionHint(selectionMode, isNegated),
       selected: {
-        for (final room in _context.roomDefinitions)
+        for (final room in _context.rooms)
           if (_state.roomIds.contains(room.id)) room.id,
       },
-      options: [for (final room in _context.roomDefinitions) room.id],
+      options: [for (final room in _context.rooms) room.id],
       labelOf: (roomId) =>
-          _context.roomDefinitions.firstWhere((room) => room.id == roomId).name,
+          _context.rooms.firstWhere((room) => room.id == roomId).label,
       onToggled: (roomId) => setState(
         () =>
             _state = _state.copyWith(roomIds: _toggled(_state.roomIds, roomId)),

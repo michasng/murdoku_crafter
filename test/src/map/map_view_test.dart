@@ -49,13 +49,13 @@ final _puzzle = Puzzle(
   columnCount: 4,
   rowCount: 2,
   cells: [
-    Cell(roomDefinitionId: 1),
-    Cell(roomDefinitionId: 2),
-    Cell(roomDefinitionId: 1),
-    Cell(roomDefinitionId: 1),
-    Cell(roomDefinitionId: 1),
-    Cell(roomDefinitionId: 2),
-    Cell(roomDefinitionId: 1),
+    Cell(roomDefinitionId: 1, roomId: 1),
+    Cell(roomDefinitionId: 2, roomId: 2),
+    Cell(roomDefinitionId: 1, roomId: 1),
+    Cell(roomDefinitionId: 1, roomId: 1),
+    Cell(roomDefinitionId: 1, roomId: 1),
+    Cell(roomDefinitionId: 2, roomId: 2),
+    Cell(roomDefinitionId: 1, roomId: 1),
     Cell.empty,
   ],
   roomDefinitions: [_bedroom, _hall],
@@ -193,10 +193,12 @@ void main() {
         final cells = [..._puzzle.cells];
         cells[0] = const Cell(
           roomDefinitionId: 1,
+          roomId: 1,
           objectType: ObjectType.flower,
         );
         cells[1] = const Cell(
           roomDefinitionId: 2,
+          roomId: 2,
           objectType: ObjectType.craftingTable,
         );
         return tester.pumpWidget(
@@ -229,6 +231,7 @@ void main() {
                   cells: [
                     Cell(
                       roomDefinitionId: 1,
+                      roomId: 1,
                       objectType: ObjectType.flower,
                       objectVariant: _poppyVariant,
                     ),
@@ -516,13 +519,15 @@ void main() {
               switch (symbol) {
                 'T' => Cell(
                   roomDefinitionId: _bedroom.id,
+                  roomId: _bedroom.id,
                   objectType: ObjectType.cactus,
                 ),
                 'S' => Cell(
                   roomDefinitionId: _bedroom.id,
+                  roomId: _bedroom.id,
                   objectType: ObjectType.flower,
                 ),
-                _ => Cell(roomDefinitionId: _bedroom.id),
+                _ => Cell(roomDefinitionId: _bedroom.id, roomId: _bedroom.id),
               },
         ],
         roomDefinitions: const [_bedroom],
@@ -1009,21 +1014,23 @@ void main() {
             cells: [
               const Cell(
                 roomDefinitionId: 1,
+                roomId: 1,
                 objectType: ObjectType.bed,
                 objectOrientation: CardinalDirection.south,
                 objectPartIndex: 0,
               ),
-              const Cell(roomDefinitionId: 1),
-              const Cell(roomDefinitionId: 1),
-              const Cell(roomDefinitionId: 1),
+              const Cell(roomDefinitionId: 1, roomId: 1),
+              const Cell(roomDefinitionId: 1, roomId: 1),
+              const Cell(roomDefinitionId: 1, roomId: 1),
               const Cell(
                 roomDefinitionId: 1,
+                roomId: 1,
                 objectType: ObjectType.bed,
                 objectOrientation: CardinalDirection.south,
                 objectPartIndex: 1,
               ),
-              const Cell(roomDefinitionId: 1),
-              const Cell(roomDefinitionId: 1),
+              const Cell(roomDefinitionId: 1, roomId: 1),
+              const Cell(roomDefinitionId: 1, roomId: 1),
               Cell.empty,
             ],
           );
@@ -1057,21 +1064,23 @@ void main() {
           cells: [
             const Cell(
               roomDefinitionId: 1,
+              roomId: 1,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.west,
               objectPartIndex: 1,
             ),
             const Cell(
               roomDefinitionId: 1,
+              roomId: 1,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.west,
               objectPartIndex: 0,
             ),
-            const Cell(roomDefinitionId: 1),
-            const Cell(roomDefinitionId: 1),
-            const Cell(roomDefinitionId: 1),
-            const Cell(roomDefinitionId: 1),
-            const Cell(roomDefinitionId: 1),
+            const Cell(roomDefinitionId: 1, roomId: 1),
+            const Cell(roomDefinitionId: 1, roomId: 1),
+            const Cell(roomDefinitionId: 1, roomId: 1),
+            const Cell(roomDefinitionId: 1, roomId: 1),
+            const Cell(roomDefinitionId: 1, roomId: 1),
             Cell.empty,
           ],
         );
@@ -1220,6 +1229,7 @@ void main() {
         final cells = [..._puzzle.cells];
         cells[0] = const Cell(
           roomDefinitionId: 1,
+          roomId: 1,
           objectType: ObjectType.flower,
         );
         final puzzle = _puzzle.copyWith(
@@ -1452,6 +1462,7 @@ void main() {
         final cells = [..._puzzle.cells];
         cells[0] = const Cell(
           roomDefinitionId: 1,
+          roomId: 1,
           objectType: ObjectType.flower,
         );
         final puzzle = _puzzle.copyWith(

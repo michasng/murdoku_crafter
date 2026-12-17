@@ -1,4 +1,5 @@
 import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/editor/normalize_room_ids.dart';
 
 const _emptyCellSymbol = '.';
 const _firstRoomSymbol = 'a';
@@ -140,31 +141,36 @@ Puzzle buildTestPuzzle({
   required List<Character> characters,
 }) {
   final symbols = roomRows.join().split('').toSet()..remove(_emptyCellSymbol);
-  return Puzzle(
-    id: 'test',
-    name: 'Test',
-    columnCount: roomRows.first.length,
-    rowCount: roomRows.length,
-    cells: [
-      for (final (row, roomRow) in roomRows.indexed)
-        for (final (column, symbol) in roomRow.split('').indexed)
-          Cell(
-            roomDefinitionId: symbol == _emptyCellSymbol
-                ? null
-                : _roomDefinitionIdOf(symbol),
-            objectType: objects[CellPosition(column: column, row: row)],
+  return normalizeRoomIds(
+    Puzzle(
+      id: 'test',
+      name: 'Test',
+      columnCount: roomRows.first.length,
+      rowCount: roomRows.length,
+      cells: [
+        for (final (row, roomRow) in roomRows.indexed)
+          for (final (column, symbol) in roomRow.split('').indexed)
+            Cell(
+              roomDefinitionId: symbol == _emptyCellSymbol
+                  ? null
+                  : _roomDefinitionIdOf(symbol),
+              roomId: symbol == _emptyCellSymbol
+                  ? null
+                  : _roomDefinitionIdOf(symbol),
+              objectType: objects[CellPosition(column: column, row: row)],
+            ),
+      ],
+      roomDefinitions: [
+        for (final symbol in symbols)
+          RoomDefinition(
+            id: _roomDefinitionIdOf(symbol),
+            name: symbol,
+            texture: RoomTexture.defaultTexture,
           ),
-    ],
-    roomDefinitions: [
-      for (final symbol in symbols)
-        RoomDefinition(
-          id: _roomDefinitionIdOf(symbol),
-          name: symbol,
-          texture: RoomTexture.defaultTexture,
-        ),
-    ],
-    characters: characters,
-    status: PuzzleStatus.unchecked,
+      ],
+      characters: characters,
+      status: PuzzleStatus.unchecked,
+    ),
   );
 }
 

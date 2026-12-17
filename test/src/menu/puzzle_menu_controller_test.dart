@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
@@ -21,12 +22,9 @@ void main() {
     late PuzzlePrinterSpy printer;
     late PuzzleMenuController controller;
 
-    setUp(() {
-      repository = PuzzleRepositoryFake();
-      fileExchange = FileExchangeFake();
-      printer = PuzzlePrinterSpy();
+    PuzzleMenuController createController(PuzzleJsonCodec codec) {
       var uploadCount = 0;
-      controller = PuzzleMenuController(
+      return PuzzleMenuController(
         repository: repository,
         puzzleFactory: PuzzleFactory(
           skinPicker: createTestSkinPicker(),
@@ -36,11 +34,18 @@ void main() {
           ),
           generatePuzzleId: () => 'new-id',
         ),
-        codec: const PuzzleJsonCodec(),
+        codec: codec,
         fileExchange: fileExchange,
         printer: printer,
         generatePuzzleId: () => 'uploaded-${++uploadCount}',
       );
+    }
+
+    setUp(() {
+      repository = PuzzleRepositoryFake();
+      fileExchange = FileExchangeFake();
+      printer = PuzzlePrinterSpy();
+      controller = createController(const PuzzleJsonCodec());
     });
 
     test(
@@ -365,5 +370,156 @@ void main() {
         });
       }
     });
+
+    group('given outdated puzzles', () {
+      const migratingCodec = PuzzleJsonCodec(
+        migrations: SchemaMigrationRegistry(
+          latestVersion: PuzzleJsonCodec.schemaVersion,
+          steps: {PuzzleJsonCodec.schemaVersion - 1: _keepJson},
+        ),
+      );
+      const supportedVersion = PuzzleJsonCodec.schemaVersion - 1;
+
+      String encodeAtVersion(String id, String name, int version) =>
+          jsonEncode({
+            ...jsonDecode(
+              migratingCodec.encode(createTestPuzzle(id: id, name: name)),
+            ) as Map<String, Object?>,
+            'schemaVersion': version,
+          });
+
+      OutdatedPuzzle outdatedAt(String id, String name, int version) =>
+          OutdatedPuzzle(
+            id: id,
+            name: name,
+            schemaVersion: version,
+            upgradeable: version == supportedVersion,
+            json: encodeAtVersion(id, name, version),
+          );
+
+      setUp(() {
+        controller = createController(migratingCodec);
+      });
+
+      test(
+        'when puzzles are loaded, then they are exposed separately',
+        () async {
+          repository.puzzlesById['1'] = createTestPuzzle(
+            id: '1',
+            name: 'Villa',
+          );
+          repository.outdatedPuzzlesById['old'] = outdatedAt(
+            'old',
+            'Altbau',
+            supportedVersion,
+          );
+
+          await controller.loadPuzzles();
+
+          expect(controller.puzzles.map((puzzle) => puzzle.id), ['1']);
+          expect(controller.outdatedPuzzles.map((puzzle) => puzzle.id), [
+            'old',
+          ]);
+        },
+      );
+
+      test('when one is deleted, then it is removed from storage', () async {
+        repository.outdatedPuzzlesById['old'] = outdatedAt('old', 'Altbau', 1);
+        await controller.loadPuzzles();
+
+        await controller.deletePuzzle('old');
+
+        expect(repository.outdatedPuzzlesById, isEmpty);
+        expect(controller.outdatedPuzzles, isEmpty);
+      });
+
+      group('when an upgradeable one is upgraded', () {
+        late OutdatedPuzzle outdated;
+
+        setUp(() async {
+          outdated = outdatedAt('old', 'Altbau', supportedVersion);
+          repository.outdatedPuzzlesById['old'] = outdated;
+        });
+
+        test('then a renamed copy is stored with a new ID', () async {
+          await controller.upgradePuzzle(outdated);
+
+          final upgraded = controller.puzzles.single;
+          expect(upgraded.id, 'uploaded-1');
+          expect(upgraded.name, 'Altbau (aktualisiert)');
+        });
+
+        test('then the original stays outdated', () async {
+          await controller.upgradePuzzle(outdated);
+
+          expect(repository.outdatedPuzzlesById['old'], outdated);
+          expect(controller.outdatedPuzzles.single.id, 'old');
+        });
+
+        test('and the name is taken, then a counter is appended', () async {
+          repository.puzzlesById['1'] = createTestPuzzle(
+            id: '1',
+            name: 'Altbau (aktualisiert)',
+          );
+          repository.puzzlesById['2'] = createTestPuzzle(
+            id: '2',
+            name: 'Altbau (aktualisiert 2)',
+          );
+
+          await controller.upgradePuzzle(outdated);
+
+          expect(
+            controller.puzzles.map((puzzle) => puzzle.name),
+            contains('Altbau (aktualisiert 3)'),
+          );
+        });
+      });
+
+      test('when one without a migration path is upgraded, then it throws', () {
+        final outdated = outdatedAt('old', 'Altbau', 1);
+
+        expect(() => controller.upgradePuzzle(outdated), throwsFormatException);
+      });
+
+      test('when a supported older file is uploaded, then it is stored as-is '
+          'among the outdated puzzles', () async {
+        final json = encodeAtVersion('file', 'Altbau', supportedVersion);
+        fileExchange.pickedContents = json;
+
+        await controller.uploadPuzzle();
+
+        final stored = repository.outdatedPuzzlesById['uploaded-1'];
+        expect(stored?.name, 'Altbau');
+        expect(stored?.schemaVersion, supportedVersion);
+        expect(jsonDecode(stored!.json), {
+          ...jsonDecode(json) as Map<String, Object?>,
+          'id': 'uploaded-1',
+        });
+        expect(controller.puzzles, isEmpty);
+        expect(controller.outdatedPuzzles.map((puzzle) => puzzle.id), [
+          'uploaded-1',
+        ]);
+      });
+
+      for (final (description, contents) in [
+        ('an unsupported older version', encodeAtVersion('file', 'Alt', 1)),
+        (
+          'a future version',
+          encodeAtVersion('file', 'Zukunft', PuzzleJsonCodec.schemaVersion + 1),
+        ),
+        ('malformed JSON', '{not json'),
+      ]) {
+        test('when $description is uploaded, then it is rejected', () async {
+          fileExchange.pickedContents = contents;
+
+          await expectLater(controller.uploadPuzzle(), throwsFormatException);
+
+          expect(repository.outdatedPuzzlesById, isEmpty);
+          expect(repository.puzzlesById, isEmpty);
+        });
+      }
+    });
   });
 }
+
+Map<String, Object?> _keepJson(Map<String, Object?> json) => json;

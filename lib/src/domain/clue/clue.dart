@@ -7,7 +7,7 @@ import '../condition/condition.dart';
 import '../condition/truth.dart';
 import '../condition/victim_condition.dart';
 import '../map_facts.dart';
-import '../room_definition.dart';
+import '../room.dart';
 
 final class Clue {
   const Clue(this.conditions);
@@ -26,8 +26,8 @@ final class Clue {
     for (final condition in conditions) ...condition.referencedRoomIds,
   };
 
-  Clue withRoomRenamed(RoomDefinition room) => Clue([
-    for (final condition in conditions) condition.withRoomRenamed(room),
+  Clue withRoomsSynced(List<Room> currentRooms) => Clue([
+    for (final condition in conditions) condition.withRoomsSynced(currentRooms),
   ]);
 
   Truth evaluate({

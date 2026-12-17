@@ -26,8 +26,8 @@ Puzzle _puzzleFromRows(
       for (final (columnIndex, symbol) in row.split('').indexed)
         cellOverrides[CellPosition(column: columnIndex, row: rowIndex)] ??
             switch (symbol) {
-              'B' => Cell(roomDefinitionId: _bedroom.id),
-              'K' => Cell(roomDefinitionId: _kitchen.id),
+              'B' => Cell(roomDefinitionId: _bedroom.id, roomId: _bedroom.id),
+              'K' => Cell(roomDefinitionId: _kitchen.id, roomId: _kitchen.id),
               _ => Cell.empty,
             },
   ],
@@ -43,6 +43,7 @@ Cell _bedPart(
   int roomDefinitionId = 1,
 }) => Cell(
   roomDefinitionId: roomDefinitionId,
+  roomId: roomDefinitionId,
   objectType: ObjectType.bed,
   objectOrientation: orientation,
   objectPartIndex: partIndex,
@@ -234,6 +235,7 @@ void main() {
             cellOverrides: {
               _at(0, 0): Cell(
                 roomDefinitionId: _bedroom.id,
+                roomId: _bedroom.id,
                 objectType: ObjectType.bed,
               ),
             },

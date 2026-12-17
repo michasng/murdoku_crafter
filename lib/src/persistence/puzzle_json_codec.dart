@@ -4,11 +4,21 @@ import '../domain/index.dart';
 import '../internal/decode_enum.dart';
 import '../theme/app_palette.dart';
 import 'condition_decoders.dart';
+import 'migrate_v4_to_v5.dart';
+import 'outdated_puzzle.dart';
+import 'schema_migration_registry.dart';
 
 final class PuzzleJsonCodec {
-  const PuzzleJsonCodec();
+  const PuzzleJsonCodec({
+    this.migrations = const SchemaMigrationRegistry(
+      latestVersion: schemaVersion,
+      steps: {4: migrateV4ToV5},
+    ),
+  });
 
-  static const schemaVersion = 4;
+  static const schemaVersion = 5;
+
+  final SchemaMigrationRegistry migrations;
 
   String encode(Puzzle puzzle) => jsonEncode({
     'schemaVersion': schemaVersion,
@@ -39,6 +49,34 @@ final class PuzzleJsonCodec {
     },
     'difficulty': puzzle.difficulty,
   });
+
+  // Null for the latest schema version, which decode handles.
+  OutdatedPuzzle? decodeOutdated(String json) {
+    final decoded = jsonDecode(json);
+    if (decoded case {
+      'schemaVersion': final int version,
+      'id': final String id,
+      'name': final String name,
+    }) {
+      if (version == schemaVersion) return null;
+      return OutdatedPuzzle(
+        id: id,
+        name: name,
+        schemaVersion: version,
+        upgradeable: migrations.supports(version),
+        json: json,
+      );
+    }
+    throw const FormatException('Missing puzzle metadata');
+  }
+
+  Puzzle upgrade(OutdatedPuzzle outdated) {
+    final decoded = jsonDecode(outdated.json);
+    if (decoded is! Map<String, Object?>) {
+      throw const FormatException('Puzzle JSON is not an object');
+    }
+    return decode(jsonEncode(migrations.migrate(decoded)));
+  }
 
   Puzzle decode(String json) {
     final decoded = jsonDecode(json);
@@ -179,6 +217,7 @@ final class PuzzleJsonCodec {
 
   Map<String, Object?> _encodeCell(Cell cell) => {
     'roomDefinitionId': cell.roomDefinitionId,
+    'roomId': cell.roomId,
     'objectType': cell.objectType?.name,
     if (cell.objectVariant case final variant?) 'objectVariant': variant.id,
     if (cell.objectOrientation case final orientation?)
@@ -190,9 +229,15 @@ final class PuzzleJsonCodec {
   Cell _decodeCell(Object? json) {
     if (json case {
       'roomDefinitionId': final int? roomDefinitionId,
+      'roomId': final int? roomId,
       'objectType': final String? objectType,
       'draftCharacterId': final int? draftCharacterId,
     }) {
+      if ((roomDefinitionId == null) != (roomId == null)) {
+        throw const FormatException(
+          'A cell has a room definition and a room, or neither',
+        );
+      }
       final decodedObjectType = objectType == null
           ? null
           : decodeEnum(ObjectType.values, objectType);
@@ -206,6 +251,7 @@ final class PuzzleJsonCodec {
           !(objectVariant ?? decodedObjectType.defaultVariant).isMultiCell) {
         return Cell(
           roomDefinitionId: roomDefinitionId,
+          roomId: roomId,
           objectType: decodedObjectType,
           objectVariant: objectVariant,
           draftCharacterId: draftCharacterId,
@@ -218,6 +264,7 @@ final class PuzzleJsonCodec {
       );
       return Cell(
         roomDefinitionId: roomDefinitionId,
+        roomId: roomId,
         objectType: decodedObjectType,
         objectVariant: objectVariant,
         objectOrientation: orientation,

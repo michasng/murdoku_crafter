@@ -6,7 +6,7 @@ import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
 import '../map_facts.dart';
-import '../room_definition.dart';
+import '../room.dart';
 import 'condition.dart';
 import 'room_reference.dart';
 import 'text_segment.dart';
@@ -46,10 +46,14 @@ final class InRoomCondition extends Condition {
   Set<int> get referencedRoomIds => {for (final room in rooms) room.id};
 
   @override
-  InRoomCondition withRoomRenamed(RoomDefinition room) => InRoomCondition(
+  InRoomCondition withRoomsSynced(List<Room> currentRooms) => InRoomCondition(
     rooms: {
       for (final reference in rooms)
-        reference.id == room.id ? RoomReference.of(room) : reference,
+        currentRooms
+                .where((room) => room.id == reference.id)
+                .map(RoomReference.of)
+                .firstOrNull ??
+            reference,
     },
     isUnique: isUnique,
     isNegated: isNegated,
@@ -61,9 +65,8 @@ final class InRoomCondition extends Condition {
     required CellPosition cell,
     required MapFacts mapFacts,
     required CharacterOptions options,
-  }) => Truth.of(
-    referencedRoomIds.contains(mapFacts.puzzle.cellAt(cell).roomDefinitionId),
-  );
+  }) =>
+      Truth.of(referencedRoomIds.contains(mapFacts.puzzle.cellAt(cell).roomId));
 
   @override
   List<TextSegment> describe({

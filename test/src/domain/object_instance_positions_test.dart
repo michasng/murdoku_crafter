@@ -16,7 +16,7 @@ Puzzle _puzzleWithCells({
     for (var row = 0; row < rowCount; row++)
       for (var column = 0; column < columnCount; column++)
         overrides[CellPosition(column: column, row: row)] ??
-            const Cell(roomDefinitionId: 0),
+            const Cell(roomDefinitionId: 0, roomId: 0),
   ],
   roomDefinitions: const [
     RoomDefinition(
@@ -53,6 +53,7 @@ void main() {
         overrides: {
           position: const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.flower,
           ),
         },
@@ -66,6 +67,7 @@ void main() {
       final largeChest = multiCellVariantOf(ObjectType.chest);
       Cell part(int partIndex) => Cell(
         roomDefinitionId: 0,
+        roomId: 0,
         objectType: ObjectType.chest,
         objectVariant: largeChest,
         objectOrientation: ObjectType.defaultOrientation,
@@ -107,12 +109,14 @@ void main() {
         overrides: {
           head: const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
           ),
           foot: const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 1,
@@ -137,24 +141,28 @@ void main() {
           overrides: {
             leftHead: const Cell(
               roomDefinitionId: 0,
+              roomId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 0,
             ),
             leftFoot: const Cell(
               roomDefinitionId: 0,
+              roomId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 1,
             ),
             rightHead: const Cell(
               roomDefinitionId: 0,
+              roomId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 0,
             ),
             rightFoot: const Cell(
               roomDefinitionId: 0,
+              roomId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 1,
@@ -183,24 +191,28 @@ void main() {
           overrides: {
             topHead: const Cell(
               roomDefinitionId: 0,
+              roomId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 0,
             ),
             topFoot: const Cell(
               roomDefinitionId: 0,
+              roomId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 1,
             ),
             bottomHead: const Cell(
               roomDefinitionId: 0,
+              roomId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 0,
             ),
             bottomFoot: const Cell(
               roomDefinitionId: 0,
+              roomId: 0,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.south,
               objectPartIndex: 1,
@@ -224,6 +236,7 @@ void main() {
         overrides: {
           orphanHead: const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
@@ -244,12 +257,14 @@ void main() {
         overrides: {
           head: const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
           ),
           foot: const Cell(
             roomDefinitionId: 1,
+            roomId: 1,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 1,

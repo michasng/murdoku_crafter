@@ -466,9 +466,6 @@ void main() {
           roomRows: ['aabb', 'aabb', 'aabb', 'aabb'],
           characters: [anton(), bianka(aloneWithClue(carlaId)), carla()],
         );
-        final roomADefinition = puzzle.roomDefinitions.firstWhere(
-          (room) => room.name == 'a',
-        );
         final context = SolverContext(
           buildTestPuzzle(
             roomRows: ['aabb', 'aabb', 'aabb', 'aabb'],
@@ -476,7 +473,12 @@ void main() {
               anton(
                 Clue([
                   InRoomCondition(
-                    rooms: {RoomReference.of(roomADefinition)},
+                    rooms: {
+                      RoomReference.of(
+                        computeRooms(puzzle)
+                            .firstWhere((room) => room.label == 'a'),
+                      ),
+                    },
                     isUnique: true,
                     isNegated: false,
                   ),

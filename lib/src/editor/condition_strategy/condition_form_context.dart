@@ -6,7 +6,7 @@ final class ConditionFormContext {
     required this.characters,
     required this.columnCount,
     required this.rowCount,
-    required this.roomDefinitions,
+    required this.rooms,
   });
 
   final Character character;
@@ -17,7 +17,7 @@ final class ConditionFormContext {
 
   final int rowCount;
 
-  final List<RoomDefinition> roomDefinitions;
+  final List<Room> rooms;
 
   List<Character> get otherCharacters => [
     for (final candidate in characters)

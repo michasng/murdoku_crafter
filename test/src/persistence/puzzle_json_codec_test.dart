@@ -17,10 +17,14 @@ void main() {
       columnCount: 2,
       rowCount: 2,
       cells: const [
-        Cell(roomDefinitionId: 0, objectType: ObjectType.craftingTable),
-        Cell(roomDefinitionId: 1, draftCharacterId: 0),
+        Cell(
+          roomDefinitionId: 0,
+          roomId: 0,
+          objectType: ObjectType.craftingTable,
+        ),
+        Cell(roomDefinitionId: 1, roomId: 1, draftCharacterId: 0),
         Cell.empty,
-        Cell(roomDefinitionId: 1, objectType: ObjectType.flower),
+        Cell(roomDefinitionId: 1, roomId: 1, objectType: ObjectType.flower),
       ],
       roomDefinitions: const [
         RoomDefinition(
@@ -195,7 +199,7 @@ void main() {
     test('when a puzzle is encoded, then it includes the schema version', () {
       final json = jsonDecode(codec.encode(puzzle));
 
-      expect(json, containsPair('schemaVersion', 4));
+      expect(json, containsPair('schemaVersion', 5));
     });
 
     test(
@@ -203,7 +207,7 @@ void main() {
       () {
         final json = codec
             .encode(puzzle)
-            .replaceFirst('"schemaVersion":4', '"schemaVersion":99');
+            .replaceFirst('"schemaVersion":5', '"schemaVersion":99');
 
         expect(() => codec.decode(json), throwsFormatException);
       },
@@ -212,7 +216,7 @@ void main() {
     test('given a version 3 puzzle, when decoded, then it fails', () {
       final json = codec
           .encode(puzzle)
-          .replaceFirst('"schemaVersion":4', '"schemaVersion":3');
+          .replaceFirst('"schemaVersion":5', '"schemaVersion":3');
 
       expect(() => codec.decode(json), throwsFormatException);
     });
@@ -223,6 +227,7 @@ void main() {
         cells: [
           Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.christmasChest,
             objectVariant: largeChest,
             objectOrientation: ObjectType.defaultOrientation,
@@ -399,7 +404,7 @@ void main() {
     });
 
     test('given malformed puzzle JSON, when decoded, then it fails', () {
-      expect(() => codec.decode('{"schemaVersion":4}'), throwsFormatException);
+      expect(() => codec.decode('{"schemaVersion":5}'), throwsFormatException);
       expect(() => codec.decode('not json'), throwsFormatException);
     });
 
@@ -494,13 +499,15 @@ void main() {
         cells: const [
           Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
           ),
-          Cell(roomDefinitionId: 1, objectType: ObjectType.flower),
+          Cell(roomDefinitionId: 1, roomId: 1, objectType: ObjectType.flower),
           Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 1,
@@ -524,6 +531,7 @@ void main() {
       final largeChest = multiCellVariantOf(ObjectType.christmasChest);
       Cell part(int partIndex) => Cell(
         roomDefinitionId: 0,
+        roomId: 0,
         objectType: ObjectType.christmasChest,
         objectVariant: largeChest,
         objectOrientation: ObjectType.defaultOrientation,
@@ -593,7 +601,11 @@ void main() {
 
       expect(
         decoded.cellAt(const CellPosition(column: 0, row: 0)),
-        const Cell(roomDefinitionId: 0, objectType: ObjectType.craftingTable),
+        const Cell(
+          roomDefinitionId: 0,
+          roomId: 0,
+          objectType: ObjectType.craftingTable,
+        ),
       );
     });
 
@@ -613,6 +625,7 @@ void main() {
           decoded.cellAt(const CellPosition(column: 0, row: 0)),
           const Cell(
             roomDefinitionId: 0,
+            roomId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.east,
             objectPartIndex: 1,
@@ -673,7 +686,7 @@ void main() {
 
       final encoded = codec.encode(withBorders);
       final decodedMap = jsonDecode(encoded) as Map<String, Object?>;
-      expect(decodedMap, containsPair('schemaVersion', 4));
+      expect(decodedMap, containsPair('schemaVersion', 5));
       expect(
         decodedMap['borderObjects'],
         unorderedEquals([
@@ -841,5 +854,98 @@ void main() {
 
       expect(() => codec.decode(json), throwsFormatException);
     });
+
+    test('given a cell with a room definition but no room, when decoded, then '
+        'it fails', () {
+      final json = codec
+          .encode(puzzle)
+          .replaceFirst('"roomId":0,', '"roomId":null,');
+
+      expect(() => codec.decode(json), throwsFormatException);
+    });
+
+    test(
+      'given a version 4 puzzle, then the default migrations upgrade it',
+      () {
+        final json = codec
+            .encode(puzzle)
+            .replaceFirst('"schemaVersion":5', '"schemaVersion":4');
+
+        expect(codec.decodeOutdated(json)?.upgradeable, isTrue);
+      },
+    );
+
+    group('given an older schema version', () {
+      const migratingCodec = PuzzleJsonCodec(
+        migrations: SchemaMigrationRegistry(
+          latestVersion: PuzzleJsonCodec.schemaVersion,
+          steps: {PuzzleJsonCodec.schemaVersion - 1: _keepJson},
+        ),
+      );
+
+      String encodeAtVersion(int version) => jsonEncode({
+        ...jsonDecode(codec.encode(puzzle)) as Map<String, Object?>,
+        'schemaVersion': version,
+      });
+
+      test('when its metadata is decoded, then it is outdated', () {
+        final json = encodeAtVersion(PuzzleJsonCodec.schemaVersion - 1);
+
+        final outdated = migratingCodec.decodeOutdated(json);
+
+        expect(outdated?.id, 'puzzle-1');
+        expect(outdated?.name, 'Villa');
+        expect(outdated?.schemaVersion, PuzzleJsonCodec.schemaVersion - 1);
+        expect(outdated?.upgradeable, isTrue);
+        expect(outdated?.json, json);
+      });
+
+      test('without a migration path, then it is not upgradeable', () {
+        final json = encodeAtVersion(1);
+
+        expect(codec.decodeOutdated(json)?.upgradeable, isFalse);
+      });
+
+      test('when a future version is decoded, then it is not upgradeable', () {
+        final json = encodeAtVersion(PuzzleJsonCodec.schemaVersion + 1);
+
+        expect(codec.decodeOutdated(json)?.upgradeable, isFalse);
+      });
+
+      test('when it is upgraded, then the latest puzzle is decoded', () {
+        final outdated = migratingCodec.decodeOutdated(
+          encodeAtVersion(PuzzleJsonCodec.schemaVersion - 1),
+        );
+
+        expect(outdated, isNotNull);
+        expect(migratingCodec.upgrade(outdated!), puzzle);
+      });
+
+      test('when its ID is replaced, then the stored JSON follows', () {
+        final outdated = codec.decodeOutdated(encodeAtVersion(1));
+
+        final replaced = outdated?.copyWith(id: 'other');
+
+        expect(replaced?.id, 'other');
+        expect(jsonDecode(replaced!.json), containsPair('id', 'other'));
+        expect(jsonDecode(replaced.json), containsPair('schemaVersion', 1));
+      });
+    });
+
+    test('given the latest schema version, then it is not outdated', () {
+      expect(codec.decodeOutdated(codec.encode(puzzle)), isNull);
+    });
+
+    for (final (description, json) in [
+      ('invalid JSON', '{not json'),
+      ('no version', '{"id": "1", "name": "Villa"}'),
+      ('no name', '{"schemaVersion": 1, "id": "1"}'),
+    ]) {
+      test('given $description, when metadata is decoded, then it fails', () {
+        expect(() => codec.decodeOutdated(json), throwsFormatException);
+      });
+    }
   });
 }
+
+Map<String, Object?> _keepJson(Map<String, Object?> json) => json;

@@ -19,7 +19,7 @@ class ClueDialog extends StatefulWidget {
     required this.characters,
     required this.columnCount,
     required this.rowCount,
-    this.roomDefinitions = const [],
+    this.rooms = const [],
     this.strategies = conditionStrategies,
   });
 
@@ -31,7 +31,7 @@ class ClueDialog extends StatefulWidget {
 
   final int rowCount;
 
-  final List<RoomDefinition> roomDefinitions;
+  final List<Room> rooms;
 
   final List<ConditionStrategy> strategies;
 
@@ -91,7 +91,7 @@ class _ClueDialogState extends State<ClueDialog> {
                   characters: widget.characters,
                   columnCount: widget.columnCount,
                   rowCount: widget.rowCount,
-                  roomDefinitions: widget.roomDefinitions,
+                  rooms: widget.rooms,
                   onApply: _applyCondition,
                   onCancel: _leaveForm,
                 )

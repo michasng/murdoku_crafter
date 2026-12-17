@@ -29,7 +29,11 @@ final class PuzzleMenuController extends ChangeNotifier {
 
   static const _fileExtension = '.json';
 
+  static const _upgradedLabel = 'aktualisiert';
+
   List<Puzzle> _puzzles = const [];
+
+  List<OutdatedPuzzle> _outdatedPuzzles = const [];
 
   String? _printingPuzzleId;
 
@@ -61,11 +65,36 @@ final class PuzzleMenuController extends ChangeNotifier {
 
   List<Puzzle> get puzzles => _puzzles;
 
+  List<OutdatedPuzzle> get outdatedPuzzles => _outdatedPuzzles;
+
   Future<void> loadPuzzles() async {
     _puzzles = await repository.listPuzzles();
+    _outdatedPuzzles = await repository.listOutdatedPuzzles();
     final validPuzzleIds = _validPuzzleIds.toSet();
     _selectedPuzzleIds = _selectedPuzzleIds.intersection(validPuzzleIds);
     notifyListeners();
+  }
+
+  Future<void> upgradePuzzle(OutdatedPuzzle outdated) async {
+    final upgraded = codec.upgrade(outdated);
+    final takenNames = {
+      for (final puzzle in await repository.listPuzzles()) puzzle.name,
+    };
+    await repository.savePuzzle(
+      upgraded.copyWith(
+        id: generatePuzzleId(),
+        name: _findFreeUpgradedName(outdated.name, takenNames),
+      ),
+    );
+    await loadPuzzles();
+  }
+
+  String _findFreeUpgradedName(String name, Set<String> takenNames) {
+    var candidate = '$name ($_upgradedLabel)';
+    for (var count = 2; takenNames.contains(candidate); count++) {
+      candidate = '$name ($_upgradedLabel $count)';
+    }
+    return candidate;
   }
 
   Future<void> createPuzzle({
@@ -167,9 +196,21 @@ final class PuzzleMenuController extends ChangeNotifier {
   Future<void> uploadPuzzle() async {
     final json = await fileExchange.pickFile();
     if (json == null) return;
-    final puzzle = codec.decode(json);
     // An uploaded file's ID may clash with an existing puzzle's.
-    await repository.savePuzzle(puzzle.copyWith(id: generatePuzzleId()));
+    await _saveUploaded(json, generatePuzzleId());
     await loadPuzzles();
+  }
+
+  Future<void> _saveUploaded(String json, String id) async {
+    final outdated = codec.decodeOutdated(json);
+    if (outdated == null) {
+      return repository.savePuzzle(codec.decode(json).copyWith(id: id));
+    }
+    if (!outdated.upgradeable) {
+      throw FormatException(
+        'Unsupported schema version ${outdated.schemaVersion}',
+      );
+    }
+    return repository.saveOutdatedPuzzle(outdated.copyWith(id: id));
   }
 }

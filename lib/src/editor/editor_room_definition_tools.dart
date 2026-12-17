@@ -49,8 +49,7 @@ class EditorRoomDefinitionTools extends StatelessWidget {
 
   String? _deleteBlockReason(int id) {
     if (controller.isRoomDefinitionDeletable(id)) return null;
-    return controller.roomDefinitionNamingReason(id) ??
-        'Wird auf der Karte verwendet';
+    return 'Wird auf der Karte verwendet';
   }
 
   Widget _buildTile(BuildContext context, RoomDefinition definition) {

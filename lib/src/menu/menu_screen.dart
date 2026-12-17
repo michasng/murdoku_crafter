@@ -2,18 +2,22 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../editor/index.dart';
+import '../persistence/index.dart';
 import '../play/index.dart';
 import '../theme/index.dart';
 import '../visualization/index.dart';
 import 'confirm_delete_dialog.dart';
 import 'create_puzzle_dialog.dart';
 import 'new_puzzle_settings.dart';
+import 'outdated_puzzle_card.dart';
 import 'print_selected_bar.dart';
 import 'puzzle_action.dart';
 import 'puzzle_card.dart';
 import 'puzzle_menu_controller.dart';
 
-const _listPadding = EdgeInsets.only(top: 8, bottom: 96);
+const _listPadding = EdgeInsets.only(top: 8);
+const _outdatedHeadingPadding = EdgeInsets.fromLTRB(16, 16, 16, 4);
+const _outdatedListBottomPadding = EdgeInsets.only(bottom: 96);
 
 class MenuScreen extends StatefulWidget {
   const MenuScreen({
@@ -72,13 +76,13 @@ class _MenuScreenState extends State<MenuScreen> {
     }
   }
 
-  Future<void> _deletePuzzle(Puzzle puzzle) async {
+  Future<void> _deletePuzzle(String id, String name) async {
     final isConfirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => ConfirmDeleteDialog(puzzleName: puzzle.name),
+      builder: (context) => ConfirmDeleteDialog(puzzleName: name),
     );
     if (isConfirmed != true) return;
-    await widget.controller.deletePuzzle(puzzle.id);
+    await widget.controller.deletePuzzle(id);
   }
 
   ThemeData _themeFor(Puzzle puzzle) =>
@@ -163,8 +167,16 @@ class _MenuScreenState extends State<MenuScreen> {
         .edit => _editPuzzle(puzzle),
         .download => widget.controller.downloadPuzzle(puzzle),
         .print => _printPuzzle(puzzle),
-        .delete => _deletePuzzle(puzzle),
+        .delete => _deletePuzzle(puzzle.id, puzzle.name),
       };
+
+  Future<void> _runOutdatedPuzzleAction(
+    OutdatedPuzzle puzzle,
+    OutdatedPuzzleAction action,
+  ) => switch (action) {
+    .upgrade => widget.controller.upgradePuzzle(puzzle),
+    .delete => _deletePuzzle(puzzle.id, puzzle.name),
+  };
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -190,31 +202,59 @@ class _MenuScreenState extends State<MenuScreen> {
       listenable: widget.controller,
       builder: (context, _) {
         final puzzles = widget.controller.puzzles;
-        if (puzzles.isEmpty) {
+        final outdatedPuzzles = widget.controller.outdatedPuzzles;
+        if (puzzles.isEmpty && outdatedPuzzles.isEmpty) {
           return const Center(child: Text('Noch keine Rätsel'));
         }
-        return ReorderableListView.builder(
-          padding: _listPadding,
-          buildDefaultDragHandles: false,
-          itemCount: puzzles.length,
-          onReorderItem: (oldIndex, newIndex) => widget.controller.movePuzzle(
-            oldIndex: oldIndex,
-            newIndex: newIndex,
-          ),
-          itemBuilder: (context, index) {
-            final puzzle = puzzles[index];
-            return PuzzleCard(
-              key: ValueKey(puzzle.id),
-              puzzle: puzzle,
-              index: index,
-              printing: widget.controller.isPrinting(puzzle.id),
-              anyPuzzlePrinting: widget.controller.printing,
-              selected: widget.controller.isSelected(puzzle.id),
-              onSelectedChanged: (_) =>
-                  widget.controller.togglePuzzleSelected(puzzle.id),
-              onActionSelected: (action) => _runPuzzleAction(puzzle, action),
-            );
-          },
+        return CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: _listPadding,
+              sliver: SliverReorderableList(
+                itemCount: puzzles.length,
+                onReorderItem: (oldIndex, newIndex) => widget.controller
+                    .movePuzzle(oldIndex: oldIndex, newIndex: newIndex),
+                itemBuilder: (context, index) {
+                  final puzzle = puzzles[index];
+                  return PuzzleCard(
+                    key: ValueKey(puzzle.id),
+                    puzzle: puzzle,
+                    index: index,
+                    printing: widget.controller.isPrinting(puzzle.id),
+                    anyPuzzlePrinting: widget.controller.printing,
+                    selected: widget.controller.isSelected(puzzle.id),
+                    onSelectedChanged: (_) =>
+                        widget.controller.togglePuzzleSelected(puzzle.id),
+                    onActionSelected: (action) =>
+                        _runPuzzleAction(puzzle, action),
+                  );
+                },
+              ),
+            ),
+            if (outdatedPuzzles.isNotEmpty)
+              SliverPadding(
+                padding: _outdatedHeadingPadding,
+                sliver: SliverToBoxAdapter(
+                  child: Text(
+                    'Veraltet',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ),
+            SliverList.builder(
+              itemCount: outdatedPuzzles.length,
+              itemBuilder: (context, index) {
+                final puzzle = outdatedPuzzles[index];
+                return OutdatedPuzzleCard(
+                  key: ValueKey(puzzle.id),
+                  puzzle: puzzle,
+                  onActionSelected: (action) =>
+                      _runOutdatedPuzzleAction(puzzle, action),
+                );
+              },
+            ),
+            const SliverPadding(padding: _outdatedListBottomPadding),
+          ],
         );
       },
     ),

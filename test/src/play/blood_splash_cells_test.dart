@@ -5,9 +5,10 @@ import 'package:murdoku_crafter/src/play/index.dart';
 void main() {
   group('bloodSplashCells', () {
     const victimCell = CellPosition(column: 2, row: 2);
-    const room = Cell(roomDefinitionId: 0);
+    const room = Cell(roomDefinitionId: 0, roomId: 0);
     const shelfCell = Cell(
       roomDefinitionId: 0,
+      roomId: 0,
       objectType: ObjectType.bookshelf,
     );
     const emptyCell = Cell();
@@ -90,6 +91,7 @@ void main() {
                 16 => shelfCell,
                 18 => const Cell(
                   roomDefinitionId: 0,
+                  roomId: 0,
                   objectType: ObjectType.rail,
                 ),
                 11 => emptyCell,

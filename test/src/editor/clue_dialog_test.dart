@@ -38,6 +38,20 @@ const _hall = RoomDefinition(
   gender: GrammaticalGender.masculine,
   texture: RoomTexture('bretter_eiche'),
 );
+final _kitchenRoom = Room(
+  id: 1,
+  definition: _kitchen,
+  cells: const {},
+  label: 'Küche',
+  labelCells: const [],
+);
+final _hallRoom = Room(
+  id: 2,
+  definition: _hall,
+  cells: const {},
+  label: 'Flur',
+  labelCells: const [],
+);
 
 void main() {
   group('ClueDialog', () {
@@ -47,6 +61,7 @@ void main() {
       WidgetTester tester, {
       required List<ConditionStrategy> strategies,
       Clue clue = Clue.none,
+      List<Room>? rooms,
     }) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1;
@@ -69,7 +84,7 @@ void main() {
                   characters: const [_anton, _bianka, _otto],
                   columnCount: 5,
                   rowCount: 4,
-                  roomDefinitions: const [_kitchen, _hall],
+                  rooms: rooms ?? [_kitchenRoom, _hallRoom],
                   strategies: strategies,
                 ),
               ),
@@ -779,7 +794,7 @@ void main() {
             isNegated: true,
           ),
           InRoomCondition(
-            rooms: {RoomReference.of(_kitchen)},
+            rooms: {RoomReference.of(_kitchenRoom)},
             isUnique: true,
             isNegated: false,
           ),
@@ -850,7 +865,7 @@ void main() {
                       characters: const [_anton, _bianka, _otto],
                       columnCount: 5,
                       rowCount: 4,
-                      roomDefinitions: const [_kitchen, _hall],
+                      rooms: [_kitchenRoom, _hallRoom],
                     ),
                   ),
                   child: const Text('Öffnen'),
@@ -893,7 +908,7 @@ void main() {
                     characters: const [_anton, _bianka, _otto],
                     columnCount: 5,
                     rowCount: 4,
-                    roomDefinitions: const [_kitchen, _hall],
+                    rooms: [_kitchenRoom, _hallRoom],
                   ),
                 ),
                 child: const Text('Öffnen'),
@@ -974,7 +989,7 @@ void main() {
                   characters: const [_anton, _bianka, _otto],
                   columnCount: 5,
                   rowCount: 4,
-                  roomDefinitions: const [_kitchen, _hall],
+                  rooms: [_kitchenRoom, _hallRoom],
                 ),
               ),
               child: const Text('Öffnen'),
@@ -1055,5 +1070,70 @@ void main() {
         ]),
       );
     });
+
+    testWidgets(
+      'given several rooms of one definition, when a room field is used, '
+      'then they are offered by their numbered labels and several can be '
+      'selected',
+      (tester) async {
+        final firstKitchen = Room(
+          id: 4,
+          definition: _kitchen,
+          cells: const {},
+          label: 'Küche 1',
+          labelCells: const [],
+        );
+        final secondKitchen = Room(
+          id: 9,
+          definition: _kitchen,
+          cells: const {},
+          label: 'Küche 2',
+          labelCells: const [],
+        );
+        final roomStrategy = FakeConditionStrategy(
+          label: 'In Räumen',
+          acceptsCondition: (condition) => condition is InRoomCondition,
+          fields: (_, _) => const [
+            RoomsField(selectionMode: MultiSelectMode.one),
+          ],
+          flags: (_) => const ConditionFlags(),
+          buildCondition: (state, context) => InRoomCondition(
+            rooms: {
+              for (final room in context.rooms)
+                if (state.roomIds.contains(room.id)) RoomReference.of(room),
+            },
+            isUnique: false,
+            isNegated: false,
+          ),
+        );
+        await openDialog(
+          tester,
+          strategies: [roomStrategy],
+          rooms: [firstKitchen, secondKitchen],
+        );
+        await addCondition(tester);
+
+        await choose(tester, 'Bedingung', 'In Räumen');
+        await tester.tap(find.text('Küche 1'));
+        await tester.tap(find.text('Küche 2'));
+        await tester.pumpAndSettle();
+        await confirmCondition(tester);
+        await tester.tap(find.text('Übernehmen'));
+        await tester.pumpAndSettle();
+
+        final condition = (await editedClue)?.clue.conditions.single;
+        expect(
+          condition,
+          InRoomCondition(
+            rooms: {
+              RoomReference.of(firstKitchen),
+              RoomReference.of(secondKitchen),
+            },
+            isUnique: false,
+            isNegated: false,
+          ),
+        );
+      },
+    );
   });
 }

@@ -2,7 +2,7 @@ import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
 import '../map_facts.dart';
-import '../room_definition.dart';
+import '../room.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
@@ -19,7 +19,7 @@ abstract class Condition {
 
   Set<int> get referencedRoomIds => const {};
 
-  Condition withRoomRenamed(RoomDefinition room) => this;
+  Condition withRoomsSynced(List<Room> currentRooms) => this;
 
   Truth evaluate({
     required Character owner,
