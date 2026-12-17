@@ -216,8 +216,6 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
                       ),
                       child: MapView(
                         puzzle: controller.puzzle,
-                        placements: controller.draftPlacements,
-                        exclusionMarks: controller.exclusionMarks,
                         cursorPreview: _cursorPreview(),
                         onCellPointed: _isBorderObjectTool
                             ? null

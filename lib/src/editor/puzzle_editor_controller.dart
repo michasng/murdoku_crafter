@@ -162,27 +162,11 @@ final class PuzzleEditorController extends ChangeNotifier {
   void removeLastSuspect() {
     final suspect = lastSuspect;
     if (suspect == null || lastSuspectRemovalBlockReason != null) return;
-    if (_selectedTool == CharacterTool(suspect.id)) {
-      _selectedTool = const EraserTool();
-    }
     _applyEdit(
       _puzzle.copyWith(
         characters: [
           for (final character in _puzzle.characters)
             if (character.id != suspect.id) character,
-        ],
-        cells: [
-          for (final (_, cell) in _positionedCells)
-            cell.draftCharacterId == suspect.id
-                ? Cell(
-                    roomDefinitionId: cell.roomDefinitionId,
-                    roomId: cell.roomId,
-                    objectType: cell.objectType,
-                    objectVariant: cell.objectVariant,
-                    objectOrientation: cell.objectOrientation,
-                    objectPartIndex: cell.objectPartIndex,
-                  )
-                : cell,
         ],
       ),
     );
@@ -225,11 +209,7 @@ final class PuzzleEditorController extends ChangeNotifier {
       solution: () => uniqueSolution,
       difficulty: () => uniqueSolution == null ? null : result.difficulty,
     );
-    _verificationReport = VerificationReport(
-      result: result,
-      differsFromDraft:
-          uniqueSolution != null && _differsFromDraft(uniqueSolution),
-    );
+    _verificationReport = VerificationReport(result: result);
     notifyListeners();
   }
 
@@ -238,11 +218,6 @@ final class PuzzleEditorController extends ChangeNotifier {
     _cancelActiveVerification();
     notifyListeners();
   }
-
-  bool _differsFromDraft(Solution solution) => draftPlacements.entries.any(
-    (placement) =>
-        solution.positionsByCharacterId[placement.value.id] != placement.key,
-  );
 
   Future<void> savePuzzle() => repository.savePuzzle(_puzzle);
 
@@ -309,7 +284,6 @@ final class PuzzleEditorController extends ChangeNotifier {
     );
   }
 
-  // Characters must not share a row or column with another character.
   void applySelectedToolAt(CellPosition position) {
     final wouldBeEdit = computeWouldBeEdit(_puzzle, _selectedTool, position);
     if (wouldBeEdit.isEmpty) return;
@@ -340,16 +314,7 @@ final class PuzzleEditorController extends ChangeNotifier {
   CursorPreview cursorPreviewAtEdge(BorderEdge edge) =>
       computeBorderCursorPreview(_puzzle, _selectedTool, edge);
 
-  Map<CellPosition, Character> get draftPlacements => {
-    for (final (position, cell) in _positionedCells)
-      position: ?_characterWithId(cell.draftCharacterId),
-  };
-
   bool get showsExclusionMarks => _showsExclusionMarks;
-
-  Set<CellPosition> get exclusionMarks => _showsExclusionMarks
-      ? findBlockedCells(_puzzle, draftPlacements.keys.toSet())
-      : const {};
 
   void toggleExclusionMarks() {
     _showsExclusionMarks = !_showsExclusionMarks;
@@ -358,9 +323,6 @@ final class PuzzleEditorController extends ChangeNotifier {
 
   Iterable<(CellPosition, Cell)> get _positionedCells =>
       _puzzle.positions.map((position) => (position, _puzzle.cellAt(position)));
-
-  Character? _characterWithId(int? id) =>
-      _puzzle.characters.firstWhereOrNull((character) => character.id == id);
 
   void _cancelActiveVerification() {
     final token = _verificationToken;

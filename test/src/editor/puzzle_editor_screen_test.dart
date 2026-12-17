@@ -102,7 +102,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(DraggableScrollableSheet),
-          matching: find.text('Neuer Raum'),
+          matching: find.byType(EditorToolPanel),
         ),
         findsOneWidget,
       );
@@ -164,6 +164,11 @@ void main() {
       'picked, then the room gets it',
       (tester) async {
         await showEditor(tester, size: const Size(400, 700));
+        await tester.drag(
+          find.byType(EditorToolPanel),
+          const Offset(0, -300),
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Neuer Raum'));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextFormField), 'Keller');
@@ -539,30 +544,6 @@ void main() {
       );
     });
 
-    testWidgets(
-      'when a character is placed and exclusion marks are toggled on, '
-      'then its row and column are marked',
-      (tester) async {
-        await showEditor(tester);
-        final firstCharacter = controller.puzzle.characters.first;
-
-        await tester.tap(find.text('${firstCharacter.name} (Er)'));
-        await tester.tapAt(centerOf(tester, _topLeft));
-        await tester.tap(find.text('Blockierungen'));
-        await tester.pumpAndSettle();
-
-        final map = find.byType(MapView);
-        expect(
-          find.descendant(of: map, matching: find.text(firstCharacter.initial)),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(of: map, matching: find.byType(ExclusionMark)),
-          findsNWidgets(6),
-        );
-      },
-    );
-
     testWidgets('when exclusion marks are toggled on, then the eye opens', (
       tester,
     ) async {
@@ -786,7 +767,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byType(DraggableScrollableSheet),
-            matching: find.text('Neuer Raum'),
+            matching: find.byType(EditorToolPanel),
           ),
           findsOneWidget,
         );
@@ -1577,8 +1558,6 @@ void main() {
         controller
           ..selectTool(ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const CharacterTool(0))
-          ..applySelectedToolAt(_topLeft)
           ..selectTool(ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(topWall);
         final topLeftBefore = controller.puzzle.cellAt(_topLeft);
@@ -1628,8 +1607,6 @@ void main() {
         controller
           ..selectTool(ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const CharacterTool(0))
-          ..applySelectedToolAt(_topLeft)
           ..selectTool(ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(topWall);
 
@@ -1638,14 +1615,6 @@ void main() {
         await tester.pumpAndSettle();
 
         final cellCenter = centerOf(tester, _topLeft);
-        await tester.tapAt(cellCenter);
-        await tester.pumpAndSettle();
-        expect(controller.puzzle.cellAt(_topLeft).draftCharacterId, isNull);
-        expect(
-          controller.puzzle.cellAt(_topLeft).objectType,
-          ObjectType.flower,
-        );
-
         await tester.tapAt(cellCenter);
         await tester.pumpAndSettle();
         expect(controller.puzzle.cellAt(_topLeft).objectType, isNull);
@@ -1699,5 +1668,49 @@ void main() {
         expect(controller.puzzle.borderObjects, {innerWall: ObjectType.window});
       });
     });
+
+    testWidgets(
+      'then the persons and clues section appears above room definitions and '
+      'objects in the tool panel',
+      (tester) async {
+        await showEditor(tester);
+
+        final castTop = tester.getTopLeft(find.byType(EditorCastTools)).dy;
+        final roomsTop = tester
+            .getTopLeft(find.byType(EditorRoomDefinitionTools))
+            .dy;
+        final objectsTop = tester
+            .getTopLeft(find.byType(EditorObjectTypeTools))
+            .dy;
+
+        expect(castTop, lessThan(roomsTop));
+        expect(castTop, lessThan(objectsTop));
+      },
+    );
+
+    testWidgets(
+      'when a person tile is tapped, then the selected tool stays unchanged '
+      'and clicking the map does not place the person',
+      (tester) async {
+        await showEditor(tester);
+        final initialTool = controller.selectedTool;
+        final firstCharacter = controller.puzzle.characters.first;
+
+        await tester.tap(find.text('${firstCharacter.name} (Er)'));
+        await tester.pumpAndSettle();
+        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.pumpAndSettle();
+
+        expect(controller.selectedTool, initialTool);
+        expect(controller.puzzle.cellAt(_topLeft).draftCharacterId, isNull);
+        expect(
+          find.descendant(
+            of: find.byType(MapView),
+            matching: find.text(firstCharacter.initial),
+          ),
+          findsNothing,
+        );
+      },
+    );
   });
 }

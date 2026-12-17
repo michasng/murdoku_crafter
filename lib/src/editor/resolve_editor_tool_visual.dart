@@ -5,8 +5,8 @@ import '../map/index.dart';
 import 'editor_tool_visual.dart';
 import 'tool/index.dart';
 
-// The tool must reference a room definition or character of the puzzle; its
-// image and label serve both the tool panel and the selection preview.
+// The tool must reference a room definition of the puzzle; its image and label
+// serve both the tool panel and the selection preview.
 EditorToolVisual resolveEditorToolVisual(EditorTool tool, Puzzle puzzle) =>
     switch (tool) {
       RoomTool(:final roomDefinitionId) => _roomToolVisual(
@@ -23,10 +23,6 @@ EditorToolVisual resolveEditorToolVisual(EditorTool tool, Puzzle puzzle) =>
           ),
           label: objectType.germanNoun,
         ),
-      CharacterTool(:final characterId) => _characterToolVisual(
-        puzzle,
-        characterId,
-      ),
       EraserTool() => const EditorToolIconVisual(
         icon: Icons.auto_fix_normal,
         label: 'Radierer',
@@ -41,16 +37,5 @@ EditorToolVisual _roomToolVisual(Puzzle puzzle, int roomDefinitionId) {
     picture: (sizePixels) =>
         RoomTextureSwatch(texture: definition.texture, sizePixels: sizePixels),
     label: definition.name,
-  );
-}
-
-EditorToolVisual _characterToolVisual(Puzzle puzzle, int characterId) {
-  final character = puzzle.characters.firstWhere(
-    (character) => character.id == characterId,
-  );
-  return EditorToolPictureVisual(
-    picture: (sizePixels) =>
-        SkinPicture(skin: character.skin, sizePixels: sizePixels),
-    label: formatCharacterName(character),
   );
 }

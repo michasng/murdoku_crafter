@@ -143,23 +143,17 @@ void main() {
               roomDefinitionId: 0,
               roomId: 0,
               objectType: ObjectType.flower,
-              draftCharacterId: 0,
             ),
           );
 
           final erasedCells = [
-            for (var tapCount = 0; tapCount < 3; tapCount++)
+            for (var tapCount = 0; tapCount < 2; tapCount++)
               (controller..applySelectedToolAt(_topLeft)).puzzle.cellAt(
                 _topLeft,
               ),
           ];
 
           expect(erasedCells, [
-            const Cell(
-              roomDefinitionId: 0,
-              roomId: 0,
-              objectType: ObjectType.flower,
-            ),
             const Cell(roomDefinitionId: 0, roomId: 0),
             Cell.empty,
           ]);
@@ -174,25 +168,6 @@ void main() {
         controller.applySelectedToolAt(_topLeft);
 
         expect(notificationCount, 0);
-      });
-
-      test('given a cell with a draft person, when it is hovered, then the '
-          'person\'s token is previewed for removal', () {
-        givenTopLeftCell(
-          const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
-            objectType: ObjectType.flower,
-            draftCharacterId: 0,
-          ),
-        );
-
-        expect(
-          controller.cursorPreviewAt(_topLeft),
-          CursorPreview({
-            _topLeft: CellCursorPreview(erased: {const PersonTokenVisual(0)}),
-          }),
-        );
       });
 
       test(
@@ -274,34 +249,6 @@ void main() {
           ..applySelectedToolAt(_topLeft);
 
         expect(controller.puzzle.cellAt(_topLeft), Cell.empty);
-      });
-
-      test('given a placed character, then no plant is placed under it', () {
-        controller
-          ..selectTool(const CharacterTool(0))
-          ..applySelectedToolAt(_topLeft)
-          ..selectTool(ObjectTool(ObjectType.craftingTable))
-          ..applySelectedToolAt(_topLeft);
-
-        expect(controller.puzzle.cellAt(_topLeft).objectType, isNull);
-      });
-
-      test('given a placed character, then a chair is placed under it', () {
-        controller
-          ..selectTool(const CharacterTool(0))
-          ..applySelectedToolAt(_topLeft)
-          ..selectTool(ObjectTool(ObjectType.flower))
-          ..applySelectedToolAt(_topLeft);
-
-        expect(
-          controller.puzzle.cellAt(_topLeft),
-          const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
-            objectType: ObjectType.flower,
-            draftCharacterId: 0,
-          ),
-        );
       });
 
       test('given a free cell, when it is hovered, then the object\'s picture '
@@ -403,181 +350,6 @@ void main() {
             ),
           );
         });
-
-        test('when a draft person stands on the cell, then it stays after '
-            'the swap', () {
-          controller
-            ..selectTool(const CharacterTool(0))
-            ..applySelectedToolAt(_topLeft)
-            ..selectTool(ObjectTool(ObjectType.flower, variant: poppy))
-            ..applySelectedToolAt(_topLeft);
-
-          expect(controller.puzzle.cellAt(_topLeft).draftCharacterId, 0);
-        });
-      });
-
-      test('given a draft person, when it is hovered, then nothing is '
-          'previewed', () {
-        controller
-          ..selectTool(const CharacterTool(0))
-          ..applySelectedToolAt(_topLeft);
-
-        expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
-      });
-    });
-
-    group('when a character tool is selected', () {
-      setUp(() => controller.selectTool(const CharacterTool(0)));
-
-      test('when a cell is tapped, then the character is placed there', () {
-        controller.applySelectedToolAt(_topLeft);
-
-        expect(controller.puzzle.cellAt(_topLeft).draftCharacterId, 0);
-        expect(controller.draftPlacements.keys, [_topLeft]);
-        expect(controller.draftPlacements[_topLeft]?.id, 0);
-      });
-
-      test('when another cell is tapped, then the character moves there', () {
-        controller
-          ..applySelectedToolAt(_topLeft)
-          ..applySelectedToolAt(_topRight);
-
-        expect(controller.draftPlacements.keys, [_topRight]);
-      });
-
-      test('given an empty cell, then nothing is placed', () {
-        controller
-          ..selectTool(const EraserTool())
-          ..applySelectedToolAt(_topLeft)
-          ..selectTool(const CharacterTool(0))
-          ..applySelectedToolAt(_topLeft);
-
-        expect(controller.draftPlacements, isEmpty);
-      });
-
-      test('given a plant, then nothing is placed', () {
-        controller
-          ..selectTool(ObjectTool(ObjectType.craftingTable))
-          ..applySelectedToolAt(_topLeft)
-          ..selectTool(const CharacterTool(0))
-          ..applySelectedToolAt(_topLeft);
-
-        expect(controller.draftPlacements, isEmpty);
-      });
-
-      test('given a free cell, when it is hovered, then the person\'s token is '
-          'previewed', () {
-        expect(
-          controller.cursorPreviewAt(_topRight),
-          CursorPreview({
-            _topRight: CellCursorPreview(placed: {const PersonTokenVisual(0)}),
-          }),
-        );
-      });
-
-      test(
-        'given their own cell, when it is hovered, then nothing is previewed',
-        () {
-          controller.applySelectedToolAt(_topLeft);
-
-          expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
-        },
-      );
-
-      test(
-        'given a plant, when its cell is hovered, then nothing is previewed',
-        () {
-          controller
-            ..selectTool(ObjectTool(ObjectType.craftingTable))
-            ..applySelectedToolAt(_topLeft)
-            ..selectTool(const CharacterTool(0));
-
-          expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
-        },
-      );
-
-      group('given another character is placed', () {
-        setUp(() {
-          controller
-            ..applySelectedToolAt(_topLeft)
-            ..selectTool(const CharacterTool(1));
-        });
-
-        for (final (scenario, position) in [
-          ('on its cell', _topLeft),
-          ('in its row', _topRight),
-          ('in its column', _bottomLeft),
-        ]) {
-          test('when tapped $scenario, then nothing is placed', () {
-            controller.applySelectedToolAt(position);
-
-            expect(controller.draftPlacements.keys, [_topLeft]);
-          });
-
-          test('when $scenario is hovered, then nothing is previewed', () {
-            expect(controller.cursorPreviewAt(position), CursorPreview.none);
-          });
-        }
-
-        test('when tapped elsewhere, then both are placed', () {
-          controller.applySelectedToolAt(_secondRowSecondColumn);
-
-          expect(controller.draftPlacements.keys, {
-            _topLeft,
-            _secondRowSecondColumn,
-          });
-        });
-
-        test(
-          'when a cell elsewhere is hovered, then the token is previewed',
-          () {
-            expect(
-              controller.cursorPreviewAt(_secondRowSecondColumn),
-              CursorPreview({
-                _secondRowSecondColumn: CellCursorPreview(
-                  placed: {const PersonTokenVisual(1)},
-                ),
-              }),
-            );
-          },
-        );
-      });
-    });
-
-    group('given placed characters', () {
-      setUp(() {
-        controller
-          ..selectTool(const CharacterTool(0))
-          ..applySelectedToolAt(_topLeft);
-      });
-
-      test('then no exclusion marks are shown', () {
-        expect(controller.exclusionMarks, isEmpty);
-      });
-
-      test(
-        'when exclusion marks are toggled on, then blocked cells are marked',
-        () {
-          controller.toggleExclusionMarks();
-
-          expect(controller.showsExclusionMarks, isTrue);
-          expect(controller.exclusionMarks, {
-            const CellPosition(column: 1, row: 0),
-            const CellPosition(column: 2, row: 0),
-            _topRight,
-            const CellPosition(column: 0, row: 1),
-            const CellPosition(column: 0, row: 2),
-            _bottomLeft,
-          });
-        },
-      );
-
-      test('when exclusion marks are toggled twice, then none are shown', () {
-        controller
-          ..toggleExclusionMarks()
-          ..toggleExclusionMarks();
-
-        expect(controller.exclusionMarks, isEmpty);
       });
     });
 
@@ -1100,20 +872,12 @@ void main() {
 
       group('given the last suspect was removed', () {
         setUp(() {
-          controller
-            ..applySelectedToolAt(_topLeft)
-            ..selectTool(const CharacterTool(2))
-            ..applySelectedToolAt(_secondRowSecondColumn)
-            ..removeLastSuspect();
+          controller.removeLastSuspect();
         });
 
-        test('then the victim stays last and the draft placement is gone', () {
+        test('then the victim stays last', () {
           expect(ids(), [0, 1, 3]);
           expect(controller.puzzle.characters.last.isVictim, isTrue);
-          expect(
-            controller.draftPlacements.values.map((c) => c.id),
-            isNot(contains(2)),
-          );
         });
 
         test('then the puzzle is unverified', () {
@@ -1134,22 +898,6 @@ void main() {
           );
           expect(controller.canAddCharacter, isFalse);
         });
-      });
-
-      test('when the last suspect is removed while selected, then the eraser is selected', () {
-        controller.selectTool(const CharacterTool(2));
-
-        controller.removeLastSuspect();
-
-        expect(controller.selectedTool, const EraserTool());
-      });
-
-      test('when the last suspect is removed while another person is selected, then the selection stays', () {
-        controller.selectTool(const CharacterTool(0));
-
-        controller.removeLastSuspect();
-
-        expect(controller.selectedTool, const CharacterTool(0));
       });
 
       test('when a person is added, then the puzzle is unverified', () async {
@@ -1456,27 +1204,6 @@ void main() {
         expect(controller.puzzle, before);
       });
 
-      test('when a footprint cell holds a draft person, then placing a bed '
-          'under them is allowed', () {
-        controller
-          ..selectTool(const CharacterTool(0))
-          ..applySelectedToolAt(belowTopLeft)
-          ..selectTool(ObjectTool(ObjectType.bed))
-          ..applySelectedToolAt(_topLeft);
-
-        expect(
-          controller.puzzle.cellAt(belowTopLeft),
-          const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
-            objectType: ObjectType.bed,
-            objectOrientation: CardinalDirection.south,
-            objectPartIndex: 1,
-            draftCharacterId: 0,
-          ),
-        );
-      });
-
       for (final (orientation, expectedFoot) in [
         (CardinalDirection.north, const CellPosition(column: 1, row: 0)),
         (CardinalDirection.east, const CellPosition(column: 2, row: 1)),
@@ -1613,92 +1340,6 @@ void main() {
           },
         );
       }
-
-      group('with a draft person on its head', () {
-        setUp(() {
-          controller
-            ..selectTool(const CharacterTool(0))
-            ..applySelectedToolAt(_topLeft)
-            ..selectTool(const EraserTool());
-        });
-
-        test('when the eraser hovers the head, then only the person is '
-            'previewed for removal', () {
-          expect(
-            controller.cursorPreviewAt(_topLeft),
-            CursorPreview({
-              _topLeft: CellCursorPreview(erased: {const PersonTokenVisual(0)}),
-            }),
-          );
-        });
-
-        test('when the eraser clicks the head, then only the person is '
-            'removed and the bed stays intact', () {
-          controller.applySelectedToolAt(_topLeft);
-
-          expect(
-            controller.puzzle.cellAt(_topLeft),
-            const Cell(
-              roomDefinitionId: 0,
-              roomId: 0,
-              objectType: ObjectType.bed,
-              objectOrientation: CardinalDirection.south,
-              objectPartIndex: 0,
-            ),
-          );
-          expect(
-            controller.puzzle.cellAt(belowTopLeft),
-            const Cell(
-              roomDefinitionId: 0,
-              roomId: 0,
-              objectType: ObjectType.bed,
-              objectOrientation: CardinalDirection.south,
-              objectPartIndex: 1,
-            ),
-          );
-        });
-
-        test('when the eraser hovers the foot, then both bed halves are '
-            'previewed for removal and the person is not', () {
-          expect(
-            controller.cursorPreviewAt(belowTopLeft),
-            CursorPreview({
-              _topLeft: CellCursorPreview(
-                erased: {
-                  const ObjectPictureVisual(
-                    ObjectType.bed,
-                    orientation: CardinalDirection.south,
-                    partIndex: 0,
-                  ),
-                },
-              ),
-              belowTopLeft: CellCursorPreview(
-                erased: {
-                  const ObjectPictureVisual(
-                    ObjectType.bed,
-                    orientation: CardinalDirection.south,
-                    partIndex: 1,
-                  ),
-                },
-              ),
-            }),
-          );
-        });
-
-        test('when the eraser clicks the foot, then both bed halves are '
-            'removed and the person stays on the floor', () {
-          controller.applySelectedToolAt(belowTopLeft);
-
-          expect(
-            controller.puzzle.cellAt(_topLeft),
-            const Cell(roomDefinitionId: 0, roomId: 0, draftCharacterId: 0),
-          );
-          expect(
-            controller.puzzle.cellAt(belowTopLeft),
-            const Cell(roomDefinitionId: 0, roomId: 0),
-          );
-        });
-      });
 
       test('when a single-cell object hovers a bed cell, then the new object '
           'and removal of both bed halves are previewed', () {
@@ -2207,8 +1848,6 @@ void main() {
         controller
           ..selectTool(ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const CharacterTool(0))
-          ..applySelectedToolAt(_topLeft)
           ..selectTool(ObjectTool(ObjectType.craftingTable))
           ..applySelectedToolAt(topRightNeighbor)
           ..selectTool(const EraserTool());
@@ -2298,21 +1937,12 @@ void main() {
         expect(controller.puzzle, afterFirstErase);
       });
 
-      test('when erasing a person or cell object on a cell next to a border '
-          'object, then it still succeeds', () {
+      test('when erasing a cell object on a cell next to a border object, then '
+          'it still succeeds', () {
         controller
           ..selectTool(ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(_topLeft)
-          ..selectTool(const CharacterTool(0))
-          ..applySelectedToolAt(_topLeft)
           ..selectTool(const EraserTool());
-
-        controller.applySelectedToolAt(_topLeft);
-        expect(controller.puzzle.cellAt(_topLeft).draftCharacterId, isNull);
-        expect(
-          controller.puzzle.cellAt(_topLeft).objectType,
-          ObjectType.flower,
-        );
 
         controller.applySelectedToolAt(_topLeft);
         expect(controller.puzzle.cellAt(_topLeft).objectType, isNull);
@@ -2427,49 +2057,6 @@ void main() {
             controller.verificationReport?.result.status,
             SolverStatus.unique,
           );
-        });
-
-        test('and no draft, then it does not differ from the draft', () async {
-          await controller.verifyPuzzle();
-
-          expect(controller.verificationReport?.differsFromDraft, isFalse);
-        });
-
-        test(
-          'and the same draft, then it does not differ from the draft',
-          () async {
-            controller
-              ..selectTool(const CharacterTool(0))
-              ..applySelectedToolAt(draftPosition);
-
-            await controller.verifyPuzzle();
-
-            expect(controller.verificationReport?.differsFromDraft, isFalse);
-          },
-        );
-
-        test('and a partial draft on its cells, then it does not differ from '
-            'the draft', () async {
-          solver.result = resultWith([
-            Solution({0: draftPosition, 1: otherPosition}),
-          ]);
-          controller
-            ..selectTool(const CharacterTool(0))
-            ..applySelectedToolAt(draftPosition);
-
-          await controller.verifyPuzzle();
-
-          expect(controller.verificationReport?.differsFromDraft, isFalse);
-        });
-
-        test('and another draft, then it differs from the draft', () async {
-          controller
-            ..selectTool(const CharacterTool(0))
-            ..applySelectedToolAt(otherPosition);
-
-          await controller.verifyPuzzle();
-
-          expect(controller.verificationReport?.differsFromDraft, isTrue);
         });
 
         test('when edited afterwards, then the report is cleared', () async {

@@ -82,11 +82,6 @@ Map<CellPosition, Cell> _computeToolEdit(
       variant,
       orientation,
     ),
-  CharacterTool(:final characterId) => _wouldBeCellsAfterPlacingCharacter(
-    puzzle,
-    position,
-    characterId,
-  ),
   EraserTool() => _wouldBeCellsAfterErasing(puzzle, position),
 });
 
@@ -129,10 +124,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
   if (objectType.isBorderObject) return const {};
   if (!variant.isMultiCell) {
     final cell = puzzle.cellAt(position);
-    final isRefused =
-        cell.isEmpty ||
-        (cell.draftCharacterId != null && !objectType.isOccupiable);
-    if (isRefused) return const {};
+    if (cell.isEmpty) return const {};
     return {
       ..._clearedMultiCellObjectsAt(puzzle, [position]),
       position: _cellWithoutObject(cell).copyWith(
@@ -149,9 +141,6 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
     final partCell = puzzle.cellAt(partPosition);
     if (partCell.isEmpty ||
         partCell.roomDefinitionId != anchorCell.roomDefinitionId) {
-      return const {};
-    }
-    if (partCell.draftCharacterId != null && !objectType.isOccupiable) {
       return const {};
     }
   }
@@ -177,76 +166,11 @@ Map<CellPosition, Cell> _clearedMultiCellObjectsAt(
         instancePosition: _cellWithoutObject(puzzle.cellAt(instancePosition)),
 };
 
-Map<CellPosition, Cell> _wouldBeCellsAfterPlacingCharacter(
-  Puzzle puzzle,
-  CellPosition position,
-  int characterId,
-) {
-  final cell = puzzle.cellAt(position);
-  final isOnUnusableCell =
-      cell.isEmpty || cell.objectType?.isOccupiable == false;
-  final sharesLineWithOtherCharacter = _draftPlacements(puzzle).entries.any(
-    (placement) =>
-        placement.value.id != characterId &&
-        (placement.key.row == position.row ||
-            placement.key.column == position.column),
-  );
-  if (isOnUnusableCell || sharesLineWithOtherCharacter) return const {};
-  return {
-    for (final cellPosition in puzzle.positions)
-      cellPosition: _cellAfterPlacingCharacter(
-        puzzle.cellAt(cellPosition),
-        characterId,
-        position,
-        cellPosition,
-      ),
-  };
-}
-
-Map<CellPosition, Character> _draftPlacements(Puzzle puzzle) => {
-  for (final position in puzzle.positions)
-    position: ?_characterWithId(
-      puzzle,
-      puzzle.cellAt(position).draftCharacterId,
-    ),
-};
-
-Character? _characterWithId(Puzzle puzzle, int? id) =>
-    puzzle.characters.firstWhereOrNull((character) => character.id == id);
-
-Cell _cellAfterPlacingCharacter(
-  Cell cell,
-  int characterId,
-  CellPosition placedPosition,
-  CellPosition cellPosition,
-) => cell.copyWith(
-  draftCharacterId: () => _draftCharacterIdAfterPlacing(
-    characterId,
-    placedPosition,
-    cellPosition,
-    cell,
-  ),
-);
-
-int? _draftCharacterIdAfterPlacing(
-  int characterId,
-  CellPosition placedPosition,
-  CellPosition cellPosition,
-  Cell cell,
-) {
-  if (cellPosition == placedPosition) return characterId;
-  if (cell.draftCharacterId == characterId) return null;
-  return cell.draftCharacterId;
-}
-
 Map<CellPosition, Cell> _wouldBeCellsAfterErasing(
   Puzzle puzzle,
   CellPosition position,
 ) {
   final cell = puzzle.cellAt(position);
-  if (cell.draftCharacterId != null) {
-    return {position: cell.copyWith(draftCharacterId: () => null)};
-  }
   if (cell.objectType != null) {
     return {
       for (final instancePosition in objectInstancePositions(puzzle, position))

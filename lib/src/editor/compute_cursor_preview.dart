@@ -10,11 +10,6 @@ CursorPreview computeCursorPreview(
 ) {
   final wouldBeEdit = computeWouldBeEdit(puzzle, tool, position);
   if (wouldBeEdit.isEmpty) return CursorPreview.none;
-  if (tool case CharacterTool(:final characterId)) {
-    return CursorPreview({
-      position: CellCursorPreview(placed: {PersonTokenVisual(characterId)}),
-    });
-  }
   return CursorPreview({
     for (final MapEntry(key: cellPosition, value: wouldBeCell)
         in wouldBeEdit.entries)
@@ -51,13 +46,10 @@ Set<CursorPreviewVisual> _placedVisualsOfCell(
         partIndex: wouldBeCell.objectPartIndex,
       ),
   },
-  CharacterTool() || EraserTool() => const {},
+  EraserTool() => const {},
 };
 
 Set<CursorPreviewVisual> _removedVisualsOfCell(Cell cell, Cell wouldBeCell) => {
-  if (cell.draftCharacterId case final characterId?
-      when wouldBeCell.draftCharacterId == null)
-    PersonTokenVisual(characterId),
   if (cell.objectType case final objectType?
       when _isObjectRemoved(cell, wouldBeCell))
     ObjectPictureVisual(

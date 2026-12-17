@@ -60,7 +60,6 @@ void main() {
                 steps: [],
                 difficulty: 12,
               ),
-              differsFromDraft: false,
             ),
             createReplayController: (puzzle, result) =>
                 throw UnimplementedError(),
@@ -94,7 +93,6 @@ void main() {
                   solutions: [_solution],
                   steps: [],
                 ),
-                differsFromDraft: false,
               ),
               createReplayController: (puzzle, result) =>
                   throw UnimplementedError(),
@@ -127,7 +125,6 @@ void main() {
                   solutions: [_solution, _otherSolution],
                   steps: [],
                 ),
-                differsFromDraft: false,
               ),
               createReplayController: (puzzle, result) =>
                   throw UnimplementedError(),
@@ -154,7 +151,6 @@ void main() {
                   solutions: [_solution],
                   steps: [],
                 ),
-                differsFromDraft: false,
               ),
               createReplayController: (puzzle, result) =>
                   throw UnimplementedError(),
@@ -181,7 +177,6 @@ void main() {
                   solutions: [_solution],
                   steps: [],
                 ),
-                differsFromDraft: false,
               ),
               createReplayController: (puzzle, result) =>
                   throw UnimplementedError(),
@@ -218,7 +213,6 @@ void main() {
                   ],
                   difficulty: 12,
                 ),
-                differsFromDraft: false,
               ),
               createReplayController: (puzzle, result) =>
                   throw UnimplementedError(),
@@ -255,7 +249,6 @@ void main() {
                     ),
                   ],
                 ),
-                differsFromDraft: false,
               ),
               createReplayController: (puzzle, result) =>
                   throw UnimplementedError(),
@@ -284,7 +277,6 @@ void main() {
                   steps: [],
                   difficulty: 5,
                 ),
-                differsFromDraft: false,
               ),
               createReplayController: (puzzle, result) =>
                   throw UnimplementedError(),

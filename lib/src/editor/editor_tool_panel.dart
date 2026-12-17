@@ -31,14 +31,14 @@ class EditorToolPanel extends StatelessWidget {
       controller: scrollController,
       children: [
         ?header,
+        EditorCastTools(controller: controller),
+        const Divider(),
         EditorRoomDefinitionTools(controller: controller),
         const Divider(),
         EditorObjectTypeTools(
           controller: controller,
           objectOrientation: objectOrientation,
         ),
-        const Divider(),
-        EditorCastTools(controller: controller),
         const Divider(),
         EditorIconTools(controller: controller),
       ],
