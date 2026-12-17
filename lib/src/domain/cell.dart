@@ -33,6 +33,33 @@ final class Cell {
 
   final int? draftCharacterId;
 
+  // Function-typed so that nullable fields can be cleared to null.
+  Cell copyWith({
+    int? Function()? roomDefinitionId,
+    int? Function()? roomId,
+    ObjectType? Function()? objectType,
+    ObjectVariant? Function()? objectVariant,
+    CardinalDirection? Function()? objectOrientation,
+    int? Function()? objectPartIndex,
+    int? Function()? draftCharacterId,
+  }) => Cell(
+    roomDefinitionId: roomDefinitionId == null
+        ? this.roomDefinitionId
+        : roomDefinitionId(),
+    roomId: roomId == null ? this.roomId : roomId(),
+    objectType: objectType == null ? this.objectType : objectType(),
+    objectVariant: objectVariant == null ? this.objectVariant : objectVariant(),
+    objectOrientation: objectOrientation == null
+        ? this.objectOrientation
+        : objectOrientation(),
+    objectPartIndex: objectPartIndex == null
+        ? this.objectPartIndex
+        : objectPartIndex(),
+    draftCharacterId: draftCharacterId == null
+        ? this.draftCharacterId
+        : draftCharacterId(),
+  );
+
   bool get isEmpty => roomDefinitionId == null;
 
   ObjectVariant? get resolvedObjectVariant =>

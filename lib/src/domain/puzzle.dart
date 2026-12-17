@@ -66,6 +66,33 @@ final class Puzzle {
     return highestRoomId == null ? 0 : highestRoomId + 1;
   }
 
+  bool contains(CellPosition position) =>
+      position.column >= 0 &&
+      position.column < columnCount &&
+      position.row >= 0 &&
+      position.row < rowCount;
+
+  Iterable<CellPosition> neighborsOf(CellPosition position) => [
+    CellPosition(column: position.column - 1, row: position.row),
+    CellPosition(column: position.column + 1, row: position.row),
+    CellPosition(column: position.column, row: position.row - 1),
+    CellPosition(column: position.column, row: position.row + 1),
+  ].where(contains);
+
+  // Edge-connected cells sharing the start cell's room definition.
+  Set<CellPosition> connectedRoomCellsFrom(CellPosition start) {
+    final definitionId = cellAt(start).roomDefinitionId;
+    final region = {start};
+    final pending = [start];
+    while (pending.isNotEmpty) {
+      for (final neighbor in neighborsOf(pending.removeLast())) {
+        if (cellAt(neighbor).roomDefinitionId != definitionId) continue;
+        if (region.add(neighbor)) pending.add(neighbor);
+      }
+    }
+    return region;
+  }
+
   Cell cellAt(CellPosition position) =>
       cells[position.row * columnCount + position.column];
 

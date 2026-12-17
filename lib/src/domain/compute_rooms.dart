@@ -59,7 +59,7 @@ List<_Patch> _collectPatches(Puzzle puzzle) {
     if (definitionId == null || roomId == null || visited.contains(start)) {
       continue;
     }
-    final cells = _collectPatch(puzzle, start, definitionId);
+    final cells = puzzle.connectedRoomCellsFrom(start);
     visited.addAll(cells);
     final definition = puzzle.roomDefinitions.firstWhere(
       (definition) => definition.id == definitionId,
@@ -68,34 +68,3 @@ List<_Patch> _collectPatches(Puzzle puzzle) {
   }
   return patches;
 }
-
-Set<CellPosition> _collectPatch(
-  Puzzle puzzle,
-  CellPosition start,
-  int definitionId,
-) {
-  final patch = {start};
-  final pending = [start];
-  while (pending.isNotEmpty) {
-    final position = pending.removeLast();
-    for (final neighbor in _neighborsOf(puzzle, position)) {
-      if (puzzle.cellAt(neighbor).roomDefinitionId != definitionId) continue;
-      if (patch.add(neighbor)) pending.add(neighbor);
-    }
-  }
-  return patch;
-}
-
-Iterable<CellPosition> _neighborsOf(Puzzle puzzle, CellPosition position) =>
-    [
-      CellPosition(column: position.column - 1, row: position.row),
-      CellPosition(column: position.column + 1, row: position.row),
-      CellPosition(column: position.column, row: position.row - 1),
-      CellPosition(column: position.column, row: position.row + 1),
-    ].where(
-      (neighbor) =>
-          neighbor.column >= 0 &&
-          neighbor.column < puzzle.columnCount &&
-          neighbor.row >= 0 &&
-          neighbor.row < puzzle.rowCount,
-    );

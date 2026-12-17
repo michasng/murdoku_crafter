@@ -10,9 +10,11 @@ Puzzle normalizeRoomIds(Puzzle puzzle) {
   var nextRoomId = puzzle.nextRoomId;
   final roomIdByPosition = <CellPosition, int>{};
   for (final start in puzzle.positions) {
-    final definitionId = puzzle.cellAt(start).roomDefinitionId;
-    if (definitionId == null || visited.contains(start)) continue;
-    final region = _collectRegion(puzzle, start, definitionId);
+    if (puzzle.cellAt(start).roomDefinitionId == null ||
+        visited.contains(start)) {
+      continue;
+    }
+    final region = puzzle.connectedRoomCellsFrom(start);
     visited.addAll(region);
     final unclaimedRoomId = region
         .map((position) => puzzle.cellAt(position).roomId)
@@ -33,41 +35,4 @@ Puzzle normalizeRoomIds(Puzzle puzzle) {
   );
 }
 
-Cell _withRoomId(Cell cell, int? roomId) => Cell(
-  roomDefinitionId: cell.roomDefinitionId,
-  roomId: roomId,
-  objectType: cell.objectType,
-  objectVariant: cell.objectVariant,
-  objectOrientation: cell.objectOrientation,
-  objectPartIndex: cell.objectPartIndex,
-  draftCharacterId: cell.draftCharacterId,
-);
-
-Set<CellPosition> _collectRegion(
-  Puzzle puzzle,
-  CellPosition start,
-  int definitionId,
-) {
-  final region = {start};
-  final pending = [start];
-  while (pending.isNotEmpty) {
-    final position = pending.removeLast();
-    for (final neighbor in [
-      CellPosition(column: position.column - 1, row: position.row),
-      CellPosition(column: position.column + 1, row: position.row),
-      CellPosition(column: position.column, row: position.row - 1),
-      CellPosition(column: position.column, row: position.row + 1),
-    ]) {
-      final onMap =
-          neighbor.column >= 0 &&
-          neighbor.column < puzzle.columnCount &&
-          neighbor.row >= 0 &&
-          neighbor.row < puzzle.rowCount;
-      if (!onMap || puzzle.cellAt(neighbor).roomDefinitionId != definitionId) {
-        continue;
-      }
-      if (region.add(neighbor)) pending.add(neighbor);
-    }
-  }
-  return region;
-}
+Cell _withRoomId(Cell cell, int? roomId) => cell.copyWith(roomId: () => roomId);
