@@ -31,7 +31,7 @@ void main() {
       Map<RoomTexture, List<ui.Image>>? textureFrames,
       Map<Skin, ui.Image> skinImages = const {},
       Size surfaceSize = const Size(1280, 900),
-      void Function(bool? result)? onResult,
+      void Function(PrintHorizontalMargins? result)? onResult,
     }) async {
       tester.view.physicalSize = surfaceSize;
       tester.view.devicePixelRatio = 1.0;
@@ -42,7 +42,7 @@ void main() {
         home: Builder(
           builder: (context) => FilledButton(
             onPressed: () async {
-              final result = await showDialog<bool>(
+              final result = await showDialog<PrintHorizontalMargins>(
                 context: context,
                 builder: (_) => PrintPreviewDialog(puzzles: puzzles),
               );
@@ -260,8 +260,9 @@ void main() {
     });
 
     group('when Abbrechen is pressed', () {
-      testWidgets('closes with false', (tester) async {
-        bool? dialogResult;
+      testWidgets('closes with null', (tester) async {
+        PrintHorizontalMargins? dialogResult =
+            PrintHorizontalMargins.defaultMargins;
         await openDialog(
           tester,
           puzzles: [createTestPuzzle(id: '1', name: 'Villa')],
@@ -271,14 +272,16 @@ void main() {
         await tester.tap(find.text('Abbrechen'));
         await tester.pumpAndSettle();
 
-        expect(dialogResult, isFalse);
+        expect(dialogResult, isNull);
         expect(find.byType(PrintPreviewDialog), findsNothing);
       });
     });
 
     group('when Drucken is pressed', () {
-      testWidgets('closes with true', (tester) async {
-        bool? dialogResult;
+      testWidgets('closes with the selected horizontal margins', (
+        tester,
+      ) async {
+        PrintHorizontalMargins? dialogResult;
         await openDialog(
           tester,
           puzzles: [createTestPuzzle(id: '1', name: 'Villa')],
@@ -288,8 +291,92 @@ void main() {
         await tester.tap(find.text('Drucken'));
         await tester.pumpAndSettle();
 
-        expect(dialogResult, isTrue);
+        expect(dialogResult, PrintHorizontalMargins.defaultMargins);
         expect(find.byType(PrintPreviewDialog), findsNothing);
+      });
+    });
+
+    group('when adjusting horizontal margin sliders', () {
+      Slider sliderByLabel(WidgetTester tester, String label) =>
+          tester.widget<Slider>(
+            find.descendant(
+              of: find.ancestor(
+                of: find.textContaining('$label:'),
+                matching: find.byType(Row),
+              ),
+              matching: find.byType(Slider),
+            ),
+          );
+
+      testWidgets(
+        'updates puzzle and solution sheets live and returns chosen margins',
+        (tester) async {
+          PrintHorizontalMargins? dialogResult;
+          await openDialog(
+            tester,
+            puzzles: [createTestPuzzle(id: '1', name: 'Villa')],
+            onResult: (result) => dialogResult = result,
+          );
+
+          sliderByLabel(tester, 'Links').onChanged?.call(2.5);
+          sliderByLabel(tester, 'Rechts').onChanged?.call(0.5);
+          await tester.pump();
+
+          const expectedMargins = PrintHorizontalMargins(
+            leftCentimeters: 2.5,
+            rightCentimeters: 0.5,
+          );
+          expect(find.text('Links: 2,5 cm'), findsOneWidget);
+          expect(find.text('Rechts: 0,5 cm'), findsOneWidget);
+          expect(
+            tester
+                .widget<PuzzleSheet>(find.byType(PuzzleSheet))
+                .horizontalMargins,
+            expectedMargins,
+          );
+
+          await tester.tap(find.byTooltip('Nächste Seite'));
+          await tester.pump();
+          expect(
+            tester
+                .widget<SolutionSheet>(find.byType(SolutionSheet))
+                .horizontalMargins,
+            expectedMargins,
+          );
+
+          await tester.tap(find.text('Drucken'));
+          await tester.pumpAndSettle();
+          expect(dialogResult, expectedMargins);
+        },
+      );
+
+      testWidgets('disables sliders with a tooltip on sketch map pages', (
+        tester,
+      ) async {
+        await openDialog(
+          tester,
+          puzzles: [createTestPuzzle(id: '1', name: 'Villa')],
+        );
+
+        expect(sliderByLabel(tester, 'Links').onChanged, isNotNull);
+        expect(sliderByLabel(tester, 'Rechts').onChanged, isNotNull);
+        expect(
+          find.byTooltip('Skizzenkarten nutzen immer den Standardrand'),
+          findsNothing,
+        );
+
+        await tester.tap(find.byTooltip('Nächste Seite'));
+        await tester.pump();
+        await tester.tap(find.byTooltip('Nächste Seite'));
+        await tester.pump();
+
+        expect(find.byType(SketchMapSheet), findsOneWidget);
+        expect(sliderByLabel(tester, 'Links').onChanged, isNull);
+        expect(sliderByLabel(tester, 'Rechts').onChanged, isNull);
+        expect(
+          find.byTooltip('Skizzenkarten nutzen immer den Standardrand'),
+          findsOneWidget,
+        );
       });
     });
   });

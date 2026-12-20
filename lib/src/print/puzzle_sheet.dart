@@ -7,8 +7,8 @@ import '../internal/character_grid.dart';
 import '../internal/collect_object_legend.dart';
 import '../map/index.dart';
 import '../theme/index.dart';
+import 'print_horizontal_margins.dart';
 
-const _marginPoints = 42.5;
 const _sectionSpacingPoints = 16.0;
 const _titleFontSizePoints = 38.0;
 const _legendIconSizePoints = 28.0;
@@ -17,7 +17,12 @@ const _legendSpacingPoints = 8.0;
 const _cardPaddingPoints = 10.0;
 
 class PuzzleSheet extends StatelessWidget {
-  const PuzzleSheet({super.key, required this.puzzle, required this.ordinal});
+  const PuzzleSheet({
+    super.key,
+    required this.puzzle,
+    required this.ordinal,
+    this.horizontalMargins = PrintHorizontalMargins.defaultMargins,
+  });
 
   static const widthPoints = 595.0;
 
@@ -26,6 +31,8 @@ class PuzzleSheet extends StatelessWidget {
   final Puzzle puzzle;
 
   final int ordinal;
+
+  final PrintHorizontalMargins horizontalMargins;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +47,7 @@ class PuzzleSheet extends StatelessWidget {
       child: ColoredBox(
         color: theme.scaffoldBackgroundColor,
         child: Padding(
-          padding: const EdgeInsets.all(_marginPoints),
+          padding: horizontalMargins.toEdgeInsets(),
           child: Column(
             spacing: _sectionSpacingPoints,
             children: [

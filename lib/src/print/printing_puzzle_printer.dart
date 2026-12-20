@@ -11,6 +11,7 @@ import '../internal/preload_pictures.dart';
 import '../internal/rasterize_widget.dart';
 import '../map/index.dart';
 import 'assemble_batch_print_pages.dart';
+import 'print_horizontal_margins.dart';
 import 'print_page_view.dart';
 import 'puzzle_printer.dart';
 import 'puzzle_sheet.dart';
@@ -53,10 +54,15 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
   Future<void> printPuzzles(
     List<Puzzle> puzzles, {
     required void Function(PrintProgress progress) onProgress,
+    PrintHorizontalMargins horizontalMargins =
+        PrintHorizontalMargins.defaultMargins,
   }) async {
     await preloadPictures(bundle: assetBundle ?? rootBundle);
     await runBatchPrint(
-      pages: assembleBatchPrintPages(puzzles),
+      pages: assembleBatchPrintPages(
+        puzzles,
+        horizontalMargins: horizontalMargins,
+      ),
       renderPage: _renderPage,
       presentPages: (images) async {
         final document = pdf.Document();

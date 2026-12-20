@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../theme/index.dart';
+import 'print_horizontal_margins.dart';
 import 'puzzle_sheet.dart';
 import 'sketch_map_layout.dart';
 
-const _marginPoints = 42.5;
 const _titleGapPoints = 12.0;
 const _titleFontSizePoints = 28.0;
 const _columnCount = 2;
@@ -39,7 +39,7 @@ class SketchMapSheet extends StatelessWidget {
     child: ColoredBox(
       color: Colors.white,
       child: Padding(
-        padding: const EdgeInsets.all(_marginPoints),
+        padding: const EdgeInsets.all(PrintHorizontalMargins.defaultPoints),
         child: Column(
           spacing: 8,
           children: [

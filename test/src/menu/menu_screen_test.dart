@@ -250,19 +250,38 @@ void main() {
       });
 
       testWidgets('when print selected is confirmed in the preview, then the '
-          'selection prints as a batch', (tester) async {
+          'selection prints as a batch with the chosen margins', (
+        tester,
+      ) async {
         await showMenu(tester);
         await tester.tap(puzzleCheckboxes().at(0));
         await tester.pump();
 
         await tester.tap(find.byTooltip('Ausgewählte drucken'));
         await tester.pumpAndSettle();
+        tester
+            .widget<Slider>(
+              find.descendant(
+                of: find.ancestor(
+                  of: find.textContaining('Links:'),
+                  matching: find.byType(Row),
+                ),
+                matching: find.byType(Slider),
+              ),
+            )
+            .onChanged
+            ?.call(3.0);
+        await tester.pump();
         await tester.tap(find.text('Drucken'));
         await tester.pumpAndSettle();
 
         expect(printer.printedBatches.single.map((puzzle) => puzzle.name), [
           'Burg',
         ]);
+        expect(
+          printer.printedHorizontalMargins.single,
+          const PrintHorizontalMargins(leftCentimeters: 3.0),
+        );
       });
 
       testWidgets('when a batch prints, then the preview closes, progress '

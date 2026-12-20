@@ -2,14 +2,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../theme/index.dart';
+import 'print_horizontal_margins.dart';
 import 'puzzle_sheet.dart';
 import 'sketch_map_sheet.dart';
 import 'solution_sheet.dart';
 
 // A null colorScheme prints in the global color scheme.
-typedef PrintPage = ({Widget sheet, AppColorScheme? colorScheme});
+typedef PrintPage = ({
+  Widget sheet,
+  AppColorScheme? colorScheme,
+  bool adjustableMargins,
+});
 
-List<PrintPage> assembleBatchPrintPages(List<Puzzle> puzzles) {
+List<PrintPage> assembleBatchPrintPages(
+  List<Puzzle> puzzles, {
+  PrintHorizontalMargins horizontalMargins =
+      PrintHorizontalMargins.defaultMargins,
+}) {
   final entries = [
     for (final (index, puzzle) in puzzles.indexed)
       (ordinal: index + 1, puzzle: puzzle),
@@ -19,16 +28,30 @@ List<PrintPage> assembleBatchPrintPages(List<Puzzle> puzzles) {
   return [
     for (final entry in entries)
       (
-        sheet: PuzzleSheet(puzzle: entry.puzzle, ordinal: entry.ordinal),
+        sheet: PuzzleSheet(
+          puzzle: entry.puzzle,
+          ordinal: entry.ordinal,
+          horizontalMargins: horizontalMargins,
+        ),
         colorScheme: entry.puzzle.colorScheme,
+        adjustableMargins: true,
       ),
     for (final (index, chunk) in solutionChunks.indexed)
       (
-        sheet: SolutionSheet(entries: chunk, first: index == 0),
+        sheet: SolutionSheet(
+          entries: chunk,
+          first: index == 0,
+          horizontalMargins: horizontalMargins,
+        ),
         colorScheme: null,
+        adjustableMargins: true,
       ),
     for (final chunk in sketchChunks)
-      (sheet: SketchMapSheet(entries: chunk), colorScheme: null),
+      (
+        sheet: SketchMapSheet(entries: chunk),
+        colorScheme: null,
+        adjustableMargins: false,
+      ),
   ];
 }
 

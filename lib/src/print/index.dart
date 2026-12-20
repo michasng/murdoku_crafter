@@ -1,4 +1,5 @@
 export 'assemble_batch_print_pages.dart';
+export 'print_horizontal_margins.dart';
 export 'print_page_view.dart';
 export 'print_preview_dialog.dart';
 export 'printing_puzzle_printer.dart';

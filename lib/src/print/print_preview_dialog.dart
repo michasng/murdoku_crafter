@@ -6,6 +6,7 @@ import '../domain/index.dart';
 import '../map/index.dart';
 import '../view/index.dart';
 import 'assemble_batch_print_pages.dart';
+import 'print_horizontal_margins.dart';
 import 'print_page_view.dart';
 import 'puzzle_sheet.dart';
 
@@ -21,6 +22,17 @@ const _actionSpacingPixels = 8.0;
 const _previewPaddingPixels = 12.0;
 const _previewCornerRadiusPixels = 12.0;
 const _sheetElevationPixels = 2.0;
+const _sliderWidthPixels = 112.0;
+const _sliderGroupSpacingPixels = 12.0;
+const _sliderLabelSpacingPixels = 4.0;
+const _tenthsPerCentimeter = 10;
+const _sketchMapMarginHint = 'Skizzenkarten nutzen immer den Standardrand';
+
+double _roundToTenth(double centimeters) =>
+    (centimeters * _tenthsPerCentimeter).round() / _tenthsPerCentimeter;
+
+String _formatCentimeters(double centimeters) =>
+    '${centimeters.toStringAsFixed(1).replaceAll('.', ',')} cm';
 
 class PrintPreviewDialog extends StatefulWidget {
   const PrintPreviewDialog({super.key, required this.puzzles});
@@ -33,14 +45,20 @@ class PrintPreviewDialog extends StatefulWidget {
 
 class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
   final _transformController = ViewTransformController();
-  late List<PrintPage> _pages = assembleBatchPrintPages(widget.puzzles);
+  var _horizontalMargins = PrintHorizontalMargins.defaultMargins;
+  late List<PrintPage> _pages = _assemblePages();
   var _pageIndex = 0;
+
+  List<PrintPage> _assemblePages() => assembleBatchPrintPages(
+    widget.puzzles,
+    horizontalMargins: _horizontalMargins,
+  );
 
   @override
   void didUpdateWidget(PrintPreviewDialog oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.puzzles != oldWidget.puzzles) {
-      _pages = assembleBatchPrintPages(widget.puzzles);
+      _pages = _assemblePages();
       _pageIndex = _pageIndex.clamp(0, _pages.length - 1);
       _transformController.value = defaultViewTransform;
     }
@@ -55,6 +73,14 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
   void _goToPage(int index) {
     setState(() => _pageIndex = index);
     _transformController.value = defaultViewTransform;
+  }
+
+  void _updateHorizontalMargins(PrintHorizontalMargins horizontalMargins) {
+    if (horizontalMargins == _horizontalMargins) return;
+    setState(() {
+      _horizontalMargins = horizontalMargins;
+      _pages = _assemblePages();
+    });
   }
 
   Size _fittedPageSize(Size slotSize) {
@@ -91,7 +117,47 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: _sectionSpacingPixels,
             children: [
-              Text('Druckvorschau', style: theme.textTheme.headlineSmall),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: _sectionSpacingPixels,
+                runSpacing: _actionSpacingPixels,
+                children: [
+                  Text('Druckvorschau', style: theme.textTheme.headlineSmall),
+                  Tooltip(
+                    message: page.adjustableMargins ? '' : _sketchMapMarginHint,
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: _sliderGroupSpacingPixels,
+                      runSpacing: _actionSpacingPixels,
+                      children: [
+                        _MarginSlider(
+                          label: 'Links',
+                          centimeters: _horizontalMargins.leftCentimeters,
+                          onChanged: page.adjustableMargins
+                              ? (value) => _updateHorizontalMargins(
+                                  _horizontalMargins.copyWith(
+                                    leftCentimeters: value,
+                                  ),
+                                )
+                              : null,
+                        ),
+                        _MarginSlider(
+                          label: 'Rechts',
+                          centimeters: _horizontalMargins.rightCentimeters,
+                          onChanged: page.adjustableMargins
+                              ? (value) => _updateHorizontalMargins(
+                                  _horizontalMargins.copyWith(
+                                    rightCentimeters: value,
+                                  ),
+                                )
+                              : null,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
               Expanded(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -152,11 +218,12 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
                 spacing: _actionSpacingPixels,
                 children: [
                   TextButton(
-                    onPressed: () => Navigator.of(context).pop(false),
+                    onPressed: () => Navigator.of(context).pop(),
                     child: const Text('Abbrechen'),
                   ),
                   FilledButton(
-                    onPressed: () => Navigator.of(context).pop(true),
+                    onPressed: () =>
+                        Navigator.of(context).pop(_horizontalMargins),
                     child: const Text('Drucken'),
                   ),
                 ],
@@ -165,6 +232,51 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _MarginSlider extends StatelessWidget {
+  const _MarginSlider({
+    required this.label,
+    required this.centimeters,
+    required this.onChanged,
+  });
+
+  final String label;
+
+  final double centimeters;
+
+  final ValueChanged<double>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final handleChanged = onChanged;
+    final labelStyle = theme.textTheme.bodySmall?.copyWith(
+      color: handleChanged == null ? theme.disabledColor : null,
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: _sliderLabelSpacingPixels,
+      children: [
+        Text('$label: ${_formatCentimeters(centimeters)}', style: labelStyle),
+        SizedBox(
+          width: _sliderWidthPixels,
+          child: Semantics(
+            label: label,
+            child: Slider(
+              min: PrintHorizontalMargins.minimumCentimeters,
+              max: PrintHorizontalMargins.maximumCentimeters,
+              divisions: PrintHorizontalMargins.divisions,
+              value: centimeters,
+              onChanged: handleChanged == null
+                  ? null
+                  : (value) => handleChanged(_roundToTenth(value)),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

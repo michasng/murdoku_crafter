@@ -8,7 +8,7 @@ import 'package:murdoku_crafter/src/theme/index.dart';
 void main() {
   group('runBatchPrint', () {
     PrintPage createPage(String label, {AppColorScheme? colorScheme}) =>
-        (sheet: Text(label), colorScheme: colorScheme);
+        (sheet: Text(label), colorScheme: colorScheme, adjustableMargins: true);
 
     test(
       'renders each page with its color scheme, then presents all images',

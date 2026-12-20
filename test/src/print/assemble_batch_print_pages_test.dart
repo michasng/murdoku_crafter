@@ -106,5 +106,36 @@ void main() {
         null,
       ]);
     });
+
+    test('given custom horizontal margins, then puzzle and solution pages use '
+        'them and sketch maps stay fixed', () {
+      const margins = PrintHorizontalMargins(
+        leftCentimeters: 2.5,
+        rightCentimeters: 0.5,
+      );
+
+      final pages = assembleBatchPrintPages(
+        createPuzzles(1),
+        horizontalMargins: margins,
+      );
+
+      expect(pages.map((page) => page.adjustableMargins), [true, true, false]);
+      expect(
+        pages[0].sheet,
+        isA<PuzzleSheet>().having(
+          (sheet) => sheet.horizontalMargins,
+          'horizontalMargins',
+          margins,
+        ),
+      );
+      expect(
+        pages[1].sheet,
+        isA<SolutionSheet>().having(
+          (sheet) => sheet.horizontalMargins,
+          'horizontalMargins',
+          margins,
+        ),
+      );
+    });
   });
 }

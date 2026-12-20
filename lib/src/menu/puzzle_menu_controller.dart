@@ -148,7 +148,10 @@ final class PuzzleMenuController extends ChangeNotifier {
         contents: puzzle.rawJson,
       );
 
-  Future<void> printSelected() async {
+  Future<void> printSelected({
+    PrintHorizontalMargins horizontalMargins =
+        PrintHorizontalMargins.defaultMargins,
+  }) async {
     if (printing) return;
     final puzzles = selectedPuzzles;
     if (puzzles.isEmpty) return;
@@ -157,6 +160,7 @@ final class PuzzleMenuController extends ChangeNotifier {
     try {
       await printer.printPuzzles(
         puzzles,
+        horizontalMargins: horizontalMargins,
         onProgress: (progress) {
           _printProgress = progress;
           notifyListeners();

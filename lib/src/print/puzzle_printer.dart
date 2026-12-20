@@ -1,4 +1,5 @@
 import '../domain/index.dart';
+import 'print_horizontal_margins.dart';
 import 'run_batch_print.dart';
 
 abstract interface class PuzzlePrinter {
@@ -6,5 +7,7 @@ abstract interface class PuzzlePrinter {
   Future<void> printPuzzles(
     List<Puzzle> puzzles, {
     required void Function(PrintProgress progress) onProgress,
+    PrintHorizontalMargins horizontalMargins =
+        PrintHorizontalMargins.defaultMargins,
   });
 }

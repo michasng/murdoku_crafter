@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import '../map/index.dart';
 import '../theme/index.dart';
+import 'print_horizontal_margins.dart';
 import 'puzzle_sheet.dart';
 
-const _marginPoints = 42.5;
 const _spacingPoints = 10.0;
 const _headingFontSizePoints = 44.0;
 const _puzzleTitleFontSizePoints = 30.0;
@@ -15,14 +15,20 @@ const _rowCount = 2;
 typedef SolutionSheetEntry = ({int ordinal, Puzzle puzzle});
 
 class SolutionSheet extends StatelessWidget {
-  const SolutionSheet({super.key, required this.entries, this.first = false})
-    : assert(entries.length > 0 && entries.length <= maximumEntryCount);
+  const SolutionSheet({
+    super.key,
+    required this.entries,
+    this.first = false,
+    this.horizontalMargins = PrintHorizontalMargins.defaultMargins,
+  }) : assert(entries.length > 0 && entries.length <= maximumEntryCount);
 
   static const maximumEntryCount = _columnCount * _rowCount;
 
   final List<SolutionSheetEntry> entries;
 
   final bool first;
+
+  final PrintHorizontalMargins horizontalMargins;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +37,7 @@ class SolutionSheet extends StatelessWidget {
       width: PuzzleSheet.widthPoints,
       height: PuzzleSheet.heightPoints,
       child: Padding(
-        padding: const EdgeInsets.all(_marginPoints),
+        padding: horizontalMargins.toEdgeInsets(),
         child: Column(
           spacing: _spacingPoints,
           children: [

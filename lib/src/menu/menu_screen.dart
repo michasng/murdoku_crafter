@@ -147,13 +147,15 @@ class _MenuScreenState extends State<MenuScreen> {
   Future<void> _printSelected() async {
     final puzzles = widget.controller.selectedPuzzles;
     if (puzzles.isEmpty) return;
-    final confirmed = await showDialog<bool>(
+    final horizontalMargins = await showDialog<PrintHorizontalMargins>(
       context: context,
       builder: (context) => PrintPreviewDialog(puzzles: puzzles),
     );
-    if (confirmed != true || !mounted) return;
+    if (horizontalMargins == null || !mounted) return;
     try {
-      await widget.controller.printSelected();
+      await widget.controller.printSelected(
+        horizontalMargins: horizontalMargins,
+      );
     } on Object {
       if (!mounted) return;
       ScaffoldMessenger.of(
