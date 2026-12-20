@@ -2627,5 +2627,45 @@ void main() {
         expect(notifications, 1);
       });
     });
+
+    group('when remembering object variants', () {
+      final poppy = ObjectType.flower.otherVariants.first;
+      final redMushroom = ObjectType.mushroom.otherVariants.first;
+
+      test('returns the default variant before any variant is selected', () {
+        expect(
+          controller.selectedVariantFor(ObjectType.flower),
+          ObjectType.flower.defaultVariant,
+        );
+      });
+
+      test('remembers the last selected variant per object type across tool '
+          'switches', () {
+        controller
+          ..selectTool(ObjectTool(ObjectType.flower, variant: poppy))
+          ..selectTool(ObjectTool(ObjectType.mushroom, variant: redMushroom))
+          ..selectTool(const RoomTool(0))
+          ..selectTool(const EraserTool());
+
+        expect(controller.selectedVariantFor(ObjectType.flower), poppy);
+        expect(controller.selectedVariantFor(ObjectType.mushroom), redMushroom);
+        expect(
+          controller.selectedVariantFor(ObjectType.ore),
+          ObjectType.ore.defaultVariant,
+        );
+      });
+
+      test('updates the remembered variant when the default variant is '
+          'selected again', () {
+        controller
+          ..selectTool(ObjectTool(ObjectType.flower, variant: poppy))
+          ..selectTool(ObjectTool(ObjectType.flower));
+
+        expect(
+          controller.selectedVariantFor(ObjectType.flower),
+          ObjectType.flower.defaultVariant,
+        );
+      });
+    });
   });
 }

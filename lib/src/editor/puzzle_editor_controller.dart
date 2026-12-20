@@ -51,6 +51,7 @@ final class PuzzleEditorController extends ChangeNotifier {
   VerificationReport? _verificationReport;
   Object? _activeVerification;
   EditorTool _selectedTool;
+  final Map<ObjectType, ObjectVariant> _selectedVariants = {};
   ObjectStrokeMode? _objectStrokeMode;
 
   Puzzle get puzzle => _puzzle;
@@ -65,6 +66,9 @@ final class PuzzleEditorController extends ChangeNotifier {
   bool get isVerifying => _activeVerification != null;
 
   EditorTool get selectedTool => _selectedTool;
+
+  ObjectVariant selectedVariantFor(ObjectType objectType) =>
+      _selectedVariants[objectType] ?? objectType.defaultVariant;
 
   static EditorTool _initialToolFor(Puzzle puzzle) {
     final firstDefinition = puzzle.roomDefinitions.firstOrNull;
@@ -241,6 +245,9 @@ final class PuzzleEditorController extends ChangeNotifier {
 
   void selectTool(EditorTool tool) {
     _selectedTool = tool;
+    if (tool case ObjectTool(:final objectType, :final variant)) {
+      _selectedVariants[objectType] = variant;
+    }
     _objectStrokeMode = null;
     notifyListeners();
   }
