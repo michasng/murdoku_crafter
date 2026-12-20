@@ -62,9 +62,14 @@ final class SharedPreferencesPuzzleRepository implements PuzzleRepository {
 
   @override
   Future<void> savePuzzle(Puzzle puzzle) async {
+    final rawJson = codec.encode(puzzle);
+    assert(
+      codec.decodeEntry(id: puzzle.id, rawJson: rawJson) is DecodedPuzzle,
+      'Saved puzzle ${puzzle.id} cannot be decoded back',
+    );
     final isNew = await preferences.getString(_keyFor(puzzle.id)) == null;
     final orderedIds = isNew ? await _listIds() : const <String>[];
-    await preferences.setString(_keyFor(puzzle.id), codec.encode(puzzle));
+    await preferences.setString(_keyFor(puzzle.id), rawJson);
     if (isNew) await savePuzzleOrder([...orderedIds, puzzle.id]);
   }
 

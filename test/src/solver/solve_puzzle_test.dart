@@ -1081,6 +1081,31 @@ void main() {
     });
 
     test(
+      'given a clue repeats a condition kind, then every condition must hold',
+      () async {
+        final result = await _solve3By3Diagonal(
+          antonClue: Clue([
+            DirectionCondition(
+              directions: const {CardinalDirection.south},
+              person: const NamedPerson(biankaId),
+              isUnique: false,
+            ),
+            DirectionCondition(
+              directions: const {CardinalDirection.north},
+              person: const NamedPerson(ottoId),
+              isUnique: false,
+            ),
+          ]),
+        );
+
+        expect(result.status, SolverStatus.unique);
+        expect(result.solutions, [
+          _solution(bianka: _topLeft, anton: _middle, otto: _bottomRight3By3),
+        ]);
+      },
+    );
+
+    test(
       'given no clues, then the victim is alone with exactly one suspect',
       () async {
         final result = await _solve3By3Diagonal();

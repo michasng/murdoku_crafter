@@ -84,6 +84,11 @@ void main() {
               person: NamedPerson(0),
               isUnique: false,
             ),
+            DirectionCondition(
+              directions: {CardinalDirection.west},
+              person: NamedPerson(1),
+              isUnique: false,
+            ),
           ]),
         ),
         Character(
@@ -365,18 +370,6 @@ void main() {
       final json = codec
           .encode(puzzle)
           .replaceFirst('"type":"inRow"', '"type":"x"');
-
-      expect(() => codec.decode(json), throwsFormatException);
-    });
-
-    test('given a clue repeating a kind of condition, when decoded, then it '
-        'fails', () {
-      const repeated =
-          '"clue":[{"type":"inRow","row":0,"isNegated":false},'
-          '{"type":"inRow","row":1,"isNegated":false}]';
-      final json = codec
-          .encode(puzzle)
-          .replaceFirst(RegExp(r'"clue":\[[^\]]*\]'), repeated);
 
       expect(() => codec.decode(json), throwsFormatException);
     });

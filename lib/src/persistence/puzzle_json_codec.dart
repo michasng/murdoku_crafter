@@ -457,12 +457,7 @@ final class PuzzleJsonCodec {
 
   Clue _decodeClue(Object? json) {
     if (json is! List<Object?>) throw const FormatException('Not a clue');
-    final conditions = json.map(_decodeCondition).toList();
-    final types = conditions.map((condition) => condition.type);
-    if (types.toSet().length != conditions.length) {
-      throw const FormatException('A clue repeats a kind of condition');
-    }
-    return Clue(conditions);
+    return Clue(json.map(_decodeCondition).toList());
   }
 
   Condition _decodeCondition(Object? json) {

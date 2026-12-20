@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/persistence/index.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -52,6 +53,21 @@ void main() {
       expect(await repository.getPuzzle('1'), puzzle);
       expect(await repository.getPuzzle('2'), isNull);
     });
+
+    test(
+      'when a puzzle cannot be decoded back, then saving fails an assertion',
+      () async {
+        final validWithoutDifficulty = createTestPuzzle(
+          id: '1',
+          name: 'Villa',
+        ).copyWith(status: PuzzleStatus.valid);
+
+        await expectLater(
+          repository.savePuzzle(validWithoutDifficulty),
+          throwsAssertionError,
+        );
+      },
+    );
 
     test('when a puzzle is saved again, then it is replaced', () async {
       await repository.savePuzzle(createTestPuzzle(id: '1', name: 'Villa'));
