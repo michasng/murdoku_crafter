@@ -49,3 +49,15 @@ dart run tool/generate_object_texture.dart --top=<file> [--front=<file>] [--scal
 ```
 
 Defaults: `--front` is omitted (top-only, no front/shadow), `--scale=3`, `--rotations=0`, `--outline=inside` (all 4 sides outlined unless skipped), `--valign=center`, `--halign=center`. Texture logic and argument parsing live in `build_object_texture.dart` and `parse_object_texture_arguments.dart`.
+
+## Subsetting Fonts
+
+Subset the bundled `Nunito-*.ttf` fonts in `assets/fonts/` to ASCII printable (`U+0020-007E`), Latin-1 Supplement (`U+00A0-00FF`), general punctuation (`U+2010-2026`), and the Euro sign (`U+20AC`). Verify that every character used in application strings and name lists is covered before overwriting the font files.
+
+```sh
+pyftsubset assets/fonts/Nunito-Regular.ttf \
+  --output-file=assets/fonts/Nunito-Regular.ttf \
+  --unicodes="U+0020-007E,U+00A0-00FF,U+2010-2026,U+20AC"
+```
+
+Repeat for `Medium`, `Bold`, `ExtraBold`, and `Black` (or use the npm `subset-font` package with `targetFormat: 'truetype'` and the same Unicode ranges).
