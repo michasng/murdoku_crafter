@@ -106,10 +106,15 @@ void main() {
           'garbage',
           'Kaputt',
         ]);
-        expect(unreadable, everyElement(isA<BrokenPuzzle>()));
         expect(
-          unreadable.map((puzzle) => (puzzle as BrokenPuzzle).errorMessage),
-          everyElement(isNotEmpty),
+          unreadable,
+          everyElement(
+            isA<BrokenPuzzle>().having(
+              (puzzle) => puzzle.errorMessage,
+              'errorMessage',
+              isNotEmpty,
+            ),
+          ),
         );
       },
     );

@@ -2192,7 +2192,7 @@ void main() {
       );
     });
 
-    group('unsaved changes prompt', () {
+    group('when leaving the editor', () {
       Future<void> showEditorOverMenu(WidgetTester tester) async {
         tester.view
           ..physicalSize = const Size(1200, 3600)
