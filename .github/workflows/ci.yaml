@@ -43,6 +43,8 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build web --release --wasm --base-href "/${{ github.event.repository.name }}/"
+      - name: Prepare web build assets
+        run: dart run tool/prepare_web_build.dart
       - name: Add single-page app fallback
         run: cp build/web/index.html build/web/404.html
       - uses: actions/upload-pages-artifact@v5
