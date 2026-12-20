@@ -180,7 +180,7 @@ Live solver feedback in the editor showing each person's deduced placement, bloc
 _Avoid_: Editor preview
 
 **Print preview (German: Druckvorschau)**:
-An in-app preview of the A4 pages to be printed for the selected puzzles, shown before confirming or cancelling a print.
+An in-app preview of the A4 pages to be printed for the selected puzzles, shown before confirming or canceling a print.
 
 **Object legend (German: Objektlegende)**:
 The key printed beside the map on a puzzle sheet, grouping the map's occupiable and non-occupiable objects with their used object variants and German names.
