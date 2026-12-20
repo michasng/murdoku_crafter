@@ -6,6 +6,7 @@ import 'package:murdoku_crafter/src/map/index.dart';
 import 'package:murdoku_crafter/src/play/index.dart';
 import 'package:murdoku_crafter/src/view/index.dart';
 
+import '../map_paint_order_of.dart';
 import '../map_rect_of.dart';
 import '../pan_and_zoom_map.dart';
 import '../solver/build_test_puzzle.dart';
@@ -760,6 +761,50 @@ void main() {
           );
         });
 
+        testWidgets(
+          'when verdicts and the ironSword are shown, then correct verdict '
+          'circles sit behind persons, room names over persons, and the '
+          'ironSword over room names',
+          (tester) async {
+            await showPlayScreen(tester, size: wideSize);
+            await submit(tester);
+            await revealAllVerdicts(tester);
+            await swingIronSword(tester);
+
+            final correctVerdictOrders = [
+              for (final element in find.bySemanticsLabel('Richtig').evaluate())
+                mapPaintOrderOf(tester, find.byWidget(element.widget)),
+            ];
+            final personOrders = [
+              for (final element in find.byType(StandingSkinPicture).evaluate())
+                mapPaintOrderOf(tester, find.byWidget(element.widget)),
+            ];
+            final roomNameOrder = mapPaintOrderOf(
+              tester,
+              find.descendant(
+                of: find.byType(MapView),
+                matching: find.text('a'),
+              ),
+            );
+            final ironSwordOrder = mapPaintOrderOf(
+              tester,
+              find.byType(IronSwordPicture),
+            );
+
+            expect(correctVerdictOrders, hasLength(3));
+            expect(personOrders, hasLength(3));
+            expect(
+              correctVerdictOrders.reduce((a, b) => a > b ? a : b),
+              lessThan(personOrders.reduce((a, b) => a < b ? a : b)),
+            );
+            expect(
+              personOrders.reduce((a, b) => a > b ? a : b),
+              lessThan(roomNameOrder),
+            );
+            expect(roomNameOrder, lessThan(ironSwordOrder));
+          },
+        );
+
         testWidgets('when the player returns to the menu, then the game is '
             'closed', (tester) async {
           await tester.pumpWidget(
@@ -837,6 +882,49 @@ void main() {
 
           expect(find.byType(ScreenSplash), findsNothing);
         });
+
+        testWidgets(
+          'then correct verdict circles sit behind persons and incorrect '
+          'verdict crosses sit over persons and room names',
+          (tester) async {
+            await submitAndRevealVerdicts(tester);
+
+            final correctVerdictOrder = mapPaintOrderOf(
+              tester,
+              find.bySemanticsLabel('Richtig'),
+            );
+            final incorrectVerdictOrders = [
+              for (final element in find.bySemanticsLabel('Falsch').evaluate())
+                mapPaintOrderOf(tester, find.byWidget(element.widget)),
+            ];
+            final personOrders = [
+              for (final element in find.byType(StandingSkinPicture).evaluate())
+                mapPaintOrderOf(tester, find.byWidget(element.widget)),
+            ];
+            final roomNameOrder = mapPaintOrderOf(
+              tester,
+              find.descendant(
+                of: find.byType(MapView),
+                matching: find.text('a'),
+              ),
+            );
+
+            expect(incorrectVerdictOrders, hasLength(2));
+            expect(personOrders, hasLength(3));
+            expect(
+              correctVerdictOrder,
+              lessThan(personOrders.reduce((a, b) => a < b ? a : b)),
+            );
+            expect(
+              personOrders.reduce((a, b) => a > b ? a : b),
+              lessThan(roomNameOrder),
+            );
+            expect(
+              roomNameOrder,
+              lessThan(incorrectVerdictOrders.reduce((a, b) => a < b ? a : b)),
+            );
+          },
+        );
 
         testWidgets('when the player keeps trying, then the markers are gone '
             'and the placements stay', (tester) async {

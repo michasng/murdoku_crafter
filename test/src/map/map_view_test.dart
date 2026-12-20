@@ -12,6 +12,8 @@ import 'package:murdoku_crafter/src/internal/window_asset_path.dart';
 import 'package:murdoku_crafter/src/map/index.dart';
 import 'package:murdoku_crafter/src/view/index.dart';
 
+import '../map_paint_order_of.dart';
+
 const _bedroom = RoomDefinition(
   id: 1,
   name: 'Schlafzimmer',
@@ -379,6 +381,159 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets(
+      'given marks, blocked cells, placed persons, room names and a cursor '
+      'preview, then room names sit over placed persons, placed persons sit '
+      'over marks and blocked cells, and cursor previews sit over room names',
+      (tester) async {
+        const anton = Character(
+          id: 0,
+          name: 'Anton',
+          gender: Gender.man,
+          skin: Skin.defaultSkin,
+          isVictim: false,
+        );
+        const bianka = Character(
+          id: 1,
+          name: 'Bianka',
+          gender: Gender.woman,
+          skin: Skin.defaultSkin,
+          isVictim: false,
+        );
+        const blockedCell = CellPosition(column: 1, row: 0);
+        const candidateCell = CellPosition(column: 2, row: 0);
+        const exclusionCell = CellPosition(column: 0, row: 1);
+        const previewCell = CellPosition(column: 2, row: 1);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SizedBox(
+              width: 500,
+              height: 300,
+              child: MapView(
+                puzzle: _puzzle.copyWith(characters: [anton, bianka]),
+                blockedCells: {blockedCell},
+                candidateMarks: {
+                  candidateCell: [bianka],
+                },
+                exclusionMarks: {exclusionCell},
+                placements: {_firstCell: anton},
+                cursorPreview: CursorPreview({
+                  previewCell: CellCursorPreview(
+                    placed: {const ExclusionIconVisual()},
+                  ),
+                }),
+              ),
+            ),
+          ),
+        );
+
+        final blockedOrder = mapPaintOrderOf(
+          tester,
+          find
+              .descendant(
+                of: find.byType(MapView),
+                matching: find.byType(ColoredBox),
+              )
+              .first,
+        );
+        final candidateOrder = mapPaintOrderOf(tester, find.text('B'));
+        final exclusionOrder = mapPaintOrderOf(
+          tester,
+          find.byType(ExclusionMark).first,
+        );
+        final personOrder = mapPaintOrderOf(
+          tester,
+          find.byType(StandingSkinPicture),
+        );
+        final roomNameOrder = mapPaintOrderOf(
+          tester,
+          find.text('Schlafzimmer 1'),
+        );
+        final cursorPreviewOrder = mapPaintOrderOf(
+          tester,
+          find.descendant(
+            of: find.byType(Opacity),
+            matching: find.byType(ExclusionMark),
+          ),
+        );
+
+        expect(blockedOrder, lessThan(personOrder));
+        expect(candidateOrder, lessThan(personOrder));
+        expect(exclusionOrder, lessThan(personOrder));
+        expect(personOrder, lessThan(roomNameOrder));
+        expect(roomNameOrder, lessThan(cursorPreviewOrder));
+      },
+    );
+
+    testWidgets(
+      'given placed character underlays and overlays, then underlays sit over '
+      'marks and behind placed persons, and overlays sit over room names and '
+      'behind cursor previews',
+      (tester) async {
+        const anton = Character(
+          id: 0,
+          name: 'Anton',
+          gender: Gender.man,
+          skin: Skin.defaultSkin,
+          isVictim: false,
+        );
+        const exclusionCell = CellPosition(column: 0, row: 1);
+        const previewCell = CellPosition(column: 2, row: 1);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: SizedBox(
+              width: 500,
+              height: 300,
+              child: MapView(
+                puzzle: _puzzle.copyWith(characters: [anton]),
+                exclusionMarks: {exclusionCell},
+                placements: {_firstCell: anton},
+                cursorPreview: CursorPreview({
+                  previewCell: CellCursorPreview(
+                    placed: {const ExclusionIconVisual()},
+                  ),
+                }),
+                buildPlacedCharacterUnderlay: (character, cellSizePixels) =>
+                    const Text('Underlay'),
+                buildPlacedCharacterOverlay: (character, cellSizePixels) =>
+                    const Text('Overlay'),
+              ),
+            ),
+          ),
+        );
+
+        final exclusionOrder = mapPaintOrderOf(
+          tester,
+          find.byType(ExclusionMark).first,
+        );
+        final underlayOrder = mapPaintOrderOf(tester, find.text('Underlay'));
+        final personOrder = mapPaintOrderOf(
+          tester,
+          find.byType(StandingSkinPicture),
+        );
+        final roomNameOrder = mapPaintOrderOf(
+          tester,
+          find.text('Schlafzimmer 1'),
+        );
+        final overlayOrder = mapPaintOrderOf(tester, find.text('Overlay'));
+        final cursorPreviewOrder = mapPaintOrderOf(
+          tester,
+          find.descendant(
+            of: find.byType(Opacity),
+            matching: find.byType(ExclusionMark),
+          ),
+        );
+
+        expect(exclusionOrder, lessThan(underlayOrder));
+        expect(underlayOrder, lessThan(personOrder));
+        expect(personOrder, lessThan(roomNameOrder));
+        expect(roomNameOrder, lessThan(overlayOrder));
+        expect(overlayOrder, lessThan(cursorPreviewOrder));
+      },
+    );
 
     testWidgets('given candidate marks, then their initials are shown', (
       tester,
