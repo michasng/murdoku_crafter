@@ -1,56 +1,16 @@
-import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/assets/index.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/map/index.dart';
 
+import '../assets/create_png_bytes.dart';
+import '../assets/deferred_asset_bundle_fake.dart';
+import '../assets/memory_asset_bundle_fake.dart';
+
 Future<Map<RoomTexture, List<ui.Image>>> loadAll() async =>
     loadRoomTextureImages(await listRoomTextures(BundleAssetPathSource()));
-
-Future<ByteData> _createPngBytes(int width, int height) async {
-  final recorder = ui.PictureRecorder();
-  ui.Canvas(recorder).drawRect(
-    ui.Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
-    ui.Paint()..color = const ui.Color(0xFF336699),
-  );
-  final picture = recorder.endRecording();
-  final image = await picture.toImage(width, height);
-  picture.dispose();
-  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-  image.dispose();
-  return bytes ?? ByteData(0);
-}
-
-final class _FakeBinaryAssetBundle extends CachingAssetBundle {
-  _FakeBinaryAssetBundle(this._bytesByKey);
-
-  final Map<String, ByteData> _bytesByKey;
-
-  @override
-  Future<ByteData> load(String key) async => _bytesByKey[key] ?? ByteData(0);
-}
-
-final class _DeferredBinaryAssetBundle extends CachingAssetBundle {
-  final Map<String, Completer<ByteData>> _pendingByKey = {};
-
-  List<String> get requestedKeys => _pendingByKey.keys.toList();
-
-  @override
-  Future<ByteData> load(String key) {
-    final completer = Completer<ByteData>();
-    _pendingByKey[key] = completer;
-    return completer.future;
-  }
-
-  void completeAll(Map<String, ByteData> bytesByKey) {
-    for (final entry in _pendingByKey.entries) {
-      entry.value.complete(bytesByKey[entry.key] ?? ByteData(0));
-    }
-  }
-}
 
 void main() {
   group('loadRoomTextureImages', () {
@@ -73,9 +33,9 @@ void main() {
         const animatedTexture = RoomTexture('water');
 
         final frames = await tester.runAsync(() async {
-          final bundle = _FakeBinaryAssetBundle({
-            'assets/rooms/stone.png': await _createPngBytes(2, 2),
-            'assets/rooms/water.png': await _createPngBytes(2, 4),
+          final bundle = MemoryAssetBundleFake({
+            'assets/rooms/stone.png': await createPngBytes(2, 2),
+            'assets/rooms/water.png': await createPngBytes(2, 4),
           });
           return loadRoomTextureImages(const [
             staticTexture,
@@ -103,8 +63,8 @@ void main() {
           ];
 
           final result = await tester.runAsync(() async {
-            final bundle = _DeferredBinaryAssetBundle();
-            final pngBytes = await _createPngBytes(2, 2);
+            final bundle = DeferredAssetBundleFake();
+            final pngBytes = await createPngBytes(2, 2);
 
             final loadFuture = loadRoomTextureImages(textures, bundle: bundle);
             final requestedBeforeCompletion = bundle.requestedKeys;

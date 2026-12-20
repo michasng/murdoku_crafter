@@ -1,53 +1,11 @@
-import 'dart:async';
-import 'dart:ui' as ui;
-
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/assets/index.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/map/index.dart';
 
-Future<ByteData> _createPngBytes(int width, int height) async {
-  final recorder = ui.PictureRecorder();
-  ui.Canvas(recorder).drawRect(
-    ui.Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
-    ui.Paint()..color = const ui.Color(0xFF996633),
-  );
-  final picture = recorder.endRecording();
-  final image = await picture.toImage(width, height);
-  picture.dispose();
-  final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-  image.dispose();
-  return bytes ?? ByteData(0);
-}
-
-final class _FakeBinaryAssetBundle extends CachingAssetBundle {
-  _FakeBinaryAssetBundle(this._bytesByKey);
-
-  final Map<String, ByteData> _bytesByKey;
-
-  @override
-  Future<ByteData> load(String key) async => _bytesByKey[key] ?? ByteData(0);
-}
-
-final class _DeferredBinaryAssetBundle extends CachingAssetBundle {
-  final Map<String, Completer<ByteData>> _pendingByKey = {};
-
-  List<String> get requestedKeys => _pendingByKey.keys.toList();
-
-  @override
-  Future<ByteData> load(String key) {
-    final completer = Completer<ByteData>();
-    _pendingByKey[key] = completer;
-    return completer.future;
-  }
-
-  void completeAll(Map<String, ByteData> bytesByKey) {
-    for (final entry in _pendingByKey.entries) {
-      entry.value.complete(bytesByKey[entry.key] ?? ByteData(0));
-    }
-  }
-}
+import '../assets/create_png_bytes.dart';
+import '../assets/deferred_asset_bundle_fake.dart';
+import '../assets/memory_asset_bundle_fake.dart';
 
 void main() {
   group('loadSkinImages', () {
@@ -69,9 +27,9 @@ void main() {
         const bob = Skin('bob');
 
         final images = await tester.runAsync(() async {
-          final bundle = _FakeBinaryAssetBundle({
-            'assets/persons/alice.png': await _createPngBytes(4, 6),
-            'assets/persons/bob.png': await _createPngBytes(8, 10),
+          final bundle = MemoryAssetBundleFake({
+            'assets/persons/alice.png': await createPngBytes(4, 6),
+            'assets/persons/bob.png': await createPngBytes(8, 10),
           });
           return loadSkinImages(const [alice, bob], bundle: bundle);
         });
@@ -88,8 +46,8 @@ void main() {
           const skins = [Skin('alice'), Skin('bob'), Skin('clara')];
 
           final result = await tester.runAsync(() async {
-            final bundle = _DeferredBinaryAssetBundle();
-            final pngBytes = await _createPngBytes(4, 4);
+            final bundle = DeferredAssetBundleFake();
+            final pngBytes = await createPngBytes(4, 4);
 
             final loadFuture = loadSkinImages(skins, bundle: bundle);
             final requestedBeforeCompletion = bundle.requestedKeys;
