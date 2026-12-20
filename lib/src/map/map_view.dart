@@ -15,6 +15,7 @@ import '../internal/room_label.dart';
 import '../internal/room_texture_image.dart';
 import '../internal/standing_character_token.dart';
 import 'blood_splash_picture.dart';
+import 'build_placed_character_layer.dart';
 import 'cell_cursor_preview.dart';
 import 'cursor_preview.dart';
 import 'cursor_preview_visual.dart';
@@ -67,6 +68,8 @@ class MapView extends StatelessWidget {
     this.onHoveredCell,
     this.onHoveredBorderEdge,
     this.decoratePlacedCharacter,
+    this.buildPlacedCharacterUnderlay,
+    this.buildPlacedCharacterOverlay,
     this.alignment = Alignment.center,
   });
 
@@ -104,6 +107,10 @@ class MapView extends StatelessWidget {
   final ValueChanged<BorderEdge?>? onHoveredBorderEdge;
 
   final DecoratePlacedCharacter? decoratePlacedCharacter;
+
+  final BuildPlacedCharacterLayer? buildPlacedCharacterUnderlay;
+
+  final BuildPlacedCharacterLayer? buildPlacedCharacterOverlay;
 
   final AlignmentGeometry alignment;
 
@@ -202,14 +209,6 @@ class MapView extends StatelessWidget {
                   in puzzle.borderObjects.entries)
                 if (cursorPreview.borderEdges[edge]?.erased != objectType)
                   _buildBorderObjectPositioned(edge, cellSize),
-              for (final MapEntry(key: edge, value: edgePreview)
-                  in cursorPreview.borderEdges.entries)
-                if ((edgePreview.placed ?? edgePreview.erased) != null)
-                  _buildBorderObjectPositioned(
-                    edge,
-                    cellSize,
-                    opacity: _previewOpacity,
-                  ),
               for (final position in puzzle.positions)
                 if (puzzle.cellAt(position) case final cell)
                   if (cell.objectType case final objectType?)
@@ -254,20 +253,6 @@ class MapView extends StatelessWidget {
                   width: cellSize,
                   height: cellSize,
                   child: _buildNumber(row + 1, cellSize),
-                ),
-              for (final room in rooms)
-                Positioned(
-                  left:
-                      cellSize *
-                      (room.labelCells.first.column + _numberBandCount),
-                  top:
-                      cellSize * (room.labelCells.first.row + _numberBandCount),
-                  width: cellSize * room.labelCells.length,
-                  height: cellSize,
-                  child: RoomLabel(
-                    text: room.label,
-                    fontSize: cellSize * _labelFontSizeCellFraction,
-                  ),
                 ),
               for (final position in blockedCells)
                 _buildCellPositioned(
@@ -323,6 +308,12 @@ class MapView extends StatelessWidget {
                     cellSize,
                     ExclusionMark(color: colorScheme.onSurface),
                   ),
+              if (buildPlacedCharacterUnderlay case final buildUnderlay?)
+                for (final MapEntry(key: position, value: character)
+                    in placementsByRow)
+                  if (!isSuppressed(position, PersonTokenVisual(character.id)))
+                    if (buildUnderlay(character, cellSize) case final underlay?)
+                      _buildCellPositioned(position, cellSize, underlay),
               for (final MapEntry(key: position, value: character)
                   in placementsByRow)
                 if (!isSuppressed(position, PersonTokenVisual(character.id)))
@@ -337,6 +328,34 @@ class MapView extends StatelessWidget {
                         cellSizePixels: cellSize,
                       ),
                     ),
+                  ),
+              for (final room in rooms)
+                Positioned(
+                  left:
+                      cellSize *
+                      (room.labelCells.first.column + _numberBandCount),
+                  top:
+                      cellSize * (room.labelCells.first.row + _numberBandCount),
+                  width: cellSize * room.labelCells.length,
+                  height: cellSize,
+                  child: RoomLabel(
+                    text: room.label,
+                    fontSize: cellSize * _labelFontSizeCellFraction,
+                  ),
+                ),
+              if (buildPlacedCharacterOverlay case final buildOverlay?)
+                for (final MapEntry(key: position, value: character)
+                    in placementsByRow)
+                  if (!isSuppressed(position, PersonTokenVisual(character.id)))
+                    if (buildOverlay(character, cellSize) case final overlay?)
+                      _buildCellPositioned(position, cellSize, overlay),
+              for (final MapEntry(key: edge, value: edgePreview)
+                  in cursorPreview.borderEdges.entries)
+                if ((edgePreview.placed ?? edgePreview.erased) != null)
+                  _buildBorderObjectPositioned(
+                    edge,
+                    cellSize,
+                    opacity: _previewOpacity,
                   ),
               for (final MapEntry(key: position, value: cellPreview)
                   in cursorPreview.cells.entries) ...[

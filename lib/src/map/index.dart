@@ -1,6 +1,7 @@
 export 'animated_room_texture_scope.dart';
 export 'blood_splash_picture.dart';
 export 'border_edge_cursor_preview.dart';
+export 'build_placed_character_layer.dart';
 export 'cell_cursor_preview.dart';
 export 'cursor_preview.dart';
 export 'cursor_preview_visual.dart';
