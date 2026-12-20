@@ -753,8 +753,8 @@ void main() {
       });
 
       testWidgets(
-        'when Aktualisieren is pressed, then the copy joins the normal '
-        'puzzles and the original remains',
+        'when Aktualisieren is pressed, then the upgraded puzzle replaces '
+        'the outdated one',
         (tester) async {
           await showMenu(tester, codec: migratingCodec);
 
@@ -763,9 +763,38 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          expect(find.text('Altbau (aktualisiert)'), findsOneWidget);
           expect(find.text('Altbau'), findsOneWidget);
-          expect(repository.unreadablePuzzlesById.keys, ['old']);
+          expect(find.text('Unlesbare Rätsel'), findsNothing);
+          expect(repository.puzzlesById['uploaded-id']?.name, 'Altbau');
+          expect(repository.unreadablePuzzlesById, isEmpty);
+        },
+      );
+
+      testWidgets(
+        'when Aktualisieren fails, then the outdated puzzle stays and an '
+        'error shows',
+        (tester) async {
+          final brokenUpgradeable = UpgradeablePuzzle(
+            id: 'old',
+            name: 'Altbau',
+            schemaVersion: supportedVersion,
+            rawJson: '{"schemaVersion":$supportedVersion,"name":"Altbau"}',
+          );
+          await repository.saveUnreadablePuzzle(brokenUpgradeable);
+          await showMenu(tester, codec: migratingCodec);
+
+          await tester.tap(
+            find.text('Aktualisieren zu Version $latestVersion'),
+          );
+          await tester.pumpAndSettle();
+
+          expect(
+            find.text('Aktualisieren fehlgeschlagen: Not a puzzle'),
+            findsOneWidget,
+          );
+          expect(find.text('Unlesbare Rätsel'), findsOneWidget);
+          expect(repository.unreadablePuzzlesById['old'], brokenUpgradeable);
+          expect(repository.puzzlesById.keys, ['1']);
         },
       );
 

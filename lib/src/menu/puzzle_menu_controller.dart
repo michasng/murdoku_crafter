@@ -29,8 +29,6 @@ final class PuzzleMenuController extends ChangeNotifier {
 
   static const _fileExtension = '.json';
 
-  static const _upgradedLabel = 'aktualisiert';
-
   List<Puzzle> _puzzles = const [];
 
   List<UnreadablePuzzle> _unreadablePuzzles = const [];
@@ -79,24 +77,11 @@ final class PuzzleMenuController extends ChangeNotifier {
 
   Future<void> upgradePuzzle(UpgradeablePuzzle puzzle) async {
     final upgraded = codec.upgrade(puzzle);
-    final takenNames = {
-      for (final existing in await repository.listPuzzles()) existing.name,
-    };
     await repository.savePuzzle(
-      upgraded.copyWith(
-        id: generatePuzzleId(),
-        name: _findFreeUpgradedName(puzzle.name, takenNames),
-      ),
+      upgraded.copyWith(id: generatePuzzleId(), name: puzzle.name),
     );
+    await repository.deletePuzzle(puzzle.id);
     await loadPuzzles();
-  }
-
-  String _findFreeUpgradedName(String name, Set<String> takenNames) {
-    var candidate = '$name ($_upgradedLabel)';
-    for (var count = 2; takenNames.contains(candidate); count++) {
-      candidate = '$name ($_upgradedLabel $count)';
-    }
-    return candidate;
   }
 
   Future<void> createPuzzle({

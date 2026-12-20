@@ -8,6 +8,8 @@ class PuzzleRepositoryFake implements PuzzleRepository {
 
   List<String> order = [];
 
+  Object? saveFailure;
+
   @override
   Future<List<UnreadablePuzzle>> listUnreadablePuzzles() async =>
       unreadablePuzzlesById.values.toList();
@@ -34,8 +36,10 @@ class PuzzleRepositoryFake implements PuzzleRepository {
   Future<Puzzle?> getPuzzle(String id) async => puzzlesById[id];
 
   @override
-  Future<void> savePuzzle(Puzzle puzzle) async =>
-      puzzlesById[puzzle.id] = puzzle;
+  Future<void> savePuzzle(Puzzle puzzle) async {
+    if (saveFailure case final failure?) throw failure;
+    puzzlesById[puzzle.id] = puzzle;
+  }
 
   @override
   Future<void> savePuzzleOrder(List<String> ids) async => order = ids;

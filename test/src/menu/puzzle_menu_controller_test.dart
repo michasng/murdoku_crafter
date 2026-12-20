@@ -466,47 +466,67 @@ void main() {
           repository.unreadablePuzzlesById['old'] = upgradeable;
         });
 
-        test('then a renamed copy is stored with a new ID', () async {
+        test('then it is stored with a new ID and its original name', () async {
           await controller.upgradePuzzle(upgradeable);
 
           final upgraded = controller.puzzles.single;
           expect(upgraded.id, 'uploaded-1');
-          expect(upgraded.name, 'Altbau (aktualisiert)');
+          expect(upgraded.name, 'Altbau');
         });
 
-        test('then the original stays unreadable', () async {
+        test('then the original unreadable puzzle is deleted', () async {
           await controller.upgradePuzzle(upgradeable);
 
-          expect(repository.unreadablePuzzlesById['old'], upgradeable);
-          expect(controller.unreadablePuzzles.single.id, 'old');
+          expect(repository.unreadablePuzzlesById, isEmpty);
+          expect(controller.unreadablePuzzles, isEmpty);
         });
 
-        test('and the name is taken, then a counter is appended', () async {
+        test('and another puzzle already has that name, then the original name '
+            'is kept', () async {
           repository.puzzlesById['1'] = createTestPuzzle(
             id: '1',
-            name: 'Altbau (aktualisiert)',
-          );
-          repository.puzzlesById['2'] = createTestPuzzle(
-            id: '2',
-            name: 'Altbau (aktualisiert 2)',
+            name: 'Altbau',
           );
 
           await controller.upgradePuzzle(upgradeable);
 
-          expect(
-            controller.puzzles.map((puzzle) => puzzle.name),
-            contains('Altbau (aktualisiert 3)'),
-          );
+          expect(controller.puzzles.map((puzzle) => (puzzle.id, puzzle.name)), [
+            ('1', 'Altbau'),
+            ('uploaded-1', 'Altbau'),
+          ]);
         });
+        test(
+          'and saving fails, then it throws and leaves the original untouched',
+          () async {
+            await controller.loadPuzzles();
+            repository.saveFailure = StateError('disk full');
+
+            await expectLater(
+              controller.upgradePuzzle(upgradeable),
+              throwsStateError,
+            );
+
+            expect(repository.unreadablePuzzlesById['old'], upgradeable);
+            expect(controller.unreadablePuzzles, [upgradeable]);
+            expect(repository.puzzlesById, isEmpty);
+          },
+        );
       });
 
-      test('when one without a migration path is upgraded, then it throws', () {
+      test('when upgrading fails, then it throws and leaves the original '
+          'untouched', () async {
         final unmigratable = upgradeableAt('old', 'Altbau', 1);
+        repository.unreadablePuzzlesById['old'] = unmigratable;
+        await controller.loadPuzzles();
 
-        expect(
-          () => controller.upgradePuzzle(unmigratable),
+        await expectLater(
+          controller.upgradePuzzle(unmigratable),
           throwsFormatException,
         );
+
+        expect(repository.unreadablePuzzlesById['old'], unmigratable);
+        expect(controller.unreadablePuzzles, [unmigratable]);
+        expect(repository.puzzlesById, isEmpty);
       });
 
       test('when a supported older file is uploaded, then it is stored as-is '

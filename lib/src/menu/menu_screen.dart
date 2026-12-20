@@ -170,12 +170,28 @@ class _MenuScreenState extends State<MenuScreen> {
         .delete => _deletePuzzle(puzzle.id, puzzle.name),
       };
 
+  Future<void> _upgradePuzzle(UpgradeablePuzzle puzzle) async {
+    try {
+      await widget.controller.upgradePuzzle(puzzle);
+    } on Object catch (error) {
+      if (!mounted) return;
+      final message = switch (error) {
+        FormatException(:final message) when message.isNotEmpty => message,
+        _ => error.toString(),
+      };
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Aktualisieren fehlgeschlagen: $message')),
+      );
+    }
+  }
+
   Future<void> _runUnreadablePuzzleAction(
     UnreadablePuzzle puzzle,
     UnreadablePuzzleAction action,
   ) => switch ((puzzle, action)) {
-    (final UpgradeablePuzzle upgradeable, .upgrade) =>
-      widget.controller.upgradePuzzle(upgradeable),
+    (final UpgradeablePuzzle upgradeable, .upgrade) => _upgradePuzzle(
+      upgradeable,
+    ),
     (_, .delete) => _deletePuzzle(puzzle.id, puzzle.name),
     (_, .upgrade) => Future.value(),
   };
