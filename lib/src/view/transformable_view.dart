@@ -22,6 +22,7 @@ class TransformableView extends StatefulWidget {
     this.limits = defaultViewTransformLimits,
     this.wheelZoomStep = defaultWheelZoomStep,
     this.contentSizeFor,
+    this.singlePointerPan = false,
   });
 
   final Widget child;
@@ -34,6 +35,8 @@ class TransformableView extends StatefulWidget {
 
   // The content must be centered in the slot.
   final Size Function(Size slotSize)? contentSizeFor;
+
+  final bool singlePointerPan;
 
   @override
   State<TransformableView> createState() => _TransformableViewState();
@@ -147,10 +150,18 @@ class _TransformableViewState extends State<TransformableView> {
 
   void _handlePointerDown(PointerDownEvent event) {
     _pressedPointerCount++;
-    if (_pressedPointerCount >= 2) _setMultiPointer(true);
+    if (_pressedPointerCount >= 2) {
+      _panDragPointer = null;
+      _setButtonDragging(false);
+      _setMultiPointer(true);
+      return;
+    }
     final isPanButton =
         event.buttons == kSecondaryButton ||
-        event.buttons == kMiddleMouseButton;
+        event.buttons == kMiddleMouseButton ||
+        (widget.singlePointerPan &&
+            (event.buttons == kPrimaryButton ||
+                event.kind == PointerDeviceKind.touch));
     if (!isPanButton || _panDragPointer != null) return;
     _panDragPointer = event.pointer;
     _setButtonDragging(true);

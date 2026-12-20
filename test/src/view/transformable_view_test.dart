@@ -74,6 +74,7 @@ void main() {
       Widget? child,
       ViewTransformController? controller,
       Size Function(Size slotSize)? contentSizeFor,
+      bool singlePointerPan = false,
       Size size = _viewSize,
     }) => tester.pumpWidget(
       MaterialApp(
@@ -84,6 +85,7 @@ void main() {
             child: TransformableView(
               controller: controller,
               contentSizeFor: contentSizeFor,
+              singlePointerPan: singlePointerPan,
               child: child ?? buildChild(),
             ),
           ),
@@ -286,6 +288,73 @@ void main() {
       await tester.tapAt(const Offset(100, 150));
       await tester.pump();
       expect(pointedAt.last, const Offset(100, 150));
+    });
+
+    group('given singlePointerPan is enabled', () {
+      testWidgets('when dragged with the left button, then the content moves '
+          'and the gesture is reported', (tester) async {
+        await showView(tester, singlePointerPan: true);
+
+        final gesture = await tester.startGesture(
+          const Offset(200, 150),
+          kind: PointerDeviceKind.mouse,
+          buttons: kPrimaryButton,
+        );
+        await tester.pump();
+        expect(isTransforming, [false, true]);
+
+        await gesture.moveBy(const Offset(-50, 20));
+        await gesture.up();
+        await tester.pump();
+        expect(isTransforming.last, false);
+
+        await tester.tapAt(const Offset(100, 150));
+        await tester.pump();
+        expect(pointedAt.last.dx, closeTo(150, 0.01));
+        expect(pointedAt.last.dy, closeTo(130, 0.01));
+      });
+
+      testWidgets('when dragged with one finger, then the content moves and '
+          'the gesture is reported', (tester) async {
+        await showView(tester, singlePointerPan: true);
+
+        final finger = await tester.startGesture(const Offset(200, 150));
+        await tester.pump();
+        expect(isTransforming, [false, true]);
+
+        await finger.moveBy(const Offset(-40, 30));
+        await finger.up();
+        await tester.pump();
+        expect(isTransforming.last, false);
+
+        await tester.tapAt(const Offset(100, 150));
+        await tester.pump();
+        expect(pointedAt.last.dx, closeTo(140, 0.01));
+        expect(pointedAt.last.dy, closeTo(120, 0.01));
+      });
+
+      testWidgets('when a second finger lands during a single-finger drag, '
+          'then pinching scales without double-panning', (tester) async {
+        final controller = ViewTransformController();
+        await showView(
+          tester,
+          controller: controller,
+          singlePointerPan: true,
+        );
+
+        final first = await tester.startGesture(const Offset(100, 150));
+        final second = await tester.startGesture(const Offset(300, 150));
+        await first.moveBy(const Offset(20, 0));
+        await second.moveBy(const Offset(20, 0));
+        await tester.pump();
+
+        expect(controller.value.pan.dx, closeTo(20, 0.5));
+        expect(controller.value.scale, closeTo(1.0, 0.01));
+
+        await first.up();
+        await second.up();
+        await tester.pump();
+      });
     });
 
     testWidgets('when the mouse is clicked with slight drift, then the '
