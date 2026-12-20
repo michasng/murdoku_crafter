@@ -1588,5 +1588,260 @@ void main() {
         ]);
       });
     });
+
+    group('given light and dark cell backgrounds', () {
+      const darkRoom = RoomDefinition(
+        id: 1,
+        name: 'Keller',
+        texture: RoomTexture('obsidian'),
+      );
+      const lightRoom = RoomDefinition(
+        id: 2,
+        name: 'Terrasse',
+        texture: RoomTexture('schnee'),
+      );
+      const anna = Character(
+        id: 1,
+        name: 'Anna',
+        gender: Gender.woman,
+        skin: Skin.defaultSkin,
+        isVictim: false,
+      );
+      const berta = Character(
+        id: 2,
+        name: 'Berta',
+        gender: Gender.woman,
+        skin: Skin.defaultSkin,
+        isVictim: false,
+      );
+      const darkCell = CellPosition(column: 0, row: 0);
+      const lightCell = CellPosition(column: 1, row: 0);
+
+      RgbaPixels solidPixels(int red, int green, int blue) => RgbaPixels(
+        width: 2,
+        height: 2,
+        bytes: Uint8List.fromList([
+          for (var pixel = 0; pixel < 4; pixel++) ...[red, green, blue, 255],
+        ]),
+      );
+
+      final contrastPuzzle = Puzzle(
+        id: 'contrast',
+        name: 'Kontrast',
+        columnCount: 2,
+        rowCount: 1,
+        cells: const [
+          Cell(roomDefinitionId: 1, roomId: 1),
+          Cell(roomDefinitionId: 2, roomId: 2),
+        ],
+        roomDefinitions: const [darkRoom, lightRoom],
+        characters: const [anna, berta],
+        status: PuzzleStatus.unchecked,
+      );
+
+      CellBrightnessCache createCache({
+        Map<String, RgbaPixels> objectPixels = const {},
+      }) => CellBrightnessCache(
+        roomTexturePixels: {
+          darkRoom.texture: solidPixels(20, 18, 29),
+          lightRoom.texture: solidPixels(245, 250, 250),
+        },
+        objectPixelsByAssetPath: objectPixels,
+      );
+
+      testWidgets('candidate marks use light text on dark cells and dark text '
+          'on light cells', (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: CellBrightnessScope(
+              cache: createCache(),
+              child: SizedBox(
+                width: 400,
+                height: 300,
+                child: MapView(
+                  puzzle: contrastPuzzle,
+                  candidateMarks: {
+                    darkCell: const [anna],
+                    lightCell: const [berta],
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final darkCellMark = tester.widget<Text>(find.text('A'));
+        final lightCellMark = tester.widget<Text>(find.text('B'));
+        final onSurface = Theme.of(tester.element(find.byType(MapView)))
+            .colorScheme
+            .onSurface;
+
+        expect(darkCellMark.style?.color, Colors.white);
+        expect(lightCellMark.style?.color, onSurface);
+      });
+
+      testWidgets('candidate mark cursor previews match the cell contrast '
+          'variant', (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: CellBrightnessScope(
+              cache: createCache(),
+              child: SizedBox(
+                width: 400,
+                height: 300,
+                child: MapView(
+                  puzzle: contrastPuzzle,
+                  cursorPreview: CursorPreview({
+                    darkCell: CellCursorPreview(
+                      placed: {const CandidateInitialVisual(1)},
+                    ),
+                    lightCell: CellCursorPreview(
+                      placed: {const CandidateInitialVisual(2)},
+                    ),
+                  }),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final darkPreview = tester.widget<Text>(find.text('A'));
+        final lightPreview = tester.widget<Text>(find.text('B'));
+        final onSurface = Theme.of(tester.element(find.byType(MapView)))
+            .colorScheme
+            .onSurface;
+
+        expect(darkPreview.style?.color, Colors.white);
+        expect(lightPreview.style?.color, onSurface);
+      });
+
+      testWidgets('exclusion marks and their cursor previews use light strokes '
+          'on dark cells and dark strokes on light cells', (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: CellBrightnessScope(
+              cache: createCache(),
+              child: SizedBox(
+                width: 400,
+                height: 300,
+                child: MapView(
+                  puzzle: contrastPuzzle,
+                  exclusionMarks: {darkCell},
+                  cursorPreview: CursorPreview({
+                    lightCell: CellCursorPreview(
+                      placed: {const ExclusionIconVisual()},
+                    ),
+                  }),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final marks = tester
+            .widgetList<ExclusionMark>(find.byType(ExclusionMark))
+            .toList();
+        final onSurface = Theme.of(tester.element(find.byType(MapView)))
+            .colorScheme
+            .onSurface;
+
+        expect(marks, hasLength(2));
+        expect(marks.map((mark) => mark.color), [Colors.white, onSurface]);
+      });
+
+      testWidgets('blocked cells use a light tint on dark cells and a dark '
+          'tint on light cells', (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: CellBrightnessScope(
+              cache: createCache(),
+              child: SizedBox(
+                width: 400,
+                height: 300,
+                child: MapView(
+                  puzzle: contrastPuzzle,
+                  blockedCells: {darkCell, lightCell},
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final shades = tester
+            .widgetList<ColoredBox>(
+              find.descendant(
+                of: find.byType(MapView),
+                matching: find.byType(ColoredBox),
+              ),
+            )
+            .map((box) => box.color)
+            .toList();
+        final onSurface = Theme.of(tester.element(find.byType(MapView)))
+            .colorScheme
+            .onSurface;
+
+        expect(shades, [
+          Colors.white.withValues(alpha: 0.4),
+          onSurface.withValues(alpha: 0.4),
+        ]);
+      });
+
+      testWidgets('cells with an object use the composited brightness for '
+          'marks and blocked cells', (tester) async {
+        final puzzleWithObjects = contrastPuzzle.copyWith(
+          cells: const [
+            Cell(
+              roomDefinitionId: 1,
+              roomId: 1,
+              objectType: ObjectType.glowstone,
+            ),
+            Cell(
+              roomDefinitionId: 2,
+              roomId: 2,
+              objectType: ObjectType.enderChest,
+            ),
+          ],
+        );
+        final cache = createCache(
+          objectPixels: {
+            objectAssetPath(ObjectType.glowstone.defaultVariant): solidPixels(
+              240,
+              225,
+              180,
+            ),
+            objectAssetPath(ObjectType.enderChest.defaultVariant): solidPixels(
+              20,
+              25,
+              30,
+            ),
+          },
+        );
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: CellBrightnessScope(
+              cache: cache,
+              child: SizedBox(
+                width: 400,
+                height: 300,
+                child: MapView(
+                  puzzle: puzzleWithObjects,
+                  exclusionMarks: {darkCell, lightCell},
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final marks = tester
+            .widgetList<ExclusionMark>(find.byType(ExclusionMark))
+            .toList();
+        final onSurface = Theme.of(tester.element(find.byType(MapView)))
+            .colorScheme
+            .onSurface;
+
+        expect(marks.map((mark) => mark.color), [onSurface, Colors.white]);
+      });
+    });
   });
 }

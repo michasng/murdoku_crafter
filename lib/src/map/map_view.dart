@@ -15,6 +15,7 @@ import '../internal/room_label.dart';
 import '../internal/room_texture_image.dart';
 import '../internal/standing_character_token.dart';
 import 'blood_splash_picture.dart';
+import 'cell_brightness_scope.dart';
 import 'cell_cursor_preview.dart';
 import 'cursor_preview.dart';
 import 'cursor_preview_visual.dart';
@@ -31,6 +32,8 @@ const _labelFontSizeCellFraction = 0.25;
 const _numberBandCount = 1;
 const _candidateMarkFontSizeCellFraction = 0.2;
 const _candidateMarkPaddingCellFraction = 0.05;
+const _candidateMarkShadowOpacity = 0.8;
+const _candidateMarkShadowBlurRadius = 4.0;
 const _blockedCellShadeOpacity = 0.4;
 const _highlightedCellOpacity = 0.4;
 const _previewOpacity = 0.5;
@@ -122,20 +125,38 @@ class MapView extends StatelessWidget {
       );
       final rooms = computeRooms(puzzle);
       final textureImages = RoomTextureScope.imagesOf(context);
+      final brightnessCache = CellBrightnessScope.of(context);
       final fallbackFillColor = colorScheme.surfaceContainerHighest;
+      final fallbackBrightness = ThemeData.estimateBrightnessForColor(
+        fallbackFillColor,
+      );
+      final roomTexturesByDefinitionId = {
+        for (final definition in puzzle.roomDefinitions)
+          definition.id: definition.texture,
+      };
+      Brightness cellBrightnessAt(CellPosition position) {
+        if (brightnessCache == null) return fallbackBrightness;
+        final cell = puzzle.cellAt(position);
+        final roomTexture = roomTexturesByDefinitionId[cell.roomDefinitionId];
+        if (roomTexture == null) return fallbackBrightness;
+        return brightnessCache.brightnessFor(
+              roomTexture: roomTexture,
+              objectType: cell.objectType,
+              objectVariant: cell.objectVariant,
+              objectOrientation: cell.objectOrientation,
+              objectPartIndex: cell.objectPartIndex,
+            ) ??
+            fallbackBrightness;
+      }
+
       bool isSuppressed(CellPosition position, CursorPreviewVisual visual) =>
           cursorPreview.cells[position]?.erased.contains(visual) ?? false;
       Widget candidateMark(CellPosition position, Character character) {
-        final mark = Text(
+        final mark = _buildCandidateMarkText(
           character.initial,
-          style: TextStyle(
-            fontSize: cellSize * _candidateMarkFontSizeCellFraction,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            shadows: [
-              Shadow(color: Colors.black.withValues(alpha: 0.8), blurRadius: 4),
-            ],
-          ),
+          cellSize: cellSize,
+          backgroundBrightness: cellBrightnessAt(position),
+          colorScheme: colorScheme,
         );
         return isSuppressed(position, CandidateInitialVisual(character.id))
             ? Opacity(opacity: _previewOpacity, child: mark)
@@ -163,6 +184,7 @@ class MapView extends StatelessWidget {
         isErased: false,
         textureImages: textureImages,
         fallbackFillColor: fallbackFillColor,
+        backgroundBrightness: cellBrightnessAt(position),
         colorScheme: colorScheme,
       );
 
@@ -274,8 +296,9 @@ class MapView extends StatelessWidget {
                   position,
                   cellSize,
                   ColoredBox(
-                    color: colorScheme.onSurface.withValues(
-                      alpha: _blockedCellShadeOpacity,
+                    color: _blockedCellShadeColor(
+                      cellBrightnessAt(position),
+                      colorScheme,
                     ),
                     child: const SizedBox.expand(),
                   ),
@@ -321,7 +344,12 @@ class MapView extends StatelessWidget {
                   _buildCellPositioned(
                     position,
                     cellSize,
-                    ExclusionMark(color: colorScheme.onSurface),
+                    ExclusionMark(
+                      color: _exclusionMarkColor(
+                        cellBrightnessAt(position),
+                        colorScheme,
+                      ),
+                    ),
                   ),
               for (final MapEntry(key: position, value: character)
                   in placementsByRow)
@@ -352,6 +380,7 @@ class MapView extends StatelessWidget {
                         isErased: true,
                         textureImages: textureImages,
                         fallbackFillColor: fallbackFillColor,
+                        backgroundBrightness: cellBrightnessAt(position),
                         colorScheme: colorScheme,
                       ),
                     ),
@@ -367,6 +396,7 @@ class MapView extends StatelessWidget {
                         isErased: false,
                         textureImages: textureImages,
                         fallbackFillColor: fallbackFillColor,
+                        backgroundBrightness: cellBrightnessAt(position),
                         colorScheme: colorScheme,
                       ),
                     ),
@@ -472,6 +502,7 @@ class MapView extends StatelessWidget {
     required bool isErased,
     required Map<RoomTexture, ui.Image> textureImages,
     required Color fallbackFillColor,
+    required Brightness backgroundBrightness,
     required ColorScheme colorScheme,
   }) => Opacity(
     opacity: _previewOpacity,
@@ -514,18 +545,58 @@ class MapView extends StatelessWidget {
       CandidateInitialVisual(:final characterId) => switch (puzzle.characters
           .firstWhereOrNull((character) => character.id == characterId)) {
         null => const SizedBox.shrink(),
-        final character => Text(
+        final character => _buildCandidateMarkText(
           character.initial,
-          style: TextStyle(
-            fontSize: cellSize * _candidateMarkFontSizeCellFraction,
-            fontWeight: FontWeight.bold,
-            color: colorScheme.onSurface,
-          ),
+          cellSize: cellSize,
+          backgroundBrightness: backgroundBrightness,
+          colorScheme: colorScheme,
         ),
       },
-      ExclusionIconVisual() => ExclusionMark(color: colorScheme.onSurface),
+      ExclusionIconVisual() => ExclusionMark(
+        color: _exclusionMarkColor(backgroundBrightness, colorScheme),
+      ),
     },
   );
+
+  Widget _buildCandidateMarkText(
+    String initial, {
+    required double cellSize,
+    required Brightness backgroundBrightness,
+    required ColorScheme colorScheme,
+  }) {
+    final darkBackground = backgroundBrightness == Brightness.dark;
+    final shadowColor = darkBackground ? Colors.black : Colors.white;
+    return Text(
+      initial,
+      style: TextStyle(
+        fontSize: cellSize * _candidateMarkFontSizeCellFraction,
+        fontWeight: FontWeight.bold,
+        color: darkBackground ? Colors.white : colorScheme.onSurface,
+        shadows: [
+          Shadow(
+            color: shadowColor.withValues(alpha: _candidateMarkShadowOpacity),
+            blurRadius: _candidateMarkShadowBlurRadius,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _exclusionMarkColor(
+    Brightness backgroundBrightness,
+    ColorScheme colorScheme,
+  ) => backgroundBrightness == Brightness.dark
+      ? Colors.white
+      : colorScheme.onSurface;
+
+  Color _blockedCellShadeColor(
+    Brightness backgroundBrightness,
+    ColorScheme colorScheme,
+  ) =>
+      (backgroundBrightness == Brightness.dark
+              ? Colors.white
+              : colorScheme.onSurface)
+          .withValues(alpha: _blockedCellShadeOpacity);
 
   Widget _buildRoomTextureFill(
     int roomDefinitionId,

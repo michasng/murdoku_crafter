@@ -42,9 +42,7 @@ Future<void> main() async {
       preferences: SharedPreferencesAsync(),
     ),
   );
-  final updateController = AppUpdateController(
-    source: createAppUpdateSource(),
-  );
+  final updateController = AppUpdateController(source: createAppUpdateSource());
   final (
     nameSource,
     (textures, textureFrames),
@@ -56,6 +54,10 @@ Future<void> main() async {
     _loadSkins(assetPathSource, assetBundle),
     themeController.loadColorScheme(),
   ).wait;
+  final cellBrightnessCache = await loadCellBrightnessCache(
+    roomTextureFrames: textureFrames,
+    bundle: assetBundle,
+  );
   final skinPicker = SkinPicker(random: random, skins: skins);
   runApp(
     DefaultAssetBundle(
@@ -66,45 +68,49 @@ Future<void> main() async {
           skins: skins,
           child: SkinScope(
             images: skinImages,
-            child: AnimatedRoomTextureScope(
-              frames: textureFrames,
-              child: MurdokuApp(
-                menuController: PuzzleMenuController(
-                  repository: repository,
-                  puzzleFactory: PuzzleFactory(
-                    skinPicker: skinPicker,
+            child: CellBrightnessScope(
+              cache: cellBrightnessCache,
+              child: AnimatedRoomTextureScope(
+                frames: textureFrames,
+                child: MurdokuApp(
+                  menuController: PuzzleMenuController(
+                    repository: repository,
+                    puzzleFactory: PuzzleFactory(
+                      skinPicker: skinPicker,
+                      nameGenerator: CharacterNameGenerator(
+                        random: random,
+                        nameSource: nameSource,
+                      ),
+                      generatePuzzleId: () => generateRandomPuzzleId(random),
+                    ),
+                    codec: const PuzzleJsonCodec(),
+                    fileExchange: const FileSelectorFileExchange(),
+                    printer: PrintingPuzzlePrinter(
+                      textureFrames: textureFrames,
+                      skinImages: skinImages,
+                      activeTheme: () =>
+                          buildTheme(themeController.colorScheme),
+                      assetBundle: assetBundle,
+                    ),
+                    generatePuzzleId: () => generateRandomPuzzleId(random),
+                  ),
+                  createEditorController: (puzzle) => PuzzleEditorController(
+                    repository: repository,
                     nameGenerator: CharacterNameGenerator(
                       random: random,
                       nameSource: nameSource,
                     ),
-                    generatePuzzleId: () => generateRandomPuzzleId(random),
+                    skinPicker: skinPicker,
+                    solver: solvePuzzle,
+                    puzzle: puzzle,
                   ),
-                  codec: const PuzzleJsonCodec(),
-                  fileExchange: const FileSelectorFileExchange(),
-                  printer: PrintingPuzzlePrinter(
-                    textureFrames: textureFrames,
-                    skinImages: skinImages,
-                    activeTheme: () => buildTheme(themeController.colorScheme),
-                    assetBundle: assetBundle,
-                  ),
-                  generatePuzzleId: () => generateRandomPuzzleId(random),
+                  createReplayController: (puzzle, result) =>
+                      SolverReplayController(puzzle: puzzle, result: result),
+                  createPlayController: (puzzle) =>
+                      PlaySessionController(puzzle: puzzle),
+                  themeController: themeController,
+                  updateController: updateController,
                 ),
-                createEditorController: (puzzle) => PuzzleEditorController(
-                  repository: repository,
-                  nameGenerator: CharacterNameGenerator(
-                    random: random,
-                    nameSource: nameSource,
-                  ),
-                  skinPicker: skinPicker,
-                  solver: solvePuzzle,
-                  puzzle: puzzle,
-                ),
-                createReplayController: (puzzle, result) =>
-                    SolverReplayController(puzzle: puzzle, result: result),
-                createPlayController: (puzzle) =>
-                    PlaySessionController(puzzle: puzzle),
-                themeController: themeController,
-                updateController: updateController,
               ),
             ),
           ),
