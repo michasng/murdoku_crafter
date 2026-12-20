@@ -11,7 +11,7 @@ extension type _JsUpdateBridge(JSObject _) implements JSObject {
   external void applyUpdate();
 }
 
-AppUpdateSource createPlatformAppUpdateSource() => const _WebAppUpdateSource();
+AppUpdateSource createAppUpdateSource() => const _WebAppUpdateSource();
 
 class _WebAppUpdateSource implements AppUpdateSource {
   const _WebAppUpdateSource();
