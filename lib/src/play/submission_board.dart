@@ -139,57 +139,83 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     return (murdererCell: murdererCell, victimCell: victimCell);
   }
 
-  Widget _decorate(Character character, double cellSizePixels, Widget token) {
+  ({bool isCorrect, double progress})? _verdictFor(Character character) {
     final result = widget.controller.submissionResult;
-    if (result == null) return token;
+    if (result == null) return null;
     final verdictIndex = result.verdicts.indexWhere(
       (verdict) => verdict.character.id == character.id,
     );
-    if (verdictIndex < 0) return token;
-    final elapsed = _elapsed;
-    final verdictProgress = _reveal.verdictProgress(verdictIndex, elapsed);
-    final fallProgress = _reveal.victimFallProgress(elapsed);
-    final ironSwordAimTurns = _ironSwordAimTurns;
-    final ironSwordVisible =
-        ironSwordAimTurns != null &&
-        _reveal.ironSwordWindupProgress(elapsed) > 0;
-    return SizedBox.square(
-      dimension: cellSizePixels,
-      child: Stack(
-        // The swinging blade reaches beyond the murderer's cell, and
-        // the toppling victim leans over its cell's edge.
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: [
-          if (character.isVictim)
-            RotationTransition(
-              turns: AlwaysStoppedAnimation(fallProgress * _victimFallTurns),
-              child: token,
-            )
-          else
-            token,
-          if (verdictProgress > 0)
-            Opacity(
-              opacity: verdictProgress,
-              child: Transform.scale(
-                scale: verdictProgress,
-                child: VerdictMarker(
-                  isCorrect: result.verdicts[verdictIndex].isCorrect,
-                  cellSizePixels: cellSizePixels,
-                ),
-              ),
-            ),
-          if (result.murderer == character && ironSwordVisible)
-            IronSwordSwingPicture(
-              sizePixels: cellSizePixels,
-              turns: ironSwordSwingTurns(
-                windupProgress: _reveal.ironSwordWindupProgress(elapsed),
-                sweepProgress: _reveal.ironSwordSweepProgress(elapsed),
-                aimTurns: ironSwordAimTurns,
-              ),
-            ),
-        ],
+    if (verdictIndex < 0) return null;
+    final progress = _reveal.verdictProgress(verdictIndex, _elapsed);
+    if (progress <= 0) return null;
+    return (
+      isCorrect: result.verdicts[verdictIndex].isCorrect,
+      progress: progress,
+    );
+  }
+
+  Widget _buildVerdictMarker({
+    required bool isCorrect,
+    required double progress,
+    required double cellSizePixels,
+  }) => Opacity(
+    opacity: progress,
+    child: Transform.scale(
+      scale: progress,
+      child: VerdictMarker(
+        isCorrect: isCorrect,
+        cellSizePixels: cellSizePixels,
       ),
+    ),
+  );
+
+  Widget? _buildUnderlay(Character character, double cellSizePixels) {
+    final verdict = _verdictFor(character);
+    if (verdict == null || !verdict.isCorrect) return null;
+    return _buildVerdictMarker(
+      isCorrect: true,
+      progress: verdict.progress,
+      cellSizePixels: cellSizePixels,
+    );
+  }
+
+  Widget? _buildOverlay(Character character, double cellSizePixels) {
+    final result = widget.controller.submissionResult;
+    if (result == null) return null;
+    final verdict = _verdictFor(character);
+    if (verdict != null && !verdict.isCorrect) {
+      return _buildVerdictMarker(
+        isCorrect: false,
+        progress: verdict.progress,
+        cellSizePixels: cellSizePixels,
+      );
+    }
+    final ironSwordAimTurns = _ironSwordAimTurns;
+    final elapsed = _elapsed;
+    if (result.murderer == character &&
+        ironSwordAimTurns != null &&
+        _reveal.ironSwordWindupProgress(elapsed) > 0) {
+      return IronSwordSwingPicture(
+        sizePixels: cellSizePixels,
+        turns: ironSwordSwingTurns(
+          windupProgress: _reveal.ironSwordWindupProgress(elapsed),
+          sweepProgress: _reveal.ironSwordSweepProgress(elapsed),
+          aimTurns: ironSwordAimTurns,
+        ),
+      );
+    }
+    return null;
+  }
+
+  Widget _decorate(Character character, double cellSizePixels, Widget token) {
+    if (widget.controller.submissionResult == null || !character.isVictim) {
+      return token;
+    }
+    return RotationTransition(
+      turns: AlwaysStoppedAnimation(
+        _reveal.victimFallProgress(_elapsed) * _victimFallTurns,
+      ),
+      child: token,
     );
   }
 
@@ -237,6 +263,8 @@ class _SubmissionBoardState extends State<SubmissionBoard>
                       onCellHeld: controller.holdCell,
                       onHoveredCell: _hoverCell,
                       decoratePlacedCharacter: _decorate,
+                      buildPlacedCharacterUnderlay: _buildUnderlay,
+                      buildPlacedCharacterOverlay: _buildOverlay,
                     ),
                   ),
                   Positioned(
