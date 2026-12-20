@@ -33,20 +33,15 @@ final class PuzzleMenuController extends ChangeNotifier {
 
   List<UnreadablePuzzle> _unreadablePuzzles = const [];
 
-  String? _printingPuzzleId;
-
   PrintProgress? _printProgress;
 
   Set<String> _selectedPuzzleIds = const {};
 
-  bool isPrinting(String id) => _printingPuzzleId == id;
-
   bool isSelected(String id) => _selectedPuzzleIds.contains(id);
 
-  // Set only while a batch prints.
   PrintProgress? get printProgress => _printProgress;
 
-  bool get printing => _printingPuzzleId != null || _printProgress != null;
+  bool get printing => _printProgress != null;
 
   Set<String> get selectedPuzzleIds => _selectedPuzzleIds;
 
@@ -147,21 +142,6 @@ final class PuzzleMenuController extends ChangeNotifier {
         fileName: '${puzzle.name}$_fileExtension',
         contents: puzzle.rawJson,
       );
-
-  Future<void> printPuzzle(Puzzle puzzle) async {
-    if (puzzle.status != PuzzleStatus.valid) {
-      throw ArgumentError.value(puzzle, 'puzzle', 'Only valid puzzles print.');
-    }
-    if (printing) return;
-    _printingPuzzleId = puzzle.id;
-    notifyListeners();
-    try {
-      await printer.printPuzzle(puzzle);
-    } finally {
-      _printingPuzzleId = null;
-      notifyListeners();
-    }
-  }
 
   Future<void> printSelected() async {
     if (printing) return;

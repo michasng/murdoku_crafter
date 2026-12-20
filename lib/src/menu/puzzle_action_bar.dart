@@ -3,23 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import 'puzzle_action.dart';
 
 const _spacingPixels = 8.0;
-const _spinnerSizePixels = 20.0;
-const _spinnerStrokeWidthPixels = 2.0;
 
 class PuzzleActionBar extends StatelessWidget {
   const PuzzleActionBar({
     super.key,
     required this.isValid,
-    this.printing = false,
-    this.anyPuzzlePrinting = false,
     required this.onSelected,
   });
 
   final bool isValid;
-
-  final bool printing;
-
-  final bool anyPuzzlePrinting;
 
   final ValueChanged<PuzzleAction> onSelected;
 
@@ -49,20 +41,6 @@ class PuzzleActionBar extends StatelessWidget {
           onPressed: () => onSelected(.download),
           tooltip: 'Herunterladen',
           icon: const Icon(Icons.download_rounded),
-        ),
-        IconButton(
-          onPressed: isValid && !anyPuzzlePrinting
-              ? () => onSelected(.print)
-              : null,
-          tooltip: 'Drucken',
-          icon: printing
-              ? const SizedBox.square(
-                  dimension: _spinnerSizePixels,
-                  child: CircularProgressIndicator(
-                    strokeWidth: _spinnerStrokeWidthPixels,
-                  ),
-                )
-              : const Icon(Icons.print_rounded),
         ),
         IconButton(
           onPressed: () => onSelected(.delete),

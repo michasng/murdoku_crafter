@@ -165,76 +165,6 @@ void main() {
       ]);
     });
 
-    testWidgets('given a puzzle that is not valid, then it cannot be printed', (
-      tester,
-    ) async {
-      await showMenu(tester);
-
-      final button = tester.widget<IconButton>(
-        find.widgetWithIcon(IconButton, Icons.print_rounded),
-      );
-
-      expect(button.onPressed, isNull);
-    });
-
-    testWidgets(
-      'given a valid puzzle, when printed, then it is sent to print',
-      (tester) async {
-        final puzzle = createTestPuzzle(
-          id: '2',
-          name: 'Schloss',
-        ).copyWith(status: PuzzleStatus.valid);
-        await repository.savePuzzle(puzzle);
-        await showMenu(tester);
-
-        await choosePuzzleAction(tester, find.byTooltip('Drucken').first);
-
-        expect(printer.printedPuzzles, [puzzle]);
-      },
-    );
-
-    testWidgets(
-      'given a print in progress, then its puzzle shows a spinner and all '
-      'printer buttons are disabled',
-      (tester) async {
-        await repository.savePuzzle(
-          createTestPuzzle(
-            id: '2',
-            name: 'Schloss',
-          ).copyWith(status: PuzzleStatus.valid),
-        );
-        printer.dialog = Completer<void>();
-        await showMenu(tester);
-
-        await tester.tap(find.byTooltip('Drucken').first);
-        await tester.pump();
-
-        expect(find.byType(CircularProgressIndicator), findsOneWidget);
-        final printButtons = tester.widgetList<IconButton>(
-          find.widgetWithIcon(IconButton, Icons.print_rounded),
-        );
-        expect(printButtons, isNotEmpty);
-        expect(
-          printButtons.map((button) => button.onPressed),
-          everyElement(isNull),
-        );
-        expect(
-          tester
-              .widget<IconButton>(
-                find.ancestor(
-                  of: find.byType(CircularProgressIndicator),
-                  matching: find.byType(IconButton),
-                ),
-              )
-              .onPressed,
-          isNull,
-        );
-
-        printer.dialog?.complete();
-        await tester.pumpAndSettle();
-      },
-    );
-
     group('given valid puzzles', () {
       setUp(() async {
         for (final (id, name) in [('2', 'Schloss'), ('3', 'Burg')]) {
@@ -311,11 +241,10 @@ void main() {
         expect(printer.printedBatches.single.map((puzzle) => puzzle.name), [
           'Burg',
         ]);
-        expect(printer.printedPuzzles, isEmpty);
       });
 
-      testWidgets('when a batch prints, then progress shows and all print '
-          'triggers are disabled', (tester) async {
+      testWidgets('when a batch prints, then progress shows and print '
+          'selected is disabled', (tester) async {
         printer.batchProgress = (page: 3, pageCount: 12);
         printer.dialog = Completer<void>();
         await showMenu(tester);
@@ -328,14 +257,6 @@ void main() {
         expect(find.text('3 / 12'), findsOneWidget);
         expect(find.byType(CircularProgressIndicator), findsOneWidget);
         expect(printSelectedButton(tester).onPressed, isNull);
-        expect(
-          tester
-              .widgetList<IconButton>(
-                find.widgetWithIcon(IconButton, Icons.print_rounded),
-              )
-              .map((button) => button.onPressed),
-          everyElement(isNull),
-        );
 
         printer.dialog?.complete();
         await tester.pumpAndSettle();
@@ -372,7 +293,10 @@ void main() {
       printer.failure = StateError('no printer');
       await showMenu(tester);
 
-      await choosePuzzleAction(tester, find.byTooltip('Drucken').first);
+      await tester.tap(find.byTooltip('Alle auswählen'));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Ausgewählte drucken'));
+      await tester.pumpAndSettle();
 
       expect(find.text('Drucken fehlgeschlagen'), findsOneWidget);
     });
