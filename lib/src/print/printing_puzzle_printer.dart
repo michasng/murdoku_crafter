@@ -50,32 +50,13 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
   final Future<void> Function(Uint8List documentBytes, String name) presentPdf;
 
   @override
-  Future<void> printPuzzle(Puzzle puzzle) => _print(
-    name: puzzle.name,
-    pages: [
-      (sheet: PuzzleSheet(puzzle: puzzle), colorScheme: puzzle.colorScheme),
-    ],
-    onProgress: (_) {},
-  );
-
-  @override
   Future<void> printPuzzles(
     List<Puzzle> puzzles, {
-    required void Function(PrintProgress progress) onProgress,
-  }) => _print(
-    name: _batchName,
-    pages: assembleBatchPrintPages(puzzles),
-    onProgress: onProgress,
-  );
-
-  Future<void> _print({
-    required String name,
-    required List<PrintPage> pages,
     required void Function(PrintProgress progress) onProgress,
   }) async {
     await preloadPictures(bundle: assetBundle ?? rootBundle);
     await runBatchPrint(
-      pages: pages,
+      pages: assembleBatchPrintPages(puzzles),
       renderPage: _renderPage,
       presentPages: (images) async {
         final document = pdf.Document();
@@ -90,7 +71,7 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
           );
         }
         final documentBytes = await document.save();
-        await presentPdf(documentBytes, name);
+        await presentPdf(documentBytes, _batchName);
       },
       onProgress: onProgress,
     );

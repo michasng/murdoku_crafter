@@ -64,7 +64,7 @@ void main() {
               },
             );
 
-            await printer.printPuzzle(puzzle);
+            await printer.printPuzzles([puzzle], onProgress: (_) {});
             return bundle.requestedKeys;
           });
 
@@ -79,7 +79,7 @@ void main() {
             ),
             isFalse,
           );
-          expect(presentedName, 'Testrätsel');
+          expect(presentedName, 'Murdoku');
           expect(presentedBytes, isNotEmpty);
         },
       );

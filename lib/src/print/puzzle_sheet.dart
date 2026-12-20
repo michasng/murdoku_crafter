@@ -13,7 +13,7 @@ const _legendSpacingPoints = 8.0;
 const _cardPaddingPoints = 10.0;
 
 class PuzzleSheet extends StatelessWidget {
-  const PuzzleSheet({super.key, required this.puzzle, this.ordinal});
+  const PuzzleSheet({super.key, required this.puzzle, required this.ordinal});
 
   static const widthPoints = 595.0;
 
@@ -21,8 +21,7 @@ class PuzzleSheet extends StatelessWidget {
 
   final Puzzle puzzle;
 
-  // Set when printing several puzzles, to number them.
-  final int? ordinal;
+  final int ordinal;
 
   @override
   Widget build(BuildContext context) {
@@ -52,9 +51,7 @@ class PuzzleSheet extends StatelessWidget {
                         spacing: _sectionSpacingPoints,
                         children: [
                           Text(
-                            ordinal == null
-                                ? puzzle.name
-                                : '$ordinal. ${puzzle.name}',
+                            '$ordinal. ${puzzle.name}',
                             textAlign: TextAlign.center,
                             style: theme.textTheme.headlineMedium?.copyWith(
                               color: textColor,

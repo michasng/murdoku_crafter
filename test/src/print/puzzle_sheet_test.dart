@@ -59,7 +59,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: buildTheme(AppColorScheme.terracottaSand),
-          home: Scaffold(body: PuzzleSheet(puzzle: shown)),
+          home: Scaffold(body: PuzzleSheet(puzzle: shown, ordinal: 1)),
         ),
       );
       await tester.pumpAndSettle();
@@ -81,7 +81,7 @@ void main() {
       WidgetTester tester, {
       AppColorScheme? colorScheme,
       Puzzle? shown,
-      int? ordinal,
+      int ordinal = 1,
     }) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(
@@ -100,11 +100,13 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('shows the puzzle name and an empty map', (tester) async {
+    testWidgets('shows the numbered puzzle name and an empty map', (
+      tester,
+    ) async {
       await showSheet(tester);
 
       final map = tester.widget<MapView>(find.byType(MapView));
-      expect(find.text('Villa'), findsOneWidget);
+      expect(find.text('1. Villa'), findsOneWidget);
       expect(map.puzzle, puzzle);
       expect(map.placements, isEmpty);
       expect(map.candidateMarks, isEmpty);
@@ -128,7 +130,7 @@ void main() {
       ]) {
         await showSheet(tester, colorScheme: colorScheme);
 
-        final title = tester.widget<Text>(find.text('Villa'));
+        final title = tester.widget<Text>(find.text('1. Villa'));
         expect(title.style?.color, colorScheme.text);
       }
     });
@@ -145,7 +147,7 @@ void main() {
 
         expect(
           tester.getTopLeft(find.text('Story')).dy,
-          greaterThanOrEqualTo(tester.getBottomLeft(find.text('Villa')).dy),
+          greaterThanOrEqualTo(tester.getBottomLeft(find.text('1. Villa')).dy),
         );
       });
 

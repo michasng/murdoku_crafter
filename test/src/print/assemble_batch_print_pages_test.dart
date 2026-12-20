@@ -13,6 +13,21 @@ void main() {
     ];
 
     test(
+      'given one puzzle, then pages are numbered puzzle, solution, and sketch '
+      'map',
+      () {
+        final pages = assembleBatchPrintPages(createPuzzles(1));
+
+        expect(pages.map((page) => page.sheet.runtimeType), [
+          PuzzleSheet,
+          SolutionSheet,
+          SketchMapSheet,
+        ]);
+        expect((pages.first.sheet as PuzzleSheet).ordinal, 1);
+      },
+    );
+
+    test(
       'given three puzzles, then pages are puzzles, solutions, sketch maps',
       () {
         final pages = assembleBatchPrintPages(createPuzzles(3));
