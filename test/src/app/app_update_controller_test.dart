@@ -42,11 +42,11 @@ void main() {
       });
 
       test('unsubscribes from source on dispose', () {
-        expect(source.hasSubscribers, isTrue);
+        expect(source.subscribed, isTrue);
 
         controller.dispose();
 
-        expect(source.hasSubscribers, isFalse);
+        expect(source.subscribed, isFalse);
         controller = AppUpdateController(source: AppUpdateSourceFake());
       });
     });

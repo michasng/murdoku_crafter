@@ -10,10 +10,10 @@ const BOOTSTRAP_PATH = path.resolve(
 );
 
 function createFakeEnvironment({
-  hasSplash = true,
+  splashPresent = true,
   reducedMotion = false,
   serviceWorkerSupport = true,
-  hasController = true,
+  controlled = true,
   waitingWorker = null,
   registerError = null,
 } = {}) {
@@ -39,7 +39,7 @@ function createFakeEnvironment({
   };
 
   const serviceWorkerContainer = {
-    controller: hasController ? { state: 'activated' } : null,
+    controller: controlled ? { state: 'activated' } : null,
     register(scriptUrl) {
       registerCalls.push(scriptUrl);
       registrationPromise = registerError
@@ -100,7 +100,7 @@ function createFakeEnvironment({
 
   const documentObject = {
     getElementById(id) {
-      if (id === 'splash' && hasSplash && !splashRemoved) {
+      if (id === 'splash' && splashPresent && !splashRemoved) {
         return splashElement;
       }
       return null;
@@ -292,7 +292,7 @@ describe('flutter_bootstrap', () => {
   });
 
   it('ignores flutter-first-frame when splash element is absent', () => {
-    const env = createFakeEnvironment({ hasSplash: false });
+    const env = createFakeEnvironment({ splashPresent: false });
     env.runBootstrap();
 
     assert.doesNotThrow(() => env.dispatchWindowEvent('flutter-first-frame'));
@@ -323,7 +323,7 @@ describe('flutter_bootstrap', () => {
   it('detects an already-waiting service worker when a controller exists', async () => {
     const waitingWorker = createFakeWorker('installed');
     const env = createFakeEnvironment({
-      hasController: true,
+      controlled: true,
       waitingWorker,
     });
     let notifications = 0;
@@ -339,7 +339,7 @@ describe('flutter_bootstrap', () => {
   });
 
   it('signals update available on updatefound -> installed only when a controller exists', async () => {
-    const env = createFakeEnvironment({ hasController: true });
+    const env = createFakeEnvironment({ controlled: true });
     const installingWorker = createFakeWorker('installing');
     let notifications = 0;
 
@@ -362,7 +362,7 @@ describe('flutter_bootstrap', () => {
   });
 
   it('does not signal update available on first install when no controller exists', async () => {
-    const env = createFakeEnvironment({ hasController: false });
+    const env = createFakeEnvironment({ controlled: false });
     const installingWorker = createFakeWorker('installing');
     let notifications = 0;
 
@@ -385,7 +385,7 @@ describe('flutter_bootstrap', () => {
   it('posts SKIP_WAITING on applyUpdate and reloads once on controllerchange', async () => {
     const waitingWorker = createFakeWorker('installed');
     const env = createFakeEnvironment({
-      hasController: true,
+      controlled: true,
       waitingWorker,
     });
 

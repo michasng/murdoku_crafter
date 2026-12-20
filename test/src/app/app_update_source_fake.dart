@@ -8,7 +8,7 @@ class AppUpdateSourceFake implements AppUpdateSource {
   final Set<void Function()> _listeners = {};
   int applyUpdateCallCount = 0;
 
-  bool get hasSubscribers => _listeners.isNotEmpty;
+  bool get subscribed => _listeners.isNotEmpty;
 
   @override
   void Function() subscribe(void Function() onUpdateAvailable) {
