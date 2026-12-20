@@ -89,8 +89,8 @@ final class AssetArchiveCodec {
       final payloadLength = _readUint32(view, offset, bytes.length);
       offset += _uint32ByteLength;
       _requireRemaining(bytes.length, offset, payloadLength);
-      // Copy each payload into its own exact-sized ByteBuffer so callers using
-      // ByteData.buffer.asUint8List() read only this asset's bytes.
+      // Give each entry its own backing storage so callers reading an entry's
+      // full buffer do not observe bytes from neighboring archive entries.
       entries[key] = bytes.sublist(offset, offset + payloadLength);
       offset += payloadLength;
     }
