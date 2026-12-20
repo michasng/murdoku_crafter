@@ -25,6 +25,19 @@ void main() {
       }
     });
 
+    test('stores percent-encoded file names under their decoded keys', () {
+      _writeFile(
+        buildDirectory,
+        'assets/assets/persons/kr%C3%BCmelmonster.png',
+        [1, 2],
+      );
+
+      final result = packWebAssets(buildDirectory);
+
+      final decoded = codec.decode(result.archiveFile.readAsBytesSync());
+      expect(decoded.keys, ['assets/persons/krümelmonster.png']);
+    });
+
     test(
       'packs target asset directories into assets.pak and removes packed files',
       () {

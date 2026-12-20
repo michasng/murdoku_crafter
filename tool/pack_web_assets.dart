@@ -48,7 +48,10 @@ PackWebAssetsResult packWebAssets(
       final relativePath = normalizedFilePath.substring(
         normalizedTargetRoot.length + 1,
       );
-      final assetKey = '$_assetKeyPrefix/$directoryName/$relativePath';
+      // Flutter writes non-ASCII asset files percent-encoded, but the app requests them by their raw names.
+      final assetKey = Uri.decodeFull(
+        '$_assetKeyPrefix/$directoryName/$relativePath',
+      );
       entries[assetKey] = entity.readAsBytesSync();
     }
   }
