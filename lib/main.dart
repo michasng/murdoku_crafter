@@ -42,6 +42,9 @@ Future<void> main() async {
       preferences: SharedPreferencesAsync(),
     ),
   );
+  final updateController = AppUpdateController(
+    source: createAppUpdateSource(),
+  );
   final (
     nameSource,
     (textures, textureFrames),
@@ -100,6 +103,7 @@ Future<void> main() async {
                 createPlayController: (puzzle) =>
                     PlaySessionController(puzzle: puzzle),
                 themeController: themeController,
+                updateController: updateController,
               ),
             ),
           ),

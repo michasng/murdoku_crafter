@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:murdoku_crafter/src/app/index.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/editor/index.dart';
 import 'package:murdoku_crafter/src/map/index.dart';
@@ -12,6 +13,7 @@ import 'package:murdoku_crafter/src/play/index.dart';
 import 'package:murdoku_crafter/src/theme/index.dart';
 import 'package:murdoku_crafter/src/visualization/index.dart';
 
+import '../app/app_update_source_fake.dart';
 import '../create_test_puzzle.dart';
 import '../create_test_skin_picker.dart';
 import '../domain/name_source_fake.dart';
@@ -39,6 +41,7 @@ void main() {
       WidgetTester tester, {
       ThemeData? globalTheme,
       PuzzleJsonCodec codec = const PuzzleJsonCodec(),
+      AppUpdateController? updateController,
     }) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -76,6 +79,7 @@ void main() {
             themeController: ThemeController(
               repository: PaletteRepositoryFake(),
             ),
+            updateController: updateController,
           ),
         ),
       );
@@ -870,6 +874,60 @@ void main() {
             expect(downloadedFile.contents, expectedContents);
           });
         }
+      });
+    });
+
+    group('given app updates', () {
+      late AppUpdateSourceFake updateSource;
+      late AppUpdateController updateController;
+
+      setUp(() {
+        updateSource = AppUpdateSourceFake();
+        updateController = AppUpdateController(source: updateSource);
+      });
+
+      tearDown(() {
+        updateController.dispose();
+      });
+
+      testWidgets('hides the update banner when no update is available', (
+        tester,
+      ) async {
+        await showMenu(tester, updateController: updateController);
+
+        expect(find.text('Neue Version verfügbar'), findsNothing);
+      });
+
+      testWidgets(
+        'shows the update banner when an update becomes available and applies '
+        'it on Aktualisieren',
+        (tester) async {
+          await showMenu(tester, updateController: updateController);
+
+          updateSource.notifyUpdateAvailable();
+          await tester.pumpAndSettle();
+
+          expect(find.text('Neue Version verfügbar'), findsOneWidget);
+
+          await tester.tap(find.text('Aktualisieren'));
+          await tester.pumpAndSettle();
+
+          expect(updateSource.applyUpdateCallCount, 1);
+        },
+      );
+
+      testWidgets('hides the update banner when dismissed', (tester) async {
+        updateSource = AppUpdateSourceFake(updateAvailable: true);
+        updateController.dispose();
+        updateController = AppUpdateController(source: updateSource);
+
+        await showMenu(tester, updateController: updateController);
+        expect(find.text('Neue Version verfügbar'), findsOneWidget);
+
+        await tester.tap(find.byTooltip('Schließen'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Neue Version verfügbar'), findsNothing);
       });
     });
   });

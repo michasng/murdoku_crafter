@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/app_update_controller.dart';
 import '../domain/index.dart';
 import '../editor/index.dart';
 import '../persistence/index.dart';
 import '../play/index.dart';
 import '../theme/index.dart';
 import '../visualization/index.dart';
+import 'app_update_banner.dart';
 import 'confirm_delete_dialog.dart';
 import 'create_puzzle_dialog.dart';
 import 'new_puzzle_settings.dart';
@@ -27,6 +29,7 @@ class MenuScreen extends StatefulWidget {
     required this.createReplayController,
     required this.createPlayController,
     required this.themeController,
+    this.updateController,
   });
 
   final PuzzleMenuController controller;
@@ -38,6 +41,8 @@ class MenuScreen extends StatefulWidget {
   final PlaySessionController Function(Puzzle puzzle) createPlayController;
 
   final ThemeController themeController;
+
+  final AppUpdateController? updateController;
 
   @override
   State<MenuScreen> createState() => _MenuScreenState();
@@ -217,66 +222,83 @@ class _MenuScreenState extends State<MenuScreen> {
         PalettePickerButton(controller: widget.themeController),
       ],
     ),
-    body: ListenableBuilder(
-      listenable: widget.controller,
-      builder: (context, _) {
-        final puzzles = widget.controller.puzzles;
-        final unreadablePuzzles = widget.controller.unreadablePuzzles;
-        if (puzzles.isEmpty && unreadablePuzzles.isEmpty) {
-          return const Center(child: Text('Noch keine Rätsel'));
-        }
-        return CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: _listPadding,
-              sliver: SliverReorderableList(
-                itemCount: puzzles.length,
-                onReorderItem: (oldIndex, newIndex) => widget.controller
-                    .movePuzzle(oldIndex: oldIndex, newIndex: newIndex),
-                itemBuilder: (context, index) {
-                  final puzzle = puzzles[index];
-                  return PuzzleCard(
-                    key: ValueKey(puzzle.id),
-                    puzzle: puzzle,
-                    index: index,
-                    printing: widget.controller.isPrinting(puzzle.id),
-                    anyPuzzlePrinting: widget.controller.printing,
-                    selected: widget.controller.isSelected(puzzle.id),
-                    onSelectedChanged: (_) =>
-                        widget.controller.togglePuzzleSelected(puzzle.id),
-                    onActionSelected: (action) =>
-                        _runPuzzleAction(puzzle, action),
-                  );
-                },
-              ),
-            ),
-            if (unreadablePuzzles.isNotEmpty)
-              SliverPadding(
-                padding: _unreadableHeadingPadding,
-                sliver: SliverToBoxAdapter(
-                  child: Text(
-                    'Unlesbare Rätsel',
-                    style: Theme.of(context).textTheme.titleMedium,
+    body: Column(
+      children: [
+        if (widget.updateController case final updateController?)
+          ListenableBuilder(
+            listenable: updateController,
+            builder: (context, _) => updateController.bannerVisible
+                ? AppUpdateBanner(
+                    onApplyUpdate: updateController.applyUpdate,
+                    onDismiss: updateController.dismiss,
+                  )
+                : const SizedBox.shrink(),
+          ),
+        Expanded(
+          child: ListenableBuilder(
+            listenable: widget.controller,
+            builder: (context, _) {
+              final puzzles = widget.controller.puzzles;
+              final unreadablePuzzles = widget.controller.unreadablePuzzles;
+              if (puzzles.isEmpty && unreadablePuzzles.isEmpty) {
+                return const Center(child: Text('Noch keine Rätsel'));
+              }
+              return CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: _listPadding,
+                    sliver: SliverReorderableList(
+                      itemCount: puzzles.length,
+                      onReorderItem: (oldIndex, newIndex) => widget.controller
+                          .movePuzzle(oldIndex: oldIndex, newIndex: newIndex),
+                      itemBuilder: (context, index) {
+                        final puzzle = puzzles[index];
+                        return PuzzleCard(
+                          key: ValueKey(puzzle.id),
+                          puzzle: puzzle,
+                          index: index,
+                          printing: widget.controller.isPrinting(puzzle.id),
+                          anyPuzzlePrinting: widget.controller.printing,
+                          selected: widget.controller.isSelected(puzzle.id),
+                          onSelectedChanged: (_) =>
+                              widget.controller.togglePuzzleSelected(puzzle.id),
+                          onActionSelected: (action) =>
+                              _runPuzzleAction(puzzle, action),
+                        );
+                      },
+                    ),
                   ),
-                ),
-              ),
-            SliverList.builder(
-              itemCount: unreadablePuzzles.length,
-              itemBuilder: (context, index) {
-                final puzzle = unreadablePuzzles[index];
-                return UnreadablePuzzleCard(
-                  key: ValueKey(puzzle.id),
-                  puzzle: puzzle,
-                  latestSchemaVersion: widget.controller.latestSchemaVersion,
-                  onActionSelected: (action) =>
-                      _runUnreadablePuzzleAction(puzzle, action),
-                );
-              },
-            ),
-            const SliverPadding(padding: _unreadableListBottomPadding),
-          ],
-        );
-      },
+                  if (unreadablePuzzles.isNotEmpty)
+                    SliverPadding(
+                      padding: _unreadableHeadingPadding,
+                      sliver: SliverToBoxAdapter(
+                        child: Text(
+                          'Unlesbare Rätsel',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                    ),
+                  SliverList.builder(
+                    itemCount: unreadablePuzzles.length,
+                    itemBuilder: (context, index) {
+                      final puzzle = unreadablePuzzles[index];
+                      return UnreadablePuzzleCard(
+                        key: ValueKey(puzzle.id),
+                        puzzle: puzzle,
+                        latestSchemaVersion:
+                            widget.controller.latestSchemaVersion,
+                        onActionSelected: (action) =>
+                            _runUnreadablePuzzleAction(puzzle, action),
+                      );
+                    },
+                  ),
+                  const SliverPadding(padding: _unreadableListBottomPadding),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
     ),
     floatingActionButton: FloatingActionButton.extended(
       onPressed: _createPuzzle,

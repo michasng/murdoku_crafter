@@ -6,6 +6,7 @@ import '../menu/index.dart';
 import '../play/index.dart';
 import '../theme/index.dart';
 import '../visualization/index.dart';
+import 'app_update_controller.dart';
 
 class MurdokuApp extends StatelessWidget {
   const MurdokuApp({
@@ -15,6 +16,7 @@ class MurdokuApp extends StatelessWidget {
     required this.createReplayController,
     required this.createPlayController,
     required this.themeController,
+    this.updateController,
   });
 
   final PuzzleMenuController menuController;
@@ -26,6 +28,8 @@ class MurdokuApp extends StatelessWidget {
   final PlaySessionController Function(Puzzle puzzle) createPlayController;
 
   final ThemeController themeController;
+
+  final AppUpdateController? updateController;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -41,6 +45,7 @@ class MurdokuApp extends StatelessWidget {
       createReplayController: createReplayController,
       createPlayController: createPlayController,
       themeController: themeController,
+      updateController: updateController,
     ),
   );
 }
