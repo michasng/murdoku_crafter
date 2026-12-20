@@ -24,7 +24,10 @@ final class SharedPreferencesPuzzleRepository implements PuzzleRepository {
     final entries = await _readStoredEntries();
     final alphabetical = [
       for (final MapEntry(key: id, value: rawJson) in entries.entries)
-        ?codec.decodeEntry(id: id, rawJson: rawJson).puzzle,
+        if (codec.decodeEntry(id: id, rawJson: rawJson) case DecodedPuzzle(
+          :final puzzle,
+        ))
+          puzzle,
     ]..sort(_compareByLowercasedName);
     final savedOrder = await _readOrder();
     final puzzlesById = {for (final puzzle in alphabetical) puzzle.id: puzzle};
@@ -37,7 +40,9 @@ final class SharedPreferencesPuzzleRepository implements PuzzleRepository {
     final entries = await _readStoredEntries();
     final unreadable = [
       for (final MapEntry(key: id, value: rawJson) in entries.entries)
-        ?codec.decodeEntry(id: id, rawJson: rawJson).unreadable,
+        if (codec.decodeEntry(id: id, rawJson: rawJson)
+            case DecodedUnreadablePuzzle(:final puzzle))
+          puzzle,
     ];
     return unreadable..sort(
       (first, second) =>
@@ -49,7 +54,10 @@ final class SharedPreferencesPuzzleRepository implements PuzzleRepository {
   Future<Puzzle?> getPuzzle(String id) async {
     final rawJson = await preferences.getString(_keyFor(id));
     if (rawJson == null) return null;
-    return codec.decodeEntry(id: id, rawJson: rawJson).puzzle;
+    return switch (codec.decodeEntry(id: id, rawJson: rawJson)) {
+      DecodedPuzzle(:final puzzle) => puzzle,
+      DecodedUnreadablePuzzle() => null,
+    };
   }
 
   @override

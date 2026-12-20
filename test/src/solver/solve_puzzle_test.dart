@@ -2040,12 +2040,17 @@ void main() {
           'solves uniquely purely by deduction without hypotheses or guesses',
           () async {
             const codec = PuzzleJsonCodec();
-            final puzzle = codec.upgrade(
-              codec
-                      .decodeEntry(id: 'caving', rawJson: _cavingPuzzleJson)
-                      .unreadable!
-                  as UpgradeablePuzzle,
+            final entry = codec.decodeEntry(
+              id: 'caving',
+              rawJson: _cavingPuzzleJson,
             );
+            final puzzle = switch (entry) {
+              DecodedUnreadablePuzzle(
+                puzzle: final UpgradeablePuzzle upgradeable,
+              ) =>
+                codec.upgrade(upgradeable),
+              _ => fail('Expected upgradeable puzzle, got $entry'),
+            };
 
             final result = await _solve(puzzle);
 

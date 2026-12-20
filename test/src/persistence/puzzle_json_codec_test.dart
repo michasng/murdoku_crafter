@@ -382,11 +382,10 @@ void main() {
     });
 
     test('when a puzzle is encoded, then the victim stores no condition', () {
-      final json = jsonDecode(codec.encode(puzzle));
+      final json = _decodeJsonObject(codec.encode(puzzle));
 
       expect(json, containsPair('characters', anything));
-      final characters =
-          (json as Map<String, Object?>)['characters'] as List<Object?>;
+      final characters = _jsonList(json['characters']);
       expect(characters.last, containsPair('clue', isEmpty));
     });
 
@@ -517,8 +516,8 @@ void main() {
       );
 
       final encoded = codec.encode(withBed);
-      final decodedMap = jsonDecode(encoded) as Map<String, Object?>;
-      final encodedCells = decodedMap['cells'] as List<Object?>;
+      final decodedMap = _decodeJsonObject(encoded);
+      final encodedCells = _jsonList(decodedMap['cells']);
       expect(encodedCells[0], containsPair('orientation', 'south'));
       expect(encodedCells[0], containsPair('partIndex', 0));
       expect(encodedCells[1], isNot(contains('orientation')));
@@ -646,7 +645,7 @@ void main() {
 
     test('given a puzzle without description and palette, when decoded, then '
         'they default to empty and unset', () {
-      final json = jsonDecode(codec.encode(puzzle)) as Map<String, Object?>
+      final json = _decodeJsonObject(codec.encode(puzzle))
         ..remove('description')
         ..remove('palette');
 
@@ -658,7 +657,7 @@ void main() {
 
     test('given an unknown palette name, when decoded, then the palette is '
         'unset', () {
-      final json = jsonDecode(codec.encode(puzzle)) as Map<String, Object?>
+      final json = _decodeJsonObject(codec.encode(puzzle))
         ..['palette'] = 'neonPink';
 
       expect(codec.decode(jsonEncode(json)).palette, isNull);
@@ -667,7 +666,7 @@ void main() {
     test('given a puzzle without border objects, when encoded, then '
         'borderObjects is omitted and decodes as empty', () {
       final encoded = codec.encode(puzzle);
-      final decodedMap = jsonDecode(encoded) as Map<String, Object?>;
+      final decodedMap = _decodeJsonObject(encoded);
 
       expect(decodedMap, isNot(contains('borderObjects')));
       expect(codec.decode(encoded).borderObjects, isEmpty);
@@ -685,7 +684,7 @@ void main() {
       );
 
       final encoded = codec.encode(withBorders);
-      final decodedMap = jsonDecode(encoded) as Map<String, Object?>;
+      final decodedMap = _decodeJsonObject(encoded);
       expect(decodedMap, containsPair('schemaVersion', 5));
       expect(
         decodedMap['borderObjects'],
@@ -709,8 +708,7 @@ void main() {
 
     test('given border objects with unexpected extra fields, when decoded, '
         'then extra fields are ignored', () {
-      final decodedMap =
-          jsonDecode(codec.encode(puzzle)) as Map<String, Object?>;
+      final decodedMap = _decodeJsonObject(codec.encode(puzzle));
       decodedMap['unexpectedTopLevel'] = 'ignored';
       decodedMap['borderObjects'] = [
         {
@@ -734,7 +732,7 @@ void main() {
       'given invalid borderObjects entries, when decoded, then it fails',
       () {
         String withBorderObjects(Object? value) {
-          final map = jsonDecode(codec.encode(puzzle)) as Map<String, Object?>;
+          final map = _decodeJsonObject(codec.encode(puzzle));
           map['borderObjects'] = value;
           return jsonEncode(map);
         }
@@ -873,14 +871,15 @@ void main() {
 
         final result = codec.decodeEntry(id: 'storage-1', rawJson: json);
 
-        expect(result.puzzle, isNull);
         expect(
-          result.unreadable,
-          UpgradeablePuzzle(
-            id: 'storage-1',
-            name: 'Villa',
-            schemaVersion: 4,
-            rawJson: json,
+          result,
+          DecodedUnreadablePuzzle(
+            UpgradeablePuzzle(
+              id: 'storage-1',
+              name: 'Villa',
+              schemaVersion: 4,
+              rawJson: json,
+            ),
           ),
         );
       },
@@ -895,7 +894,7 @@ void main() {
       );
 
       String encodeAtVersion(int version) => jsonEncode({
-        ...jsonDecode(codec.encode(puzzle)) as Map<String, Object?>,
+        ..._decodeJsonObject(codec.encode(puzzle)),
         'schemaVersion': version,
       });
 
@@ -907,14 +906,15 @@ void main() {
           rawJson: json,
         );
 
-        expect(result.puzzle, isNull);
         expect(
-          result.unreadable,
-          UpgradeablePuzzle(
-            id: 'storage-id',
-            name: 'Villa',
-            schemaVersion: PuzzleJsonCodec.schemaVersion - 1,
-            rawJson: json,
+          result,
+          DecodedUnreadablePuzzle(
+            UpgradeablePuzzle(
+              id: 'storage-id',
+              name: 'Villa',
+              schemaVersion: PuzzleJsonCodec.schemaVersion - 1,
+              rawJson: json,
+            ),
           ),
         );
       });
@@ -924,14 +924,15 @@ void main() {
 
         final result = codec.decodeEntry(id: 'storage-id', rawJson: json);
 
-        expect(result.puzzle, isNull);
         expect(
-          result.unreadable,
-          UnsupportedVersionPuzzle(
-            id: 'storage-id',
-            name: 'Villa',
-            schemaVersion: 1,
-            rawJson: json,
+          result,
+          DecodedUnreadablePuzzle(
+            UnsupportedVersionPuzzle(
+              id: 'storage-id',
+              name: 'Villa',
+              schemaVersion: 1,
+              rawJson: json,
+            ),
           ),
         );
       });
@@ -941,14 +942,15 @@ void main() {
 
         final result = codec.decodeEntry(id: 'storage-id', rawJson: json);
 
-        expect(result.puzzle, isNull);
         expect(
-          result.unreadable,
-          UnsupportedVersionPuzzle(
-            id: 'storage-id',
-            name: 'Villa',
-            schemaVersion: PuzzleJsonCodec.schemaVersion + 1,
-            rawJson: json,
+          result,
+          DecodedUnreadablePuzzle(
+            UnsupportedVersionPuzzle(
+              id: 'storage-id',
+              name: 'Villa',
+              schemaVersion: PuzzleJsonCodec.schemaVersion + 1,
+              rawJson: json,
+            ),
           ),
         );
       });
@@ -959,39 +961,46 @@ void main() {
         final result = codec.decodeEntry(id: 'storage-key', rawJson: json);
 
         expect(
-          result.unreadable,
-          const UnsupportedVersionPuzzle(
-            id: 'storage-key',
-            name: 'storage-key',
-            schemaVersion: 1,
-            rawJson: json,
+          result,
+          const DecodedUnreadablePuzzle(
+            UnsupportedVersionPuzzle(
+              id: 'storage-key',
+              name: 'storage-key',
+              schemaVersion: 1,
+              rawJson: json,
+            ),
           ),
         );
       });
 
       test('when it is upgraded, then the latest puzzle is decoded', () {
-        final entry = migratingCodec
-            .decodeEntry(
-              id: 'puzzle-1',
-              rawJson: encodeAtVersion(PuzzleJsonCodec.schemaVersion - 1),
-            )
-            .unreadable;
+        final entry = migratingCodec.decodeEntry(
+          id: 'puzzle-1',
+          rawJson: encodeAtVersion(PuzzleJsonCodec.schemaVersion - 1),
+        );
+        final upgradeable = switch (entry) {
+          DecodedUnreadablePuzzle(
+            puzzle: final UpgradeablePuzzle upgradeable,
+          ) =>
+            upgradeable,
+          _ => fail('Expected UpgradeablePuzzle, got $entry'),
+        };
 
-        expect(entry, isA<UpgradeablePuzzle>());
-        expect(migratingCodec.upgrade(entry! as UpgradeablePuzzle), puzzle);
+        expect(migratingCodec.upgrade(upgradeable), puzzle);
       });
 
       test('when its ID is replaced, then the stored JSON follows', () {
-        final upgradeable =
-            migratingCodec
-                    .decodeEntry(
-                      id: 'puzzle-1',
-                      rawJson: encodeAtVersion(
-                        PuzzleJsonCodec.schemaVersion - 1,
-                      ),
-                    )
-                    .unreadable!
-                as UpgradeablePuzzle;
+        final entry = migratingCodec.decodeEntry(
+          id: 'puzzle-1',
+          rawJson: encodeAtVersion(PuzzleJsonCodec.schemaVersion - 1),
+        );
+        final upgradeable = switch (entry) {
+          DecodedUnreadablePuzzle(
+            puzzle: final UpgradeablePuzzle upgradeable,
+          ) =>
+            upgradeable,
+          _ => fail('Expected UpgradeablePuzzle, got $entry'),
+        };
 
         final replaced = upgradeable.copyWith(id: 'other');
 
@@ -1010,8 +1019,7 @@ void main() {
         rawJson: codec.encode(puzzle),
       );
 
-      expect(result.puzzle, puzzle);
-      expect(result.unreadable, isNull);
+      expect(result, DecodedPuzzle(puzzle));
     });
 
     test('exposes the latest schema version from migrations', () {
@@ -1029,8 +1037,10 @@ void main() {
 
         final result = codec.decodeEntry(id: 'broken-1', rawJson: rawJson);
 
-        expect(result.puzzle, isNull);
-        final broken = result.unreadable as BrokenPuzzle;
+        final broken = switch (result) {
+          DecodedUnreadablePuzzle(puzzle: final BrokenPuzzle broken) => broken,
+          _ => fail('Expected BrokenPuzzle, got $result'),
+        };
         expect(broken.id, 'broken-1');
         expect(broken.name, 'broken-1');
         expect(broken.rawJson, rawJson);
@@ -1042,14 +1052,15 @@ void main() {
 
         final result = codec.decodeEntry(id: 'broken-2', rawJson: rawJson);
 
-        expect(result.puzzle, isNull);
         expect(
-          result.unreadable,
-          const BrokenPuzzle(
-            id: 'broken-2',
-            name: 'Kaputte Villa',
-            rawJson: rawJson,
-            errorMessage: 'Not a puzzle',
+          result,
+          const DecodedUnreadablePuzzle(
+            BrokenPuzzle(
+              id: 'broken-2',
+              name: 'Kaputte Villa',
+              rawJson: rawJson,
+              errorMessage: 'Not a puzzle',
+            ),
           ),
         );
       });
@@ -1059,19 +1070,31 @@ void main() {
 
         final result = codec.decodeEntry(id: 'broken-3', rawJson: rawJson);
 
-        expect(result.puzzle, isNull);
         expect(
-          result.unreadable,
-          const BrokenPuzzle(
-            id: 'broken-3',
-            name: 'broken-3',
-            rawJson: rawJson,
-            errorMessage: 'Not a puzzle',
+          result,
+          const DecodedUnreadablePuzzle(
+            BrokenPuzzle(
+              id: 'broken-3',
+              name: 'broken-3',
+              rawJson: rawJson,
+              errorMessage: 'Not a puzzle',
+            ),
           ),
         );
       });
     });
   });
 }
+
+Map<String, Object?> _decodeJsonObject(String json) =>
+    switch (jsonDecode(json)) {
+      final Map<String, Object?> object => object,
+      final other => fail('Expected JSON object, got $other'),
+    };
+
+List<Object?> _jsonList(Object? value) => switch (value) {
+  final List<Object?> list => list,
+  final other => fail('Expected JSON list, got $other'),
+};
 
 Map<String, Object?> _keepJson(Map<String, Object?> json) => json;

@@ -195,19 +195,17 @@ final class PuzzleMenuController extends ChangeNotifier {
   }
 
   Future<void> _saveUploaded(String json, String id) async {
-    final (:puzzle, :unreadable) = codec.decodeEntry(id: id, rawJson: json);
-    if (puzzle != null) {
-      return repository.savePuzzle(puzzle.copyWith(id: id));
-    }
-    switch (unreadable) {
-      case UpgradeablePuzzle():
-        return repository.saveUnreadablePuzzle(unreadable.copyWith(id: id));
-      case UnsupportedVersionPuzzle(:final schemaVersion):
+    switch (codec.decodeEntry(id: id, rawJson: json)) {
+      case DecodedPuzzle(:final puzzle):
+        return repository.savePuzzle(puzzle.copyWith(id: id));
+      case DecodedUnreadablePuzzle(puzzle: final UpgradeablePuzzle upgradeable):
+        return repository.saveUnreadablePuzzle(upgradeable.copyWith(id: id));
+      case DecodedUnreadablePuzzle(
+        puzzle: UnsupportedVersionPuzzle(:final schemaVersion),
+      ):
         throw FormatException('Unsupported schema version $schemaVersion');
-      case BrokenPuzzle(:final errorMessage):
+      case DecodedUnreadablePuzzle(puzzle: BrokenPuzzle(:final errorMessage)):
         throw FormatException(errorMessage);
-      case null:
-        throw const FormatException('Not a puzzle');
     }
   }
 }

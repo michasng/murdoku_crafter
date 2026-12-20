@@ -8,6 +8,36 @@ import 'migrate_v4_to_v5.dart';
 import 'schema_migration_registry.dart';
 import 'unreadable_puzzle.dart';
 
+sealed class DecodedPuzzleEntry {
+  const DecodedPuzzleEntry();
+}
+
+final class DecodedPuzzle extends DecodedPuzzleEntry {
+  const DecodedPuzzle(this.puzzle);
+
+  final Puzzle puzzle;
+
+  @override
+  bool operator ==(Object other) =>
+      other is DecodedPuzzle && other.puzzle == puzzle;
+
+  @override
+  int get hashCode => Object.hash(DecodedPuzzle, puzzle);
+}
+
+final class DecodedUnreadablePuzzle extends DecodedPuzzleEntry {
+  const DecodedUnreadablePuzzle(this.puzzle);
+
+  final UnreadablePuzzle puzzle;
+
+  @override
+  bool operator ==(Object other) =>
+      other is DecodedUnreadablePuzzle && other.puzzle == puzzle;
+
+  @override
+  int get hashCode => Object.hash(DecodedUnreadablePuzzle, puzzle);
+}
+
 final class PuzzleJsonCodec {
   const PuzzleJsonCodec({
     this.migrations = const SchemaMigrationRegistry(
@@ -52,7 +82,7 @@ final class PuzzleJsonCodec {
     'difficulty': puzzle.difficulty,
   });
 
-  ({Puzzle? puzzle, UnreadablePuzzle? unreadable}) decodeEntry({
+  DecodedPuzzleEntry decodeEntry({
     required String id,
     required String rawJson,
   }) {
@@ -60,22 +90,13 @@ final class PuzzleJsonCodec {
     try {
       decoded = jsonDecode(rawJson);
     } on FormatException catch (error) {
-      return (
-        puzzle: null,
-        unreadable: BrokenPuzzle(
-          id: id,
-          name: id,
-          rawJson: rawJson,
-          errorMessage: _formatErrorMessage(error),
-        ),
-      );
+      return _brokenEntry(id: id, name: id, rawJson: rawJson, error: error);
     }
     final name = _extractName(decoded) ?? id;
     if (decoded case {'schemaVersion': final int version}
         when version != schemaVersion) {
-      return (
-        puzzle: null,
-        unreadable: migrations.supports(version)
+      return DecodedUnreadablePuzzle(
+        migrations.supports(version)
             ? UpgradeablePuzzle(
                 id: id,
                 name: name,
@@ -91,27 +112,9 @@ final class PuzzleJsonCodec {
       );
     }
     try {
-      return (puzzle: decode(rawJson), unreadable: null);
-    } on FormatException catch (error) {
-      return (
-        puzzle: null,
-        unreadable: BrokenPuzzle(
-          id: id,
-          name: name,
-          rawJson: rawJson,
-          errorMessage: _formatErrorMessage(error),
-        ),
-      );
+      return DecodedPuzzle(decode(rawJson));
     } on Object catch (error) {
-      return (
-        puzzle: null,
-        unreadable: BrokenPuzzle(
-          id: id,
-          name: name,
-          rawJson: rawJson,
-          errorMessage: error.toString(),
-        ),
-      );
+      return _brokenEntry(id: id, name: name, rawJson: rawJson, error: error);
     }
   }
 
@@ -123,6 +126,20 @@ final class PuzzleJsonCodec {
     return decode(jsonEncode(migrations.migrate(decoded)));
   }
 
+  DecodedUnreadablePuzzle _brokenEntry({
+    required String id,
+    required String name,
+    required String rawJson,
+    required Object error,
+  }) => DecodedUnreadablePuzzle(
+    BrokenPuzzle(
+      id: id,
+      name: name,
+      rawJson: rawJson,
+      errorMessage: _formatErrorMessage(error),
+    ),
+  );
+
   String? _extractName(Object? decoded) {
     if (decoded case {'name': final String name} when name.trim().isNotEmpty) {
       return name;
@@ -130,8 +147,10 @@ final class PuzzleJsonCodec {
     return null;
   }
 
-  String _formatErrorMessage(FormatException error) =>
-      error.message.isNotEmpty ? error.message : error.toString();
+  String _formatErrorMessage(Object error) => switch (error) {
+    FormatException(:final message) when message.isNotEmpty => message,
+    _ => error.toString(),
+  };
 
   Puzzle decode(String json) {
     final decoded = jsonDecode(json);
