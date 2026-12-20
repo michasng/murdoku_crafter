@@ -101,5 +101,51 @@ void main() {
 
       expect(seen.last[_oakTexture], same(oakFrame));
     });
+
+    testWidgets('given animation advances, then firstFramesOf still returns '
+        'each texture\'s first frame', (tester) async {
+      final firstFrames = <Map<RoomTexture, ui.Image>>[];
+      await tester.pumpWidget(
+        AnimatedRoomTextureScope(
+          frames: {
+            _waterTexture: waterFrames,
+            _magmaTexture: magmaFrames,
+            _oakTexture: [oakFrame],
+          },
+          child: Builder(
+            builder: (context) {
+              firstFrames.add(AnimatedRoomTextureScope.firstFramesOf(context));
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+
+      await tester.pump();
+      await tester.pump(_waterTexture.frameDuration);
+
+      expect(firstFrames, hasLength(1));
+      expect(firstFrames.single[_waterTexture], same(waterFrames[0]));
+      expect(firstFrames.single[_magmaTexture], same(magmaFrames[0]));
+      expect(firstFrames.single[_oakTexture], same(oakFrame));
+    });
+
+    testWidgets('given only a static RoomTextureScope, then firstFramesOf '
+        'returns its images', (tester) async {
+      late Map<RoomTexture, ui.Image> firstFrames;
+      await tester.pumpWidget(
+        RoomTextureScope(
+          images: {_oakTexture: oakFrame},
+          child: Builder(
+            builder: (context) {
+              firstFrames = AnimatedRoomTextureScope.firstFramesOf(context);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+
+      expect(firstFrames[_oakTexture], same(oakFrame));
+    });
   });
 }

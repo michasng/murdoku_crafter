@@ -17,6 +17,12 @@ class AnimatedRoomTextureScope extends StatefulWidget {
 
   final Widget child;
 
+  static Map<RoomTexture, ui.Image> firstFramesOf(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<_FirstRoomTextureFrameScope>()
+          ?.images ??
+      RoomTextureScope.imagesOf(context);
+
   @override
   State<AnimatedRoomTextureScope> createState() =>
       _AnimatedRoomTextureScopeState();
@@ -25,7 +31,8 @@ class AnimatedRoomTextureScope extends StatefulWidget {
 class _AnimatedRoomTextureScopeState extends State<AnimatedRoomTextureScope>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker;
-  late Map<RoomTexture, ui.Image> _images = _imagesAt(Duration.zero);
+  late Map<RoomTexture, ui.Image> _firstFrames = _imagesAt(Duration.zero);
+  late Map<RoomTexture, ui.Image> _images = _firstFrames;
 
   @override
   void initState() {
@@ -63,10 +70,28 @@ class _AnimatedRoomTextureScopeState extends State<AnimatedRoomTextureScope>
   @override
   void didUpdateWidget(AnimatedRoomTextureScope oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.frames != oldWidget.frames) _images = _imagesAt(Duration.zero);
+    if (widget.frames != oldWidget.frames) {
+      _firstFrames = _imagesAt(Duration.zero);
+      _images = _firstFrames;
+    }
   }
 
   @override
-  Widget build(BuildContext context) =>
-      RoomTextureScope(images: _images, child: widget.child);
+  Widget build(BuildContext context) => _FirstRoomTextureFrameScope(
+    images: _firstFrames,
+    child: RoomTextureScope(images: _images, child: widget.child),
+  );
+}
+
+class _FirstRoomTextureFrameScope extends InheritedWidget {
+  const _FirstRoomTextureFrameScope({
+    required this.images,
+    required super.child,
+  });
+
+  final Map<RoomTexture, ui.Image> images;
+
+  @override
+  bool updateShouldNotify(_FirstRoomTextureFrameScope oldWidget) =>
+      images != oldWidget.images;
 }
