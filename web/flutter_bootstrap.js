@@ -5,6 +5,8 @@
   const SPLASH_ELEMENT_ID = 'splash';
   const SPLASH_HIDDEN_CLASS = 'splash-hidden';
   const SPLASH_REMOVE_FALLBACK_MS = 350;
+  const SERVICE_WORKER_SCRIPT = 'sw.js';
+  const SKIP_WAITING_MESSAGE = { type: 'SKIP_WAITING' };
 
   function dismissSplash() {
     const splash = document.getElementById(SPLASH_ELEMENT_ID);
@@ -36,7 +38,82 @@
     );
   }
 
+  function setupServiceWorkerUpdates() {
+    let waitingWorker = null;
+    let applyRequested = false;
+    let reloading = false;
+    const listeners = new Set();
+
+    function markUpdateAvailable(worker) {
+      waitingWorker = worker;
+      for (const listener of listeners) {
+        listener();
+      }
+    }
+
+    window.__murdokuUpdate = {
+      get updateAvailable() {
+        return waitingWorker !== null;
+      },
+      subscribe(callback) {
+        listeners.add(callback);
+        return function unsubscribe() {
+          listeners.delete(callback);
+        };
+      },
+      applyUpdate() {
+        if (!waitingWorker) {
+          return;
+        }
+        applyRequested = true;
+        waitingWorker.postMessage(SKIP_WAITING_MESSAGE);
+      },
+    };
+
+    if (
+      typeof navigator === 'undefined' ||
+      !('serviceWorker' in navigator) ||
+      !navigator.serviceWorker
+    ) {
+      return;
+    }
+
+    const serviceWorker = navigator.serviceWorker;
+
+    serviceWorker.addEventListener('controllerchange', () => {
+      if (!applyRequested || reloading) {
+        return;
+      }
+      reloading = true;
+      window.location.reload();
+    });
+
+    serviceWorker
+      .register(SERVICE_WORKER_SCRIPT)
+      .then((registration) => {
+        if (registration.waiting && serviceWorker.controller) {
+          markUpdateAvailable(registration.waiting);
+        }
+
+        registration.addEventListener('updatefound', () => {
+          const installing = registration.installing;
+          if (!installing) {
+            return;
+          }
+          installing.addEventListener('statechange', () => {
+            if (installing.state === 'installed' && serviceWorker.controller) {
+              markUpdateAvailable(registration.waiting || installing);
+            }
+          });
+        });
+      })
+      .catch(() => {
+        // Ignore registration failures (e.g. unpopulated sw.js template during local dev).
+      });
+  }
+
   window.addEventListener('flutter-first-frame', dismissSplash, { once: true });
+  setupServiceWorkerUpdates();
 
   _flutter.loader.load();
 })();

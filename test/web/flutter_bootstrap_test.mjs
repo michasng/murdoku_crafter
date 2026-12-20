@@ -12,14 +12,48 @@ const BOOTSTRAP_PATH = path.resolve(
 function createFakeEnvironment({
   hasSplash = true,
   reducedMotion = false,
+  serviceWorkerSupport = true,
+  hasController = true,
+  waitingWorker = null,
+  registerError = null,
 } = {}) {
   const windowListeners = new Map();
   const splashListeners = new Map();
+  const swContainerListeners = new Map();
+  const registrationListeners = new Map();
   const classList = new Set();
   const scheduledTimers = new Map();
+  const registerCalls = [];
   let nextTimerId = 1;
   let loadCalls = 0;
+  let reloadCalls = 0;
   let splashRemoved = false;
+
+  const registration = {
+    waiting: waitingWorker,
+    installing: null,
+    addEventListener(eventName, handler) {
+      registrationListeners.set(eventName, handler);
+    },
+  };
+
+  const serviceWorkerContainer = {
+    controller: hasController ? { state: 'activated' } : null,
+    register(scriptUrl) {
+      registerCalls.push(scriptUrl);
+      if (registerError) {
+        return Promise.reject(registerError);
+      }
+      return Promise.resolve(registration);
+    },
+    addEventListener(eventName, handler) {
+      swContainerListeners.set(eventName, handler);
+    },
+  };
+
+  const navigatorObject = serviceWorkerSupport
+    ? { serviceWorker: serviceWorkerContainer }
+    : {};
 
   const splashElement = {
     classList: {
@@ -39,6 +73,11 @@ function createFakeEnvironment({
   };
 
   const windowObject = {
+    location: {
+      reload() {
+        reloadCalls += 1;
+      },
+    },
     addEventListener(eventName, handler, options) {
       windowListeners.set(eventName, { handler, once: Boolean(options?.once) });
     },
@@ -93,6 +132,7 @@ function createFakeEnvironment({
     vm.runInNewContext(executableSource, {
       window: windowObject,
       document: documentObject,
+      navigator: navigatorObject,
       _flutter: flutterObject,
     });
   }
@@ -119,6 +159,20 @@ function createFakeEnvironment({
     entry.handler();
   }
 
+  function dispatchRegistrationEvent(eventName) {
+    const handler = registrationListeners.get(eventName);
+    if (handler) {
+      handler();
+    }
+  }
+
+  function dispatchControllerChange() {
+    const handler = swContainerListeners.get('controllerchange');
+    if (handler) {
+      handler();
+    }
+  }
+
   function flushTimers() {
     const pending = [...scheduledTimers.entries()];
     scheduledTimers.clear();
@@ -128,12 +182,21 @@ function createFakeEnvironment({
   }
 
   return {
+    windowObject,
+    registration,
+    serviceWorkerContainer,
+    registerCalls,
     runBootstrap,
     dispatchWindowEvent,
     dispatchSplashEvent,
+    dispatchRegistrationEvent,
+    dispatchControllerChange,
     flushTimers,
     get loadCalls() {
       return loadCalls;
+    },
+    get reloadCalls() {
+      return reloadCalls;
     },
     get splashClasses() {
       return [...classList];
@@ -143,6 +206,28 @@ function createFakeEnvironment({
     },
     get activeTimerCount() {
       return scheduledTimers.size;
+    },
+  };
+}
+
+function createFakeWorker(initialState = 'installing') {
+  const listeners = new Map();
+  const postedMessages = [];
+  return {
+    state: initialState,
+    postedMessages,
+    addEventListener(eventName, handler) {
+      listeners.set(eventName, handler);
+    },
+    postMessage(message) {
+      postedMessages.push(message);
+    },
+    transitionTo(nextState) {
+      this.state = nextState;
+      const handler = listeners.get('statechange');
+      if (handler) {
+        handler();
+      }
     },
   };
 }
@@ -199,5 +284,110 @@ describe('flutter_bootstrap', () => {
 
     assert.doesNotThrow(() => env.dispatchWindowEvent('flutter-first-frame'));
     assert.equal(env.activeTimerCount, 0);
+  });
+
+  it('registers sw.js and exposes __murdokuUpdate bridge', async () => {
+    const env = createFakeEnvironment();
+
+    env.runBootstrap();
+    await Promise.resolve();
+
+    assert.deepEqual(env.registerCalls, ['sw.js']);
+    assert.equal(env.windowObject.__murdokuUpdate.updateAvailable, false);
+  });
+
+  it('ignores service worker registration errors gracefully', async () => {
+    const env = createFakeEnvironment({
+      registerError: new Error('SyntaxError in dev mode'),
+    });
+
+    assert.doesNotThrow(() => env.runBootstrap());
+    await Promise.resolve();
+
+    assert.equal(env.windowObject.__murdokuUpdate.updateAvailable, false);
+  });
+
+  it('detects an already-waiting service worker when a controller exists', async () => {
+    const waitingWorker = createFakeWorker('installed');
+    const env = createFakeEnvironment({
+      hasController: true,
+      waitingWorker,
+    });
+    let notifications = 0;
+
+    env.runBootstrap();
+    env.windowObject.__murdokuUpdate.subscribe(() => {
+      notifications += 1;
+    });
+    await Promise.resolve();
+
+    assert.equal(env.windowObject.__murdokuUpdate.updateAvailable, true);
+    assert.equal(notifications, 1);
+  });
+
+  it('signals update available on updatefound -> installed only when a controller exists', async () => {
+    const env = createFakeEnvironment({ hasController: true });
+    const installingWorker = createFakeWorker('installing');
+    let notifications = 0;
+
+    env.runBootstrap();
+    const unsubscribe = env.windowObject.__murdokuUpdate.subscribe(() => {
+      notifications += 1;
+    });
+    await Promise.resolve();
+
+    env.registration.installing = installingWorker;
+    env.dispatchRegistrationEvent('updatefound');
+    installingWorker.transitionTo('installed');
+
+    assert.equal(env.windowObject.__murdokuUpdate.updateAvailable, true);
+    assert.equal(notifications, 1);
+
+    unsubscribe();
+    installingWorker.transitionTo('installed');
+    assert.equal(notifications, 1);
+  });
+
+  it('does not signal update available on first install when no controller exists', async () => {
+    const env = createFakeEnvironment({ hasController: false });
+    const installingWorker = createFakeWorker('installing');
+    let notifications = 0;
+
+    env.runBootstrap();
+    env.windowObject.__murdokuUpdate.subscribe(() => {
+      notifications += 1;
+    });
+    await Promise.resolve();
+
+    env.registration.installing = installingWorker;
+    env.dispatchRegistrationEvent('updatefound');
+    installingWorker.transitionTo('installed');
+    env.dispatchControllerChange();
+
+    assert.equal(env.windowObject.__murdokuUpdate.updateAvailable, false);
+    assert.equal(notifications, 0);
+    assert.equal(env.reloadCalls, 0);
+  });
+
+  it('posts SKIP_WAITING on applyUpdate and reloads once on controllerchange', async () => {
+    const waitingWorker = createFakeWorker('installed');
+    const env = createFakeEnvironment({
+      hasController: true,
+      waitingWorker,
+    });
+
+    env.runBootstrap();
+    await Promise.resolve();
+
+    env.windowObject.__murdokuUpdate.applyUpdate();
+
+    assert.equal(waitingWorker.postedMessages.length, 1);
+    assert.equal(waitingWorker.postedMessages[0].type, 'SKIP_WAITING');
+    assert.equal(env.reloadCalls, 0);
+
+    env.dispatchControllerChange();
+    env.dispatchControllerChange();
+
+    assert.equal(env.reloadCalls, 1);
   });
 });
