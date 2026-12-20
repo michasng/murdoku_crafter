@@ -1,6 +1,6 @@
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pdf;
@@ -24,11 +24,17 @@ const _noViewMessage = 'No view to render the page in.';
 const _encodingFailedMessage = 'The page could not be encoded.';
 const _pageSize = Size(PuzzleSheet.widthPoints, PuzzleSheet.heightPoints);
 
+Future<void> _defaultPresentPdf(Uint8List documentBytes, String name) async {
+  await Printing.layoutPdf(onLayout: (_) => documentBytes, name: name);
+}
+
 class PrintingPuzzlePrinter implements PuzzlePrinter {
   const PrintingPuzzlePrinter({
     required this.textureFrames,
     required this.skinImages,
     required this.activeTheme,
+    this.assetBundle,
+    this.presentPdf = _defaultPresentPdf,
   });
 
   // Only the first frame is printed.
@@ -38,6 +44,10 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
 
   // A function, so the theme is read at print time rather than at construction.
   final ThemeData Function() activeTheme;
+
+  final AssetBundle? assetBundle;
+
+  final Future<void> Function(Uint8List documentBytes, String name) presentPdf;
 
   @override
   Future<void> printPuzzle(Puzzle puzzle) => _print(
@@ -61,7 +71,7 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
     required List<PrintPage> pages,
     required void Function(PrintProgress progress) onProgress,
   }) async {
-    await preloadPictures();
+    await preloadPictures(bundle: assetBundle ?? rootBundle);
     await runBatchPrint(
       pages: pages,
       renderPage: _renderPage,
@@ -78,7 +88,7 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
           );
         }
         final documentBytes = await document.save();
-        await Printing.layoutPdf(onLayout: (_) => documentBytes, name: name);
+        await presentPdf(documentBytes, name);
       },
       onProgress: onProgress,
     );
@@ -90,24 +100,27 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
     final view = ui.PlatformDispatcher.instance.implicitView;
     if (view == null) throw StateError(_noViewMessage);
     final image = await rasterizeWidget(
-      widget: MediaQuery(
-        data: const MediaQueryData(
-          size: _pageSize,
-          devicePixelRatio: _pixelsPerPoint,
-        ),
-        child: Theme(
-          data: theme,
-          child: RoomTextureScope(
-            images: {
-              for (final MapEntry(key: texture, value: frames)
-                  in textureFrames.entries)
-                if (frames.isNotEmpty) texture: frames.first,
-            },
-            child: SkinScope(
-              images: skinImages,
-              child: Material(
-                color: theme.scaffoldBackgroundColor,
-                child: page.sheet,
+      widget: DefaultAssetBundle(
+        bundle: assetBundle ?? rootBundle,
+        child: MediaQuery(
+          data: const MediaQueryData(
+            size: _pageSize,
+            devicePixelRatio: _pixelsPerPoint,
+          ),
+          child: Theme(
+            data: theme,
+            child: RoomTextureScope(
+              images: {
+                for (final MapEntry(key: texture, value: frames)
+                    in textureFrames.entries)
+                  if (frames.isNotEmpty) texture: frames.first,
+              },
+              child: SkinScope(
+                images: skinImages,
+                child: Material(
+                  color: theme.scaffoldBackgroundColor,
+                  child: page.sheet,
+                ),
               ),
             ),
           ),

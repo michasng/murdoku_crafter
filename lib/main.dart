@@ -85,6 +85,7 @@ Future<void> main() async {
                     textureFrames: textureFrames,
                     skinImages: skinImages,
                     activeTheme: () => buildTheme(themeController.palette),
+                    assetBundle: assetBundle,
                   ),
                   generatePuzzleId: () => generateRandomPuzzleId(random),
                 ),
