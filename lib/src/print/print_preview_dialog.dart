@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../map/index.dart';
-import '../theme/index.dart';
 import '../view/index.dart';
 import 'assemble_batch_print_pages.dart';
+import 'print_page_view.dart';
 import 'puzzle_sheet.dart';
 
 const _pageSize = Size(PuzzleSheet.widthPoints, PuzzleSheet.heightPoints);
@@ -75,10 +75,6 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
     );
     final theme = Theme.of(context);
     final page = _pages[_pageIndex];
-    final pageColorScheme = page.colorScheme;
-    final pageTheme = pageColorScheme == null
-        ? theme
-        : buildTheme(pageColorScheme);
     final firstFrames = AnimatedRoomTextureScope.firstFramesOf(context);
 
     return Dialog(
@@ -117,16 +113,11 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
                         child: Center(
                           child: FittedBox(
                             fit: BoxFit.contain,
-                            child: Theme(
-                              data: pageTheme,
-                              child: RoomTextureScope(
-                                images: firstFrames,
-                                child: Material(
-                                  elevation: _sheetElevationPixels,
-                                  color: pageTheme.scaffoldBackgroundColor,
-                                  child: page.sheet,
-                                ),
-                              ),
+                            child: PrintPageView(
+                              page: page,
+                              activeTheme: theme,
+                              roomTextures: firstFrames,
+                              elevation: _sheetElevationPixels,
                             ),
                           ),
                         ),

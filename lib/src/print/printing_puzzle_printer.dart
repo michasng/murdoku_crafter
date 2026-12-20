@@ -10,8 +10,8 @@ import '../domain/index.dart';
 import '../internal/preload_pictures.dart';
 import '../internal/rasterize_widget.dart';
 import '../map/index.dart';
-import '../theme/index.dart';
 import 'assemble_batch_print_pages.dart';
+import 'print_page_view.dart';
 import 'puzzle_printer.dart';
 import 'puzzle_sheet.dart';
 import 'run_batch_print.dart';
@@ -78,10 +78,12 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
   }
 
   Future<Uint8List> _renderPage(PrintPage page) async {
-    final colorScheme = page.colorScheme;
-    final theme = colorScheme == null ? activeTheme() : buildTheme(colorScheme);
     final view = ui.PlatformDispatcher.instance.implicitView;
     if (view == null) throw StateError(_noViewMessage);
+    final firstFrames = {
+      for (final MapEntry(key: texture, value: frames) in textureFrames.entries)
+        if (frames.isNotEmpty) texture: frames.first,
+    };
     final image = await rasterizeWidget(
       widget: DefaultAssetBundle(
         bundle: assetBundle ?? rootBundle,
@@ -90,21 +92,12 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
             size: _pageSize,
             devicePixelRatio: _pixelsPerPoint,
           ),
-          child: Theme(
-            data: theme,
-            child: RoomTextureScope(
-              images: {
-                for (final MapEntry(key: texture, value: frames)
-                    in textureFrames.entries)
-                  if (frames.isNotEmpty) texture: frames.first,
-              },
-              child: SkinScope(
-                images: skinImages,
-                child: Material(
-                  color: theme.scaffoldBackgroundColor,
-                  child: page.sheet,
-                ),
-              ),
+          child: SkinScope(
+            images: skinImages,
+            child: PrintPageView(
+              page: page,
+              activeTheme: activeTheme(),
+              roomTextures: firstFrames,
             ),
           ),
         ),
