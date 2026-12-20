@@ -2140,32 +2140,35 @@ void main() {
         await verification;
       });
 
-      test('reuses a completed solution preview result without re-solving', () async {
-        final solution = Solution({0: draftPosition});
-        solver.result = resultWith([solution]);
-        final previewDone = Completer<void>();
-        void onPreviewChange() {
-          if (!controller.solutionPreview.computing &&
-              !previewDone.isCompleted) {
-            previewDone.complete();
+      test(
+        'reuses a completed solution preview result without re-solving',
+        () async {
+          final solution = Solution({0: draftPosition});
+          solver.result = resultWith([solution]);
+          final previewDone = Completer<void>();
+          void onPreviewChange() {
+            if (!controller.solutionPreview.computing &&
+                !previewDone.isCompleted) {
+              previewDone.complete();
+            }
           }
-        }
 
-        controller.solutionPreview.addListener(onPreviewChange);
-        addTearDown(
-          () => controller.solutionPreview.removeListener(onPreviewChange),
-        );
-        controller.solutionPreview.start();
-        await previewDone.future;
-        expect(solver.solvedPuzzles, hasLength(1));
+          controller.solutionPreview.addListener(onPreviewChange);
+          addTearDown(
+            () => controller.solutionPreview.removeListener(onPreviewChange),
+          );
+          controller.solutionPreview.start();
+          await previewDone.future;
+          expect(solver.solvedPuzzles, hasLength(1));
 
-        await controller.verifyPuzzle();
+          await controller.verifyPuzzle();
 
-        expect(solver.solvedPuzzles, hasLength(1));
-        expect(controller.puzzle.status, PuzzleStatus.valid);
-        expect(controller.puzzle.solution, solution);
-        expect(controller.verificationReport?.result, solver.result);
-      });
+          expect(solver.solvedPuzzles, hasLength(1));
+          expect(controller.puzzle.status, PuzzleStatus.valid);
+          expect(controller.puzzle.solution, solution);
+          expect(controller.verificationReport?.result, solver.result);
+        },
+      );
 
       test('attaches to an in-flight solution preview run without starting a '
           'second solve', () async {
@@ -2186,30 +2189,32 @@ void main() {
         expect(controller.verificationReport?.result.solutions, [solution]);
       });
 
-      test('when cancelled while attached to an in-flight solution preview '
-          'run, then verification detaches without cancelling the preview',
-          () async {
-        final pendingResult = solver.pendingResult = Completer();
-        controller.solutionPreview.start();
+      test(
+        'when cancelled while attached to an in-flight solution preview '
+        'run, then verification detaches without cancelling the preview',
+        () async {
+          final pendingResult = solver.pendingResult = Completer();
+          controller.solutionPreview.start();
 
-        final verification = controller.verifyPuzzle();
-        controller.cancelVerification();
+          final verification = controller.verifyPuzzle();
+          controller.cancelVerification();
 
-        expect(controller.isVerifying, isFalse);
-        expect(controller.verificationProgress, isNull);
-        expect(solver.cancellationTokens.single?.cancelled, isFalse);
-        expect(controller.solutionPreview.computing, isTrue);
+          expect(controller.isVerifying, isFalse);
+          expect(controller.verificationProgress, isNull);
+          expect(solver.cancellationTokens.single?.cancelled, isFalse);
+          expect(controller.solutionPreview.computing, isTrue);
 
-        final solution = Solution({0: draftPosition});
-        final expected = resultWith([solution]);
-        pendingResult.complete(expected);
-        await verification;
+          final solution = Solution({0: draftPosition});
+          final expected = resultWith([solution]);
+          pendingResult.complete(expected);
+          await verification;
 
-        expect(controller.verificationReport, isNull);
-        expect(controller.puzzle.status, PuzzleStatus.unchecked);
-        expect(controller.solutionPreview.computing, isFalse);
-        expect(controller.solutionPreview.result, expected);
-      });
+          expect(controller.verificationReport, isNull);
+          expect(controller.puzzle.status, PuzzleStatus.unchecked);
+          expect(controller.solutionPreview.computing, isFalse);
+          expect(controller.solutionPreview.result, expected);
+        },
+      );
 
       test('toggling a person in solution preview leaves the selected tool '
           'unchanged', () {
@@ -2246,6 +2251,62 @@ void main() {
         editor.dispose();
         injectedPreview.toggleEnabled();
         expect(injectedPreview.enabled, isFalse);
+      });
+    });
+
+    group('unsaved changes', () {
+      test('is clean initially', () {
+        expect(controller.dirty, isFalse);
+      });
+
+      test('becomes dirty when settings change and clean when reverted', () {
+        final originalSettings = controller.puzzle.settings;
+
+        controller.changeSettings(
+          PuzzleSettings(
+            name: 'Schloss',
+            description: originalSettings.description,
+            palette: originalSettings.palette,
+          ),
+        );
+        expect(controller.dirty, isTrue);
+
+        controller.changeSettings(originalSettings);
+        expect(controller.dirty, isFalse);
+      });
+
+      test('becomes dirty when a cell is edited', () {
+        controller.selectTool(ObjectTool(ObjectType.flower));
+        controller.applySelectedToolAt(_topLeft);
+
+        expect(controller.dirty, isTrue);
+      });
+
+      test('becomes dirty when verification updates puzzle status', () async {
+        solver.result = SolverResult(
+          status: SolverStatus.unique,
+          solutions: [
+            Solution({0: _topLeft}),
+          ],
+          steps: const [],
+          difficulty: _difficulty,
+        );
+
+        await controller.verifyPuzzle();
+
+        expect(controller.dirty, isTrue);
+      });
+
+      test('becomes clean and notifies listeners after savePuzzle', () async {
+        controller.selectTool(ObjectTool(ObjectType.flower));
+        controller.applySelectedToolAt(_topLeft);
+        var notifications = 0;
+        controller.addListener(() => notifications++);
+
+        await controller.savePuzzle();
+
+        expect(controller.dirty, isFalse);
+        expect(notifications, 1);
       });
     });
   });

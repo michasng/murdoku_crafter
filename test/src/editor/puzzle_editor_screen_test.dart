@@ -169,10 +169,7 @@ void main() {
       'picked, then the room gets it',
       (tester) async {
         await showEditor(tester, size: const Size(400, 700));
-        await tester.drag(
-          find.byType(EditorToolPanel),
-          const Offset(0, -300),
-        );
+        await tester.drag(find.byType(EditorToolPanel), const Offset(0, -300));
         await tester.pumpAndSettle();
         await tester.ensureVisible(find.text('Neuer Raum'));
         await tester.pumpAndSettle();
@@ -1291,9 +1288,7 @@ void main() {
 
       testWidgets('when aborted during standalone verification with preview '
           'disabled, then the solver is cancelled, the dialog closes, and '
-          'puzzle status stays unchanged', (
-        tester,
-      ) async {
+          'puzzle status stays unchanged', (tester) async {
         final savedSolution = solutionPlacingFirstCharacterAt(0);
         const savedDifficulty = 17;
         controller = PuzzleEditorController(
@@ -1334,9 +1329,7 @@ void main() {
 
       testWidgets('when aborted while attached to an in-flight preview solve, '
           'then the dialog closes without cancelling the preview and puzzle '
-          'status stays unchanged', (
-        tester,
-      ) async {
+          'status stays unchanged', (tester) async {
         final savedSolution = solutionPlacingFirstCharacterAt(0);
         const savedDifficulty = 17;
         controller = PuzzleEditorController(
@@ -2195,6 +2188,200 @@ void main() {
           pending.complete(conflictResult);
           await tester.pumpAndSettle();
           expect(find.byTooltip('Widerspruch'), findsOneWidget);
+        },
+      );
+    });
+
+    group('unsaved changes prompt', () {
+      Future<void> showEditorOverMenu(WidgetTester tester) async {
+        tester.view
+          ..physicalSize = const Size(1200, 3600)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          RoomTextureCatalogScope(
+            textures: _textures,
+            child: SkinCatalogScope(
+              skins: _skins,
+              child: MaterialApp(
+                home: Builder(
+                  builder: (context) => Scaffold(
+                    body: TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => PuzzleEditorScreen(
+                            controller: controller,
+                            createReplayController: (puzzle, result) =>
+                                SolverReplayController(
+                                  puzzle: puzzle,
+                                  result: result,
+                                ),
+                          ),
+                        ),
+                      ),
+                      child: const Text('Menü'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Menü'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets(
+        'given no unsaved changes, then back pops without prompting',
+        (tester) async {
+          await showEditorOverMenu(tester);
+
+          await tester.tap(find.byType(BackButton));
+          await tester.pumpAndSettle();
+
+          expect(find.byType(AlertDialog), findsNothing);
+          expect(find.byType(PuzzleEditorScreen), findsNothing);
+          expect(find.text('Menü'), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'given unsaved changes, when back is tapped and Verwerfen is chosen, '
+        'then it pops without saving',
+        (tester) async {
+          await showEditorOverMenu(tester);
+          controller.selectTool(ObjectTool(ObjectType.flower));
+          controller.applySelectedToolAt(_topLeft);
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.byType(BackButton));
+          await tester.pumpAndSettle();
+
+          expect(find.byType(AlertDialog), findsOneWidget);
+          expect(find.byType(PuzzleEditorScreen), findsOneWidget);
+
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AlertDialog),
+              matching: find.text('Verwerfen'),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.byType(PuzzleEditorScreen), findsNothing);
+          expect(find.text('Menü'), findsOneWidget);
+          expect(repository.puzzlesById, isEmpty);
+        },
+      );
+
+      testWidgets(
+        'given unsaved changes, when Speichern is chosen, then it saves and '
+        'pops',
+        (tester) async {
+          await showEditorOverMenu(tester);
+          controller.selectTool(ObjectTool(ObjectType.flower));
+          controller.applySelectedToolAt(_topLeft);
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.byType(BackButton));
+          await tester.pumpAndSettle();
+
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AlertDialog),
+              matching: find.text('Speichern'),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.byType(PuzzleEditorScreen), findsNothing);
+          expect(find.text('Menü'), findsOneWidget);
+          expect(repository.puzzlesById['1'], controller.puzzle);
+        },
+      );
+
+      testWidgets(
+        'given unsaved changes, when Abbrechen is chosen, then it stays in '
+        'the editor without saving',
+        (tester) async {
+          await showEditorOverMenu(tester);
+          controller.selectTool(ObjectTool(ObjectType.flower));
+          controller.applySelectedToolAt(_topLeft);
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.byType(BackButton));
+          await tester.pumpAndSettle();
+
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AlertDialog),
+              matching: find.text('Abbrechen'),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.byType(AlertDialog), findsNothing);
+          expect(find.byType(PuzzleEditorScreen), findsOneWidget);
+          expect(repository.puzzlesById, isEmpty);
+        },
+      );
+
+      testWidgets(
+        'given unsaved changes, when the dialog is dismissed, then it stays '
+        'in the editor without saving',
+        (tester) async {
+          await showEditorOverMenu(tester);
+          controller.selectTool(ObjectTool(ObjectType.flower));
+          controller.applySelectedToolAt(_topLeft);
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.byType(BackButton));
+          await tester.pumpAndSettle();
+
+          await tester.tapAt(const Offset(10, 10));
+          await tester.pumpAndSettle();
+
+          expect(find.byType(AlertDialog), findsNothing);
+          expect(find.byType(PuzzleEditorScreen), findsOneWidget);
+          expect(repository.puzzlesById, isEmpty);
+        },
+      );
+
+      testWidgets(
+        'given unsaved changes, when system back is invoked, then the '
+        'confirmation dialog is shown',
+        (tester) async {
+          await showEditorOverMenu(tester);
+          controller.selectTool(ObjectTool(ObjectType.flower));
+          controller.applySelectedToolAt(_topLeft);
+          await tester.pumpAndSettle();
+
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+
+          expect(find.byType(AlertDialog), findsOneWidget);
+          expect(find.byType(PuzzleEditorScreen), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'given edits were saved, when back is tapped, then it pops without '
+        'prompting',
+        (tester) async {
+          await showEditorOverMenu(tester);
+          controller.selectTool(ObjectTool(ObjectType.flower));
+          controller.applySelectedToolAt(_topLeft);
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.text('Speichern'));
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.byType(BackButton));
+          await tester.pumpAndSettle();
+
+          expect(find.byType(AlertDialog), findsNothing);
+          expect(find.byType(PuzzleEditorScreen), findsNothing);
+          expect(find.text('Menü'), findsOneWidget);
         },
       );
     });
