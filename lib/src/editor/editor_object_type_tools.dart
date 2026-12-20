@@ -22,14 +22,6 @@ class EditorObjectTypeTools extends StatelessWidget {
     _ => false,
   };
 
-  ObjectVariant _activeVariant(ObjectType objectType) =>
-      switch (controller.selectedTool) {
-        ObjectTool(objectType: final selected, :final variant)
-            when selected == objectType =>
-          variant,
-        _ => objectType.defaultVariant,
-      };
-
   ObjectTool _toolFor(ObjectType objectType, ObjectVariant variant) =>
       ObjectTool(
         objectType,
@@ -40,24 +32,23 @@ class EditorObjectTypeTools extends StatelessWidget {
       );
 
   Widget _buildTile(ObjectType objectType) {
+    final variant = controller.selectedVariantFor(objectType);
     final visual = resolveEditorToolVisual(
-      ObjectTool(objectType),
+      ObjectTool(objectType, variant: variant),
       controller.puzzle,
     );
     return ListTile(
       leading: visual.tileLeading,
       title: Text(visual.label),
       selected: _isSelected(objectType),
-      onTap: () => controller.selectTool(
-        _toolFor(objectType, _activeVariant(objectType)),
-      ),
+      onTap: () => controller.selectTool(_toolFor(objectType, variant)),
     );
   }
 
   Widget _buildVariantPicker(ObjectType objectType) =>
       EditorObjectVariantPicker(
         objectType: objectType,
-        selectedVariant: _activeVariant(objectType),
+        selectedVariant: controller.selectedVariantFor(objectType),
         onVariantSelected: (variant) =>
             controller.selectTool(_toolFor(objectType, variant)),
       );

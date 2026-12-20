@@ -1512,6 +1512,62 @@ void main() {
 
         expect(controller.puzzle.cellAt(_topLeft).objectVariant, poppy);
       });
+
+      testWidgets('when a variant is picked, then its object tile shows that '
+          'variant and keeps it after switching tools', (tester) async {
+        await showEditor(tester);
+        await createRoom(tester, 'Küche');
+        await selectFlower(tester);
+
+        await tester.tap(variantThumbnail(poppy.id));
+        await tester.pumpAndSettle();
+
+        Finder flowerTileImage(ObjectVariant variant) => find.descendant(
+          of: _objectTile(ObjectType.flower),
+          matching: find.image(AssetImage(objectAssetPath(variant))),
+        );
+
+        expect(flowerTileImage(poppy), findsOneWidget);
+
+        await tester.tap(_objectTile(ObjectType.cobweb));
+        await tester.pumpAndSettle();
+        expect(flowerTileImage(poppy), findsOneWidget);
+
+        await tester.tap(find.widgetWithText(ListTile, 'Küche'));
+        await tester.pumpAndSettle();
+        expect(flowerTileImage(poppy), findsOneWidget);
+
+        await tester.tap(find.widgetWithText(ListTile, 'Radierer'));
+        await tester.pumpAndSettle();
+        expect(flowerTileImage(poppy), findsOneWidget);
+      });
+
+      testWidgets('when switching away and selecting an object type again, '
+          'then its previously selected variant is automatically selected', (
+        tester,
+      ) async {
+        await showEditor(tester);
+        await createRoom(tester, 'Küche');
+        await tester.tapAt(centerOf(tester, _topLeft));
+        await selectFlower(tester);
+        await tester.tap(variantThumbnail(poppy.id));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.widgetWithText(ListTile, 'Radierer'));
+        await tester.pumpAndSettle();
+        await selectFlower(tester);
+        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.descendant(
+            of: find.byType(EditorPreviewBadge),
+            matching: find.image(AssetImage(objectAssetPath(poppy))),
+          ),
+          findsOneWidget,
+        );
+        expect(controller.puzzle.cellAt(_topLeft).objectVariant, poppy);
+      });
     });
 
     group('when placing large chests', () {
