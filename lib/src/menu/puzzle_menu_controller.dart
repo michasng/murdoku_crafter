@@ -157,6 +157,12 @@ final class PuzzleMenuController extends ChangeNotifier {
     contents: codec.encode(puzzle),
   );
 
+  Future<void> downloadUnreadablePuzzle(UnreadablePuzzle puzzle) =>
+      fileExchange.downloadFile(
+        fileName: '${puzzle.name}$_fileExtension',
+        contents: puzzle.rawJson,
+      );
+
   Future<void> printPuzzle(Puzzle puzzle) async {
     if (puzzle.status != PuzzleStatus.valid) {
       throw ArgumentError.value(puzzle, 'puzzle', 'Only valid puzzles print.');

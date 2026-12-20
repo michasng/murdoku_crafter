@@ -176,6 +176,7 @@ class _MenuScreenState extends State<MenuScreen> {
   ) => switch ((puzzle, action)) {
     (final UpgradeablePuzzle upgradeable, .upgrade) =>
       widget.controller.upgradePuzzle(upgradeable),
+    (_, .download) => widget.controller.downloadUnreadablePuzzle(puzzle),
     (_, .delete) => _deletePuzzle(puzzle.id, puzzle.name),
     (_, .upgrade) => Future.value(),
   };
