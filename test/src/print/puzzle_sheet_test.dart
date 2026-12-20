@@ -513,36 +513,27 @@ void main() {
           (tester) async {
             await showSheet(tester, shown: withCellList(scenario.cells));
 
-            final occupiableCard = tester.getRect(cardFor('Besetzbar'));
-            final nonOccupiableCard = tester.getRect(
-              cardFor('Nicht besetzbar'),
-            );
-            final occupiableRightmostIcon = tester
+            double rightmostIconRight(String heading) => tester
                 .getRect(
                   find
                       .descendant(
-                        of: cardFor('Besetzbar'),
-                        matching: find.byType(ObjectPicture),
-                      )
-                      .last,
-                )
-                .right;
-            final nonOccupiableRightmostIcon = tester
-                .getRect(
-                  find
-                      .descendant(
-                        of: cardFor('Nicht besetzbar'),
+                        of: cardFor(heading),
                         matching: find.byType(ObjectPicture),
                       )
                       .last,
                 )
                 .right;
 
+            final occupiableCard = tester.getRect(cardFor('Besetzbar'));
+            final nonOccupiableCard = tester.getRect(
+              cardFor('Nicht besetzbar'),
+            );
+
             expect(occupiableCard.width, closeTo(nonOccupiableCard.width, 0.5));
             expect(occupiableCard.left, closeTo(nonOccupiableCard.left, 0.5));
             expect(
-              occupiableRightmostIcon,
-              closeTo(nonOccupiableRightmostIcon, 0.5),
+              rightmostIconRight('Besetzbar'),
+              closeTo(rightmostIconRight('Nicht besetzbar'), 0.5),
             );
           },
         );
