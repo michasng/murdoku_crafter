@@ -92,6 +92,10 @@ void main() {
         controller.toggleAllSelected();
 
         expect(controller.selectedPuzzleIds, {'1', '3'});
+        expect(controller.selectedPuzzles.map((puzzle) => puzzle.id), [
+          '1',
+          '3',
+        ]);
         expect(controller.allSelected, isTrue);
         expect(controller.isSelected('1'), isTrue);
         expect(controller.isSelected('2'), isFalse);

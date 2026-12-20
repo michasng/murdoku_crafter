@@ -45,6 +45,11 @@ final class PuzzleMenuController extends ChangeNotifier {
 
   Set<String> get selectedPuzzleIds => _selectedPuzzleIds;
 
+  List<Puzzle> get selectedPuzzles => [
+    for (final puzzle in _puzzles)
+      if (isSelected(puzzle.id)) puzzle,
+  ];
+
   bool get allSelected =>
       _selectedPuzzleIds.isNotEmpty &&
       _selectedPuzzleIds.length == _validPuzzleIds.length;
@@ -145,10 +150,7 @@ final class PuzzleMenuController extends ChangeNotifier {
 
   Future<void> printSelected() async {
     if (printing) return;
-    final puzzles = [
-      for (final puzzle in _puzzles)
-        if (isSelected(puzzle.id)) puzzle,
-    ];
+    final puzzles = selectedPuzzles;
     if (puzzles.isEmpty) return;
     _printProgress = (page: 0, pageCount: 0);
     notifyListeners();

@@ -10,6 +10,7 @@ import 'package:murdoku_crafter/src/map/index.dart';
 import 'package:murdoku_crafter/src/menu/index.dart';
 import 'package:murdoku_crafter/src/persistence/index.dart';
 import 'package:murdoku_crafter/src/play/index.dart';
+import 'package:murdoku_crafter/src/print/index.dart';
 import 'package:murdoku_crafter/src/theme/index.dart';
 import 'package:murdoku_crafter/src/visualization/index.dart';
 
@@ -229,8 +230,8 @@ void main() {
         expect(printSelectedButton(tester).onPressed, isNotNull);
       });
 
-      testWidgets('when print selected is pressed, then the selection prints '
-          'as a batch', (tester) async {
+      testWidgets('when print selected is pressed and cancelled, then the '
+          'preview closes without printing', (tester) async {
         await showMenu(tester);
         await tester.tap(puzzleCheckboxes().at(0));
         await tester.pump();
@@ -238,13 +239,34 @@ void main() {
         await tester.tap(find.byTooltip('Ausgewählte drucken'));
         await tester.pumpAndSettle();
 
+        expect(find.byType(PrintPreviewDialog), findsOneWidget);
+        expect(printer.printedBatches, isEmpty);
+
+        await tester.tap(find.text('Abbrechen'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PrintPreviewDialog), findsNothing);
+        expect(printer.printedBatches, isEmpty);
+      });
+
+      testWidgets('when print selected is confirmed in the preview, then the '
+          'selection prints as a batch', (tester) async {
+        await showMenu(tester);
+        await tester.tap(puzzleCheckboxes().at(0));
+        await tester.pump();
+
+        await tester.tap(find.byTooltip('Ausgewählte drucken'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Drucken'));
+        await tester.pumpAndSettle();
+
         expect(printer.printedBatches.single.map((puzzle) => puzzle.name), [
           'Burg',
         ]);
       });
 
-      testWidgets('when a batch prints, then progress shows and print '
-          'selected is disabled', (tester) async {
+      testWidgets('when a batch prints, then the preview closes, progress '
+          'shows, and print selected is disabled', (tester) async {
         printer.batchProgress = (page: 3, pageCount: 12);
         printer.dialog = Completer<void>();
         await showMenu(tester);
@@ -252,8 +274,12 @@ void main() {
         await tester.pump();
 
         await tester.tap(find.byTooltip('Ausgewählte drucken'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Drucken'));
         await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
 
+        expect(find.byType(PrintPreviewDialog), findsNothing);
         expect(find.text('3 / 12'), findsOneWidget);
         expect(find.byType(CircularProgressIndicator), findsOneWidget);
         expect(printSelectedButton(tester).onPressed, isNull);
@@ -273,6 +299,8 @@ void main() {
         await tester.tap(find.widgetWithText(FilledButton, 'Löschen'));
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Ausgewählte drucken'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Drucken'));
         await tester.pumpAndSettle();
 
         expect(printer.printedBatches.single.map((puzzle) => puzzle.name), [
@@ -296,6 +324,8 @@ void main() {
       await tester.tap(find.byTooltip('Alle auswählen'));
       await tester.pump();
       await tester.tap(find.byTooltip('Ausgewählte drucken'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Drucken'));
       await tester.pumpAndSettle();
 
       expect(find.text('Drucken fehlgeschlagen'), findsOneWidget);

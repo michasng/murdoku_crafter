@@ -5,6 +5,7 @@ import '../domain/index.dart';
 import '../editor/index.dart';
 import '../persistence/index.dart';
 import '../play/index.dart';
+import '../print/index.dart';
 import '../theme/index.dart';
 import '../visualization/index.dart';
 import 'app_update_banner.dart';
@@ -144,6 +145,13 @@ class _MenuScreenState extends State<MenuScreen> {
   }
 
   Future<void> _printSelected() async {
+    final puzzles = widget.controller.selectedPuzzles;
+    if (puzzles.isEmpty) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => PrintPreviewDialog(puzzles: puzzles),
+    );
+    if (confirmed != true || !mounted) return;
     try {
       await widget.controller.printSelected();
     } on Object {
