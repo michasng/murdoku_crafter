@@ -36,6 +36,14 @@ enum ObjectType {
     ],
   ),
 
+  mushroom(
+    germanNoun: 'Pilz',
+    gender: .masculine,
+    isOccupiable: true,
+    defaultTextureName: 'brown_mushroom',
+    otherVariants: [ObjectVariant('red_mushroom')],
+  ),
+
   torch(
     germanNoun: 'Fackel',
     gender: .feminine,
@@ -88,6 +96,21 @@ enum ObjectType {
     gender: .neuter,
     isOccupiable: false,
     defaultTextureName: 'barrel',
+  ),
+
+  melon(
+    germanNoun: 'Melone',
+    gender: .feminine,
+    isOccupiable: false,
+    defaultTextureName: 'melon',
+  ),
+
+  pumpkin(
+    germanNoun: 'Kürbis',
+    gender: .masculine,
+    isOccupiable: false,
+    defaultTextureName: 'pumpkin',
+    otherVariants: [ObjectVariant('jack_o_lantern')],
   ),
 
   cactus(
@@ -186,6 +209,8 @@ enum ObjectType {
       ObjectVariant('deepslate_lapis_ore'),
       ObjectVariant('deepslate_diamond_ore'),
       ObjectVariant('nether_gold_ore'),
+      ObjectVariant('nether_quartz_ore'),
+      ObjectVariant('ancient_debris'),
     ],
   ),
 
@@ -225,6 +250,14 @@ enum ObjectType {
     gender: .feminine,
     isOccupiable: false,
     defaultTextureName: 'ender_chest',
+  ),
+
+  endPortalFrame(
+    germanNoun: 'Endportalrahmen',
+    gender: .masculine,
+    isOccupiable: false,
+    defaultTextureName: 'end_portal_frame',
+    otherVariants: [ObjectVariant('end_portal_frame_eye')],
   ),
 
   window(

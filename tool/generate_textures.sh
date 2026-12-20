@@ -27,6 +27,8 @@ dart run tool/generate_object_texture.dart --top=orange_tulip.png --out=orange_t
 dart run tool/generate_object_texture.dart --top=white_tulip.png --out=white_tulip.png --outline=outside
 dart run tool/generate_object_texture.dart --top=red_tulip.png --out=red_tulip.png --outline=outside
 dart run tool/generate_object_texture.dart --top=oxeye_daisy.png --out=oxeye_daisy.png --outline=outside
+dart run tool/generate_object_texture.dart --top=brown_mushroom.png --out=brown_mushroom.png --outline=outside
+dart run tool/generate_object_texture.dart --top=red_mushroom.png --out=red_mushroom.png --outline=outside
 
 # rails
 dart run tool/generate_object_texture.dart --top=rail.png --scale=4 --out=rail_north_south.png --outline=outside
@@ -52,6 +54,11 @@ dart run tool/generate_object_texture.dart --top=redstone_block.png --front=reds
 dart run tool/generate_object_texture.dart --top=redstone_lamp.png --front=redstone_lamp.png --out=redstone_lamp.png --skip-bottom-outline
 dart run tool/generate_object_texture.dart --top=redstone_lamp_on.png --front=redstone_lamp_on.png --out=redstone_lamp_on.png --skip-bottom-outline
 dart run tool/generate_object_texture.dart --top=tnt_top.png --front=tnt_side.png --out=tnt.png --skip-bottom-outline
+dart run tool/generate_object_texture.dart --top=melon_top.png --front=melon_side.png --out=melon.png --skip-bottom-outline
+dart run tool/generate_object_texture.dart --top=pumpkin_top.png --front=pumpkin_side.png --out=pumpkin.png --skip-bottom-outline
+dart run tool/generate_object_texture.dart --top=pumpkin_top.png --front=jack_o_lantern.png --out=jack_o_lantern.png --skip-bottom-outline
+dart run tool/generate_object_texture.dart --top=end_portal_frame_top.png --front=end_portal_frame_side.png --out=end_portal_frame.png --skip-bottom-outline
+# end_portal_frame_eye.png is composed manually
 
 # ores
 dart run tool/generate_object_texture.dart --top=coal_ore.png --front=coal_ore.png --out=coal_ore.png --skip-bottom-outline
@@ -72,6 +79,7 @@ dart run tool/generate_object_texture.dart --top=deepslate_diamond_ore.png --fro
 dart run tool/generate_object_texture.dart --top=deepslate_emerald_ore.png --front=deepslate_emerald_ore.png --out=deepslate_emerald_ore.png --skip-bottom-outline
 dart run tool/generate_object_texture.dart --top=nether_gold_ore.png --front=nether_gold_ore.png --out=nether_gold_ore.png --skip-bottom-outline
 dart run tool/generate_object_texture.dart --top=nether_quartz_ore.png --front=nether_quartz_ore.png --out=nether_quartz_ore.png --skip-bottom-outline
+dart run tool/generate_object_texture.dart --top=ancient_debris_top.png --front=ancient_debris_side.png --out=ancient_debris.png --skip-bottom-outline
 
 # chests
 dart run tool/generate_object_texture.dart --top=chest_top.png --front=chest_front.png --out=chest.png --skip-bottom-outline
