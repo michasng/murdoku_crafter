@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -28,12 +29,7 @@ Future<void> main() async {
     await BrowserContextMenu.disableContextMenu();
   }
   final random = Random();
-  final nameSource = await AssetNameSource.load();
-  final textures = await listRoomTextures(BundleAssetPathSource());
-  final textureFrames = await loadRoomTextureImages(textures);
-  final skins = await listSkins(BundleAssetPathSource());
-  final skinImages = await loadSkinImages(skins);
-  final skinPicker = SkinPicker(random: random, skins: skins);
+  final assetPathSource = BundleAssetPathSource();
   final repository = SharedPreferencesPuzzleRepository(
     preferences: SharedPreferencesAsync(),
     codec: const PuzzleJsonCodec(),
@@ -43,7 +39,18 @@ Future<void> main() async {
       preferences: SharedPreferencesAsync(),
     ),
   );
-  await themeController.loadPalette();
+  final (
+    nameSource,
+    (textures, textureFrames),
+    (skins, skinImages),
+    _,
+  ) = await (
+    AssetNameSource.load(),
+    _loadRoomTextures(assetPathSource),
+    _loadSkins(assetPathSource),
+    themeController.loadPalette(),
+  ).wait;
+  final skinPicker = SkinPicker(random: random, skins: skins);
   runApp(
     RoomTextureCatalogScope(
       textures: textures,
@@ -94,4 +101,20 @@ Future<void> main() async {
       ),
     ),
   );
+}
+
+Future<(List<RoomTexture>, Map<RoomTexture, List<ui.Image>>)> _loadRoomTextures(
+  AssetPathSource assetPathSource,
+) async {
+  final textures = await listRoomTextures(assetPathSource);
+  final textureFrames = await loadRoomTextureImages(textures);
+  return (textures, textureFrames);
+}
+
+Future<(List<Skin>, Map<Skin, ui.Image>)> _loadSkins(
+  AssetPathSource assetPathSource,
+) async {
+  final skins = await listSkins(assetPathSource);
+  final skinImages = await loadSkinImages(skins);
+  return (skins, skinImages);
 }
