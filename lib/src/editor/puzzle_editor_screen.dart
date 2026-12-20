@@ -272,7 +272,10 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
                           cursorPreview: _cursorPreview(),
                           onCellPointed: _isBorderObjectTool
                               ? null
-                              : controller.applySelectedToolAt,
+                              : controller.applySelectedToolInStrokeAt,
+                          onCellStrokeEnd: _isBorderObjectTool
+                              ? null
+                              : controller.endToolStroke,
                           allowsPointedDrag: !_isMultiCellObjectTool,
                           onBorderEdgePointed: _targetsBorderEdges
                               ? controller.applySelectedToolAtEdge

@@ -14,6 +14,7 @@ class BorderEdgePointerListener extends StatefulWidget {
     required this.onBorderEdgePointed,
     this.onlyOccupied = false,
     this.onCellPointed,
+    this.onCellStrokeEnd,
     this.allowsCellDrag = true,
   });
 
@@ -28,6 +29,8 @@ class BorderEdgePointerListener extends StatefulWidget {
   final bool onlyOccupied;
 
   final ValueChanged<CellPosition>? onCellPointed;
+
+  final VoidCallback? onCellStrokeEnd;
 
   final bool allowsCellDrag;
 
@@ -78,6 +81,7 @@ class _BorderEdgePointerListenerState extends State<BorderEdgePointerListener> {
   }
 
   void _endStroke() {
+    if (_isCellStroke) widget.onCellStrokeEnd?.call();
     _isCellStroke = false;
     _strokeTracker.reset();
   }

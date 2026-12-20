@@ -59,6 +59,7 @@ class MapView extends StatelessWidget {
     this.bloodSplashCells = const {},
     this.cursorPreview = CursorPreview.none,
     this.onCellPointed,
+    this.onCellStrokeEnd,
     this.allowsPointedDrag = true,
     this.onBorderEdgePointed,
     this.onlyOccupiedBorderEdges = false,
@@ -87,6 +88,8 @@ class MapView extends StatelessWidget {
   final CursorPreview cursorPreview;
 
   final ValueChanged<CellPosition>? onCellPointed;
+
+  final VoidCallback? onCellStrokeEnd;
 
   final bool allowsPointedDrag;
 
@@ -381,6 +384,7 @@ class MapView extends StatelessWidget {
                     onBorderEdgePointed: onBorderEdgePointed,
                     onlyOccupied: onlyOccupiedBorderEdges,
                     onCellPointed: onCellPointed,
+                    onCellStrokeEnd: onCellStrokeEnd,
                     allowsCellDrag: allowsPointedDrag,
                   ),
                 )
@@ -396,6 +400,7 @@ class MapView extends StatelessWidget {
                     rowCount: puzzle.rowCount,
                     cellSizePixels: cellSize,
                     onCellPointed: onCellPointed,
+                    onStrokeEnd: onCellStrokeEnd,
                     allowsDrag: allowsPointedDrag,
                   ),
                 ),
