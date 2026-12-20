@@ -1,89 +1,229 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/map/index.dart';
 import 'package:murdoku_crafter/src/play/index.dart';
 
 void main() {
+  group('ironSwordHandFor', () {
+    const murdererCell = CellPosition(column: 3, row: 3);
+
+    test('given the victim is east, then it returns the right hand', () {
+      expect(
+        ironSwordHandFor(
+          murdererCell: murdererCell,
+          victimCell: const CellPosition(column: 4, row: 2),
+        ),
+        IronSwordHand.right,
+      );
+    });
+
+    test('given the victim is west, then it returns the left hand', () {
+      expect(
+        ironSwordHandFor(
+          murdererCell: murdererCell,
+          victimCell: const CellPosition(column: 2, row: 2),
+        ),
+        IronSwordHand.left,
+      );
+    });
+  });
+
+  group('ironSwordAimTurns', () {
+    const murdererCell = CellPosition(column: 3, row: 3);
+
+    test('given the victim is east and above, then it aims from the right '
+        'hand toward the victim', () {
+      expect(
+        ironSwordAimTurns(
+          murdererCell: murdererCell,
+          victimCell: const CellPosition(column: 4, row: 2),
+        ),
+        closeTo(0.1528, 0.0001),
+      );
+    });
+
+    test('given the victim is east and below, then it aims from the right '
+        'hand toward the victim', () {
+      expect(
+        ironSwordAimTurns(
+          murdererCell: murdererCell,
+          victimCell: const CellPosition(column: 4, row: 4),
+        ),
+        closeTo(0.4394, 0.0001),
+      );
+    });
+
+    test('given the victim is west and above, then it aims from the left '
+        'hand toward the victim', () {
+      expect(
+        ironSwordAimTurns(
+          murdererCell: murdererCell,
+          victimCell: const CellPosition(column: 2, row: 2),
+        ),
+        closeTo(-0.1528, 0.0001),
+      );
+    });
+
+    test('given the victim is west and below, then it aims from the left '
+        'hand toward the victim', () {
+      expect(
+        ironSwordAimTurns(
+          murdererCell: murdererCell,
+          victimCell: const CellPosition(column: 2, row: 4),
+        ),
+        closeTo(-0.4394, 0.0001),
+      );
+    });
+  });
+
   group('ironSwordSwingTurns', () {
-    const aimTurns = -0.125;
+    group('given the right hand (victim east)', () {
+      const aimTurns = 0.25;
 
-    test('given no progress, then the ironSword rests on the victim axis', () {
-      expect(
-        ironSwordSwingTurns(
-          windupProgress: 0,
-          sweepProgress: 0,
-          aimTurns: aimTurns,
-        ),
-        aimTurns,
+      test(
+        'given no progress, then the ironSword rests on the victim axis',
+        () {
+          expect(
+            ironSwordSwingTurns(
+              windupProgress: 0,
+              sweepProgress: 0,
+              aimTurns: aimTurns,
+              hand: IronSwordHand.right,
+            ),
+            aimTurns,
+          );
+        },
       );
-    });
 
-    test('given a half-done windup, '
-        'then the blade is rotated back from the victim axis', () {
-      expect(
-        ironSwordSwingTurns(
-          windupProgress: 0.5,
-          sweepProgress: 0,
-          aimTurns: aimTurns,
-        ),
-        lessThan(aimTurns),
+      test(
+        'given a half-done windup, '
+        'then the blade is rotated counter-clockwise above the victim axis',
+        () {
+          expect(
+            ironSwordSwingTurns(
+              windupProgress: 0.5,
+              sweepProgress: 0,
+              aimTurns: aimTurns,
+              hand: IronSwordHand.right,
+            ),
+            lessThan(aimTurns),
+          );
+        },
       );
-    });
 
-    test('given a done windup, '
-        'then the blade peaks at its farthest turn from the victim axis', () {
-      final peakTurns = ironSwordSwingTurns(
-        windupProgress: 1,
-        sweepProgress: 0,
-        aimTurns: aimTurns,
-      );
-      expect(peakTurns, aimTurns - ironSwordWindupBackTurns);
-    });
-
-    test('given a half-done sweep, '
-        'then the blade is closer to the victim axis than at its peak', () {
-      final peakTurns = ironSwordSwingTurns(
-        windupProgress: 1,
-        sweepProgress: 0,
-        aimTurns: aimTurns,
-      );
-      final midSweepTurns = ironSwordSwingTurns(
-        windupProgress: 1,
-        sweepProgress: 0.5,
-        aimTurns: aimTurns,
-      );
-      expect(midSweepTurns, greaterThan(peakTurns));
-      expect(midSweepTurns, lessThan(aimTurns));
-    });
-
-    test('given a done sweep, then the pose locks onto the victim axis', () {
-      expect(
-        ironSwordSwingTurns(
+      test('given a done windup, '
+          'then the blade peaks counter-clockwise above the victim axis', () {
+        final peakTurns = ironSwordSwingTurns(
           windupProgress: 1,
-          sweepProgress: 1,
+          sweepProgress: 0,
           aimTurns: aimTurns,
-        ),
-        aimTurns,
-      );
+          hand: IronSwordHand.right,
+        );
+        expect(peakTurns, aimTurns - ironSwordWindupBackTurns);
+      });
+
+      test('given a half-done sweep, '
+          'then the blade swings clockwise toward the victim axis', () {
+        final peakTurns = ironSwordSwingTurns(
+          windupProgress: 1,
+          sweepProgress: 0,
+          aimTurns: aimTurns,
+          hand: IronSwordHand.right,
+        );
+        final midSweepTurns = ironSwordSwingTurns(
+          windupProgress: 1,
+          sweepProgress: 0.5,
+          aimTurns: aimTurns,
+          hand: IronSwordHand.right,
+        );
+        expect(midSweepTurns, greaterThan(peakTurns));
+        expect(midSweepTurns, lessThan(aimTurns));
+      });
+
+      test('given a done sweep, then the pose locks onto the victim axis', () {
+        expect(
+          ironSwordSwingTurns(
+            windupProgress: 1,
+            sweepProgress: 1,
+            aimTurns: aimTurns,
+            hand: IronSwordHand.right,
+          ),
+          aimTurns,
+        );
+      });
     });
 
-    test('given a fully eased swing, '
-        'then the windup peaks before the sweep brings the blade back', () {
-      var farthestFromAim = 0.0;
-      var turnsAtFarthest = aimTurns;
-      for (var step = 0; step <= 10; step++) {
-        final windupProgress = (step / 5).clamp(0.0, 1.0);
-        final sweepProgress = ((step - 5) / 5).clamp(0.0, 1.0);
-        final turns = ironSwordSwingTurns(
-          windupProgress: windupProgress,
-          sweepProgress: sweepProgress,
-          aimTurns: aimTurns,
+    group('given the left hand (victim west)', () {
+      const aimTurns = -0.25;
+
+      test(
+        'given no progress, then the ironSword rests on the victim axis',
+        () {
+          expect(
+            ironSwordSwingTurns(
+              windupProgress: 0,
+              sweepProgress: 0,
+              aimTurns: aimTurns,
+              hand: IronSwordHand.left,
+            ),
+            aimTurns,
+          );
+        },
+      );
+
+      test('given a half-done windup, '
+          'then the blade is rotated clockwise above the victim axis', () {
+        expect(
+          ironSwordSwingTurns(
+            windupProgress: 0.5,
+            sweepProgress: 0,
+            aimTurns: aimTurns,
+            hand: IronSwordHand.left,
+          ),
+          greaterThan(aimTurns),
         );
-        final distanceFromAim = (turns - aimTurns).abs();
-        if (distanceFromAim > farthestFromAim) {
-          farthestFromAim = distanceFromAim;
-          turnsAtFarthest = turns;
-        }
-      }
-      expect(turnsAtFarthest, aimTurns - ironSwordWindupBackTurns);
+      });
+
+      test('given a done windup, '
+          'then the blade peaks clockwise above the victim axis', () {
+        final peakTurns = ironSwordSwingTurns(
+          windupProgress: 1,
+          sweepProgress: 0,
+          aimTurns: aimTurns,
+          hand: IronSwordHand.left,
+        );
+        expect(peakTurns, aimTurns + ironSwordWindupBackTurns);
+      });
+
+      test('given a half-done sweep, '
+          'then the blade swings counter-clockwise toward the victim axis', () {
+        final peakTurns = ironSwordSwingTurns(
+          windupProgress: 1,
+          sweepProgress: 0,
+          aimTurns: aimTurns,
+          hand: IronSwordHand.left,
+        );
+        final midSweepTurns = ironSwordSwingTurns(
+          windupProgress: 1,
+          sweepProgress: 0.5,
+          aimTurns: aimTurns,
+          hand: IronSwordHand.left,
+        );
+        expect(midSweepTurns, lessThan(peakTurns));
+        expect(midSweepTurns, greaterThan(aimTurns));
+      });
+
+      test('given a done sweep, then the pose locks onto the victim axis', () {
+        expect(
+          ironSwordSwingTurns(
+            windupProgress: 1,
+            sweepProgress: 1,
+            aimTurns: aimTurns,
+            hand: IronSwordHand.left,
+          ),
+          aimTurns,
+        );
+      });
     });
   });
 }

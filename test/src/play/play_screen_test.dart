@@ -359,11 +359,12 @@ void main() {
       void placeAll({
         required CellPosition antonCell,
         required CellPosition biankaCell,
+        CellPosition ottoCell = ottoSolvedCell,
       }) {
         for (final (characterId, position) in [
           (antonId, antonCell),
           (biankaId, biankaCell),
-          (ottoId, ottoSolvedCell),
+          (ottoId, ottoCell),
         ]) {
           controller
             ..selectTool(PlayCharacterTool(characterId))
@@ -486,7 +487,7 @@ void main() {
           await tester.pump(ironSwordWindupDuration ~/ 2);
 
           expect(find.byType(IronSwordPicture), findsOneWidget);
-          expect(ironSwordTurns(tester), lessThan(-0.125));
+          expect(ironSwordTurns(tester), greaterThan(-0.1528));
           expect(victimTurns(tester), 0);
         });
 
@@ -499,13 +500,13 @@ void main() {
             await revealAllVerdicts(tester);
 
             await tester.pump(ironSwordWindupDuration);
-            expect(ironSwordTurns(tester), closeTo(-0.375, 0.001));
+            expect(ironSwordTurns(tester), closeTo(0.0972, 0.001));
 
             await tester.pump(ironSwordSweepDuration);
-            expect(ironSwordTurns(tester), closeTo(-0.125, 0.001));
+            expect(ironSwordTurns(tester), closeTo(-0.1528, 0.001));
 
             await tester.pump(victimFallDuration);
-            expect(ironSwordTurns(tester), closeTo(-0.125, 0.001));
+            expect(ironSwordTurns(tester), closeTo(-0.1528, 0.001));
             expect(find.byType(IronSwordPicture), findsOneWidget);
           },
         );
@@ -594,7 +595,7 @@ void main() {
 
         testWidgets(
           'when the murderer holds the ironSword, then it is cell-sized '
-          'and pivots on the murderer',
+          'and pivots on the murderer\'s hand facing the victim',
           (tester) async {
             await showPlayScreen(tester, size: wideSize);
             await submit(tester);
@@ -604,9 +605,11 @@ void main() {
 
             final cellSizePixels =
                 mapRectOf(tester).width / solvedTestPuzzle.columnCount;
-            final murdererCellCenter =
+            // Otto is west of Anton at (1, 1), so Anton uses the left hand:
+            // 1/8 cell from the left edge and 1/16 cell above the top edge.
+            final murdererLeftHand =
                 mapRectOf(tester).topLeft +
-                const Offset(1.5, 1.5) * cellSizePixels;
+                const Offset(1.125, 0.9375) * cellSizePixels;
             final ironSword = find.byType(IronSwordPicture);
             expect(
               tester.widget<IronSwordPicture>(ironSword).sizePixels,
@@ -616,33 +619,88 @@ void main() {
               find.descendant(of: ironSword, matching: find.byType(Image)),
             );
             expect(swordImage.filterQuality, FilterQuality.none);
-            // The pommel — the tip of the handle — is planted on the
-            // murderer's cell center and stays there through the swing.
-            final pivot = find.descendant(
-              of: find.byType(IronSwordSwingPicture),
-              matching: find.byWidgetPredicate((widget) {
-                if (widget is! SizedBox) return false;
-                final width = widget.width;
-                final height = widget.height;
-                return width == cellSizePixels * 2 && height == width;
-              }),
+            final swingPicture = tester.widget<IronSwordSwingPicture>(
+              find.byType(IronSwordSwingPicture),
+            );
+            expect(swingPicture.hand, IronSwordHand.left);
+            final ironSwordObject = tester.renderObject<RenderBox>(ironSword);
+            final pommel = ironSwordObject.localToGlobal(
+              Offset(0, cellSizePixels),
             );
             expect(
-              tester.getCenter(pivot),
-              offsetMoreOrLessEquals(murdererCellCenter, epsilon: 0.01),
+              pommel,
+              offsetMoreOrLessEquals(murdererLeftHand, epsilon: 0.01),
             );
-            // The blade extends from the murderer toward Otto, up-left.
-            // The paint transform carries the swing's rotation, so the
-            // ironSword's painted center comes from its render object.
+            // The blade extends from the left hand toward Otto, up-left.
+            final ironSwordCenter = ironSwordObject.localToGlobal(
+              ironSwordObject.size.center(Offset.zero),
+            );
+            expect(ironSwordCenter.dx, lessThan(murdererLeftHand.dx));
+            expect(ironSwordCenter.dy, lessThan(murdererLeftHand.dy));
+            expect(ironSwordTurns(tester), closeTo(-0.1528, 0.001));
+          },
+        );
+
+        testWidgets(
+          'given the victim is east of the murderer, when the ironSword '
+          'swings, then it pivots on the right hand and swings clockwise from '
+          'above',
+          (tester) async {
+            const eastOttoCell = CellPosition(column: 1, row: 0);
+            const westAntonCell = CellPosition(column: 0, row: 1);
+            final eastVictimPuzzle =
+                buildTestPuzzle(
+                  roomRows: ['aab', 'aab', 'ccc'],
+                  characters: [anton(inRowClue(1)), bianka(inRowClue(2)), otto],
+                ).copyWith(
+                  status: PuzzleStatus.valid,
+                  solution: () => const Solution({
+                    antonId: westAntonCell,
+                    biankaId: biankaSolvedCell,
+                    ottoId: eastOttoCell,
+                  }),
+                );
+            controller = PlaySessionController(puzzle: eastVictimPuzzle);
+            placeAll(
+              antonCell: westAntonCell,
+              biankaCell: biankaSolvedCell,
+              ottoCell: eastOttoCell,
+            );
+
+            await showPlayScreen(tester, size: wideSize);
+            await submit(tester);
+            await revealAllVerdicts(tester);
+
+            await tester.pump(ironSwordWindupDuration);
+            expect(ironSwordTurns(tester), closeTo(-0.0972, 0.001));
+
+            await tester.pump(ironSwordSweepDuration);
+            expect(ironSwordTurns(tester), closeTo(0.1528, 0.001));
+
+            final cellSizePixels =
+                mapRectOf(tester).width / eastVictimPuzzle.columnCount;
+            final murdererRightHand =
+                mapRectOf(tester).topLeft +
+                const Offset(0.875, 0.9375) * cellSizePixels;
+            final swingPicture = tester.widget<IronSwordSwingPicture>(
+              find.byType(IronSwordSwingPicture),
+            );
+            expect(swingPicture.hand, IronSwordHand.right);
             final ironSwordObject = tester.renderObject<RenderBox>(
               find.byType(IronSwordPicture),
+            );
+            final pommel = ironSwordObject.localToGlobal(
+              Offset(0, cellSizePixels),
+            );
+            expect(
+              pommel,
+              offsetMoreOrLessEquals(murdererRightHand, epsilon: 0.01),
             );
             final ironSwordCenter = ironSwordObject.localToGlobal(
               ironSwordObject.size.center(Offset.zero),
             );
-            expect(ironSwordCenter.dx, lessThan(murdererCellCenter.dx));
-            expect(ironSwordCenter.dy, lessThan(murdererCellCenter.dy));
-            expect(ironSwordTurns(tester), closeTo(-0.125, 0.001));
+            expect(ironSwordCenter.dx, greaterThan(murdererRightHand.dx));
+            expect(ironSwordCenter.dy, lessThan(murdererRightHand.dy));
           },
         );
 
