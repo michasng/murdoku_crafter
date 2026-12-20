@@ -42,8 +42,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     verdictCount: 0,
     includesMurderScene: false,
   );
-  double? _ironSwordAimTurns;
-  IronSwordHand? _ironSwordHand;
+  ({IronSwordHand hand, double aimTurns})? _ironSwordAim;
   double _victimFallTurns = 0;
   Set<CellPosition> _bloodSplashCells = const {};
   CellPosition? _hoveredCell;
@@ -82,26 +81,29 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     if (identical(result, _animatedResult)) return;
     _animatedResult = result;
     if (result == null) {
-      _ironSwordAimTurns = null;
-      _ironSwordHand = null;
+      _ironSwordAim = null;
       _victimFallTurns = 0;
       _bloodSplashCells = const {};
       _timeline.reset();
       return;
     }
     final scene = _findMurderScene(result);
-    _ironSwordAimTurns = scene == null
-        ? null
-        : ironSwordAimTurns(
-            murdererCell: scene.murdererCell,
-            victimCell: scene.victimCell,
-          );
-    _ironSwordHand = scene == null
-        ? null
-        : ironSwordHandFor(
-            murdererCell: scene.murdererCell,
-            victimCell: scene.victimCell,
-          );
+    if (scene == null) {
+      _ironSwordAim = null;
+    } else {
+      final hand = resolveIronSwordHand(
+        murdererCell: scene.murdererCell,
+        victimCell: scene.victimCell,
+      );
+      _ironSwordAim = (
+        hand: hand,
+        aimTurns: computeIronSwordAimTurns(
+          murdererCell: scene.murdererCell,
+          victimCell: scene.victimCell,
+          hand: hand,
+        ),
+      );
+    }
     _victimFallTurns = scene == null
         ? 0
         : victimFallTurns(
@@ -146,7 +148,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     return (murdererCell: murdererCell, victimCell: victimCell);
   }
 
-  ({bool isCorrect, double progress})? _verdictFor(Character character) {
+  ({bool isCorrect, double progress})? _findVerdictFor(Character character) {
     final result = widget.controller.submissionResult;
     if (result == null) return null;
     final verdictIndex = result.verdicts.indexWhere(
@@ -177,7 +179,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
   );
 
   Widget? _buildUnderlay(Character character, double cellSizePixels) {
-    final verdict = _verdictFor(character);
+    final verdict = _findVerdictFor(character);
     if (verdict == null || !verdict.isCorrect) return null;
     return _buildVerdictMarker(
       isCorrect: true,
@@ -189,7 +191,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
   Widget? _buildOverlay(Character character, double cellSizePixels) {
     final result = widget.controller.submissionResult;
     if (result == null) return null;
-    final verdict = _verdictFor(character);
+    final verdict = _findVerdictFor(character);
     if (verdict != null && !verdict.isCorrect) {
       return _buildVerdictMarker(
         isCorrect: false,
@@ -197,21 +199,19 @@ class _SubmissionBoardState extends State<SubmissionBoard>
         cellSizePixels: cellSizePixels,
       );
     }
-    final ironSwordAimTurns = _ironSwordAimTurns;
-    final ironSwordHand = _ironSwordHand;
+    final ironSwordAim = _ironSwordAim;
     final elapsed = _elapsed;
     if (result.murderer == character &&
-        ironSwordAimTurns != null &&
-        ironSwordHand != null &&
+        ironSwordAim != null &&
         _reveal.ironSwordWindupProgress(elapsed) > 0) {
       return IronSwordSwingPicture(
         sizePixels: cellSizePixels,
-        hand: ironSwordHand,
+        hand: ironSwordAim.hand,
         turns: ironSwordSwingTurns(
           windupProgress: _reveal.ironSwordWindupProgress(elapsed),
           sweepProgress: _reveal.ironSwordSweepProgress(elapsed),
-          aimTurns: ironSwordAimTurns,
-          hand: ironSwordHand,
+          aimTurns: ironSwordAim.aimTurns,
+          hand: ironSwordAim.hand,
         ),
       );
     }

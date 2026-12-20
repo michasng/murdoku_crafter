@@ -7,7 +7,7 @@ const ironSwordWindupBackTurns = 0.25;
 
 const _cellCenterFraction = 0.5;
 
-IronSwordHand ironSwordHandFor({
+IronSwordHand resolveIronSwordHand({
   required CellPosition murdererCell,
   required CellPosition victimCell,
 }) => victimCell.column < murdererCell.column
@@ -15,20 +15,20 @@ IronSwordHand ironSwordHandFor({
     : IronSwordHand.right;
 
 // Measured from upright because the sword artwork is rotated upright before swinging.
-double ironSwordAimTurns({
+double computeIronSwordAimTurns({
   required CellPosition murdererCell,
   required CellPosition victimCell,
+  IronSwordHand? hand,
 }) {
-  final hand = ironSwordHandFor(
-    murdererCell: murdererCell,
-    victimCell: victimCell,
-  );
+  final resolvedHand =
+      hand ??
+      resolveIronSwordHand(murdererCell: murdererCell, victimCell: victimCell);
   final deltaX =
       (victimCell.column + _cellCenterFraction) -
-      (murdererCell.column + hand.cellXFraction);
+      (murdererCell.column + resolvedHand.cellXFraction);
   final deltaY =
       (victimCell.row + _cellCenterFraction) -
-      (murdererCell.row + hand.cellYFraction);
+      (murdererCell.row + resolvedHand.cellYFraction);
   return math.atan2(deltaX, -deltaY) / (2 * math.pi);
 }
 

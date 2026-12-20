@@ -4,12 +4,12 @@ import 'package:murdoku_crafter/src/map/index.dart';
 import 'package:murdoku_crafter/src/play/index.dart';
 
 void main() {
-  group('ironSwordHandFor', () {
+  group('resolveIronSwordHand', () {
     const murdererCell = CellPosition(column: 3, row: 3);
 
     test('given the victim is east, then it returns the right hand', () {
       expect(
-        ironSwordHandFor(
+        resolveIronSwordHand(
           murdererCell: murdererCell,
           victimCell: const CellPosition(column: 4, row: 2),
         ),
@@ -19,7 +19,7 @@ void main() {
 
     test('given the victim is west, then it returns the left hand', () {
       expect(
-        ironSwordHandFor(
+        resolveIronSwordHand(
           murdererCell: murdererCell,
           victimCell: const CellPosition(column: 2, row: 2),
         ),
@@ -28,13 +28,13 @@ void main() {
     });
   });
 
-  group('ironSwordAimTurns', () {
+  group('computeIronSwordAimTurns', () {
     const murdererCell = CellPosition(column: 3, row: 3);
 
     test('given the victim is east and above, then it aims from the right '
         'hand toward the victim', () {
       expect(
-        ironSwordAimTurns(
+        computeIronSwordAimTurns(
           murdererCell: murdererCell,
           victimCell: const CellPosition(column: 4, row: 2),
         ),
@@ -45,7 +45,7 @@ void main() {
     test('given the victim is east and below, then it aims from the right '
         'hand toward the victim', () {
       expect(
-        ironSwordAimTurns(
+        computeIronSwordAimTurns(
           murdererCell: murdererCell,
           victimCell: const CellPosition(column: 4, row: 4),
         ),
@@ -56,7 +56,7 @@ void main() {
     test('given the victim is west and above, then it aims from the left '
         'hand toward the victim', () {
       expect(
-        ironSwordAimTurns(
+        computeIronSwordAimTurns(
           murdererCell: murdererCell,
           victimCell: const CellPosition(column: 2, row: 2),
         ),
@@ -67,7 +67,7 @@ void main() {
     test('given the victim is west and below, then it aims from the left '
         'hand toward the victim', () {
       expect(
-        ironSwordAimTurns(
+        computeIronSwordAimTurns(
           murdererCell: murdererCell,
           victimCell: const CellPosition(column: 2, row: 4),
         ),
