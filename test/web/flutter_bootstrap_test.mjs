@@ -16,6 +16,7 @@ function createFakeEnvironment({
   controlled = true,
   waitingWorker = null,
   registerError = null,
+  navigationType = 'navigate',
 } = {}) {
   const windowListeners = new Map();
   const splashListeners = new Map();
@@ -80,7 +81,9 @@ function createFakeEnvironment({
       },
     },
     addEventListener(eventName, handler, options) {
-      windowListeners.set(eventName, { handler, once: Boolean(options?.once) });
+      const entries = windowListeners.get(eventName) ?? [];
+      entries.push({ handler, once: Boolean(options?.once) });
+      windowListeners.set(eventName, entries);
     },
     matchMedia(query) {
       return {
@@ -134,19 +137,30 @@ function createFakeEnvironment({
       window: windowObject,
       document: documentObject,
       navigator: navigatorObject,
+      performance: {
+        getEntriesByType: () => [{ type: navigationType }],
+      },
       _flutter: flutterObject,
     });
   }
 
   function dispatchWindowEvent(eventName) {
-    const entry = windowListeners.get(eventName);
-    if (!entry) {
+    const entries = windowListeners.get(eventName);
+    if (!entries) {
       return;
     }
-    if (entry.once) {
+    const remaining = [];
+    for (const entry of [...entries]) {
+      if (!entry.once) {
+        remaining.push(entry);
+      }
+      entry.handler();
+    }
+    if (remaining.length > 0) {
+      windowListeners.set(eventName, remaining);
+    } else {
       windowListeners.delete(eventName);
     }
-    entry.handler();
   }
 
   function dispatchSplashEvent(eventName) {
@@ -380,6 +394,75 @@ describe('flutter_bootstrap', () => {
     assert.equal(env.windowObject.__murdokuUpdate.updateAvailable, false);
     assert.equal(notifications, 0);
     assert.equal(env.reloadCalls, 0);
+  });
+
+  it('activates an already-waiting service worker on explicit reload', async () => {
+    const waitingWorker = createFakeWorker('installed');
+    const env = createFakeEnvironment({
+      waitingWorker,
+      navigationType: 'reload',
+    });
+
+    env.runBootstrap();
+    await env.waitForRegistration();
+
+    assert.deepEqual(
+      waitingWorker.postedMessages.map((message) => message.type),
+      ['SKIP_WAITING'],
+    );
+    assert.equal(env.windowObject.__murdokuUpdate.updateAvailable, false);
+
+    env.dispatchControllerChange();
+    assert.equal(env.reloadCalls, 1);
+  });
+
+  it('activates a newly installed service worker on explicit reload before first frame', async () => {
+    const env = createFakeEnvironment({ navigationType: 'reload' });
+    const installingWorker = createFakeWorker('installing');
+    let notifications = 0;
+
+    env.runBootstrap();
+    env.windowObject.__murdokuUpdate.subscribe(() => {
+      notifications += 1;
+    });
+    await env.waitForRegistration();
+
+    env.registration.installing = installingWorker;
+    env.registration.waiting = installingWorker;
+    env.dispatchRegistrationEvent('updatefound');
+    installingWorker.transitionTo('installed');
+
+    assert.deepEqual(
+      installingWorker.postedMessages.map((message) => message.type),
+      ['SKIP_WAITING'],
+    );
+    assert.equal(notifications, 0);
+    assert.equal(env.windowObject.__murdokuUpdate.updateAvailable, false);
+
+    env.dispatchControllerChange();
+    assert.equal(env.reloadCalls, 1);
+  });
+
+  it('notifies listeners instead of auto-applying after first frame on reload', async () => {
+    const env = createFakeEnvironment({ navigationType: 'reload' });
+    const installingWorker = createFakeWorker('installing');
+    let notifications = 0;
+
+    env.runBootstrap();
+    env.windowObject.__murdokuUpdate.subscribe(() => {
+      notifications += 1;
+    });
+    await env.waitForRegistration();
+
+    env.dispatchWindowEvent('flutter-first-frame');
+    env.registration.installing = installingWorker;
+    env.registration.waiting = installingWorker;
+    env.dispatchRegistrationEvent('updatefound');
+    installingWorker.transitionTo('installed');
+
+    assert.deepEqual(installingWorker.postedMessages, []);
+    assert.equal(notifications, 1);
+    assert.equal(env.windowObject.__murdokuUpdate.updateAvailable, true);
   });
 
   it('posts SKIP_WAITING on applyUpdate and reloads once on controllerchange', async () => {

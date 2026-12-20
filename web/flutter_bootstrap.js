@@ -43,9 +43,35 @@
     let applyRequested = false;
     let reloading = false;
     const listeners = new Set();
+    // An explicit reload applies updates before the app renders, so a broken cached build cannot lock users out of the update banner.
+    let autoApplyOnReload =
+      typeof performance !== 'undefined' &&
+      performance.getEntriesByType?.('navigation')?.[0]?.type === 'reload';
+
+    if (autoApplyOnReload) {
+      window.addEventListener(
+        'flutter-first-frame',
+        () => {
+          autoApplyOnReload = false;
+        },
+        { once: true },
+      );
+    }
+
+    function applyUpdate() {
+      if (!waitingWorker) {
+        return;
+      }
+      applyRequested = true;
+      waitingWorker.postMessage(SKIP_WAITING_MESSAGE);
+    }
 
     function markUpdateAvailable(worker) {
       waitingWorker = worker;
+      if (autoApplyOnReload) {
+        applyUpdate();
+        return;
+      }
       for (const listener of listeners) {
         listener();
       }
@@ -53,7 +79,7 @@
 
     window.__murdokuUpdate = {
       get updateAvailable() {
-        return waitingWorker !== null;
+        return waitingWorker !== null && !applyRequested;
       },
       subscribe(callback) {
         listeners.add(callback);
@@ -61,13 +87,7 @@
           listeners.delete(callback);
         };
       },
-      applyUpdate() {
-        if (!waitingWorker) {
-          return;
-        }
-        applyRequested = true;
-        waitingWorker.postMessage(SKIP_WAITING_MESSAGE);
-      },
+      applyUpdate,
     };
 
     if (
