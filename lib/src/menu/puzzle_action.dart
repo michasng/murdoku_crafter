@@ -8,8 +8,5 @@ enum PuzzleAction {
 
   download,
 
-  // Offered only for valid puzzles.
-  print,
-
   delete,
 }

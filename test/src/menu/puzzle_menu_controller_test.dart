@@ -71,71 +71,6 @@ void main() {
       },
     );
 
-    test('when a valid puzzle is printed, then the printer gets it', () async {
-      final puzzle = createTestPuzzle(
-        id: '1',
-        name: 'Villa',
-      ).copyWith(status: PuzzleStatus.valid);
-
-      await controller.printPuzzle(puzzle);
-
-      expect(printer.printedPuzzles, [puzzle]);
-    });
-
-    test('when a puzzle that is not valid is printed, then it is refused', () {
-      final puzzle = createTestPuzzle(id: '1', name: 'Villa');
-
-      expect(() => controller.printPuzzle(puzzle), throwsArgumentError);
-      expect(printer.printedPuzzles, isEmpty);
-    });
-
-    group('given a valid puzzle', () {
-      final puzzle = createTestPuzzle(
-        id: '1',
-        name: 'Villa',
-      ).copyWith(status: PuzzleStatus.valid);
-
-      test('when printing, then it is printing until printing ends', () async {
-        printer.dialog = Completer<void>();
-        var notificationCount = 0;
-        controller.addListener(() => notificationCount++);
-
-        final printing = controller.printPuzzle(puzzle);
-
-        expect(controller.isPrinting('1'), isTrue);
-        expect(notificationCount, 1);
-
-        printer.dialog?.complete();
-        await printing;
-
-        expect(controller.isPrinting('1'), isFalse);
-        expect(notificationCount, 2);
-      });
-
-      test('when printing fails, then it is no longer printing', () async {
-        printer.failure = StateError('no printer');
-
-        await expectLater(controller.printPuzzle(puzzle), throwsStateError);
-
-        expect(controller.isPrinting('1'), isFalse);
-      });
-
-      test(
-        'when printing while another print runs, then it is refused',
-        () async {
-          printer.dialog = Completer<void>();
-          final other = puzzle.copyWith(id: '2');
-
-          final printing = controller.printPuzzle(puzzle);
-          await controller.printPuzzle(other);
-          printer.dialog?.complete();
-          await printing;
-
-          expect(printer.printedPuzzles, [puzzle]);
-        },
-      );
-    });
-
     group('given valid and invalid stored puzzles', () {
       Puzzle createStored(String id, {required PuzzleStatus status}) =>
           createTestPuzzle(id: id, name: 'Fall $id').copyWith(status: status);
@@ -253,17 +188,17 @@ void main() {
       });
 
       test(
-        'when a puzzle prints while a batch prints, then it is refused',
+        'when printing selected while already printing, then it is refused',
         () async {
           printer.dialog = Completer<void>();
           controller.toggleAllSelected();
 
           final printing = controller.printSelected();
-          await controller.printPuzzle(controller.puzzles.first);
+          await controller.printSelected();
           printer.dialog?.complete();
           await printing;
 
-          expect(printer.printedPuzzles, isEmpty);
+          expect(printer.printedBatches, hasLength(1));
         },
       );
     });
