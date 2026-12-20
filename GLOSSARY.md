@@ -179,6 +179,10 @@ _Avoid_: Editor preview
 A minimal grayscale version of the map without textures, room names, or row and column numbers, showing room borders, and hinting at objects, used for paper note-taking.
 _Avoid_: Scratch map, note map, sketch pad
 
+**Unreadable puzzle (German: Unlesbares Rätsel)**:
+A saved **Puzzle** that cannot be opened as-is, either because it uses an outdated or unsupported format or because its saved data is broken.
+_Avoid_: Invalid puzzle, Ungültiges Rätsel, corrupted puzzle
+
 ## Rules
 
 - Each row and each column holds at most one person, the victim included.
