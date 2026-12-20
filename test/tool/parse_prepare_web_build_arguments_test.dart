@@ -18,19 +18,21 @@ void main() {
       expect(request.buildDirectoryPath, 'out/web_release');
     });
 
-    test('throws FormatException for empty --build-dir or unexpected args', () {
-      expect(
-        () => parsePrepareWebBuildArguments(['--build-dir=']),
-        throwsFormatException,
-      );
-      expect(
-        () => parsePrepareWebBuildArguments(['extra']),
-        throwsFormatException,
-      );
-      expect(
-        () => parsePrepareWebBuildArguments(['--unknown=1']),
-        throwsFormatException,
-      );
+    group('given invalid arguments', () {
+      const invalidCases = [
+        (description: 'empty --build-dir value', arguments: ['--build-dir=']),
+        (description: 'unexpected positional argument', arguments: ['extra']),
+        (description: 'unknown option', arguments: ['--unknown=1']),
+      ];
+
+      for (final invalidCase in invalidCases) {
+        test('throws FormatException for ${invalidCase.description}', () {
+          expect(
+            () => parsePrepareWebBuildArguments(invalidCase.arguments),
+            throwsFormatException,
+          );
+        });
+      }
     });
   });
 }
