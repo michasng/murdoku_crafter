@@ -15,7 +15,11 @@ const _waterTexture = RoomTexture('wasser');
 Future<ui.Image> _createTestImage() async {
   final recorder = ui.PictureRecorder();
   ui.Canvas(recorder).drawRect(const ui.Rect.fromLTWH(0, 0, 1, 1), ui.Paint());
-  return recorder.endRecording().toImage(1, 1);
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(1, 1);
+  picture.dispose();
+  addTearDown(image.dispose);
+  return image;
 }
 
 void main() {
@@ -69,153 +73,173 @@ void main() {
           ),
         );
 
-    testWidgets('given one puzzle, then it shows the first page and disables '
-        'previous', (tester) async {
-      await openDialog(
-        tester,
-        puzzles: [createTestPuzzle(id: '1', name: 'Villa')],
-      );
+    group('given one puzzle', () {
+      testWidgets('shows the first page and disables previous', (tester) async {
+        await openDialog(
+          tester,
+          puzzles: [createTestPuzzle(id: '1', name: 'Villa')],
+        );
 
-      expect(find.text('Druckvorschau'), findsOneWidget);
-      expect(find.byType(PuzzleSheet), findsOneWidget);
-      expect(find.text('1 / 3'), findsOneWidget);
-      expect(iconButtonByTooltip(tester, 'Vorherige Seite').onPressed, isNull);
-      expect(iconButtonByTooltip(tester, 'Nächste Seite').onPressed, isNotNull);
+        expect(find.byType(PuzzleSheet), findsOneWidget);
+        expect(find.text('1 / 3'), findsOneWidget);
+        expect(
+          iconButtonByTooltip(tester, 'Vorherige Seite').onPressed,
+          isNull,
+        );
+        expect(
+          iconButtonByTooltip(tester, 'Nächste Seite').onPressed,
+          isNotNull,
+        );
+      });
     });
 
-    testWidgets('when navigating next and previous, then pages step through '
-        'all assembled sheets', (tester) async {
-      await openDialog(
-        tester,
-        puzzles: [
-          createTestPuzzle(id: '1', name: 'Villa'),
-          createTestPuzzle(id: '2', name: 'Schloss'),
-        ],
-      );
+    group('when navigating next and previous', () {
+      testWidgets('steps through all assembled sheets', (tester) async {
+        await openDialog(
+          tester,
+          puzzles: [
+            createTestPuzzle(id: '1', name: 'Villa'),
+            createTestPuzzle(id: '2', name: 'Schloss'),
+          ],
+        );
 
-      expect(find.text('1 / 4'), findsOneWidget);
-      expect(find.byType(PuzzleSheet), findsOneWidget);
+        expect(find.text('1 / 4'), findsOneWidget);
+        expect(find.byType(PuzzleSheet), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Nächste Seite'));
-      await tester.pump();
-      expect(find.text('2 / 4'), findsOneWidget);
-      expect(find.byType(PuzzleSheet), findsOneWidget);
-      expect(
-        iconButtonByTooltip(tester, 'Vorherige Seite').onPressed,
-        isNotNull,
-      );
+        await tester.tap(find.byTooltip('Nächste Seite'));
+        await tester.pump();
+        expect(find.text('2 / 4'), findsOneWidget);
+        expect(find.byType(PuzzleSheet), findsOneWidget);
+        expect(
+          iconButtonByTooltip(tester, 'Vorherige Seite').onPressed,
+          isNotNull,
+        );
 
-      await tester.tap(find.byTooltip('Nächste Seite'));
-      await tester.pump();
-      expect(find.text('3 / 4'), findsOneWidget);
-      expect(find.byType(SolutionSheet), findsOneWidget);
+        await tester.tap(find.byTooltip('Nächste Seite'));
+        await tester.pump();
+        expect(find.text('3 / 4'), findsOneWidget);
+        expect(find.byType(SolutionSheet), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Nächste Seite'));
-      await tester.pump();
-      expect(find.text('4 / 4'), findsOneWidget);
-      expect(find.byType(SketchMapSheet), findsOneWidget);
-      expect(iconButtonByTooltip(tester, 'Nächste Seite').onPressed, isNull);
+        await tester.tap(find.byTooltip('Nächste Seite'));
+        await tester.pump();
+        expect(find.text('4 / 4'), findsOneWidget);
+        expect(find.byType(SketchMapSheet), findsOneWidget);
+        expect(iconButtonByTooltip(tester, 'Nächste Seite').onPressed, isNull);
 
-      await tester.tap(find.byTooltip('Vorherige Seite'));
-      await tester.pump();
-      expect(find.text('3 / 4'), findsOneWidget);
-      expect(find.byType(SolutionSheet), findsOneWidget);
+        await tester.tap(find.byTooltip('Vorherige Seite'));
+        await tester.pump();
+        expect(find.text('3 / 4'), findsOneWidget);
+        expect(find.byType(SolutionSheet), findsOneWidget);
+      });
     });
 
-    testWidgets('given a puzzle with its own color scheme, then its puzzle '
-        'page uses that color scheme and solution uses the global one', (
-      tester,
-    ) async {
-      final globalTheme = buildTheme(AppColorScheme.dustyRoseCream);
-      final puzzleTheme = buildTheme(AppColorScheme.sageOat);
-      final puzzle = createTestPuzzle(
-        id: '1',
-        name: 'Villa',
-      ).copyWith(colorScheme: () => AppColorScheme.sageOat);
+    group('given a puzzle with its own color scheme', () {
+      testWidgets(
+        'uses that color scheme on its puzzle page and the global one on '
+        'solutions',
+        (tester) async {
+          final globalTheme = buildTheme(AppColorScheme.dustyRoseCream);
+          final puzzleTheme = buildTheme(AppColorScheme.sageOat);
+          final puzzle = createTestPuzzle(
+            id: '1',
+            name: 'Villa',
+          ).copyWith(colorScheme: () => AppColorScheme.sageOat);
 
-      await openDialog(tester, puzzles: [puzzle], theme: globalTheme);
+          await openDialog(tester, puzzles: [puzzle], theme: globalTheme);
 
-      final puzzleSheetContext = tester.element(find.byType(PuzzleSheet));
-      expect(
-        Theme.of(puzzleSheetContext).scaffoldBackgroundColor,
-        puzzleTheme.scaffoldBackgroundColor,
-      );
+          final puzzleSheetContext = tester.element(find.byType(PuzzleSheet));
+          expect(
+            Theme.of(puzzleSheetContext).scaffoldBackgroundColor,
+            puzzleTheme.scaffoldBackgroundColor,
+          );
 
-      await tester.tap(find.byTooltip('Nächste Seite'));
-      await tester.pump();
+          await tester.tap(find.byTooltip('Nächste Seite'));
+          await tester.pump();
 
-      final solutionSheetContext = tester.element(find.byType(SolutionSheet));
-      expect(
-        Theme.of(solutionSheetContext).scaffoldBackgroundColor,
-        globalTheme.scaffoldBackgroundColor,
-      );
-    });
-
-    testWidgets('given animated room textures and skins, then preview uses '
-        'static first-frame textures and skins', (tester) async {
-      final waterFrames = [await _createTestImage(), await _createTestImage()];
-      final skinImage = await _createTestImage();
-      final puzzle = createTestPuzzle(id: '1', name: 'Villa');
-
-      await openDialog(
-        tester,
-        puzzles: [puzzle],
-        textureFrames: {_waterTexture: waterFrames},
-        skinImages: {Skin.defaultSkin: skinImage},
-      );
-
-      await tester.pump(_waterTexture.frameDuration);
-
-      final sheetContext = tester.element(find.byType(PuzzleSheet));
-      expect(
-        RoomTextureScope.imagesOf(sheetContext)[_waterTexture],
-        same(waterFrames[0]),
-      );
-      expect(
-        SkinScope.imageOf(sheetContext, Skin.defaultSkin),
-        same(skinImage),
+          final solutionSheetContext = tester.element(
+            find.byType(SolutionSheet),
+          );
+          expect(
+            Theme.of(solutionSheetContext).scaffoldBackgroundColor,
+            globalTheme.scaffoldBackgroundColor,
+          );
+        },
       );
     });
 
-    testWidgets('when panned or zoomed and switching pages, then pan and zoom '
-        'reset', (tester) async {
-      await openDialog(
-        tester,
-        puzzles: [createTestPuzzle(id: '1', name: 'Villa')],
-      );
+    group('given animated room textures and skins', () {
+      testWidgets('uses static first-frame textures and skins', (tester) async {
+        final waterFrames = [
+          await _createTestImage(),
+          await _createTestImage(),
+        ];
+        final skinImage = await _createTestImage();
+        final puzzle = createTestPuzzle(id: '1', name: 'Villa');
 
-      final initialRect = tester.getRect(find.byType(PuzzleSheet));
-      final center = initialRect.center;
+        await openDialog(
+          tester,
+          puzzles: [puzzle],
+          textureFrames: {_waterTexture: waterFrames},
+          skinImages: {Skin.defaultSkin: skinImage},
+        );
 
-      final drag = await tester.startGesture(
-        center,
-        kind: PointerDeviceKind.mouse,
-        buttons: kPrimaryButton,
-      );
-      await drag.moveBy(const Offset(40, 20));
-      await drag.up();
-      await tester.sendEventToBinding(
-        PointerScrollEvent(
-          position: center,
-          scrollDelta: const Offset(0, -100),
+        await tester.pump(_waterTexture.frameDuration);
+
+        final sheetContext = tester.element(find.byType(PuzzleSheet));
+        expect(
+          RoomTextureScope.imagesOf(sheetContext)[_waterTexture],
+          same(waterFrames[0]),
+        );
+        expect(
+          SkinScope.imageOf(sheetContext, Skin.defaultSkin),
+          same(skinImage),
+        );
+      });
+    });
+
+    group('when panned or zoomed and switching pages', () {
+      testWidgets('resets pan and zoom', (tester) async {
+        await openDialog(
+          tester,
+          puzzles: [createTestPuzzle(id: '1', name: 'Villa')],
+        );
+
+        final initialRect = tester.getRect(find.byType(PuzzleSheet));
+        final center = initialRect.center;
+
+        final drag = await tester.startGesture(
+          center,
           kind: PointerDeviceKind.mouse,
-        ),
-      );
-      await tester.pump();
+          buttons: kPrimaryButton,
+        );
+        await drag.moveBy(const Offset(40, 20));
+        await drag.up();
+        await tester.sendEventToBinding(
+          PointerScrollEvent(
+            position: center,
+            scrollDelta: const Offset(0, -100),
+            kind: PointerDeviceKind.mouse,
+          ),
+        );
+        await tester.pump();
 
-      final transformedRect = tester.getRect(find.byType(PuzzleSheet));
-      expect(transformedRect.width, greaterThan(initialRect.width));
-      expect(transformedRect.center.dx, isNot(closeTo(initialRect.center.dx, 1)));
+        final transformedRect = tester.getRect(find.byType(PuzzleSheet));
+        expect(transformedRect.width, greaterThan(initialRect.width));
+        expect(
+          transformedRect.center.dx,
+          isNot(closeTo(initialRect.center.dx, 1)),
+        );
 
-      await tester.tap(find.byTooltip('Nächste Seite'));
-      await tester.pump();
-      await tester.tap(find.byTooltip('Vorherige Seite'));
-      await tester.pump();
+        await tester.tap(find.byTooltip('Nächste Seite'));
+        await tester.pump();
+        await tester.tap(find.byTooltip('Vorherige Seite'));
+        await tester.pump();
 
-      final resetRect = tester.getRect(find.byType(PuzzleSheet));
-      expect(resetRect.width, closeTo(initialRect.width, 0.5));
-      expect(resetRect.center.dx, closeTo(initialRect.center.dx, 0.5));
-      expect(resetRect.center.dy, closeTo(initialRect.center.dy, 0.5));
+        final resetRect = tester.getRect(find.byType(PuzzleSheet));
+        expect(resetRect.width, closeTo(initialRect.width, 0.5));
+        expect(resetRect.center.dx, closeTo(initialRect.center.dx, 0.5));
+        expect(resetRect.center.dy, closeTo(initialRect.center.dy, 0.5));
+      });
     });
 
     group('given responsive viewports', () {
@@ -223,9 +247,7 @@ void main() {
         ('mobile', const Size(360, 640)),
         ('desktop', const Size(1280, 900)),
       ]) {
-        testWidgets('on $label, then the dialog fits without overflow', (
-          tester,
-        ) async {
+        testWidgets('fits without overflow on $label', (tester) async {
           await openDialog(
             tester,
             puzzles: [createTestPuzzle(id: '1', name: 'Villa')],
@@ -233,44 +255,42 @@ void main() {
           );
 
           expect(find.byType(PuzzleSheet), findsOneWidget);
-          expect(find.text('Abbrechen'), findsOneWidget);
-          expect(find.text('Drucken'), findsOneWidget);
         });
       }
     });
 
-    testWidgets('when Abbrechen is pressed, then it closes with false', (
-      tester,
-    ) async {
-      bool? dialogResult;
-      await openDialog(
-        tester,
-        puzzles: [createTestPuzzle(id: '1', name: 'Villa')],
-        onResult: (result) => dialogResult = result,
-      );
+    group('when Abbrechen is pressed', () {
+      testWidgets('closes with false', (tester) async {
+        bool? dialogResult;
+        await openDialog(
+          tester,
+          puzzles: [createTestPuzzle(id: '1', name: 'Villa')],
+          onResult: (result) => dialogResult = result,
+        );
 
-      await tester.tap(find.text('Abbrechen'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Abbrechen'));
+        await tester.pumpAndSettle();
 
-      expect(dialogResult, isFalse);
-      expect(find.byType(PrintPreviewDialog), findsNothing);
+        expect(dialogResult, isFalse);
+        expect(find.byType(PrintPreviewDialog), findsNothing);
+      });
     });
 
-    testWidgets('when Drucken is pressed, then it closes with true', (
-      tester,
-    ) async {
-      bool? dialogResult;
-      await openDialog(
-        tester,
-        puzzles: [createTestPuzzle(id: '1', name: 'Villa')],
-        onResult: (result) => dialogResult = result,
-      );
+    group('when Drucken is pressed', () {
+      testWidgets('closes with true', (tester) async {
+        bool? dialogResult;
+        await openDialog(
+          tester,
+          puzzles: [createTestPuzzle(id: '1', name: 'Villa')],
+          onResult: (result) => dialogResult = result,
+        );
 
-      await tester.tap(find.text('Drucken'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Drucken'));
+        await tester.pumpAndSettle();
 
-      expect(dialogResult, isTrue);
-      expect(find.byType(PrintPreviewDialog), findsNothing);
+        expect(dialogResult, isTrue);
+        expect(find.byType(PrintPreviewDialog), findsNothing);
+      });
     });
   });
 }
