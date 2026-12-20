@@ -33,6 +33,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(controller.colorScheme, AppColorScheme.slateBlueLinen);
+      expect(
+        tester
+            .widget<PopupMenuButton<AppColorScheme>>(
+              find.byType(PopupMenuButton<AppColorScheme>),
+            )
+            .initialValue,
+        AppColorScheme.slateBlueLinen,
+      );
     });
   });
 }
