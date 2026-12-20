@@ -49,10 +49,11 @@ class IronSwordSwingPicture extends StatelessWidget {
       (hand.cellXFraction - _cellCenterFraction) * sizePixels,
       (hand.cellYFraction - _cellCenterFraction) * sizePixels,
     );
-    // The box is twice the sword's size, so that its center — the pivot
-    // the blade swings around — is the pommel in the sword's bottom-left
-    // corner. An OverflowBox lets the box exceed the murderer's cell while
-    // Transform.translate shifts the pivot from cell center to the hand.
+    // The container is twice the sword's size so its center — the pivot
+    // the blade swings around — sits at the pommel in the sword's
+    // bottom-left corner. Allowing it to overflow the murderer's cell and
+    // shifting the pivot from cell center to the hand keeps the blade
+    // unclipped as it swings.
     Widget uprightSword = SizedBox(
       width: sizePixels * 2,
       height: sizePixels * 2,
