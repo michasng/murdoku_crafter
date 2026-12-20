@@ -1,13 +1,52 @@
+import 'dart:math' as math;
+
+import '../domain/index.dart';
+import '../map/index.dart';
+
 const ironSwordWindupBackTurns = 0.25;
+
+const _cellCenterFraction = 0.5;
+
+IronSwordHand ironSwordHandFor({
+  required CellPosition murdererCell,
+  required CellPosition victimCell,
+}) => victimCell.column < murdererCell.column
+    ? IronSwordHand.left
+    : IronSwordHand.right;
+
+// Measured from upright because the sword artwork is rotated upright before swinging.
+double ironSwordAimTurns({
+  required CellPosition murdererCell,
+  required CellPosition victimCell,
+}) {
+  final hand = ironSwordHandFor(
+    murdererCell: murdererCell,
+    victimCell: victimCell,
+  );
+  final deltaX =
+      (victimCell.column + _cellCenterFraction) -
+      (murdererCell.column + hand.cellXFraction);
+  final deltaY =
+      (victimCell.row + _cellCenterFraction) -
+      (murdererCell.row + hand.cellYFraction);
+  return math.atan2(deltaX, -deltaY) / (2 * math.pi);
+}
 
 double ironSwordSwingTurns({
   required double windupProgress,
   required double sweepProgress,
   required double aimTurns,
-}) =>
-    aimTurns -
-    ironSwordWindupBackTurns *
-        (_easeOutCubic(windupProgress) - _easeInCubic(sweepProgress));
+  required IronSwordHand hand,
+}) {
+  final windupSign = switch (hand) {
+    IronSwordHand.right => -1,
+    IronSwordHand.left => 1,
+  };
+  return aimTurns +
+      windupSign *
+          ironSwordWindupBackTurns *
+          (_easeOutCubic(windupProgress) - _easeInCubic(sweepProgress));
+}
 
 double _easeOutCubic(double progress) {
   final remaining = 1 - progress;

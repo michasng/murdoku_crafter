@@ -6,7 +6,6 @@ import '../map/index.dart';
 import '../view/index.dart';
 import 'blood_splash_cells.dart';
 import 'iron_sword_swing.dart';
-import 'murderer_to_victim_turns.dart';
 import 'play_preview_badge.dart';
 import 'play_session_controller.dart';
 import 'reveal_timeline.dart';
@@ -44,6 +43,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     includesMurderScene: false,
   );
   double? _ironSwordAimTurns;
+  IronSwordHand? _ironSwordHand;
   double _victimFallTurns = 0;
   Set<CellPosition> _bloodSplashCells = const {};
   CellPosition? _hoveredCell;
@@ -83,6 +83,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     _animatedResult = result;
     if (result == null) {
       _ironSwordAimTurns = null;
+      _ironSwordHand = null;
       _victimFallTurns = 0;
       _bloodSplashCells = const {};
       _timeline.reset();
@@ -91,7 +92,13 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     final scene = _findMurderScene(result);
     _ironSwordAimTurns = scene == null
         ? null
-        : murdererToVictimTurns(
+        : ironSwordAimTurns(
+            murdererCell: scene.murdererCell,
+            victimCell: scene.victimCell,
+          );
+    _ironSwordHand = scene == null
+        ? null
+        : ironSwordHandFor(
             murdererCell: scene.murdererCell,
             victimCell: scene.victimCell,
           );
@@ -191,16 +198,20 @@ class _SubmissionBoardState extends State<SubmissionBoard>
       );
     }
     final ironSwordAimTurns = _ironSwordAimTurns;
+    final ironSwordHand = _ironSwordHand;
     final elapsed = _elapsed;
     if (result.murderer == character &&
         ironSwordAimTurns != null &&
+        ironSwordHand != null &&
         _reveal.ironSwordWindupProgress(elapsed) > 0) {
       return IronSwordSwingPicture(
         sizePixels: cellSizePixels,
+        hand: ironSwordHand,
         turns: ironSwordSwingTurns(
           windupProgress: _reveal.ironSwordWindupProgress(elapsed),
           sweepProgress: _reveal.ironSwordSweepProgress(elapsed),
           aimTurns: ironSwordAimTurns,
+          hand: ironSwordHand,
         ),
       );
     }
