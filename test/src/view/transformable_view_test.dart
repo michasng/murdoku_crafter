@@ -336,11 +336,8 @@ void main() {
       testWidgets('when a second finger lands during a single-finger drag, '
           'then pinching scales without double-panning', (tester) async {
         final controller = ViewTransformController();
-        await showView(
-          tester,
-          controller: controller,
-          singlePointerPan: true,
-        );
+        addTearDown(controller.dispose);
+        await showView(tester, controller: controller, singlePointerPan: true);
 
         final first = await tester.startGesture(const Offset(100, 150));
         final second = await tester.startGesture(const Offset(300, 150));
@@ -502,6 +499,7 @@ void main() {
       tester,
     ) async {
       final controller = ViewTransformController();
+      addTearDown(controller.dispose);
       await showView(tester, controller: controller);
 
       await scroll(
