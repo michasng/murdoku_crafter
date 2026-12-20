@@ -4,6 +4,16 @@ Set<int> findCorrectCharacterIds(
   Puzzle puzzle,
   Map<int, CellPosition> positionsByCharacterId,
 ) {
+  final uniqueSolution = puzzle.solution;
+  if (uniqueSolution != null) {
+    return {
+      for (final character in puzzle.characters)
+        if (positionsByCharacterId[character.id] != null &&
+            positionsByCharacterId[character.id] ==
+                uniqueSolution.positionsByCharacterId[character.id])
+          character.id,
+    };
+  }
   final mapFacts = MapFacts(puzzle);
   final options = <int, Set<CellPosition>>{
     for (final MapEntry(:key, :value) in positionsByCharacterId.entries)

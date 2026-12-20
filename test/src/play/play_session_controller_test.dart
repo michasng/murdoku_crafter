@@ -615,6 +615,41 @@ void main() {
           expect(controller.selectedTool, const PlayCharacterTool(antonId));
         });
       });
+
+      test('when two persons are swapped and one misplaced person still '
+          'satisfies their clue, then both swapped persons are incorrect', () {
+        final puzzle =
+            buildTestPuzzle(
+              roomRows: ['aab', 'aab', 'ccc'],
+              characters: [anton(inRowClue(1)), bianka(), otto],
+            ).copyWith(
+              status: PuzzleStatus.valid,
+              solution: () => const Solution({
+                antonId: antonSolvedCell,
+                biankaId: biankaSolvedCell,
+                ottoId: ottoSolvedCell,
+              }),
+            );
+        controller = PlaySessionController(puzzle: puzzle);
+        placeAll(antonCell: biankaSolvedCell, biankaCell: antonSolvedCell);
+
+        controller.submit();
+
+        expect(
+          controller.submissionResult,
+          SubmissionResult(
+            verdicts: [
+              CharacterVerdict(
+                character: anton(inRowClue(1)),
+                isCorrect: false,
+              ),
+              CharacterVerdict(character: bianka(), isCorrect: false),
+              const CharacterVerdict(character: otto, isCorrect: true),
+            ],
+            murderer: null,
+          ),
+        );
+      });
     });
   });
 }
