@@ -41,9 +41,12 @@ void main() {
             objectPixelsByAssetPath: const {},
           );
 
-          expect(cache.brightnessFor(roomTexture: snow), ui.Brightness.light);
           expect(
-            cache.brightnessFor(roomTexture: obsidian),
+            cache.resolveBrightness(roomTexture: snow),
+            ui.Brightness.light,
+          );
+          expect(
+            cache.resolveBrightness(roomTexture: obsidian),
             ui.Brightness.dark,
           );
         },
@@ -61,10 +64,10 @@ void main() {
         final empty = CellBrightnessCache.empty();
 
         expect(
-          withDefault.brightnessFor(roomTexture: missing),
+          withDefault.resolveBrightness(roomTexture: missing),
           ui.Brightness.dark,
         );
-        expect(empty.brightnessFor(roomTexture: missing), isNull);
+        expect(empty.resolveBrightness(roomTexture: missing), isNull);
       });
 
       test('caches room texture brightness without recomputing', () {
@@ -76,11 +79,11 @@ void main() {
           objectPixelsByAssetPath: const {},
         );
 
-        expect(cache.brightnessFor(roomTexture: snow), ui.Brightness.light);
+        expect(cache.resolveBrightness(roomTexture: snow), ui.Brightness.light);
 
         roomPixels[snow] = _solidPixels(10, 10, 10);
 
-        expect(cache.brightnessFor(roomTexture: snow), ui.Brightness.light);
+        expect(cache.resolveBrightness(roomTexture: snow), ui.Brightness.light);
       });
     });
 
@@ -109,14 +112,14 @@ void main() {
         );
 
         expect(
-          cache.brightnessFor(
+          cache.resolveBrightness(
             roomTexture: obsidian,
             objectType: ObjectType.glowstone,
           ),
           ui.Brightness.light,
         );
         expect(
-          cache.brightnessFor(
+          cache.resolveBrightness(
             roomTexture: snow,
             objectType: ObjectType.enderChest,
           ),
@@ -143,21 +146,26 @@ void main() {
         );
 
         expect(
-          cache.brightnessFor(
+          cache.resolveBrightness(
             roomTexture: obsidian,
             objectType: ObjectType.flower,
           ),
           ui.Brightness.dark,
         );
         expect(
-          cache.brightnessFor(roomTexture: snow, objectType: ObjectType.flower),
+          cache.resolveBrightness(
+            roomTexture: snow,
+            objectType: ObjectType.flower,
+          ),
           ui.Brightness.light,
         );
       });
 
       test('caches brightness per object variant independently', () {
         final lightOre = ObjectType.ore.defaultVariant;
-        final darkOre = ObjectType.ore.variantWithId('deepslate_coal_ore')!;
+        final darkOre = ObjectType.ore.variants.firstWhere(
+          (variant) => variant.id == 'deepslate_coal_ore',
+        );
         final cache = CellBrightnessCache(
           roomTexturePixels: {obsidian: _solidPixels(20, 18, 29)},
           objectPixelsByAssetPath: {
@@ -167,7 +175,7 @@ void main() {
         );
 
         expect(
-          cache.brightnessFor(
+          cache.resolveBrightness(
             roomTexture: obsidian,
             objectType: ObjectType.ore,
             objectVariant: lightOre,
@@ -175,7 +183,7 @@ void main() {
           ui.Brightness.light,
         );
         expect(
-          cache.brightnessFor(
+          cache.resolveBrightness(
             roomTexture: obsidian,
             objectType: ObjectType.ore,
             objectVariant: darkOre,
@@ -198,7 +206,7 @@ void main() {
         );
 
         expect(
-          cache.brightnessFor(
+          cache.resolveBrightness(
             roomTexture: obsidian,
             objectType: ObjectType.glowstone,
           ),
@@ -211,7 +219,9 @@ void main() {
       const obsidian = RoomTexture('obsidian');
 
       test('caches brightness per part index for a multi-cell object', () {
-        final largeChest = ObjectType.chest.variantWithId('large_chest')!;
+        final largeChest = ObjectType.chest.variants.firstWhere(
+          (variant) => variant.id == 'large_chest',
+        );
         final cache = CellBrightnessCache(
           roomTexturePixels: {obsidian: _solidPixels(20, 18, 29)},
           objectPixelsByAssetPath: {
@@ -239,7 +249,7 @@ void main() {
         );
 
         expect(
-          cache.brightnessFor(
+          cache.resolveBrightness(
             roomTexture: obsidian,
             objectType: ObjectType.chest,
             objectVariant: largeChest,
@@ -248,7 +258,7 @@ void main() {
           ui.Brightness.light,
         );
         expect(
-          cache.brightnessFor(
+          cache.resolveBrightness(
             roomTexture: obsidian,
             objectType: ObjectType.chest,
             objectVariant: largeChest,
@@ -288,7 +298,7 @@ void main() {
         );
 
         expect(
-          cache.brightnessFor(
+          cache.resolveBrightness(
             roomTexture: obsidian,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.west,
@@ -297,7 +307,7 @@ void main() {
           ui.Brightness.light,
         );
         expect(
-          cache.brightnessFor(
+          cache.resolveBrightness(
             roomTexture: obsidian,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.west,
@@ -318,7 +328,7 @@ void main() {
         );
 
         expect(
-          cache.brightnessFor(
+          cache.resolveBrightness(
             roomTexture: obsidian,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.west,

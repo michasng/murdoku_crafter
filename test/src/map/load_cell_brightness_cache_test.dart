@@ -33,10 +33,13 @@ void main() {
         return loadCellBrightnessCache(roomTextureFrames: frames);
       });
 
-      expect(cache?.brightnessFor(roomTexture: snow), ui.Brightness.light);
-      expect(cache?.brightnessFor(roomTexture: obsidian), ui.Brightness.dark);
+      expect(cache?.resolveBrightness(roomTexture: snow), ui.Brightness.light);
       expect(
-        cache?.brightnessFor(
+        cache?.resolveBrightness(roomTexture: obsidian),
+        ui.Brightness.dark,
+      );
+      expect(
+        cache?.resolveBrightness(
           roomTexture: snow,
           objectType: ObjectType.ore,
           objectVariant: ObjectType.ore.variantWithId('deepslate_coal_ore'),
@@ -44,22 +47,22 @@ void main() {
         ui.Brightness.dark,
       );
       expect(
-        cache?.brightnessFor(
+        cache?.resolveBrightness(
           roomTexture: obsidian,
           objectType: ObjectType.bed,
           objectOrientation: CardinalDirection.south,
           objectPartIndex: 0,
         ),
-        isNotNull,
+        ui.Brightness.dark,
       );
       expect(
-        cache?.brightnessFor(
+        cache?.resolveBrightness(
           roomTexture: obsidian,
           objectType: ObjectType.chest,
           objectVariant: ObjectType.chest.variantWithId('large_chest'),
           objectPartIndex: 1,
         ),
-        isNotNull,
+        ui.Brightness.dark,
       );
     });
 
@@ -78,7 +81,7 @@ void main() {
         );
         darkFrame.dispose();
         lightFrame.dispose();
-        return cache.brightnessFor(roomTexture: animated);
+        return cache.resolveBrightness(roomTexture: animated);
       });
 
       expect(brightness, ui.Brightness.dark);

@@ -33,7 +33,7 @@ class CellBrightnessCache {
 
   final Map<_ObjectCellCacheKey, ui.Brightness> _objectCellBrightnessCache = {};
 
-  ui.Brightness? brightnessFor({
+  ui.Brightness? resolveBrightness({
     required RoomTexture roomTexture,
     ObjectType? objectType,
     ObjectVariant? objectVariant,
@@ -41,14 +41,14 @@ class CellBrightnessCache {
     int? objectPartIndex,
   }) {
     if (objectType == null || objectType.isBorderObject) {
-      return _roomBrightness(roomTexture);
+      return _resolveRoomBrightness(roomTexture);
     }
     final variant = objectVariant ?? objectType.defaultVariant;
     final partIndex = variant.isMultiCell ? (objectPartIndex ?? 0) : null;
     final cacheKey = (roomTexture, variant, partIndex);
     final cached = _objectCellBrightnessCache[cacheKey];
     if (cached != null) return cached;
-    final roomPixels = _roomPixelsFor(roomTexture);
+    final roomPixels = _findRoomPixels(roomTexture);
     final assetPath = partIndex != null
         ? objectPartAssetPath(
             objectType,
@@ -58,29 +58,29 @@ class CellBrightnessCache {
           )
         : objectAssetPath(variant);
     final objectPixels = _objectPixelsByAssetPath[assetPath];
-    if (objectPixels == null) return _roomBrightness(roomTexture);
+    if (objectPixels == null) return _resolveRoomBrightness(roomTexture);
     final brightness = roomPixels == null
-        ? _brightnessOfRoom(objectPixels)
-        : _brightnessOfComposited(roomPixels, objectPixels);
+        ? _computePixelsBrightness(objectPixels)
+        : _computeCompositedBrightness(roomPixels, objectPixels);
     _objectCellBrightnessCache[cacheKey] = brightness;
     return brightness;
   }
 
-  ui.Brightness? _roomBrightness(RoomTexture roomTexture) {
+  ui.Brightness? _resolveRoomBrightness(RoomTexture roomTexture) {
     final cached = _roomBrightnessCache[roomTexture];
     if (cached != null) return cached;
-    final roomPixels = _roomPixelsFor(roomTexture);
+    final roomPixels = _findRoomPixels(roomTexture);
     if (roomPixels == null) return null;
-    final brightness = _brightnessOfRoom(roomPixels);
+    final brightness = _computePixelsBrightness(roomPixels);
     _roomBrightnessCache[roomTexture] = brightness;
     return brightness;
   }
 
-  RgbaPixels? _roomPixelsFor(RoomTexture roomTexture) =>
+  RgbaPixels? _findRoomPixels(RoomTexture roomTexture) =>
       _roomTexturePixels[roomTexture] ??
       _roomTexturePixels[RoomTexture.defaultTexture];
 
-  ui.Brightness _brightnessOfComposited(
+  ui.Brightness _computeCompositedBrightness(
     RgbaPixels roomPixels,
     RgbaPixels objectPixels,
   ) {
@@ -114,13 +114,13 @@ class CellBrightnessCache {
         final blue =
             objectPixels.bytes[objectOffset + 2] * objectOpacity +
             roomBlue * (1 - objectOpacity);
-        lumaSum += _perceivedLuma(red, green, blue);
+        lumaSum += _computePerceivedLuma(red, green, blue);
       }
     }
-    return _brightnessForLuma(lumaSum / (width * height));
+    return _classifyLumaBrightness(lumaSum / (width * height));
   }
 
-  ui.Brightness _brightnessOfRoom(RgbaPixels pixels) {
+  ui.Brightness _computePixelsBrightness(RgbaPixels pixels) {
     final pixelCount = pixels.width * pixels.height;
     var lumaSum = 0.0;
     for (
@@ -134,9 +134,9 @@ class CellBrightnessCache {
         pixels.bytes[offset + 2],
         pixels.bytes[offset + 3],
       );
-      lumaSum += _perceivedLuma(red, green, blue);
+      lumaSum += _computePerceivedLuma(red, green, blue);
     }
-    return _brightnessForLuma(lumaSum / pixelCount);
+    return _classifyLumaBrightness(lumaSum / pixelCount);
   }
 
   (double, double, double) _blendOverWhite(
@@ -154,13 +154,13 @@ class CellBrightnessCache {
     );
   }
 
-  double _perceivedLuma(double red, double green, double blue) =>
+  double _computePerceivedLuma(double red, double green, double blue) =>
       (_redLumaWeight * red +
           _greenLumaWeight * green +
           _blueLumaWeight * blue) /
       _maxChannelValue;
 
-  ui.Brightness _brightnessForLuma(double meanLuma) =>
+  ui.Brightness _classifyLumaBrightness(double meanLuma) =>
       meanLuma >= _lightBackgroundLumaThreshold
       ? ui.Brightness.light
       : ui.Brightness.dark;

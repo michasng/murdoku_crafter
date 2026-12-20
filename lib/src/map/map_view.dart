@@ -144,12 +144,12 @@ class MapView extends StatelessWidget {
         for (final definition in puzzle.roomDefinitions)
           definition.id: definition.texture,
       };
-      Brightness cellBrightnessAt(CellPosition position) {
+      Brightness resolveCellBrightnessAt(CellPosition position) {
         if (brightnessCache == null) return fallbackBrightness;
         final cell = puzzle.cellAt(position);
         final roomTexture = roomTexturesByDefinitionId[cell.roomDefinitionId];
         if (roomTexture == null) return fallbackBrightness;
-        return brightnessCache.brightnessFor(
+        return brightnessCache.resolveBrightness(
               roomTexture: roomTexture,
               objectType: cell.objectType,
               objectVariant: cell.objectVariant,
@@ -161,11 +161,24 @@ class MapView extends StatelessWidget {
 
       bool isSuppressed(CellPosition position, CursorPreviewVisual visual) =>
           cursorPreview.cells[position]?.erased.contains(visual) ?? false;
+      Iterable<Widget> buildPlacedCharacterLayer(
+        BuildPlacedCharacterLayer? buildLayer,
+      ) {
+        if (buildLayer == null) return const [];
+        return [
+          for (final MapEntry(key: position, value: character)
+              in placementsByRow)
+            if (!isSuppressed(position, PersonTokenVisual(character.id)))
+              if (buildLayer(character, cellSize) case final layer?)
+                _buildCellPositioned(position, cellSize, layer),
+        ];
+      }
+
       Widget candidateMark(CellPosition position, Character character) {
         final mark = _buildCandidateMarkText(
           character.initial,
           cellSize: cellSize,
-          backgroundBrightness: cellBrightnessAt(position),
+          backgroundBrightness: resolveCellBrightnessAt(position),
           colorScheme: colorScheme,
         );
         return isSuppressed(position, CandidateInitialVisual(character.id))
@@ -194,7 +207,7 @@ class MapView extends StatelessWidget {
         isErased: false,
         textureImages: textureImages,
         fallbackFillColor: fallbackFillColor,
-        backgroundBrightness: cellBrightnessAt(position),
+        backgroundBrightness: resolveCellBrightnessAt(position),
         colorScheme: colorScheme,
       );
 
@@ -284,10 +297,10 @@ class MapView extends StatelessWidget {
                   position,
                   cellSize,
                   ColoredBox(
-                    color: _blockedCellShadeColor(
-                      cellBrightnessAt(position),
+                    color: _resolveContrastColor(
+                      resolveCellBrightnessAt(position),
                       colorScheme,
-                    ),
+                    ).withValues(alpha: _blockedCellShadeOpacity),
                     child: const SizedBox.expand(),
                   ),
                 ),
@@ -333,18 +346,13 @@ class MapView extends StatelessWidget {
                     position,
                     cellSize,
                     ExclusionMark(
-                      color: _exclusionMarkColor(
-                        cellBrightnessAt(position),
+                      color: _resolveContrastColor(
+                        resolveCellBrightnessAt(position),
                         colorScheme,
                       ),
                     ),
                   ),
-              if (buildPlacedCharacterUnderlay case final buildUnderlay?)
-                for (final MapEntry(key: position, value: character)
-                    in placementsByRow)
-                  if (!isSuppressed(position, PersonTokenVisual(character.id)))
-                    if (buildUnderlay(character, cellSize) case final underlay?)
-                      _buildCellPositioned(position, cellSize, underlay),
+              ...buildPlacedCharacterLayer(buildPlacedCharacterUnderlay),
               for (final MapEntry(key: position, value: character)
                   in placementsByRow)
                 if (!isSuppressed(position, PersonTokenVisual(character.id)))
@@ -374,12 +382,7 @@ class MapView extends StatelessWidget {
                     fontSize: cellSize * _labelFontSizeCellFraction,
                   ),
                 ),
-              if (buildPlacedCharacterOverlay case final buildOverlay?)
-                for (final MapEntry(key: position, value: character)
-                    in placementsByRow)
-                  if (!isSuppressed(position, PersonTokenVisual(character.id)))
-                    if (buildOverlay(character, cellSize) case final overlay?)
-                      _buildCellPositioned(position, cellSize, overlay),
+              ...buildPlacedCharacterLayer(buildPlacedCharacterOverlay),
               for (final MapEntry(key: edge, value: edgePreview)
                   in cursorPreview.borderEdges.entries)
                 if ((edgePreview.placed ?? edgePreview.erased) != null)
@@ -402,7 +405,7 @@ class MapView extends StatelessWidget {
                         isErased: true,
                         textureImages: textureImages,
                         fallbackFillColor: fallbackFillColor,
-                        backgroundBrightness: cellBrightnessAt(position),
+                        backgroundBrightness: resolveCellBrightnessAt(position),
                         colorScheme: colorScheme,
                       ),
                     ),
@@ -418,7 +421,7 @@ class MapView extends StatelessWidget {
                         isErased: false,
                         textureImages: textureImages,
                         fallbackFillColor: fallbackFillColor,
-                        backgroundBrightness: cellBrightnessAt(position),
+                        backgroundBrightness: resolveCellBrightnessAt(position),
                         colorScheme: colorScheme,
                       ),
                     ),
@@ -577,7 +580,7 @@ class MapView extends StatelessWidget {
         ),
       },
       ExclusionIconVisual() => ExclusionMark(
-        color: _exclusionMarkColor(backgroundBrightness, colorScheme),
+        color: _resolveContrastColor(backgroundBrightness, colorScheme),
       ),
     },
   );
@@ -588,14 +591,15 @@ class MapView extends StatelessWidget {
     required Brightness backgroundBrightness,
     required ColorScheme colorScheme,
   }) {
-    final darkBackground = backgroundBrightness == Brightness.dark;
-    final shadowColor = darkBackground ? Colors.black : Colors.white;
+    final shadowColor = backgroundBrightness == Brightness.dark
+        ? Colors.black
+        : Colors.white;
     return Text(
       initial,
       style: TextStyle(
         fontSize: cellSize * _candidateMarkFontSizeCellFraction,
         fontWeight: FontWeight.bold,
-        color: darkBackground ? Colors.white : colorScheme.onSurface,
+        color: _resolveContrastColor(backgroundBrightness, colorScheme),
         shadows: [
           Shadow(
             color: shadowColor.withValues(alpha: _candidateMarkShadowOpacity),
@@ -606,21 +610,12 @@ class MapView extends StatelessWidget {
     );
   }
 
-  Color _exclusionMarkColor(
+  Color _resolveContrastColor(
     Brightness backgroundBrightness,
     ColorScheme colorScheme,
   ) => backgroundBrightness == Brightness.dark
       ? Colors.white
       : colorScheme.onSurface;
-
-  Color _blockedCellShadeColor(
-    Brightness backgroundBrightness,
-    ColorScheme colorScheme,
-  ) =>
-      (backgroundBrightness == Brightness.dark
-              ? Colors.white
-              : colorScheme.onSurface)
-          .withValues(alpha: _blockedCellShadeOpacity);
 
   Widget _buildRoomTextureFill(
     int roomDefinitionId,
