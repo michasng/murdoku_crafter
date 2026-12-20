@@ -23,6 +23,7 @@ export 'room_definition_settings.dart';
 export 'solution_preview_controller.dart';
 export 'solution_preview_status_header.dart';
 export 'tool/index.dart';
+export 'unsaved_changes_dialog.dart';
 export 'verification_dialog.dart';
 export 'verification_report.dart';
 export 'verification_result_dialog.dart';

@@ -14,6 +14,7 @@ import 'editor_tool_panel.dart';
 import 'puzzle_editor_controller.dart';
 import 'puzzle_settings_dialog.dart';
 import 'tool/index.dart';
+import 'unsaved_changes_dialog.dart';
 import 'verification_dialog.dart';
 
 const _labeledActionsMinimumWidthPixels = 960.0;
@@ -111,6 +112,19 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
     messenger.showSnackBar(const SnackBar(content: Text('Gespeichert')));
   }
 
+  Future<void> _confirmLeaveWithUnsavedChanges(BuildContext context) async {
+    final action = await showDialog<UnsavedChangesAction>(
+      context: context,
+      builder: (_) => const UnsavedChangesDialog(),
+    );
+    if (!context.mounted || action == null) return;
+    if (action == UnsavedChangesAction.save) {
+      await controller.savePuzzle();
+      if (!context.mounted) return;
+    }
+    Navigator.of(context).pop();
+  }
+
   Future<void> _verifyPuzzle(BuildContext context) async {
     unawaited(controller.verifyPuzzle());
     await showDialog<void>(
@@ -199,82 +213,96 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
   Widget build(BuildContext context) {
     final widthPixels = MediaQuery.sizeOf(context).width;
     final hasCompactActions = widthPixels < _labeledActionsMinimumWidthPixels;
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyR):
-            _rotateSelectedObjectClockwise,
-        const SingleActivator(LogicalKeyboardKey.keyR, shift: true):
-            _rotateSelectedObjectCounterClockwise,
-      },
-      child: Focus(
-        autofocus: true,
-        child: Scaffold(
-          appBar: AppBar(
-            title: ListenableBuilder(
-              listenable: controller,
-              builder: (context, _) => Text(controller.puzzle.name),
-            ),
-            actions: [
-              Padding(
-                padding: _appBarActionBarPadding,
-                child: _buildActionBar(context, isCompact: hasCompactActions),
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, child) => PopScope(
+        canPop: !controller.dirty,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          unawaited(_confirmLeaveWithUnsavedChanges(context));
+        },
+        child: child ?? const SizedBox.shrink(),
+      ),
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.keyR):
+              _rotateSelectedObjectClockwise,
+          const SingleActivator(LogicalKeyboardKey.keyR, shift: true):
+              _rotateSelectedObjectCounterClockwise,
+        },
+        child: Focus(
+          autofocus: true,
+          child: Scaffold(
+            appBar: AppBar(
+              title: ListenableBuilder(
+                listenable: controller,
+                builder: (context, _) => Text(controller.puzzle.name),
               ),
-            ],
-          ),
-          body: ResponsiveMapLayout(
-            map: Padding(
-              padding: const EdgeInsets.all(_mapPaddingPixels),
-              child: Stack(
-                children: [
-                  ListenableBuilder(
-                    listenable: controller,
-                    builder: (context, _) => TransformableView(
-                      controller: _viewTransformController,
-                      contentSizeFor: (slotSize) => mapViewContentSize(
-                        slotSize,
-                        columnCount: controller.puzzle.columnCount,
-                        rowCount: controller.puzzle.rowCount,
-                      ),
-                      child: MapView(
-                        puzzle: controller.puzzle,
-                        placements: controller.solutionPreview.placements,
-                        blockedCells: controller.solutionPreview.blockedCells,
-                        candidateMarks:
-                            controller.solutionPreview.candidateMarks,
-                        cursorPreview: _cursorPreview(),
-                        onCellPointed: _isBorderObjectTool
-                            ? null
-                            : controller.applySelectedToolAt,
-                        allowsPointedDrag: !_isMultiCellObjectTool,
-                        onBorderEdgePointed: _targetsBorderEdges
-                            ? controller.applySelectedToolAtEdge
-                            : null,
-                        onlyOccupiedBorderEdges: _isEraserTool,
-                        onHoveredCell: _isBorderObjectTool ? null : _hoverCell,
-                        onHoveredBorderEdge: _targetsBorderEdges
-                            ? _hoverBorderEdge
-                            : null,
+              actions: [
+                Padding(
+                  padding: _appBarActionBarPadding,
+                  child: _buildActionBar(context, isCompact: hasCompactActions),
+                ),
+              ],
+            ),
+            body: ResponsiveMapLayout(
+              map: Padding(
+                padding: const EdgeInsets.all(_mapPaddingPixels),
+                child: Stack(
+                  children: [
+                    ListenableBuilder(
+                      listenable: controller,
+                      builder: (context, _) => TransformableView(
+                        controller: _viewTransformController,
+                        contentSizeFor: (slotSize) => mapViewContentSize(
+                          slotSize,
+                          columnCount: controller.puzzle.columnCount,
+                          rowCount: controller.puzzle.rowCount,
+                        ),
+                        child: MapView(
+                          puzzle: controller.puzzle,
+                          placements: controller.solutionPreview.placements,
+                          blockedCells: controller.solutionPreview.blockedCells,
+                          candidateMarks:
+                              controller.solutionPreview.candidateMarks,
+                          cursorPreview: _cursorPreview(),
+                          onCellPointed: _isBorderObjectTool
+                              ? null
+                              : controller.applySelectedToolAt,
+                          allowsPointedDrag: !_isMultiCellObjectTool,
+                          onBorderEdgePointed: _targetsBorderEdges
+                              ? controller.applySelectedToolAtEdge
+                              : null,
+                          onlyOccupiedBorderEdges: _isEraserTool,
+                          onHoveredCell: _isBorderObjectTool
+                              ? null
+                              : _hoverCell,
+                          onHoveredBorderEdge: _targetsBorderEdges
+                              ? _hoverBorderEdge
+                              : null,
+                        ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    top: 0,
-                    right: 0,
-                    child: EditorPreviewBadge(
-                      controller: controller,
-                      onRotateCounterClockwise:
-                          _rotateSelectedObjectCounterClockwise,
-                      onRotateClockwise: _rotateSelectedObjectClockwise,
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: EditorPreviewBadge(
+                        controller: controller,
+                        onRotateCounterClockwise:
+                            _rotateSelectedObjectCounterClockwise,
+                        onRotateClockwise: _rotateSelectedObjectClockwise,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            menuBuilder: (context, scrollController, header) => EditorToolPanel(
-              controller: controller,
-              objectOrientation: _objectOrientation,
-              scrollController: scrollController,
-              header: header,
+              menuBuilder: (context, scrollController, header) =>
+                  EditorToolPanel(
+                    controller: controller,
+                    objectOrientation: _objectOrientation,
+                    scrollController: scrollController,
+                    header: header,
+                  ),
             ),
           ),
         ),

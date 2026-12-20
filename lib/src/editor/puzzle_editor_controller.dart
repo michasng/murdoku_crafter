@@ -25,6 +25,7 @@ final class PuzzleEditorController extends ChangeNotifier {
     required Puzzle puzzle,
     SolutionPreviewController? solutionPreview,
   }) : _puzzle = puzzle,
+       _savedPuzzle = puzzle,
        _selectedTool = _initialToolFor(puzzle),
        _ownsSolutionPreview = solutionPreview == null,
        solutionPreview =
@@ -46,11 +47,14 @@ final class PuzzleEditorController extends ChangeNotifier {
   final bool _ownsSolutionPreview;
 
   Puzzle _puzzle;
+  Puzzle _savedPuzzle;
   VerificationReport? _verificationReport;
   Object? _activeVerification;
   EditorTool _selectedTool;
 
   Puzzle get puzzle => _puzzle;
+
+  bool get dirty => _puzzle != _savedPuzzle;
 
   VerificationReport? get verificationReport => _verificationReport;
 
@@ -227,7 +231,12 @@ final class PuzzleEditorController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> savePuzzle() => repository.savePuzzle(_puzzle);
+  Future<void> savePuzzle() async {
+    final saved = _puzzle;
+    await repository.savePuzzle(saved);
+    _savedPuzzle = saved;
+    notifyListeners();
+  }
 
   void selectTool(EditorTool tool) {
     _selectedTool = tool;
