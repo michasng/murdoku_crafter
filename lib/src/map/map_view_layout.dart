@@ -4,6 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 const _surroundingBandCount = 2;
 
+double mapViewAspectRatio({
+  required int columnCount,
+  required int rowCount,
+}) => (columnCount + _surroundingBandCount) / (rowCount + _surroundingBandCount);
+
 double mapViewCellSize(
   Size available, {
   required int columnCount,

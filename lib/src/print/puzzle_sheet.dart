@@ -6,9 +6,11 @@ import '../domain/index.dart';
 import '../internal/character_grid.dart';
 import '../internal/collect_object_legend.dart';
 import '../map/index.dart';
+import '../theme/index.dart';
 
 const _marginPoints = 42.5;
 const _sectionSpacingPoints = 16.0;
+const _titleFontSizePoints = 38.0;
 const _legendIconSizePoints = 28.0;
 const _legendIconsPerRow = 3;
 const _legendSpacingPoints = 8.0;
@@ -42,54 +44,80 @@ class PuzzleSheet extends StatelessWidget {
           child: Column(
             spacing: _sectionSpacingPoints,
             children: [
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (context, constraints) => FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.topCenter,
-                    child: SizedBox(
-                      width: constraints.maxWidth,
-                      child: Column(
-                        spacing: _sectionSpacingPoints,
-                        children: [
-                          Text(
-                            '$ordinal. ${puzzle.name}',
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.headlineMedium?.copyWith(
-                              color: textColor,
-                            ),
-                          ),
-                          if (puzzle.description.trim().isNotEmpty)
-                            Text(
-                              puzzle.description,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: textColor,
-                              ),
-                            ),
-                          CharacterGrid(puzzle: puzzle),
-                        ],
-                      ),
-                    ),
-                  ),
+              Text(
+                '$ordinal. ${puzzle.name}',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: pixelFontFamily,
+                  fontSize: _titleFontSizePoints,
+                  fontWeight: FontWeight.normal,
+                  height: pixelFontLineHeight,
+                  color: textColor,
                 ),
               ),
+              if (puzzle.description.trim().isNotEmpty)
+                Text(
+                  puzzle.description,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: textColor),
+                ),
               Expanded(
-                child: legendEmpty
-                    ? MapView(puzzle: puzzle, alignment: Alignment.topCenter)
-                    : Row(
-                        spacing: _sectionSpacingPoints,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: MapView(
-                              puzzle: puzzle,
-                              alignment: Alignment.topLeft,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final maxPersonsHeight = max(
+                      0.0,
+                      (constraints.maxHeight - _sectionSpacingPoints) / 2,
+                    );
+                    return Column(
+                      spacing: _sectionSpacingPoints,
+                      children: [
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: maxPersonsHeight,
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.topCenter,
+                            child: SizedBox(
+                              width: constraints.maxWidth,
+                              child: CharacterGrid(puzzle: puzzle),
                             ),
                           ),
-                          _Legend(legend: legend),
-                        ],
-                      ),
+                        ),
+                        Expanded(
+                          child: legendEmpty
+                              ? MapView(
+                                  puzzle: puzzle,
+                                  alignment: Alignment.bottomCenter,
+                                )
+                              : Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: Row(
+                                    spacing: _sectionSpacingPoints,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: AspectRatio(
+                                          aspectRatio: mapViewAspectRatio(
+                                            columnCount: puzzle.columnCount,
+                                            rowCount: puzzle.rowCount,
+                                          ),
+                                          child: MapView(
+                                            puzzle: puzzle,
+                                            alignment: Alignment.topLeft,
+                                          ),
+                                        ),
+                                      ),
+                                      _Legend(legend: legend),
+                                    ],
+                                  ),
+                                ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ],
           ),

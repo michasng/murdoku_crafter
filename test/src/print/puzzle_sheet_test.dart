@@ -13,11 +13,18 @@ import '../multi_cell_variant_of.dart';
 void main() {
   group('PuzzleSheet', () {
     setUpAll(() async {
-      final fontLoader = FontLoader('Nunito');
+      final nunitoLoader = FontLoader('Nunito');
       for (final weight in ['Regular', 'Bold']) {
-        fontLoader.addFont(rootBundle.load('assets/fonts/Nunito-$weight.ttf'));
+        nunitoLoader.addFont(
+          rootBundle.load('assets/fonts/Nunito-$weight.ttf'),
+        );
       }
-      await fontLoader.load();
+      await nunitoLoader.load();
+      final pixelFontLoader = FontLoader(pixelFontFamily);
+      pixelFontLoader.addFont(
+        rootBundle.load('assets/fonts/Jersey10-Regular.ttf'),
+      );
+      await pixelFontLoader.load();
     });
 
     final puzzle = createTestPuzzle(id: '1', name: 'Villa');
@@ -625,8 +632,10 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('given extremely long names, then the characters stay in the '
-        'top half and centered', (tester) async {
+    testWidgets('given extremely long names, then the characters leave at '
+        'least half of the remaining space for the map and stay centered', (
+      tester,
+    ) async {
       await showCharacters(
         tester,
         puzzle.copyWith(
@@ -644,9 +653,48 @@ void main() {
       );
 
       final grid = tester.getRect(find.byType(CharacterGrid));
+      final map = tester.getRect(find.byType(MapView));
       expect(tester.takeException(), isNull);
-      expect(grid.bottom, lessThanOrEqualTo(PuzzleSheet.heightPoints / 2));
+      expect(grid.height, lessThanOrEqualTo(map.height + 0.5));
       expect(grid.center.dx, closeTo(PuzzleSheet.widthPoints / 2, 0.5));
+    });
+
+    testWidgets('given many characters, then title and description keep the '
+        'same size as with few characters and fewer characters give the map '
+        'more height', (tester) async {
+      const description = 'Ein geheimnisvoller Fall in der Villa.';
+      final base = puzzle.copyWith(description: description);
+
+      await showCharacters(
+        tester,
+        base.copyWith(characters: createCharacters(2)),
+      );
+      final titleFew = tester.getRect(find.text('1. Villa'));
+      final descriptionFew = tester.getRect(find.text(description));
+      final mapFew = tester.getRect(find.byType(MapView));
+
+      await showCharacters(
+        tester,
+        base.copyWith(
+          characters: createCharacters(
+            12,
+            clue: const Clue([
+              DirectionCondition(
+                directions: {CardinalDirection.south},
+                person: NamedPerson(0),
+                isUnique: true,
+              ),
+            ]),
+          ),
+        ),
+      );
+      final titleMany = tester.getRect(find.text('1. Villa'));
+      final descriptionMany = tester.getRect(find.text(description));
+      final mapMany = tester.getRect(find.byType(MapView));
+
+      expect(titleMany.height, titleFew.height);
+      expect(descriptionMany.height, descriptionFew.height);
+      expect(mapFew.height, greaterThan(mapMany.height));
     });
   });
 }
