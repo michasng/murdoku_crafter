@@ -498,9 +498,12 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byType(DropdownButtonFormField<AppColorScheme?>));
         await tester.pumpAndSettle();
-        await tester.ensureVisible(find.text('Keins').last);
+        final menu = find.byType(Scrollable).last;
+        final item = find.descendant(of: menu, matching: find.text('Keins'));
+        await tester.scrollUntilVisible(item, -100, scrollable: menu);
+        await tester.ensureVisible(item);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Keins').last);
+        await tester.tap(item);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Übernehmen'));
         await tester.pumpAndSettle();

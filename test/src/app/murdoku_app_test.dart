@@ -196,11 +196,15 @@ void main() {
       );
       await tester.tap(find.byType(DropdownButtonFormField<AppColorScheme?>));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(
-        find.text(AppColorScheme.sageOat.displayName).last,
+      final menu = find.byType(Scrollable).last;
+      final item = find.descendant(
+        of: menu,
+        matching: find.text(AppColorScheme.sageOat.displayName),
       );
+      await tester.scrollUntilVisible(item, 100, scrollable: menu);
+      await tester.ensureVisible(item);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(AppColorScheme.sageOat.displayName).last);
+      await tester.tap(item);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();

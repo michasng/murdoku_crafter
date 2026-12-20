@@ -38,6 +38,21 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> chooseColorScheme(
+      WidgetTester tester,
+      String label, {
+      double scrollDelta = 100,
+    }) async {
+      await openColorSchemePicker(tester);
+      final menu = find.byType(Scrollable).last;
+      final item = find.descendant(of: menu, matching: find.text(label));
+      await tester.scrollUntilVisible(item, scrollDelta, scrollable: menu);
+      await tester.ensureVisible(item);
+      await tester.pumpAndSettle();
+      await tester.tap(item);
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('when edited and confirmed, then the settings are returned', (
       tester,
     ) async {
@@ -51,13 +66,7 @@ void main() {
         find.widgetWithText(TextFormField, 'Beschreibung'),
         'Zeile 1\nZeile 2',
       );
-      await openColorSchemePicker(tester);
-      await tester.ensureVisible(
-        find.text(AppColorScheme.sageOat.displayName).last,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(AppColorScheme.sageOat.displayName).last);
-      await tester.pumpAndSettle();
+      await chooseColorScheme(tester, AppColorScheme.sageOat.displayName);
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
 
@@ -78,11 +87,7 @@ void main() {
         ),
       );
 
-      await openColorSchemePicker(tester);
-      await tester.ensureVisible(find.text('Keins').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Keins').last);
-      await tester.pumpAndSettle();
+      await chooseColorScheme(tester, 'Keins', scrollDelta: -100);
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
 
