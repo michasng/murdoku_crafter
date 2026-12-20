@@ -199,6 +199,7 @@ final class PuzzleMenuController extends ChangeNotifier {
       case DecodedPuzzle(:final puzzle):
         return repository.savePuzzle(puzzle.copyWith(id: id));
       case DecodedUnreadablePuzzle(puzzle: final UpgradeablePuzzle upgradeable):
+        _validateUpgradeable(upgradeable);
         return repository.saveUnreadablePuzzle(upgradeable.copyWith(id: id));
       case DecodedUnreadablePuzzle(
         puzzle: UnsupportedVersionPuzzle(:final schemaVersion),
@@ -206,6 +207,16 @@ final class PuzzleMenuController extends ChangeNotifier {
         throw FormatException('Unsupported schema version $schemaVersion');
       case DecodedUnreadablePuzzle(puzzle: BrokenPuzzle(:final errorMessage)):
         throw FormatException(errorMessage);
+    }
+  }
+
+  void _validateUpgradeable(UpgradeablePuzzle puzzle) {
+    try {
+      codec.upgrade(puzzle);
+    } on FormatException {
+      rethrow;
+    } on Object catch (error) {
+      throw FormatException(error.toString());
     }
   }
 }

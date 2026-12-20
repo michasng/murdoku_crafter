@@ -382,9 +382,9 @@ void main() {
 
       String encodeAtVersion(String id, String name, int version) =>
           jsonEncode({
-            ...jsonDecode(
+            ..._decodeJsonObject(
               migratingCodec.encode(createTestPuzzle(id: id, name: name)),
-            ) as Map<String, Object?>,
+            ),
             'schemaVersion': version,
           });
 
@@ -587,13 +587,14 @@ void main() {
 
         await controller.uploadPuzzle();
 
-        final stored =
-            repository.unreadablePuzzlesById['uploaded-1']
-                as UpgradeablePuzzle?;
-        expect(stored?.name, 'Altbau');
-        expect(stored?.schemaVersion, supportedVersion);
-        expect(jsonDecode(stored!.rawJson), {
-          ...jsonDecode(json) as Map<String, Object?>,
+        final stored = switch (repository.unreadablePuzzlesById['uploaded-1']) {
+          final UpgradeablePuzzle entry => entry,
+          final other => fail('Expected UpgradeablePuzzle, got $other'),
+        };
+        expect(stored.name, 'Altbau');
+        expect(stored.schemaVersion, supportedVersion);
+        expect(jsonDecode(stored.rawJson), {
+          ..._decodeJsonObject(json),
           'id': 'uploaded-1',
         });
         expect(controller.puzzles, isEmpty);
@@ -609,6 +610,10 @@ void main() {
           encodeAtVersion('file', 'Zukunft', PuzzleJsonCodec.schemaVersion + 1),
         ),
         ('a broken current-schema puzzle', '{"schemaVersion":5,"name":"X"}'),
+        (
+          'a broken upgradeable-schema puzzle',
+          '{"schemaVersion":$supportedVersion}',
+        ),
         ('malformed JSON', '{not json'),
       ]) {
         test('when $description is uploaded, then it is rejected', () async {
@@ -620,8 +625,28 @@ void main() {
           expect(repository.puzzlesById, isEmpty);
         });
       }
+
+      test('when a broken v4 file is uploaded with the default codec, then it '
+          'is rejected', () async {
+        final defaultController = createController(const PuzzleJsonCodec());
+        fileExchange.pickedContents = '{"schemaVersion":4}';
+
+        await expectLater(
+          defaultController.uploadPuzzle(),
+          throwsFormatException,
+        );
+
+        expect(repository.unreadablePuzzlesById, isEmpty);
+        expect(repository.puzzlesById, isEmpty);
+      });
     });
   });
 }
+
+Map<String, Object?> _decodeJsonObject(String json) =>
+    switch (jsonDecode(json)) {
+      final Map<String, Object?> object => object,
+      final other => fail('Expected JSON object, got $other'),
+    };
 
 Map<String, Object?> _keepJson(Map<String, Object?> json) => json;
