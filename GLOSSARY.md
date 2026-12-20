@@ -179,6 +179,12 @@ _Avoid_: Ghost, hover preview
 Live solver feedback in the editor showing each person's deduced placement, blocked cells, candidate marks, and clue diagnostics while editing.
 _Avoid_: Editor preview
 
+**Print preview (German: Druckvorschau)**:
+An in-app preview of the A4 pages to be printed for the selected puzzles, shown before confirming or cancelling a print.
+
+**Object legend (German: Objektlegende)**:
+The key printed beside the map on a puzzle sheet, grouping the map's occupiable and non-occupiable objects with their used object variants and German names.
+
 **Sketch map (German: Skizzenkarte)**:
 A minimal grayscale version of the map without textures, room names, or row and column numbers, showing room borders, and hinting at objects, used for paper note-taking.
 _Avoid_: Scratch map, note map, sketch pad
