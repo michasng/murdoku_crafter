@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
@@ -7,8 +9,8 @@ import '../map/index.dart';
 
 const _marginPoints = 42.5;
 const _sectionSpacingPoints = 16.0;
-const _legendWidthPoints = 170.0;
 const _legendIconSizePoints = 28.0;
+const _legendIconsPerRow = 3;
 const _legendSpacingPoints = 8.0;
 const _cardPaddingPoints = 10.0;
 
@@ -85,10 +87,7 @@ class PuzzleSheet extends StatelessWidget {
                               alignment: Alignment.topLeft,
                             ),
                           ),
-                          SizedBox(
-                            width: _legendWidthPoints,
-                            child: _Legend(legend: legend),
-                          ),
+                          _Legend(legend: legend),
                         ],
                       ),
               ),
@@ -108,12 +107,12 @@ class _Legend extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FittedBox(
     fit: BoxFit.scaleDown,
-    alignment: Alignment.topCenter,
-    child: SizedBox(
-      width: _legendWidthPoints,
+    alignment: Alignment.topRight,
+    child: IntrinsicWidth(
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         spacing: _legendSpacingPoints,
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (legend.occupiable.isNotEmpty)
             _LegendCard(title: 'Besetzbar', entries: legend.occupiable),
@@ -147,7 +146,8 @@ class _LegendCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(_cardPaddingPoints),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: _legendSpacingPoints,
           children: [
             Text(
@@ -160,24 +160,17 @@ class _LegendCard extends StatelessWidget {
             for (final MapEntry(key: objectType, value: variants)
                 in entries.entries)
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 spacing: _legendSpacingPoints,
                 children: [
-                  Column(
-                    children: [
-                      for (final variant in variants)
-                        ObjectPicture(
-                          objectType: objectType,
-                          variant: variant,
-                          sizePixels: _legendIconSizePoints,
-                        ),
-                    ],
-                  ),
                   Text(
                     objectType.germanNoun,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: textColor,
                     ),
                   ),
+                  _VariantGrid(objectType: objectType, variants: variants),
                 ],
               ),
           ],
@@ -185,4 +178,35 @@ class _LegendCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _VariantGrid extends StatelessWidget {
+  const _VariantGrid({required this.objectType, required this.variants});
+
+  final ObjectType objectType;
+
+  final List<ObjectVariant> variants;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      for (var start = 0; start < variants.length; start += _legendIconsPerRow)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final variant in variants.sublist(
+              start,
+              min(start + _legendIconsPerRow, variants.length),
+            ))
+              ObjectPicture(
+                objectType: objectType,
+                variant: variant,
+                sizePixels: _legendIconSizePoints,
+              ),
+          ],
+        ),
+    ],
+  );
 }
