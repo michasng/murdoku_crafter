@@ -5,7 +5,6 @@ import 'package:murdoku_crafter/src/map/index.dart';
 void main() {
   group('IronSwordSwingPicture', () {
     const cellSize = 80.0;
-    const cellKey = ValueKey('cell');
 
     Future<void> pumpSword(
       WidgetTester tester, {
@@ -16,7 +15,6 @@ void main() {
         MaterialApp(
           home: Center(
             child: SizedBox.square(
-              key: cellKey,
               dimension: cellSize,
               child: Center(
                 child: IronSwordSwingPicture(
@@ -31,8 +29,14 @@ void main() {
       );
     }
 
-    Offset cellTopLeft(WidgetTester tester) =>
-        tester.getTopLeft(find.byKey(cellKey));
+    Offset cellTopLeft(WidgetTester tester) => tester.getTopLeft(
+      find
+          .ancestor(
+            of: find.byType(IronSwordSwingPicture),
+            matching: find.byType(SizedBox),
+          )
+          .first,
+    );
 
     RenderBox swordBox(WidgetTester tester) =>
         tester.renderObject<RenderBox>(find.byType(IronSwordPicture));
