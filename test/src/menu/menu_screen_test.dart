@@ -881,53 +881,58 @@ void main() {
       late AppUpdateSourceFake updateSource;
       late AppUpdateController updateController;
 
-      setUp(() {
-        updateSource = AppUpdateSourceFake();
-        updateController = AppUpdateController(source: updateSource);
-      });
-
       tearDown(() {
         updateController.dispose();
       });
 
-      testWidgets('hides the update banner when no update is available', (
-        tester,
-      ) async {
-        await showMenu(tester, updateController: updateController);
+      group('given no update initially', () {
+        setUp(() {
+          updateSource = AppUpdateSourceFake();
+          updateController = AppUpdateController(source: updateSource);
+        });
 
-        expect(find.text('Neue Version verfügbar'), findsNothing);
-      });
-
-      testWidgets(
-        'shows the update banner when an update becomes available and applies '
-        'it on Aktualisieren',
-        (tester) async {
+        testWidgets('hides the update banner when no update is available', (
+          tester,
+        ) async {
           await showMenu(tester, updateController: updateController);
 
-          updateSource.notifyUpdateAvailable();
-          await tester.pumpAndSettle();
+          expect(find.text('Neue Version verfügbar'), findsNothing);
+        });
 
+        testWidgets(
+          'shows the update banner when an update becomes available and '
+          'applies it on Aktualisieren',
+          (tester) async {
+            await showMenu(tester, updateController: updateController);
+
+            updateSource.notifyUpdateAvailable();
+            await tester.pumpAndSettle();
+
+            expect(find.text('Neue Version verfügbar'), findsOneWidget);
+
+            await tester.tap(find.text('Aktualisieren'));
+            await tester.pumpAndSettle();
+
+            expect(updateSource.applyUpdateCallCount, 1);
+          },
+        );
+      });
+
+      group('given an update is available', () {
+        setUp(() {
+          updateSource = AppUpdateSourceFake(updateAvailable: true);
+          updateController = AppUpdateController(source: updateSource);
+        });
+
+        testWidgets('hides the update banner when dismissed', (tester) async {
+          await showMenu(tester, updateController: updateController);
           expect(find.text('Neue Version verfügbar'), findsOneWidget);
 
-          await tester.tap(find.text('Aktualisieren'));
+          await tester.tap(find.byTooltip('Schließen'));
           await tester.pumpAndSettle();
 
-          expect(updateSource.applyUpdateCallCount, 1);
-        },
-      );
-
-      testWidgets('hides the update banner when dismissed', (tester) async {
-        updateSource = AppUpdateSourceFake(updateAvailable: true);
-        updateController.dispose();
-        updateController = AppUpdateController(source: updateSource);
-
-        await showMenu(tester, updateController: updateController);
-        expect(find.text('Neue Version verfügbar'), findsOneWidget);
-
-        await tester.tap(find.byTooltip('Schließen'));
-        await tester.pumpAndSettle();
-
-        expect(find.text('Neue Version verfügbar'), findsNothing);
+          expect(find.text('Neue Version verfügbar'), findsNothing);
+        });
       });
     });
   });
