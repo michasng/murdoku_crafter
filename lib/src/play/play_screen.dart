@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../layout/index.dart';
+import '../theme/index.dart';
 import '../view/index.dart';
 import 'play_session_controller.dart';
 import 'play_tool_panel.dart';
@@ -35,7 +36,10 @@ class _PlayScreenState extends State<PlayScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(widget.controller.puzzle.name),
+      title: Text(
+        widget.controller.puzzle.name,
+        style: appBarPuzzleTitleTextStyle,
+      ),
       actions: [
         Padding(
           padding: const EdgeInsets.only(right: _submitButtonPaddingPixels),

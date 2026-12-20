@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../map/index.dart';
+import '../theme/index.dart';
 import 'clue_text.dart';
 
 const _skinSizePoints = 48.0;
+const _nameFontSizePoints = 20.0;
 const _gapPoints = 2.0;
 const _paddingPoints = 4.0;
 
@@ -33,9 +35,12 @@ class PrintedCharacterCell extends StatelessWidget {
           Text(
             formatCharacterName(character),
             textAlign: TextAlign.center,
-            style: textTheme.labelLarge?.copyWith(
+            style: TextStyle(
+              fontFamily: pixelFontFamily,
+              fontSize: _nameFontSizePoints,
+              fontWeight: FontWeight.normal,
+              height: pixelFontLineHeight,
               color: color,
-              fontWeight: FontWeight.bold,
             ),
           ),
           ClueText(

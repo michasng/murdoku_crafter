@@ -2,10 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../map/index.dart';
+import '../theme/index.dart';
 import 'puzzle_sheet.dart';
 
 const _marginPoints = 42.5;
 const _spacingPoints = 10.0;
+const _headingFontSizePoints = 44.0;
+const _puzzleTitleFontSizePoints = 30.0;
 const _columnCount = 2;
 const _rowCount = 2;
 
@@ -35,7 +38,11 @@ class SolutionSheet extends StatelessWidget {
             if (first)
               Text(
                 'Lösungen',
-                style: theme.textTheme.headlineLarge?.copyWith(
+                style: TextStyle(
+                  fontFamily: pixelFontFamily,
+                  fontSize: _headingFontSizePoints,
+                  fontWeight: FontWeight.normal,
+                  height: pixelFontLineHeight,
                   color: theme.colorScheme.onSurface,
                 ),
               ),
@@ -81,7 +88,11 @@ class _Solution extends StatelessWidget {
       children: [
         Text(
           '${entry.ordinal}. ${puzzle.name}',
-          style: theme.textTheme.titleLarge?.copyWith(
+          style: TextStyle(
+            fontFamily: pixelFontFamily,
+            fontSize: _puzzleTitleFontSizePoints,
+            fontWeight: FontWeight.normal,
+            height: pixelFontLineHeight,
             color: theme.colorScheme.onSurface,
           ),
         ),

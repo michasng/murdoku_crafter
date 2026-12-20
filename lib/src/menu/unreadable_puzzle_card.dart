@@ -37,7 +37,7 @@ class UnreadablePuzzleCard extends StatelessWidget {
       BrokenPuzzle(:final errorMessage) => 'Beschädigt: $errorMessage',
     };
     final summary = ListTile(
-      title: Text(puzzle.name),
+      title: Text(puzzle.name, style: puzzleCardTitleTextStyle),
       subtitle: Text(subtitleText),
     );
     final actionBar = Wrap(

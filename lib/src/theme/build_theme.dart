@@ -3,12 +3,20 @@ import 'package:material_ui/material_ui.dart';
 import 'app_color_scheme.dart';
 
 const _fontFamily = 'Nunito';
+const pixelFontFamily = 'Jersey10';
+const pixelFontLineHeight = 1.05;
 const _cornerRadiusPixels = 20.0;
 const _dialogCornerRadiusPixels = 28.0;
 const _inputCornerRadiusPixels = 14.0;
 const _focusedInputBorderWidthPixels = 2.0;
 const _floatingActionButtonElevation = 2.0;
 const _appBarTitleFontSizePixels = 22.0;
+const _appBarPuzzleTitleFontSizePixels = 30.0;
+const appBarPuzzleTitleTextStyle = TextStyle(
+  fontFamily: pixelFontFamily,
+  fontSize: _appBarPuzzleTitleFontSizePixels,
+  fontWeight: FontWeight.normal,
+);
 const _dividerThicknessPixels = 1.0;
 const _dividerIndentPixels = 16.0;
 const _selectedTileOpacity = 0.7;

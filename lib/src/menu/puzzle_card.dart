@@ -38,7 +38,7 @@ class PuzzleCard extends StatelessWidget {
           child: ExcludeSemantics(child: MapView(puzzle: puzzle)),
         ),
       ),
-      title: Text(puzzle.name),
+      title: Text(puzzle.name, style: puzzleCardTitleTextStyle),
       subtitle: switch (puzzle.status) {
         PuzzleStatus.valid => switch (puzzle.difficulty) {
           null => null,

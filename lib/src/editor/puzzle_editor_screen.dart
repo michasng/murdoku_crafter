@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import '../layout/index.dart';
 import '../map/index.dart';
+import '../theme/index.dart';
 import '../view/index.dart';
 import '../visualization/index.dart';
 import 'editor_action_button.dart';
@@ -236,7 +237,10 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
             appBar: AppBar(
               title: ListenableBuilder(
                 listenable: controller,
-                builder: (context, _) => Text(controller.puzzle.name),
+                builder: (context, _) => Text(
+                  controller.puzzle.name,
+                  style: appBarPuzzleTitleTextStyle,
+                ),
               ),
               actions: [
                 Padding(

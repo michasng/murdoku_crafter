@@ -3,12 +3,13 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import '../theme/index.dart';
 import 'puzzle_sheet.dart';
 import 'sketch_map_layout.dart';
 
 const _marginPoints = 42.5;
 const _titleGapPoints = 12.0;
-const _titleFontSize = 20.0;
+const _titleFontSizePoints = 28.0;
 const _columnCount = 2;
 const _rowCount = 2;
 const _gridLineWidthCellFraction = 0.02;
@@ -76,9 +77,11 @@ class _SketchMapEntryView extends StatelessWidget {
         '${entry.ordinal}. ${entry.puzzle.name}',
         textAlign: TextAlign.center,
         style: const TextStyle(
+          fontFamily: pixelFontFamily,
           color: Colors.black,
-          fontSize: _titleFontSize,
-          fontWeight: FontWeight.bold,
+          fontSize: _titleFontSizePoints,
+          fontWeight: FontWeight.normal,
+          height: pixelFontLineHeight,
         ),
       ),
       Expanded(

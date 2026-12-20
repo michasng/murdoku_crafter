@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
@@ -9,6 +10,11 @@ import '../create_test_puzzle.dart';
 
 void main() {
   group('SolutionSheet', () {
+    setUpAll(() async {
+      final fontLoader = FontLoader(pixelFontFamily);
+      fontLoader.addFont(rootBundle.load('assets/fonts/Jersey10-Regular.ttf'));
+      await fontLoader.load();
+    });
     Puzzle createSolvedPuzzle(
       String name, {
       required Gender murdererGender,
