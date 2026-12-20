@@ -3,36 +3,49 @@ import 'package:material_ui/material_ui.dart';
 import '../persistence/index.dart';
 import 'card_layout.dart';
 
-enum OutdatedPuzzleAction {
-  // Offered only when a migration path exists.
+enum UnreadablePuzzleAction {
+  // Offered only for upgradeable puzzles.
   upgrade,
 
   delete,
 }
 
-class OutdatedPuzzleCard extends StatelessWidget {
-  const OutdatedPuzzleCard({
+class UnreadablePuzzleCard extends StatelessWidget {
+  const UnreadablePuzzleCard({
     super.key,
     required this.puzzle,
+    required this.latestSchemaVersion,
     required this.onActionSelected,
   });
 
-  final OutdatedPuzzle puzzle;
+  final UnreadablePuzzle puzzle;
 
-  final ValueChanged<OutdatedPuzzleAction> onActionSelected;
+  final int latestSchemaVersion;
+
+  final ValueChanged<UnreadablePuzzleAction> onActionSelected;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final summary = ListTile(title: Text(puzzle.name));
+    final subtitleText = switch (puzzle) {
+      UpgradeablePuzzle(:final schemaVersion) =>
+        'Veraltet (Version $schemaVersion)',
+      UnsupportedVersionPuzzle(:final schemaVersion) =>
+        'Nicht unterstützte Version (Version $schemaVersion)',
+      BrokenPuzzle(:final errorMessage) => 'Beschädigt: $errorMessage',
+    };
+    final summary = ListTile(
+      title: Text(puzzle.name),
+      subtitle: Text(subtitleText),
+    );
     final actionBar = Wrap(
       spacing: 8,
       crossAxisAlignment: .center,
       children: [
-        if (puzzle.upgradeable)
+        if (puzzle is UpgradeablePuzzle)
           FilledButton(
             onPressed: () => onActionSelected(.upgrade),
-            child: const Text('Aktualisieren'),
+            child: Text('Aktualisieren zu Version $latestSchemaVersion'),
           ),
         IconButton(
           onPressed: () => onActionSelected(.delete),

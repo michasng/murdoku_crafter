@@ -604,36 +604,51 @@ void main() {
       );
     });
 
-    group('given outdated puzzles', () {
+    group('given unreadable puzzles', () {
       const migratingCodec = PuzzleJsonCodec(
         migrations: SchemaMigrationRegistry(
           latestVersion: PuzzleJsonCodec.schemaVersion,
           steps: {PuzzleJsonCodec.schemaVersion - 1: _keepJson},
         ),
       );
+      const latestVersion = PuzzleJsonCodec.schemaVersion;
+      const supportedVersion = latestVersion - 1;
 
-      OutdatedPuzzle outdatedAt(String id, String name, int version) =>
-          OutdatedPuzzle(
+      String encodeAtVersion(String id, String name, int version) =>
+          jsonEncode({
+            ...jsonDecode(
+              migratingCodec.encode(createTestPuzzle(id: id, name: name)),
+            ) as Map<String, Object?>,
+            'schemaVersion': version,
+          });
+
+      UpgradeablePuzzle upgradeableAt(String id, String name, int version) =>
+          UpgradeablePuzzle(
             id: id,
             name: name,
             schemaVersion: version,
-            upgradeable: version == PuzzleJsonCodec.schemaVersion - 1,
-            json: jsonEncode({
-              ...jsonDecode(
-                migratingCodec.encode(createTestPuzzle(id: id, name: name)),
-              ) as Map<String, Object?>,
-              'schemaVersion': version,
-            }),
+            rawJson: encodeAtVersion(id, name, version),
           );
 
+      UnsupportedVersionPuzzle unsupportedAt(
+        String id,
+        String name,
+        int version,
+      ) => UnsupportedVersionPuzzle(
+        id: id,
+        name: name,
+        schemaVersion: version,
+        rawJson: encodeAtVersion(id, name, version),
+      );
+
       setUp(() async {
-        await repository.saveOutdatedPuzzle(
-          outdatedAt('old', 'Altbau', PuzzleJsonCodec.schemaVersion - 1),
+        await repository.saveUnreadablePuzzle(
+          upgradeableAt('old', 'Altbau', supportedVersion),
         );
       });
 
-      final outdatedDelete = find.descendant(
-        of: find.widgetWithText(Card, 'Altbau'),
+      Finder deleteButtonFor(String name) => find.descendant(
+        of: find.widgetWithText(Card, name),
         matching: find.byTooltip('Löschen'),
       );
 
@@ -646,10 +661,20 @@ void main() {
           tester.getTopLeft(find.text('Altbau')).dy,
           greaterThan(tester.getTopLeft(find.text('Villa')).dy),
         );
-        expect(find.text('Veraltet'), findsOneWidget);
+        expect(find.text('Unlesbare Rätsel'), findsOneWidget);
       });
 
-      testWidgets('given only outdated puzzles, then they are still listed', (
+      testWidgets('given no unreadable puzzles, then the heading is hidden', (
+        tester,
+      ) async {
+        repository.unreadablePuzzlesById.clear();
+
+        await showMenu(tester, codec: migratingCodec);
+
+        expect(find.text('Unlesbare Rätsel'), findsNothing);
+      });
+
+      testWidgets('given only unreadable puzzles, then they are still listed', (
         tester,
       ) async {
         repository.puzzlesById.clear();
@@ -661,23 +686,70 @@ void main() {
       });
 
       testWidgets(
-        'when it is upgradeable, then it offers Aktualisieren and Delete',
+        'when upgradeable, then it shows version subtitle, upgrade button, '
+        'and delete',
         (tester) async {
           await showMenu(tester, codec: migratingCodec);
 
-          expect(find.text('Aktualisieren'), findsOneWidget);
-          expect(outdatedDelete, findsOneWidget);
+          expect(
+            find.descendant(
+              of: find.widgetWithText(ListTile, 'Altbau'),
+              matching: find.text('Veraltet (Version $supportedVersion)'),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.text('Aktualisieren zu Version $latestVersion'),
+            findsOneWidget,
+          );
+          expect(deleteButtonFor('Altbau'), findsOneWidget);
         },
       );
 
-      testWidgets('when it is not upgradeable, then it offers only Delete', (
+      testWidgets(
+        'when unsupported version, then it shows unsupported subtitle and '
+        'only delete',
+        (tester) async {
+          await repository.saveUnreadablePuzzle(
+            unsupportedAt('old', 'Altbau', 1),
+          );
+          await showMenu(tester, codec: migratingCodec);
+
+          expect(
+            find.descendant(
+              of: find.widgetWithText(ListTile, 'Altbau'),
+              matching: find.text('Nicht unterstützte Version (Version 1)'),
+            ),
+            findsOneWidget,
+          );
+          expect(find.textContaining('Aktualisieren'), findsNothing);
+          expect(deleteButtonFor('Altbau'), findsOneWidget);
+        },
+      );
+
+      testWidgets('when broken, then it shows error subtitle and only delete', (
         tester,
       ) async {
-        await repository.saveOutdatedPuzzle(outdatedAt('old', 'Altbau', 1));
+        repository.unreadablePuzzlesById.clear();
+        await repository.saveUnreadablePuzzle(
+          const BrokenPuzzle(
+            id: 'broken-1',
+            name: 'Kaputtes Haus',
+            rawJson: '{bad',
+            errorMessage: 'Unexpected character',
+          ),
+        );
         await showMenu(tester, codec: migratingCodec);
 
-        expect(find.text('Aktualisieren'), findsNothing);
-        expect(outdatedDelete, findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.widgetWithText(ListTile, 'Kaputtes Haus'),
+            matching: find.text('Beschädigt: Unexpected character'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Aktualisieren'), findsNothing);
+        expect(deleteButtonFor('Kaputtes Haus'), findsOneWidget);
       });
 
       testWidgets(
@@ -686,12 +758,14 @@ void main() {
         (tester) async {
           await showMenu(tester, codec: migratingCodec);
 
-          await tester.tap(find.text('Aktualisieren'));
+          await tester.tap(
+            find.text('Aktualisieren zu Version $latestVersion'),
+          );
           await tester.pumpAndSettle();
 
           expect(find.text('Altbau (aktualisiert)'), findsOneWidget);
           expect(find.text('Altbau'), findsOneWidget);
-          expect(repository.outdatedPuzzlesById.keys, ['old']);
+          expect(repository.unreadablePuzzlesById.keys, ['old']);
         },
       );
 
@@ -700,13 +774,13 @@ void main() {
       ) async {
         await showMenu(tester, codec: migratingCodec);
 
-        await tester.tap(outdatedDelete);
+        await tester.tap(deleteButtonFor('Altbau'));
         await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(FilledButton, 'Löschen'));
         await tester.pumpAndSettle();
 
         expect(find.text('Altbau'), findsNothing);
-        expect(repository.outdatedPuzzlesById, isEmpty);
+        expect(repository.unreadablePuzzlesById, isEmpty);
       });
     });
   });

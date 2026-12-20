@@ -81,17 +81,36 @@ void main() {
     });
 
     test(
-      'given entries without puzzle metadata, then they are skipped',
+      'given broken entries stored alongside a valid puzzle, then the valid '
+      'puzzle still lists and the broken entries appear as unreadable',
       () async {
         await preferences.setString('puzzle.bad', '{"foo":1}');
         await preferences.setString('puzzle.garbage', 'not json');
+        await preferences.setString(
+          'puzzle.namedBroken',
+          '{"schemaVersion":5,"name":"Kaputt"}',
+        );
         await repository.savePuzzle(createTestPuzzle(id: '1', name: 'Villa'));
 
         final puzzles = await repository.listPuzzles();
-        final outdatedPuzzles = await repository.listOutdatedPuzzles();
+        final unreadable = await repository.listUnreadablePuzzles();
 
         expect(puzzles.map((puzzle) => puzzle.id), ['1']);
-        expect(outdatedPuzzles, isEmpty);
+        expect(unreadable.map((puzzle) => puzzle.id), [
+          'bad',
+          'garbage',
+          'namedBroken',
+        ]);
+        expect(unreadable.map((puzzle) => puzzle.name), [
+          'bad',
+          'garbage',
+          'Kaputt',
+        ]);
+        expect(unreadable, everyElement(isA<BrokenPuzzle>()));
+        expect(
+          unreadable.map((puzzle) => (puzzle as BrokenPuzzle).errorMessage),
+          everyElement(isNotEmpty),
+        );
       },
     );
 
@@ -186,16 +205,15 @@ void main() {
       expect(await listIds(repository), ['1', '2']);
     });
 
-    group('given outdated puzzles stored', () {
-      late OutdatedPuzzle outdated;
+    group('given unreadable puzzles stored', () {
+      late UnsupportedVersionPuzzle unsupported;
 
       setUp(() {
-        outdated = const OutdatedPuzzle(
+        unsupported = const UnsupportedVersionPuzzle(
           id: 'old',
           name: 'Altbau',
           schemaVersion: 1,
-          upgradeable: false,
-          json: '{"schemaVersion":1,"id":"old","name":"Altbau"}',
+          rawJson: '{"schemaVersion":1,"id":"old","name":"Altbau"}',
         );
       });
 
@@ -209,58 +227,74 @@ void main() {
           '{"schemaVersion":99,"id":"future","name":"Zukunft"}',
         );
 
-        final outdatedPuzzles = await repository.listOutdatedPuzzles();
+        final unreadable = await repository.listUnreadablePuzzles();
 
         expect(
-          {for (final p in outdatedPuzzles) p.id: p.upgradeable},
-          {'v4': true, 'future': false},
+          {for (final entry in unreadable) entry.id: entry},
+          {
+            'v4': const UpgradeablePuzzle(
+              id: 'v4',
+              name: 'Vier',
+              schemaVersion: 4,
+              rawJson: '{"schemaVersion":4,"id":"v4","name":"Vier"}',
+            ),
+            'future': const UnsupportedVersionPuzzle(
+              id: 'future',
+              name: 'Zukunft',
+              schemaVersion: 99,
+              rawJson: '{"schemaVersion":99,"id":"future","name":"Zukunft"}',
+            ),
+          },
         );
       });
 
       test('then listing separates them from normal puzzles', () async {
         await repository.savePuzzle(createTestPuzzle(id: '1', name: 'Villa'));
-        await repository.saveOutdatedPuzzle(outdated);
+        await repository.saveUnreadablePuzzle(unsupported);
 
         final puzzles = await repository.listPuzzles();
-        final outdatedPuzzles = await repository.listOutdatedPuzzles();
+        final unreadable = await repository.listUnreadablePuzzles();
 
         expect(puzzles.map((puzzle) => puzzle.id), ['1']);
-        expect(outdatedPuzzles.map((puzzle) => puzzle.id), ['old']);
-        expect(outdatedPuzzles.single.name, 'Altbau');
-        expect(outdatedPuzzles.single.schemaVersion, 1);
-        expect(outdatedPuzzles.single.upgradeable, isFalse);
-        expect(outdatedPuzzles.single.json, outdated.json);
+        expect(unreadable, [unsupported]);
       });
 
-      test('then they are listed alphabetically', () async {
-        await repository.saveOutdatedPuzzle(outdated);
-        await repository.saveOutdatedPuzzle(
-          const OutdatedPuzzle(
+      test('then they are listed alphabetically by display name', () async {
+        await repository.saveUnreadablePuzzle(unsupported);
+        await preferences.setString('puzzle.zeta', 'not json');
+        await repository.saveUnreadablePuzzle(
+          const UnsupportedVersionPuzzle(
             id: 'older',
             name: 'aaa',
             schemaVersion: 1,
-            upgradeable: false,
-            json: '{"schemaVersion":1,"id":"older","name":"aaa"}',
+            rawJson: '{"schemaVersion":1,"id":"older","name":"aaa"}',
           ),
         );
 
-        final outdatedPuzzles = await repository.listOutdatedPuzzles();
+        final unreadable = await repository.listUnreadablePuzzles();
 
-        expect(outdatedPuzzles.map((puzzle) => puzzle.id), ['older', 'old']);
+        expect(unreadable.map((puzzle) => puzzle.id), ['older', 'old', 'zeta']);
       });
 
       test('then getting one by ID finds no normal puzzle', () async {
-        await repository.saveOutdatedPuzzle(outdated);
+        await repository.saveUnreadablePuzzle(unsupported);
+        await preferences.setString('puzzle.broken', '{not json');
 
         expect(await repository.getPuzzle('old'), isNull);
+        expect(await repository.getPuzzle('broken'), isNull);
       });
 
-      test('when one is deleted, then it is gone', () async {
-        await repository.saveOutdatedPuzzle(outdated);
+      test('when one is deleted, then it is removed by storage key', () async {
+        await preferences.setString(
+          'puzzle.storage-id',
+          '{"schemaVersion":1,"id":"different-inner-id","name":"Altbau"}',
+        );
+        await preferences.setString('puzzle.broken-key', 'not json');
 
-        await repository.deletePuzzle('old');
+        await repository.deletePuzzle('storage-id');
+        await repository.deletePuzzle('broken-key');
 
-        expect(await repository.listOutdatedPuzzles(), isEmpty);
+        expect(await repository.listUnreadablePuzzles(), isEmpty);
       });
     });
   });

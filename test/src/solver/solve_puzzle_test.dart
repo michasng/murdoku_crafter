@@ -2041,7 +2041,10 @@ void main() {
           () async {
             const codec = PuzzleJsonCodec();
             final puzzle = codec.upgrade(
-              codec.decodeOutdated(_cavingPuzzleJson)!,
+              codec
+                      .decodeEntry(id: 'caving', rawJson: _cavingPuzzleJson)
+                      .unreadable!
+                  as UpgradeablePuzzle,
             );
 
             final result = await _solve(puzzle);
@@ -2478,10 +2481,9 @@ void main() {
           snapshotUpdates.single.deducedOptionsByCharacterId,
           expectedOptions,
         );
-        expect(
-          snapshotUpdates.single.positionsByCharacterId,
-          {antonId: const CellPosition(column: 0, row: 0)},
-        );
+        expect(snapshotUpdates.single.positionsByCharacterId, {
+          antonId: const CellPosition(column: 0, row: 0),
+        });
         expect(result?.deducedOptionsByCharacterId, expectedOptions);
       });
 
@@ -2508,7 +2510,10 @@ void main() {
             .where((update) => update.deducedOptionsByCharacterId != null)
             .toList();
         expect(snapshotUpdates, hasLength(1));
-        expect(snapshotUpdates.single.deducedOptionsByCharacterId?[antonId], isEmpty);
+        expect(
+          snapshotUpdates.single.deducedOptionsByCharacterId?[antonId],
+          isEmpty,
+        );
         expect(result?.status, SolverStatus.none);
         expect(result?.deducedOptionsByCharacterId[antonId], isEmpty);
       });

@@ -33,7 +33,7 @@ final class PuzzleMenuController extends ChangeNotifier {
 
   List<Puzzle> _puzzles = const [];
 
-  List<OutdatedPuzzle> _outdatedPuzzles = const [];
+  List<UnreadablePuzzle> _unreadablePuzzles = const [];
 
   String? _printingPuzzleId;
 
@@ -65,25 +65,27 @@ final class PuzzleMenuController extends ChangeNotifier {
 
   List<Puzzle> get puzzles => _puzzles;
 
-  List<OutdatedPuzzle> get outdatedPuzzles => _outdatedPuzzles;
+  List<UnreadablePuzzle> get unreadablePuzzles => _unreadablePuzzles;
+
+  int get latestSchemaVersion => codec.latestSchemaVersion;
 
   Future<void> loadPuzzles() async {
     _puzzles = await repository.listPuzzles();
-    _outdatedPuzzles = await repository.listOutdatedPuzzles();
+    _unreadablePuzzles = await repository.listUnreadablePuzzles();
     final validPuzzleIds = _validPuzzleIds.toSet();
     _selectedPuzzleIds = _selectedPuzzleIds.intersection(validPuzzleIds);
     notifyListeners();
   }
 
-  Future<void> upgradePuzzle(OutdatedPuzzle outdated) async {
-    final upgraded = codec.upgrade(outdated);
+  Future<void> upgradePuzzle(UpgradeablePuzzle puzzle) async {
+    final upgraded = codec.upgrade(puzzle);
     final takenNames = {
-      for (final puzzle in await repository.listPuzzles()) puzzle.name,
+      for (final existing in await repository.listPuzzles()) existing.name,
     };
     await repository.savePuzzle(
       upgraded.copyWith(
         id: generatePuzzleId(),
-        name: _findFreeUpgradedName(outdated.name, takenNames),
+        name: _findFreeUpgradedName(puzzle.name, takenNames),
       ),
     );
     await loadPuzzles();
@@ -202,15 +204,19 @@ final class PuzzleMenuController extends ChangeNotifier {
   }
 
   Future<void> _saveUploaded(String json, String id) async {
-    final outdated = codec.decodeOutdated(json);
-    if (outdated == null) {
-      return repository.savePuzzle(codec.decode(json).copyWith(id: id));
+    final (:puzzle, :unreadable) = codec.decodeEntry(id: id, rawJson: json);
+    if (puzzle != null) {
+      return repository.savePuzzle(puzzle.copyWith(id: id));
     }
-    if (!outdated.upgradeable) {
-      throw FormatException(
-        'Unsupported schema version ${outdated.schemaVersion}',
-      );
+    switch (unreadable) {
+      case UpgradeablePuzzle():
+        return repository.saveUnreadablePuzzle(unreadable.copyWith(id: id));
+      case UnsupportedVersionPuzzle(:final schemaVersion):
+        throw FormatException('Unsupported schema version $schemaVersion');
+      case BrokenPuzzle(:final errorMessage):
+        throw FormatException(errorMessage);
+      case null:
+        throw const FormatException('Not a puzzle');
     }
-    return repository.saveOutdatedPuzzle(outdated.copyWith(id: id));
   }
 }

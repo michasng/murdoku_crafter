@@ -9,15 +9,15 @@ import '../visualization/index.dart';
 import 'confirm_delete_dialog.dart';
 import 'create_puzzle_dialog.dart';
 import 'new_puzzle_settings.dart';
-import 'outdated_puzzle_card.dart';
 import 'print_selected_bar.dart';
 import 'puzzle_action.dart';
 import 'puzzle_card.dart';
 import 'puzzle_menu_controller.dart';
+import 'unreadable_puzzle_card.dart';
 
 const _listPadding = EdgeInsets.only(top: 8);
-const _outdatedHeadingPadding = EdgeInsets.fromLTRB(16, 16, 16, 4);
-const _outdatedListBottomPadding = EdgeInsets.only(bottom: 96);
+const _unreadableHeadingPadding = EdgeInsets.fromLTRB(16, 16, 16, 4);
+const _unreadableListBottomPadding = EdgeInsets.only(bottom: 96);
 
 class MenuScreen extends StatefulWidget {
   const MenuScreen({
@@ -170,12 +170,14 @@ class _MenuScreenState extends State<MenuScreen> {
         .delete => _deletePuzzle(puzzle.id, puzzle.name),
       };
 
-  Future<void> _runOutdatedPuzzleAction(
-    OutdatedPuzzle puzzle,
-    OutdatedPuzzleAction action,
-  ) => switch (action) {
-    .upgrade => widget.controller.upgradePuzzle(puzzle),
-    .delete => _deletePuzzle(puzzle.id, puzzle.name),
+  Future<void> _runUnreadablePuzzleAction(
+    UnreadablePuzzle puzzle,
+    UnreadablePuzzleAction action,
+  ) => switch ((puzzle, action)) {
+    (final UpgradeablePuzzle upgradeable, .upgrade) =>
+      widget.controller.upgradePuzzle(upgradeable),
+    (_, .delete) => _deletePuzzle(puzzle.id, puzzle.name),
+    (_, .upgrade) => Future.value(),
   };
 
   @override
@@ -202,8 +204,8 @@ class _MenuScreenState extends State<MenuScreen> {
       listenable: widget.controller,
       builder: (context, _) {
         final puzzles = widget.controller.puzzles;
-        final outdatedPuzzles = widget.controller.outdatedPuzzles;
-        if (puzzles.isEmpty && outdatedPuzzles.isEmpty) {
+        final unreadablePuzzles = widget.controller.unreadablePuzzles;
+        if (puzzles.isEmpty && unreadablePuzzles.isEmpty) {
           return const Center(child: Text('Noch keine Rätsel'));
         }
         return CustomScrollView(
@@ -231,29 +233,30 @@ class _MenuScreenState extends State<MenuScreen> {
                 },
               ),
             ),
-            if (outdatedPuzzles.isNotEmpty)
+            if (unreadablePuzzles.isNotEmpty)
               SliverPadding(
-                padding: _outdatedHeadingPadding,
+                padding: _unreadableHeadingPadding,
                 sliver: SliverToBoxAdapter(
                   child: Text(
-                    'Veraltet',
+                    'Unlesbare Rätsel',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
               ),
             SliverList.builder(
-              itemCount: outdatedPuzzles.length,
+              itemCount: unreadablePuzzles.length,
               itemBuilder: (context, index) {
-                final puzzle = outdatedPuzzles[index];
-                return OutdatedPuzzleCard(
+                final puzzle = unreadablePuzzles[index];
+                return UnreadablePuzzleCard(
                   key: ValueKey(puzzle.id),
                   puzzle: puzzle,
+                  latestSchemaVersion: widget.controller.latestSchemaVersion,
                   onActionSelected: (action) =>
-                      _runOutdatedPuzzleAction(puzzle, action),
+                      _runUnreadablePuzzleAction(puzzle, action),
                 );
               },
             ),
-            const SliverPadding(padding: _outdatedListBottomPadding),
+            const SliverPadding(padding: _unreadableListBottomPadding),
           ],
         );
       },

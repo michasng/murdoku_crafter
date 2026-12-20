@@ -74,12 +74,11 @@ void main() {
     const codec = PuzzleJsonCodec();
 
     Puzzle upgrade(List<Map<String, Object?>> clue) => codec.upgrade(
-      OutdatedPuzzle(
+      UpgradeablePuzzle(
         id: 'puzzle-1',
         name: 'Villa',
         schemaVersion: 4,
-        upgradeable: true,
-        json: _v4Json(clue),
+        rawJson: _v4Json(clue),
       ),
     );
 

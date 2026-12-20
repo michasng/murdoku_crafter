@@ -871,7 +871,18 @@ void main() {
             .encode(puzzle)
             .replaceFirst('"schemaVersion":5', '"schemaVersion":4');
 
-        expect(codec.decodeOutdated(json)?.upgradeable, isTrue);
+        final result = codec.decodeEntry(id: 'storage-1', rawJson: json);
+
+        expect(result.puzzle, isNull);
+        expect(
+          result.unreadable,
+          UpgradeablePuzzle(
+            id: 'storage-1',
+            name: 'Villa',
+            schemaVersion: 4,
+            rawJson: json,
+          ),
+        );
       },
     );
 
@@ -888,63 +899,178 @@ void main() {
         'schemaVersion': version,
       });
 
-      test('when its metadata is decoded, then it is outdated', () {
+      test('when decoded as an entry, then it is upgradeable', () {
         final json = encodeAtVersion(PuzzleJsonCodec.schemaVersion - 1);
 
-        final outdated = migratingCodec.decodeOutdated(json);
+        final result = migratingCodec.decodeEntry(
+          id: 'storage-id',
+          rawJson: json,
+        );
 
-        expect(outdated?.id, 'puzzle-1');
-        expect(outdated?.name, 'Villa');
-        expect(outdated?.schemaVersion, PuzzleJsonCodec.schemaVersion - 1);
-        expect(outdated?.upgradeable, isTrue);
-        expect(outdated?.json, json);
+        expect(result.puzzle, isNull);
+        expect(
+          result.unreadable,
+          UpgradeablePuzzle(
+            id: 'storage-id',
+            name: 'Villa',
+            schemaVersion: PuzzleJsonCodec.schemaVersion - 1,
+            rawJson: json,
+          ),
+        );
       });
 
-      test('without a migration path, then it is not upgradeable', () {
+      test('without a migration path, then it is unsupported', () {
         final json = encodeAtVersion(1);
 
-        expect(codec.decodeOutdated(json)?.upgradeable, isFalse);
+        final result = codec.decodeEntry(id: 'storage-id', rawJson: json);
+
+        expect(result.puzzle, isNull);
+        expect(
+          result.unreadable,
+          UnsupportedVersionPuzzle(
+            id: 'storage-id',
+            name: 'Villa',
+            schemaVersion: 1,
+            rawJson: json,
+          ),
+        );
       });
 
-      test('when a future version is decoded, then it is not upgradeable', () {
+      test('when a future version is decoded, then it is unsupported', () {
         final json = encodeAtVersion(PuzzleJsonCodec.schemaVersion + 1);
 
-        expect(codec.decodeOutdated(json)?.upgradeable, isFalse);
+        final result = codec.decodeEntry(id: 'storage-id', rawJson: json);
+
+        expect(result.puzzle, isNull);
+        expect(
+          result.unreadable,
+          UnsupportedVersionPuzzle(
+            id: 'storage-id',
+            name: 'Villa',
+            schemaVersion: PuzzleJsonCodec.schemaVersion + 1,
+            rawJson: json,
+          ),
+        );
+      });
+
+      test('without a name, then it falls back to the storage key', () {
+        const json = '{"schemaVersion":1,"id":"inner"}';
+
+        final result = codec.decodeEntry(id: 'storage-key', rawJson: json);
+
+        expect(
+          result.unreadable,
+          const UnsupportedVersionPuzzle(
+            id: 'storage-key',
+            name: 'storage-key',
+            schemaVersion: 1,
+            rawJson: json,
+          ),
+        );
       });
 
       test('when it is upgraded, then the latest puzzle is decoded', () {
-        final outdated = migratingCodec.decodeOutdated(
-          encodeAtVersion(PuzzleJsonCodec.schemaVersion - 1),
-        );
+        final entry = migratingCodec
+            .decodeEntry(
+              id: 'puzzle-1',
+              rawJson: encodeAtVersion(PuzzleJsonCodec.schemaVersion - 1),
+            )
+            .unreadable;
 
-        expect(outdated, isNotNull);
-        expect(migratingCodec.upgrade(outdated!), puzzle);
+        expect(entry, isA<UpgradeablePuzzle>());
+        expect(migratingCodec.upgrade(entry! as UpgradeablePuzzle), puzzle);
       });
 
       test('when its ID is replaced, then the stored JSON follows', () {
-        final outdated = codec.decodeOutdated(encodeAtVersion(1));
+        final upgradeable =
+            migratingCodec
+                    .decodeEntry(
+                      id: 'puzzle-1',
+                      rawJson: encodeAtVersion(
+                        PuzzleJsonCodec.schemaVersion - 1,
+                      ),
+                    )
+                    .unreadable!
+                as UpgradeablePuzzle;
 
-        final replaced = outdated?.copyWith(id: 'other');
+        final replaced = upgradeable.copyWith(id: 'other');
 
-        expect(replaced?.id, 'other');
-        expect(jsonDecode(replaced!.json), containsPair('id', 'other'));
-        expect(jsonDecode(replaced.json), containsPair('schemaVersion', 1));
+        expect(replaced.id, 'other');
+        expect(jsonDecode(replaced.rawJson), containsPair('id', 'other'));
+        expect(
+          jsonDecode(replaced.rawJson),
+          containsPair('schemaVersion', PuzzleJsonCodec.schemaVersion - 1),
+        );
       });
     });
 
-    test('given the latest schema version, then it is not outdated', () {
-      expect(codec.decodeOutdated(codec.encode(puzzle)), isNull);
+    test('given the latest schema version, then decodeEntry returns it', () {
+      final result = codec.decodeEntry(
+        id: 'puzzle-1',
+        rawJson: codec.encode(puzzle),
+      );
+
+      expect(result.puzzle, puzzle);
+      expect(result.unreadable, isNull);
     });
 
-    for (final (description, json) in [
-      ('invalid JSON', '{not json'),
-      ('no version', '{"id": "1", "name": "Villa"}'),
-      ('no name', '{"schemaVersion": 1, "id": "1"}'),
-    ]) {
-      test('given $description, when metadata is decoded, then it fails', () {
-        expect(() => codec.decodeOutdated(json), throwsFormatException);
+    test('exposes the latest schema version from migrations', () {
+      const customCodec = PuzzleJsonCodec(
+        migrations: SchemaMigrationRegistry(latestVersion: 9),
+      );
+
+      expect(codec.latestSchemaVersion, PuzzleJsonCodec.schemaVersion);
+      expect(customCodec.latestSchemaVersion, 9);
+    });
+
+    group('given broken stored entries', () {
+      test('with malformed JSON, then name falls back to storage key', () {
+        const rawJson = '{not json';
+
+        final result = codec.decodeEntry(id: 'broken-1', rawJson: rawJson);
+
+        expect(result.puzzle, isNull);
+        final broken = result.unreadable as BrokenPuzzle;
+        expect(broken.id, 'broken-1');
+        expect(broken.name, 'broken-1');
+        expect(broken.rawJson, rawJson);
+        expect(broken.errorMessage, isNotEmpty);
       });
-    }
+
+      test('with current schema and readable name, then name is kept', () {
+        const rawJson = '{"schemaVersion":5,"name":"Kaputte Villa"}';
+
+        final result = codec.decodeEntry(id: 'broken-2', rawJson: rawJson);
+
+        expect(result.puzzle, isNull);
+        expect(
+          result.unreadable,
+          const BrokenPuzzle(
+            id: 'broken-2',
+            name: 'Kaputte Villa',
+            rawJson: rawJson,
+            errorMessage: 'Not a puzzle',
+          ),
+        );
+      });
+
+      test('without schema version and without name, then it is broken', () {
+        const rawJson = '{"foo":1}';
+
+        final result = codec.decodeEntry(id: 'broken-3', rawJson: rawJson);
+
+        expect(result.puzzle, isNull);
+        expect(
+          result.unreadable,
+          const BrokenPuzzle(
+            id: 'broken-3',
+            name: 'broken-3',
+            rawJson: rawJson,
+            errorMessage: 'Not a puzzle',
+          ),
+        );
+      });
+    });
   });
 }
 

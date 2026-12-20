@@ -5,8 +5,8 @@ import '../internal/decode_enum.dart';
 import '../theme/app_palette.dart';
 import 'condition_decoders.dart';
 import 'migrate_v4_to_v5.dart';
-import 'outdated_puzzle.dart';
 import 'schema_migration_registry.dart';
+import 'unreadable_puzzle.dart';
 
 final class PuzzleJsonCodec {
   const PuzzleJsonCodec({
@@ -19,6 +19,8 @@ final class PuzzleJsonCodec {
   static const schemaVersion = 5;
 
   final SchemaMigrationRegistry migrations;
+
+  int get latestSchemaVersion => migrations.latestVersion;
 
   String encode(Puzzle puzzle) => jsonEncode({
     'schemaVersion': schemaVersion,
@@ -50,33 +52,86 @@ final class PuzzleJsonCodec {
     'difficulty': puzzle.difficulty,
   });
 
-  // Null for the latest schema version, which decode handles.
-  OutdatedPuzzle? decodeOutdated(String json) {
-    final decoded = jsonDecode(json);
-    if (decoded case {
-      'schemaVersion': final int version,
-      'id': final String id,
-      'name': final String name,
-    }) {
-      if (version == schemaVersion) return null;
-      return OutdatedPuzzle(
-        id: id,
-        name: name,
-        schemaVersion: version,
-        upgradeable: migrations.supports(version),
-        json: json,
+  ({Puzzle? puzzle, UnreadablePuzzle? unreadable}) decodeEntry({
+    required String id,
+    required String rawJson,
+  }) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(rawJson);
+    } on FormatException catch (error) {
+      return (
+        puzzle: null,
+        unreadable: BrokenPuzzle(
+          id: id,
+          name: id,
+          rawJson: rawJson,
+          errorMessage: _formatErrorMessage(error),
+        ),
       );
     }
-    throw const FormatException('Missing puzzle metadata');
+    final name = _extractName(decoded) ?? id;
+    if (decoded case {'schemaVersion': final int version}
+        when version != schemaVersion) {
+      return (
+        puzzle: null,
+        unreadable: migrations.supports(version)
+            ? UpgradeablePuzzle(
+                id: id,
+                name: name,
+                rawJson: rawJson,
+                schemaVersion: version,
+              )
+            : UnsupportedVersionPuzzle(
+                id: id,
+                name: name,
+                rawJson: rawJson,
+                schemaVersion: version,
+              ),
+      );
+    }
+    try {
+      return (puzzle: decode(rawJson), unreadable: null);
+    } on FormatException catch (error) {
+      return (
+        puzzle: null,
+        unreadable: BrokenPuzzle(
+          id: id,
+          name: name,
+          rawJson: rawJson,
+          errorMessage: _formatErrorMessage(error),
+        ),
+      );
+    } on Object catch (error) {
+      return (
+        puzzle: null,
+        unreadable: BrokenPuzzle(
+          id: id,
+          name: name,
+          rawJson: rawJson,
+          errorMessage: error.toString(),
+        ),
+      );
+    }
   }
 
-  Puzzle upgrade(OutdatedPuzzle outdated) {
-    final decoded = jsonDecode(outdated.json);
+  Puzzle upgrade(UpgradeablePuzzle puzzle) {
+    final decoded = jsonDecode(puzzle.rawJson);
     if (decoded is! Map<String, Object?>) {
       throw const FormatException('Puzzle JSON is not an object');
     }
     return decode(jsonEncode(migrations.migrate(decoded)));
   }
+
+  String? _extractName(Object? decoded) {
+    if (decoded case {'name': final String name} when name.trim().isNotEmpty) {
+      return name;
+    }
+    return null;
+  }
+
+  String _formatErrorMessage(FormatException error) =>
+      error.message.isNotEmpty ? error.message : error.toString();
 
   Puzzle decode(String json) {
     final decoded = jsonDecode(json);
