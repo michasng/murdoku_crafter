@@ -38,7 +38,7 @@ Future<void> main() async {
     codec: const PuzzleJsonCodec(),
   );
   final themeController = ThemeController(
-    repository: SharedPreferencesPaletteRepository(
+    repository: SharedPreferencesColorSchemeRepository(
       preferences: SharedPreferencesAsync(),
     ),
   );
@@ -54,7 +54,7 @@ Future<void> main() async {
     AssetNameSource.load(bundle: assetBundle),
     _loadRoomTextures(assetPathSource, assetBundle),
     _loadSkins(assetPathSource, assetBundle),
-    themeController.loadPalette(),
+    themeController.loadColorScheme(),
   ).wait;
   final skinPicker = SkinPicker(random: random, skins: skins);
   runApp(
@@ -84,7 +84,7 @@ Future<void> main() async {
                   printer: PrintingPuzzlePrinter(
                     textureFrames: textureFrames,
                     skinImages: skinImages,
-                    activeTheme: () => buildTheme(themeController.palette),
+                    activeTheme: () => buildTheme(themeController.colorScheme),
                     assetBundle: assetBundle,
                   ),
                   generatePuzzleId: () => generateRandomPuzzleId(random),

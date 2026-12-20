@@ -22,7 +22,7 @@ import '../persistence/puzzle_repository_fake.dart';
 import '../print/puzzle_printer_spy.dart';
 import '../random_stub.dart';
 import '../solver/puzzle_solver_stub.dart';
-import '../theme/palette_repository_fake.dart';
+import '../theme/color_scheme_repository_fake.dart';
 
 void main() {
   group('MenuScreen', () {
@@ -77,7 +77,7 @@ void main() {
             createPlayController: (puzzle) =>
                 PlaySessionController(puzzle: puzzle),
             themeController: ThemeController(
-              repository: PaletteRepositoryFake(),
+              repository: ColorSchemeRepositoryFake(),
             ),
             updateController: updateController,
           ),
@@ -460,7 +460,7 @@ void main() {
       setUp(() async {
         await repository.savePuzzle(
           createTestPuzzle(id: '1', name: 'Villa').copyWith(
-            palette: () => AppPalette.sageOat,
+            colorScheme: () => AppColorScheme.sageOat,
             status: PuzzleStatus.valid,
             solution: () => const Solution({}),
           ),
@@ -472,10 +472,13 @@ void main() {
       ) async {
         await showMenu(
           tester,
-          globalTheme: buildTheme(ThemeController.defaultPalette),
+          globalTheme: buildTheme(ThemeController.defaultColorScheme),
         );
 
-        expect(backgroundOf(tester), ThemeController.defaultPalette.background);
+        expect(
+          backgroundOf(tester),
+          ThemeController.defaultColorScheme.background,
+        );
       });
 
       testWidgets('when it is edited, then the editor uses it', (tester) async {
@@ -483,7 +486,7 @@ void main() {
 
         await choosePuzzleAction(tester, find.text('Bearbeiten'));
 
-        expect(backgroundOf(tester), AppPalette.sageOat.background);
+        expect(backgroundOf(tester), AppColorScheme.sageOat.background);
       });
 
       testWidgets('when it is edited and its color scheme is cleared, then '
@@ -493,14 +496,19 @@ void main() {
 
         await tester.tap(find.byTooltip('Einstellungen'));
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(DropdownButtonFormField<AppPalette?>));
+        await tester.tap(find.byType(DropdownButtonFormField<AppColorScheme?>));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Keins').last);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Keins').last);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Übernehmen'));
         await tester.pumpAndSettle();
 
-        expect(backgroundOf(tester), ThemeController.defaultPalette.background);
+        expect(
+          backgroundOf(tester),
+          ThemeController.defaultColorScheme.background,
+        );
       });
 
       testWidgets('when it is played, then the game uses it', (tester) async {
@@ -512,7 +520,7 @@ void main() {
 
         await choosePuzzleAction(tester, find.text('Spielen'));
 
-        expect(backgroundOf(tester), AppPalette.sageOat.background);
+        expect(backgroundOf(tester), AppColorScheme.sageOat.background);
       });
     });
 

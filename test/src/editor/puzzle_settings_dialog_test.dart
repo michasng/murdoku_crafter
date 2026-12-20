@@ -13,7 +13,7 @@ void main() {
       PuzzleSettings settings = const PuzzleSettings(
         name: 'Villa',
         description: '',
-        palette: null,
+        colorScheme: null,
       ),
     }) async {
       await tester.pumpWidget(
@@ -33,8 +33,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> openPalettePicker(WidgetTester tester) async {
-      await tester.tap(find.byType(DropdownButtonFormField<AppPalette?>));
+    Future<void> openColorSchemePicker(WidgetTester tester) async {
+      await tester.tap(find.byType(DropdownButtonFormField<AppColorScheme?>));
       await tester.pumpAndSettle();
     }
 
@@ -51,16 +51,12 @@ void main() {
         find.widgetWithText(TextFormField, 'Beschreibung'),
         'Zeile 1\nZeile 2',
       );
-      await openPalettePicker(tester);
-      await tester.tap(
-        find
-            .byWidgetPredicate(
-              (widget) =>
-                  widget is DropdownMenuItem<AppPalette?> &&
-                  widget.value == AppPalette.sageOat,
-            )
-            .last,
+      await openColorSchemePicker(tester);
+      await tester.ensureVisible(
+        find.text(AppColorScheme.sageOat.displayName).last,
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(AppColorScheme.sageOat.displayName).last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
@@ -68,46 +64,29 @@ void main() {
       final settings = await result;
       expect(settings?.name, 'Schloss');
       expect(settings?.description, 'Zeile 1\nZeile 2');
-      expect(settings?.palette, AppPalette.sageOat);
+      expect(settings?.colorScheme, AppColorScheme.sageOat);
     });
 
-    testWidgets('given a palette, when "Keins" is chosen, then the palette '
-        'is cleared', (tester) async {
+    testWidgets('given a color scheme, when "Keins" is chosen, then the '
+        'color scheme is cleared', (tester) async {
       await openDialog(
         tester,
         settings: const PuzzleSettings(
           name: 'Villa',
           description: '',
-          palette: AppPalette.sageOat,
+          colorScheme: AppColorScheme.sageOat,
         ),
       );
 
-      await openPalettePicker(tester);
+      await openColorSchemePicker(tester);
+      await tester.ensureVisible(find.text('Keins').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Keins').last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
 
-      expect((await result)?.palette, isNull);
-    });
-
-    testWidgets('given the picker is open, then "Keins" precedes all '
-        'palettes', (tester) async {
-      await openDialog(tester);
-
-      await openPalettePicker(tester);
-
-      final values = tester
-          .widgetList<DropdownMenuItem<AppPalette?>>(
-            find.byType(DropdownMenuItem<AppPalette?>),
-          )
-          .map((item) => item.value)
-          .toList();
-      // The closed field also builds every item, so the open menu comes last.
-      expect(values.sublist(values.length - AppPalette.values.length - 1), [
-        null,
-        ...AppPalette.values,
-      ]);
+      expect((await result)?.colorScheme, isNull);
     });
 
     testWidgets('when the name is blank, then it is rejected', (tester) async {

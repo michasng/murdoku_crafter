@@ -681,13 +681,13 @@ void main() {
           PuzzleSettings(
             name: 'Schloss',
             description: 'Ein Krimi',
-            palette: AppPalette.sageOat,
+            colorScheme: AppColorScheme.sageOat,
           ),
         );
 
         expect(controller.puzzle.name, 'Schloss');
         expect(controller.puzzle.description, 'Ein Krimi');
-        expect(controller.puzzle.palette, AppPalette.sageOat);
+        expect(controller.puzzle.colorScheme, AppColorScheme.sageOat);
         expect(controller.puzzle.status, PuzzleStatus.valid);
       });
 
@@ -2266,7 +2266,7 @@ void main() {
           PuzzleSettings(
             name: 'Schloss',
             description: originalSettings.description,
-            palette: originalSettings.palette,
+            colorScheme: originalSettings.colorScheme,
           ),
         );
         expect(controller.dirty, isTrue);

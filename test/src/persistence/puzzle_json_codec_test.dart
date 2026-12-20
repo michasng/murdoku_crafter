@@ -626,18 +626,18 @@ void main() {
       },
     );
 
-    test('given a description and palette, when round-tripped, then they are '
-        'kept', () {
+    test('given a description and color scheme, when round-tripped, then they '
+        'are kept', () {
       final themed = puzzle.copyWith(
         description: 'Ein Mord im Herrenhaus.\nWer war es?',
-        palette: () => AppPalette.sageOat,
+        colorScheme: () => AppColorScheme.sageOat,
       );
 
       expect(codec.decode(codec.encode(themed)), themed);
     });
 
-    test('given a puzzle without description and palette, when decoded, then '
-        'they default to empty and unset', () {
+    test('given a puzzle without description and color scheme, when decoded, '
+        'then they default to empty and unset', () {
       final json = _decodeJsonObject(codec.encode(puzzle))
         ..remove('description')
         ..remove('palette');
@@ -645,15 +645,15 @@ void main() {
       final decoded = codec.decode(jsonEncode(json));
 
       expect(decoded.description, '');
-      expect(decoded.palette, isNull);
+      expect(decoded.colorScheme, isNull);
     });
 
-    test('given an unknown palette name, when decoded, then the palette is '
-        'unset', () {
+    test('given an unknown color scheme name, when decoded, then the color '
+        'scheme is unset', () {
       final json = _decodeJsonObject(codec.encode(puzzle))
         ..['palette'] = 'neonPink';
 
-      expect(codec.decode(jsonEncode(json)).palette, isNull);
+      expect(codec.decode(jsonEncode(json)).colorScheme, isNull);
     });
 
     test('given a puzzle without border objects, when encoded, then '

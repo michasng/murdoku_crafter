@@ -22,7 +22,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildTheme(AppPalette.terracottaSand),
+          theme: buildTheme(AppColorScheme.terracottaSand),
           home: Scaffold(body: SketchMapSheet(entries: entries)),
         ),
       );

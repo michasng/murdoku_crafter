@@ -6,8 +6,8 @@ import 'puzzle_sheet.dart';
 import 'sketch_map_sheet.dart';
 import 'solution_sheet.dart';
 
-// A null palette prints in the global color scheme.
-typedef PrintPage = ({Widget sheet, AppPalette? palette});
+// A null colorScheme prints in the global color scheme.
+typedef PrintPage = ({Widget sheet, AppColorScheme? colorScheme});
 
 List<PrintPage> assembleBatchPrintPages(List<Puzzle> puzzles) {
   final entries = [
@@ -20,12 +20,15 @@ List<PrintPage> assembleBatchPrintPages(List<Puzzle> puzzles) {
     for (final entry in entries)
       (
         sheet: PuzzleSheet(puzzle: entry.puzzle, ordinal: entry.ordinal),
-        palette: entry.puzzle.palette,
+        colorScheme: entry.puzzle.colorScheme,
       ),
     for (final (index, chunk) in solutionChunks.indexed)
-      (sheet: SolutionSheet(entries: chunk, first: index == 0), palette: null),
+      (
+        sheet: SolutionSheet(entries: chunk, first: index == 0),
+        colorScheme: null,
+      ),
     for (final chunk in sketchChunks)
-      (sheet: SketchMapSheet(entries: chunk), palette: null),
+      (sheet: SketchMapSheet(entries: chunk), colorScheme: null),
   ];
 }
 

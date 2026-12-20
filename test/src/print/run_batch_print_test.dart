@@ -7,29 +7,29 @@ import 'package:murdoku_crafter/src/theme/index.dart';
 
 void main() {
   group('runBatchPrint', () {
-    PrintPage createPage(String label, {AppPalette? palette}) =>
-        (sheet: Text(label), palette: palette);
+    PrintPage createPage(String label, {AppColorScheme? colorScheme}) =>
+        (sheet: Text(label), colorScheme: colorScheme);
 
     test(
-      'renders each page with its palette, then presents all images',
+      'renders each page with its color scheme, then presents all images',
       () async {
-        final renderedPalettes = <AppPalette?>[];
+        final renderedColorSchemes = <AppColorScheme?>[];
         List<Uint8List>? presented;
 
         await runBatchPrint(
           pages: [
-            createPage('a', palette: AppPalette.sageOat),
+            createPage('a', colorScheme: AppColorScheme.sageOat),
             createPage('b'),
           ],
           renderPage: (page) async {
-            renderedPalettes.add(page.palette);
-            return Uint8List.fromList([renderedPalettes.length]);
+            renderedColorSchemes.add(page.colorScheme);
+            return Uint8List.fromList([renderedColorSchemes.length]);
           },
           presentPages: (images) async => presented = images,
           onProgress: (_) {},
         );
 
-        expect(renderedPalettes, [AppPalette.sageOat, null]);
+        expect(renderedColorSchemes, [AppColorScheme.sageOat, null]);
         expect(presented, [
           [1],
           [2],

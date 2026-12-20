@@ -58,7 +58,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildTheme(AppPalette.terracottaSand),
+          theme: buildTheme(AppColorScheme.terracottaSand),
           home: Scaffold(body: PuzzleSheet(puzzle: shown)),
         ),
       );
@@ -79,7 +79,7 @@ void main() {
 
     Future<void> showSheet(
       WidgetTester tester, {
-      AppPalette? palette,
+      AppColorScheme? colorScheme,
       Puzzle? shown,
       int? ordinal,
     }) async {
@@ -91,7 +91,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildTheme(palette ?? AppPalette.terracottaSand),
+          theme: buildTheme(colorScheme ?? AppColorScheme.terracottaSand),
           home: Scaffold(
             body: PuzzleSheet(puzzle: shown ?? puzzle, ordinal: ordinal),
           ),
@@ -120,14 +120,16 @@ void main() {
       expect(find.text('   '), findsNothing);
     });
 
-    testWidgets('given two palettes, then the title follows the text color', (
-      tester,
-    ) async {
-      for (final palette in [AppPalette.terracottaSand, AppPalette.sageOat]) {
-        await showSheet(tester, palette: palette);
+    testWidgets('given two color schemes, then the title follows the text '
+        'color', (tester) async {
+      for (final colorScheme in [
+        AppColorScheme.terracottaSand,
+        AppColorScheme.sageOat,
+      ]) {
+        await showSheet(tester, colorScheme: colorScheme);
 
         final title = tester.widget<Text>(find.text('Villa'));
-        expect(title.style?.color, palette.text);
+        expect(title.style?.color, colorScheme.text);
       }
     });
 
@@ -157,12 +159,15 @@ void main() {
       });
     });
 
-    group('given any palette', () {
-      for (final palette in [AppPalette.terracottaSand, AppPalette.sageOat]) {
-        testWidgets('paints the page in ${palette.name} background', (
+    group('given any color scheme', () {
+      for (final colorScheme in [
+        AppColorScheme.terracottaSand,
+        AppColorScheme.sageOat,
+      ]) {
+        testWidgets('paints the page in ${colorScheme.name} background', (
           tester,
         ) async {
-          await showSheet(tester, palette: palette);
+          await showSheet(tester, colorScheme: colorScheme);
 
           final page = tester.widget<ColoredBox>(
             find
@@ -172,15 +177,15 @@ void main() {
                 )
                 .first,
           );
-          expect(page.color, palette.background);
+          expect(page.color, colorScheme.background);
         });
 
-        testWidgets('paints person cards in ${palette.name} secondary', (
+        testWidgets('paints person cards in ${colorScheme.name} secondary', (
           tester,
         ) async {
           await showSheet(
             tester,
-            palette: palette,
+            colorScheme: colorScheme,
             shown: puzzleWithCharacters,
           );
 
@@ -194,9 +199,9 @@ void main() {
               .map((box) => (box.decoration as BoxDecoration).color)
               .toList();
           expect(cardColors, [
-            palette.secondary,
-            palette.secondary,
-            palette.secondary,
+            colorScheme.secondary,
+            colorScheme.secondary,
+            colorScheme.secondary,
           ]);
         });
       }

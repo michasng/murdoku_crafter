@@ -59,14 +59,14 @@ void main() {
           PuzzleSettings(
             name: 'Schloss',
             description: 'Ein Krimi',
-            palette: AppPalette.sageOat,
+            colorScheme: AppColorScheme.sageOat,
           ),
         );
 
         final stored = await repository.getPuzzle('1');
         expect(stored?.name, 'Schloss');
         expect(stored?.description, 'Ein Krimi');
-        expect(stored?.palette, AppPalette.sageOat);
+        expect(stored?.colorScheme, AppColorScheme.sageOat);
         expect(controller.puzzles, [stored]);
       },
     );

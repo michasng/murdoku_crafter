@@ -36,7 +36,7 @@ class MurdokuApp extends StatelessWidget {
     listenable: themeController,
     builder: (context, home) => MaterialApp(
       title: 'Murdoku',
-      theme: buildTheme(themeController.palette),
+      theme: buildTheme(themeController.colorScheme),
       home: home,
     ),
     child: MenuScreen(

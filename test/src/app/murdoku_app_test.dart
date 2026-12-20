@@ -20,7 +20,7 @@ import '../file_exchange/file_exchange_fake.dart';
 import '../print/puzzle_printer_spy.dart';
 import '../random_stub.dart';
 import '../solver/puzzle_solver_stub.dart';
-import '../theme/palette_repository_fake.dart';
+import '../theme/color_scheme_repository_fake.dart';
 
 void main() {
   group('MurdokuApp', () {
@@ -65,7 +65,9 @@ void main() {
         createReplayController: (puzzle, result) =>
             SolverReplayController(puzzle: puzzle, result: result),
         createPlayController: (puzzle) => PlaySessionController(puzzle: puzzle),
-        themeController: ThemeController(repository: PaletteRepositoryFake()),
+        themeController: ThemeController(
+          repository: ColorSchemeRepositoryFake(),
+        ),
       );
     }
 
@@ -192,17 +194,13 @@ void main() {
         find.widgetWithText(TextFormField, 'Beschreibung'),
         'Ein Krimi',
       );
-      await tester.tap(find.byType(DropdownButtonFormField<AppPalette?>));
+      await tester.tap(find.byType(DropdownButtonFormField<AppColorScheme?>));
       await tester.pumpAndSettle();
-      await tester.tap(
-        find
-            .byWidgetPredicate(
-              (widget) =>
-                  widget is DropdownMenuItem<AppPalette?> &&
-                  widget.value == AppPalette.sageOat,
-            )
-            .last,
+      await tester.ensureVisible(
+        find.text(AppColorScheme.sageOat.displayName).last,
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(AppColorScheme.sageOat.displayName).last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Übernehmen'));
       await tester.pumpAndSettle();
@@ -219,8 +217,8 @@ void main() {
       await tester.tap(find.byTooltip('Einstellungen'));
       await tester.pumpAndSettle();
 
-      expect(menuBackground, ThemeController.defaultPalette.background);
-      expect(editorBackground, AppPalette.sageOat.background);
+      expect(menuBackground, ThemeController.defaultColorScheme.background);
+      expect(editorBackground, AppColorScheme.sageOat.background);
       expect(find.text('Ein Krimi'), findsOneWidget);
     });
 

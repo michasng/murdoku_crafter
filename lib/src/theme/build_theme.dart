@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'app_palette.dart';
+import 'app_color_scheme.dart';
 
 const _fontFamily = 'Nunito';
 const _cornerRadiusPixels = 20.0;
@@ -19,31 +19,31 @@ const _minimumTileHeightPixels = 64.0;
 const _buttonPadding = EdgeInsets.symmetric(horizontal: 16);
 const _cardMargin = EdgeInsets.symmetric(horizontal: 16, vertical: 6);
 
-ThemeData buildTheme(AppPalette palette) {
-  final background = palette.background;
-  final surface = palette.surface;
-  final text = palette.text;
-  final secondary = palette.secondary;
+ThemeData buildTheme(AppColorScheme colorScheme) {
+  final background = colorScheme.background;
+  final surface = colorScheme.surface;
+  final text = colorScheme.text;
+  final secondary = colorScheme.secondary;
   final outline = Color.alphaBlend(
     text.withValues(alpha: _outlineOpacity),
     background,
   );
-  final colorScheme = ColorScheme.fromSeed(
-    seedColor: palette.primary,
-    primary: palette.primary,
+  final materialColorScheme = ColorScheme.fromSeed(
+    seedColor: colorScheme.primary,
+    primary: colorScheme.primary,
     onPrimary: surface,
     primaryContainer: secondary,
     onPrimaryContainer: text,
-    secondary: palette.primary,
+    secondary: colorScheme.primary,
     onSecondary: surface,
     secondaryContainer: secondary,
     onSecondaryContainer: text,
     tertiaryContainer: secondary,
     onTertiaryContainer: text,
-    error: palette.destructive,
+    error: colorScheme.destructive,
     onError: surface,
     errorContainer: Color.alphaBlend(
-      palette.destructive.withValues(alpha: _errorContainerOpacity),
+      colorScheme.destructive.withValues(alpha: _errorContainerOpacity),
       surface,
     ),
     onErrorContainer: text,
@@ -68,7 +68,7 @@ ThemeData buildTheme(AppPalette palette) {
     borderSide: BorderSide.none,
   );
   return ThemeData(
-    colorScheme: colorScheme,
+    colorScheme: materialColorScheme,
     fontFamily: _fontFamily,
     scaffoldBackgroundColor: background,
     appBarTheme: AppBarTheme(
@@ -112,7 +112,7 @@ ThemeData buildTheme(AppPalette palette) {
       enabledBorder: inputBorder,
       focusedBorder: inputBorder.copyWith(
         borderSide: BorderSide(
-          color: palette.primary,
+          color: colorScheme.primary,
           width: _focusedInputBorderWidthPixels,
         ),
       ),

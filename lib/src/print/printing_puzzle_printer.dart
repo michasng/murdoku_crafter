@@ -52,7 +52,9 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
   @override
   Future<void> printPuzzle(Puzzle puzzle) => _print(
     name: puzzle.name,
-    pages: [(sheet: PuzzleSheet(puzzle: puzzle), palette: puzzle.palette)],
+    pages: [
+      (sheet: PuzzleSheet(puzzle: puzzle), colorScheme: puzzle.colorScheme),
+    ],
     onProgress: (_) {},
   );
 
@@ -95,8 +97,8 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
   }
 
   Future<Uint8List> _renderPage(PrintPage page) async {
-    final palette = page.palette;
-    final theme = palette == null ? activeTheme() : buildTheme(palette);
+    final colorScheme = page.colorScheme;
+    final theme = colorScheme == null ? activeTheme() : buildTheme(colorScheme);
     final view = ui.PlatformDispatcher.instance.implicitView;
     if (view == null) throw StateError(_noViewMessage);
     final image = await rasterizeWidget(

@@ -1,6 +1,6 @@
 import 'package:collection/collection.dart';
 
-import '../theme/app_palette.dart';
+import '../theme/app_color_scheme.dart';
 import 'border_edge.dart';
 import 'cell.dart';
 import 'cell_position.dart';
@@ -22,7 +22,7 @@ final class Puzzle {
     required this.characters,
     required this.status,
     this.description = '',
-    this.palette,
+    this.colorScheme,
     this.borderObjects = const {},
     this.solution,
     this.difficulty,
@@ -34,8 +34,8 @@ final class Puzzle {
 
   final String description;
 
-  // Null falls back to the global palette.
-  final AppPalette? palette;
+  // Null falls back to the global color scheme.
+  final AppColorScheme? colorScheme;
 
   final int columnCount;
 
@@ -102,22 +102,25 @@ final class Puzzle {
     return copyWith(cells: updatedCells);
   }
 
-  PuzzleSettings get settings =>
-      PuzzleSettings(name: name, description: description, palette: palette);
+  PuzzleSettings get settings => PuzzleSettings(
+    name: name,
+    description: description,
+    colorScheme: colorScheme,
+  );
 
   Puzzle withSettings(PuzzleSettings settings) => copyWith(
     name: settings.name,
     description: settings.description,
-    palette: () => settings.palette,
+    colorScheme: () => settings.colorScheme,
   );
 
-  // Function-typed so that palette, solution and difficulty can be cleared to
-  // null.
+  // Function-typed so that colorScheme, solution and difficulty can be cleared
+  // to null.
   Puzzle copyWith({
     String? id,
     String? name,
     String? description,
-    AppPalette? Function()? palette,
+    AppColorScheme? Function()? colorScheme,
     List<Cell>? cells,
     List<RoomDefinition>? roomDefinitions,
     List<Character>? characters,
@@ -129,7 +132,7 @@ final class Puzzle {
     id: id ?? this.id,
     name: name ?? this.name,
     description: description ?? this.description,
-    palette: palette == null ? this.palette : palette(),
+    colorScheme: colorScheme == null ? this.colorScheme : colorScheme(),
     columnCount: columnCount,
     rowCount: rowCount,
     cells: cells ?? this.cells,
@@ -147,7 +150,7 @@ final class Puzzle {
       other.id == id &&
       other.name == name &&
       other.description == description &&
-      other.palette == palette &&
+      other.colorScheme == colorScheme &&
       other.columnCount == columnCount &&
       other.rowCount == rowCount &&
       const ListEquality<Cell>().equals(other.cells, cells) &&
@@ -169,7 +172,7 @@ final class Puzzle {
     id,
     name,
     description,
-    palette,
+    colorScheme,
     columnCount,
     rowCount,
     Object.hashAll(cells),

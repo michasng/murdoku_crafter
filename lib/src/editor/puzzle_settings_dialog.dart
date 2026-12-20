@@ -25,7 +25,7 @@ class _PuzzleSettingsDialogState extends State<PuzzleSettingsDialog> {
   late final _descriptionController = TextEditingController(
     text: widget.settings.description,
   );
-  late AppPalette? _palette = widget.settings.palette;
+  late AppColorScheme? _colorScheme = widget.settings.colorScheme;
 
   @override
   void dispose() {
@@ -40,7 +40,7 @@ class _PuzzleSettingsDialogState extends State<PuzzleSettingsDialog> {
       PuzzleSettings(
         name: _nameController.text.trim(),
         description: _descriptionController.text.trim(),
-        palette: _palette,
+        colorScheme: _colorScheme,
       ),
     );
   }
@@ -73,18 +73,21 @@ class _PuzzleSettingsDialogState extends State<PuzzleSettingsDialog> {
                 maxLines: _descriptionMaximumLines,
                 keyboardType: TextInputType.multiline,
               ),
-              DropdownButtonFormField<AppPalette?>(
-                initialValue: _palette,
+              DropdownButtonFormField<AppColorScheme?>(
+                initialValue: _colorScheme,
+                isExpanded: true,
+                menuMaxHeight: ColorSchemeOption.menuMaxHeightPixels,
                 decoration: const InputDecoration(labelText: 'Farbschema'),
                 items: [
                   const DropdownMenuItem(value: null, child: Text('Keins')),
-                  for (final palette in AppPalette.values)
+                  for (final colorScheme in AppColorScheme.values)
                     DropdownMenuItem(
-                      value: palette,
-                      child: PaletteSwatches(palette: palette),
+                      value: colorScheme,
+                      child: ColorSchemeOption(colorScheme: colorScheme),
                     ),
                 ],
-                onChanged: (palette) => setState(() => _palette = palette),
+                onChanged: (colorScheme) =>
+                    setState(() => _colorScheme = colorScheme),
               ),
             ],
           ),

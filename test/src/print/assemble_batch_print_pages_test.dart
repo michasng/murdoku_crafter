@@ -70,19 +70,19 @@ void main() {
       );
     });
 
-    test('then only puzzle pages use the puzzle palette', () {
+    test('then only puzzle pages use the puzzle color scheme', () {
       final puzzles = [
         createTestPuzzle(
           id: '1',
           name: 'Fall 1',
-        ).copyWith(palette: () => AppPalette.sageOat),
+        ).copyWith(colorScheme: () => AppColorScheme.sageOat),
         createTestPuzzle(id: '2', name: 'Fall 2'),
       ];
 
       final pages = assembleBatchPrintPages(puzzles);
 
-      expect(pages.map((page) => page.palette), [
-        AppPalette.sageOat,
+      expect(pages.map((page) => page.colorScheme), [
+        AppColorScheme.sageOat,
         null,
         null,
         null,

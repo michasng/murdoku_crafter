@@ -56,7 +56,7 @@ void main() {
             final printer = PrintingPuzzlePrinter(
               textureFrames: const {},
               skinImages: const {},
-              activeTheme: () => buildTheme(AppPalette.sageOat),
+              activeTheme: () => buildTheme(AppColorScheme.sageOat),
               assetBundle: bundle,
               presentPdf: (bytes, name) async {
                 presentedBytes = bytes;

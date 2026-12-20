@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import '../domain/index.dart';
 import '../internal/decode_enum.dart';
-import '../theme/app_palette.dart';
+import '../theme/app_color_scheme.dart';
 import 'condition_decoders.dart';
 import 'migrate_v4_to_v5.dart';
 import 'schema_migration_registry.dart';
@@ -57,7 +57,8 @@ final class PuzzleJsonCodec {
     'id': puzzle.id,
     'name': puzzle.name,
     if (puzzle.description.isNotEmpty) 'description': puzzle.description,
-    if (puzzle.palette case final palette?) 'palette': palette.name,
+    // Kept as "palette" for backwards compatibility with saved puzzles.
+    if (puzzle.colorScheme case final colorScheme?) 'palette': colorScheme.name,
     'columnCount': puzzle.columnCount,
     'rowCount': puzzle.rowCount,
     'cells': [for (final cell in puzzle.cells) _encodeCell(cell)],
@@ -184,9 +185,9 @@ final class PuzzleJsonCodec {
           {'description': final String description} => description,
           _ => '',
         },
-        palette: switch (decoded) {
-          {'palette': final String paletteName} =>
-            AppPalette.values.asNameMap()[paletteName],
+        colorScheme: switch (decoded) {
+          {'palette': final String colorSchemeName} =>
+            AppColorScheme.values.asNameMap()[colorSchemeName],
           _ => null,
         },
         columnCount: columnCount,

@@ -91,7 +91,7 @@ class _MenuScreenState extends State<MenuScreen> {
   }
 
   ThemeData _themeFor(Puzzle puzzle) =>
-      buildTheme(puzzle.palette ?? widget.themeController.palette);
+      buildTheme(puzzle.colorScheme ?? widget.themeController.colorScheme);
 
   Future<void> _editSettings(Puzzle puzzle) async {
     final settings = await showDialog<PuzzleSettings>(
@@ -219,7 +219,7 @@ class _MenuScreenState extends State<MenuScreen> {
           tooltip: 'Rätsel hochladen',
           icon: const Icon(Icons.upload),
         ),
-        PalettePickerButton(controller: widget.themeController),
+        ColorSchemePickerButton(controller: widget.themeController),
       ],
     ),
     body: Column(

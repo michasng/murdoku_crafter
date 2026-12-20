@@ -1,29 +1,29 @@
 import 'package:flutter/foundation.dart';
 
-import 'app_palette.dart';
-import 'palette_repository.dart';
+import 'app_color_scheme.dart';
+import 'color_scheme_repository.dart';
 
 final class ThemeController extends ChangeNotifier {
   ThemeController({required this.repository});
 
-  static const defaultPalette = AppPalette.terracottaSand;
+  static const defaultColorScheme = AppColorScheme.terracottaSand;
 
-  final PaletteRepository repository;
+  final ColorSchemeRepository repository;
 
-  AppPalette _palette = defaultPalette;
+  AppColorScheme _colorScheme = defaultColorScheme;
 
-  AppPalette get palette => _palette;
+  AppColorScheme get colorScheme => _colorScheme;
 
-  Future<void> loadPalette() async {
-    final storedPalette = await repository.loadPalette();
-    if (storedPalette == null) return;
-    _palette = storedPalette;
+  Future<void> loadColorScheme() async {
+    final storedColorScheme = await repository.loadColorScheme();
+    if (storedColorScheme == null) return;
+    _colorScheme = storedColorScheme;
     notifyListeners();
   }
 
-  Future<void> selectPalette(AppPalette palette) async {
-    _palette = palette;
+  Future<void> selectColorScheme(AppColorScheme colorScheme) async {
+    _colorScheme = colorScheme;
     notifyListeners();
-    await repository.savePalette(palette);
+    await repository.saveColorScheme(colorScheme);
   }
 }

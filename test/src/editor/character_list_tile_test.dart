@@ -24,7 +24,7 @@ void main() {
       bool murderer = false,
       bool previewVisible = true,
     }) async {
-      final theme = buildTheme(AppPalette.terracottaSand);
+      final theme = buildTheme(AppColorScheme.terracottaSand);
       await tester.pumpWidget(
         MaterialApp(
           theme: theme,

@@ -164,6 +164,10 @@ Stands in for a named person in a clue: holds for at least one other person of t
 
 ## App
 
+**Color scheme (German: Farbschema)**:
+A predefined pastel set of colors used to theme the app or an individual puzzle.
+_Avoid_: Palette, theme, Farbpalette
+
 **Selection Preview (German: Auswahl-Vorschau)**:
 The badge over the map in the editor and play screens showing the image and name of the selected tool — a room, an object, a person or the eraser.
 
