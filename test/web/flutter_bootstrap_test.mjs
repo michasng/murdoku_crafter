@@ -28,6 +28,7 @@ function createFakeEnvironment({
   let loadCalls = 0;
   let reloadCalls = 0;
   let splashRemoved = false;
+  let registrationPromise = null;
 
   const registration = {
     waiting: waitingWorker,
@@ -41,10 +42,10 @@ function createFakeEnvironment({
     controller: hasController ? { state: 'activated' } : null,
     register(scriptUrl) {
       registerCalls.push(scriptUrl);
-      if (registerError) {
-        return Promise.reject(registerError);
-      }
-      return Promise.resolve(registration);
+      registrationPromise = registerError
+        ? Promise.reject(registerError)
+        : Promise.resolve(registration);
+      return registrationPromise;
     },
     addEventListener(eventName, handler) {
       swContainerListeners.set(eventName, handler);
@@ -181,6 +182,17 @@ function createFakeEnvironment({
     }
   }
 
+  async function waitForRegistration() {
+    if (registrationPromise) {
+      try {
+        await registrationPromise;
+      } catch {
+        // Expected when testing registration failures.
+      }
+    }
+    await Promise.resolve();
+  }
+
   return {
     windowObject,
     registration,
@@ -192,6 +204,7 @@ function createFakeEnvironment({
     dispatchRegistrationEvent,
     dispatchControllerChange,
     flushTimers,
+    waitForRegistration,
     get loadCalls() {
       return loadCalls;
     },
@@ -290,7 +303,7 @@ describe('flutter_bootstrap', () => {
     const env = createFakeEnvironment();
 
     env.runBootstrap();
-    await Promise.resolve();
+    await env.waitForRegistration();
 
     assert.deepEqual(env.registerCalls, ['sw.js']);
     assert.equal(env.windowObject.__murdokuUpdate.updateAvailable, false);
@@ -302,7 +315,7 @@ describe('flutter_bootstrap', () => {
     });
 
     assert.doesNotThrow(() => env.runBootstrap());
-    await Promise.resolve();
+    await env.waitForRegistration();
 
     assert.equal(env.windowObject.__murdokuUpdate.updateAvailable, false);
   });
@@ -319,7 +332,7 @@ describe('flutter_bootstrap', () => {
     env.windowObject.__murdokuUpdate.subscribe(() => {
       notifications += 1;
     });
-    await Promise.resolve();
+    await env.waitForRegistration();
 
     assert.equal(env.windowObject.__murdokuUpdate.updateAvailable, true);
     assert.equal(notifications, 1);
@@ -334,7 +347,7 @@ describe('flutter_bootstrap', () => {
     const unsubscribe = env.windowObject.__murdokuUpdate.subscribe(() => {
       notifications += 1;
     });
-    await Promise.resolve();
+    await env.waitForRegistration();
 
     env.registration.installing = installingWorker;
     env.dispatchRegistrationEvent('updatefound');
@@ -357,7 +370,7 @@ describe('flutter_bootstrap', () => {
     env.windowObject.__murdokuUpdate.subscribe(() => {
       notifications += 1;
     });
-    await Promise.resolve();
+    await env.waitForRegistration();
 
     env.registration.installing = installingWorker;
     env.dispatchRegistrationEvent('updatefound');
@@ -377,7 +390,7 @@ describe('flutter_bootstrap', () => {
     });
 
     env.runBootstrap();
-    await Promise.resolve();
+    await env.waitForRegistration();
 
     env.windowObject.__murdokuUpdate.applyUpdate();
 

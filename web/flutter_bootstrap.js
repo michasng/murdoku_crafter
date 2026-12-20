@@ -88,9 +88,11 @@
       window.location.reload();
     });
 
-    serviceWorker
-      .register(SERVICE_WORKER_SCRIPT)
-      .then((registration) => {
+    async function registerServiceWorker() {
+      try {
+        const registration = await serviceWorker.register(
+          SERVICE_WORKER_SCRIPT,
+        );
         if (registration.waiting && serviceWorker.controller) {
           markUpdateAvailable(registration.waiting);
         }
@@ -106,10 +108,12 @@
             }
           });
         });
-      })
-      .catch(() => {
-        // Ignore registration failures (e.g. unpopulated sw.js template during local dev).
-      });
+      } catch {
+        // Registration can fail during local development when the service worker template is not populated.
+      }
+    }
+
+    registerServiceWorker();
   }
 
   window.addEventListener('flutter-first-frame', dismissSplash, { once: true });
