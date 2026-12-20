@@ -13,7 +13,9 @@ const defaultWheelZoomStep = 1.2;
 
 const _wheelNotchScrollDelta = 100.0;
 
-// Single-pointer input stays with the child; a second pointer cancels its taps and long presses.
+// By default single-pointer input stays with the child; enabling
+// single-pointer pan lets primary drags pan instead. A second pointer cancels
+// child taps and long presses.
 class TransformableView extends StatefulWidget {
   const TransformableView({
     super.key,
