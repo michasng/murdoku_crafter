@@ -56,6 +56,7 @@ dart run tool/generate_object_texture.dart --top=redstone_lamp_on.png --front=re
 dart run tool/generate_object_texture.dart --top=tnt_top.png --front=tnt_side.png --out=tnt.png --skip-bottom-outline
 dart run tool/generate_object_texture.dart --top=melon_top.png --front=melon_side.png --out=melon.png --skip-bottom-outline
 dart run tool/generate_object_texture.dart --top=pumpkin_top.png --front=pumpkin_side.png --out=pumpkin.png --skip-bottom-outline
+dart run tool/generate_object_texture.dart --top=pumpkin_top.png --front=carved_pumpkin.png --out=carved_pumpkin.png --skip-bottom-outline
 dart run tool/generate_object_texture.dart --top=pumpkin_top.png --front=jack_o_lantern.png --out=jack_o_lantern.png --skip-bottom-outline
 dart run tool/generate_object_texture.dart --top=end_portal_frame_top.png --front=end_portal_frame_side.png --out=end_portal_frame.png --skip-bottom-outline
 # end_portal_frame_eye.png is composed manually

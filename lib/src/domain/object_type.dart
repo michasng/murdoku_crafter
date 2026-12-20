@@ -110,7 +110,10 @@ enum ObjectType {
     gender: .masculine,
     isOccupiable: false,
     defaultTextureName: 'pumpkin',
-    otherVariants: [ObjectVariant('jack_o_lantern')],
+    otherVariants: [
+      ObjectVariant('carved_pumpkin'),
+      ObjectVariant('jack_o_lantern'),
+    ],
   ),
 
   cactus(
