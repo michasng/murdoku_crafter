@@ -652,6 +652,11 @@ void main() {
         matching: find.byTooltip('Löschen'),
       );
 
+      Finder downloadButtonFor(String name) => find.descendant(
+        of: find.widgetWithText(Card, name),
+        matching: find.byTooltip('Herunterladen'),
+      );
+
       testWidgets('then they are listed below normal puzzles under a heading', (
         tester,
       ) async {
@@ -810,6 +815,61 @@ void main() {
 
         expect(find.text('Altbau'), findsNothing);
         expect(repository.unreadablePuzzlesById, isEmpty);
+      });
+
+      group('when Download is pressed', () {
+        for (final (description, puzzle, expectedFileName, expectedContents)
+            in [
+              (
+                'on an upgradeable puzzle',
+                upgradeableAt('old', 'Altbau', supportedVersion),
+                'Altbau.json',
+                encodeAtVersion('old', 'Altbau', supportedVersion),
+              ),
+              (
+                'on an unsupported-version puzzle',
+                unsupportedAt('legacy', 'Uralt', 1),
+                'Uralt.json',
+                encodeAtVersion('legacy', 'Uralt', 1),
+              ),
+              (
+                'on a broken puzzle',
+                const BrokenPuzzle(
+                  id: 'broken-1',
+                  name: 'Kaputtes Haus',
+                  rawJson: '{"name":"Kaputtes Haus",',
+                  errorMessage: 'Unexpected end of input',
+                ),
+                'Kaputtes Haus.json',
+                '{"name":"Kaputtes Haus",',
+              ),
+              (
+                'on a broken puzzle without a name',
+                const BrokenPuzzle(
+                  id: 'broken-id',
+                  name: 'broken-id',
+                  rawJson: '{bad',
+                  errorMessage: 'Unexpected character',
+                ),
+                'broken-id.json',
+                '{bad',
+              ),
+            ]) {
+          testWidgets('$description, then its raw JSON is offered as a file', (
+            tester,
+          ) async {
+            repository.unreadablePuzzlesById.clear();
+            await repository.saveUnreadablePuzzle(puzzle);
+            await showMenu(tester, codec: migratingCodec);
+
+            await tester.tap(downloadButtonFor(puzzle.name));
+            await tester.pumpAndSettle();
+
+            final [downloadedFile] = fileExchange.downloadedFiles;
+            expect(downloadedFile.fileName, expectedFileName);
+            expect(downloadedFile.contents, expectedContents);
+          });
+        }
       });
     });
   });

@@ -458,6 +458,57 @@ void main() {
         expect(controller.unreadablePuzzles, isEmpty);
       });
 
+      group('when one is downloaded', () {
+        for (final (description, puzzle, expectedFileName, expectedContents)
+            in [
+              (
+                'upgradeable',
+                upgradeableAt('old', 'Altbau', supportedVersion),
+                'Altbau.json',
+                encodeAtVersion('old', 'Altbau', supportedVersion),
+              ),
+              (
+                'unsupported version',
+                unsupportedAt('legacy', 'Uralt', 1),
+                'Uralt.json',
+                encodeAtVersion('legacy', 'Uralt', 1),
+              ),
+              (
+                'broken with a name',
+                const BrokenPuzzle(
+                  id: 'broken-1',
+                  name: 'Kaputt',
+                  rawJson: '{"name":"Kaputt",',
+                  errorMessage: 'Unexpected end of input',
+                ),
+                'Kaputt.json',
+                '{"name":"Kaputt",',
+              ),
+              (
+                'broken without a name',
+                const BrokenPuzzle(
+                  id: 'broken-id',
+                  name: 'broken-id',
+                  rawJson: '{bad',
+                  errorMessage: 'Unexpected character',
+                ),
+                'broken-id.json',
+                '{bad',
+              ),
+            ]) {
+          test(
+            'and it is $description, then its raw JSON is offered as a file',
+            () async {
+              await controller.downloadUnreadablePuzzle(puzzle);
+
+              final [downloadedFile] = fileExchange.downloadedFiles;
+              expect(downloadedFile.fileName, expectedFileName);
+              expect(downloadedFile.contents, expectedContents);
+            },
+          );
+        }
+      });
+
       group('when an upgradeable one is upgraded', () {
         late UpgradeablePuzzle upgradeable;
 

@@ -7,6 +7,8 @@ enum UnreadablePuzzleAction {
   // Offered only for upgradeable puzzles.
   upgrade,
 
+  download,
+
   delete,
 }
 
@@ -47,6 +49,11 @@ class UnreadablePuzzleCard extends StatelessWidget {
             onPressed: () => onActionSelected(.upgrade),
             child: Text('Aktualisieren zu Version $latestSchemaVersion'),
           ),
+        IconButton(
+          onPressed: () => onActionSelected(.download),
+          tooltip: 'Herunterladen',
+          icon: const Icon(Icons.download_rounded),
+        ),
         IconButton(
           onPressed: () => onActionSelected(.delete),
           tooltip: 'Löschen',
