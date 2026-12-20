@@ -23,7 +23,10 @@ void main() {
           SolutionSheet,
           SketchMapSheet,
         ]);
-        expect((pages.first.sheet as PuzzleSheet).ordinal, 1);
+        expect(
+          pages.first.sheet,
+          isA<PuzzleSheet>().having((sheet) => sheet.ordinal, 'ordinal', 1),
+        );
       },
     );
 
