@@ -36,6 +36,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/logos/murdoku_crafter_drip.png
     - assets/names/
     - assets/objects/
     - assets/persons/

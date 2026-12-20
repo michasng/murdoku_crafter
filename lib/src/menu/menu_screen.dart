@@ -201,7 +201,11 @@ class _MenuScreenState extends State<MenuScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Murdoku'),
+      title: Image.asset(
+        'assets/logos/murdoku_crafter_drip.png',
+        height: 36,
+        semanticLabel: 'Murdoku Crafter',
+      ),
       actions: [
         ListenableBuilder(
           listenable: widget.controller,
