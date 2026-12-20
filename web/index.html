@@ -45,6 +45,12 @@
   <title>Murdoku Crafter</title>
   <link rel="manifest" href="manifest.json">
   <style>
+    html,
+    body {
+      margin: 0;
+      background-color: #f3e8d6;
+    }
+
     body {
       -webkit-touch-callout: none;
       -webkit-user-select: none;
@@ -56,17 +62,35 @@
       -webkit-user-select: text;
       user-select: text;
     }
+
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f3e8d6;
+      opacity: 1;
+      transition: opacity 250ms ease-out;
+    }
+
+    #splash.splash-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #splash {
+        transition: none;
+      }
+    }
   </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <div id="splash">
+    <img src="icons/Icon-192.png" alt="Murdoku Crafter" width="192" height="192">
+  </div>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
