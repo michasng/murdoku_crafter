@@ -51,6 +51,7 @@ final class PuzzleEditorController extends ChangeNotifier {
   VerificationReport? _verificationReport;
   Object? _activeVerification;
   EditorTool _selectedTool;
+  ObjectStrokeMode? _objectStrokeMode;
 
   Puzzle get puzzle => _puzzle;
 
@@ -240,6 +241,7 @@ final class PuzzleEditorController extends ChangeNotifier {
 
   void selectTool(EditorTool tool) {
     _selectedTool = tool;
+    _objectStrokeMode = null;
     notifyListeners();
   }
 
@@ -304,6 +306,30 @@ final class PuzzleEditorController extends ChangeNotifier {
   void applySelectedToolAt(CellPosition position) {
     final wouldBeEdit = computeWouldBeEdit(_puzzle, _selectedTool, position);
     if (wouldBeEdit.isEmpty) return;
+    _applyCellEdit(wouldBeEdit);
+  }
+
+  void applySelectedToolInStrokeAt(CellPosition position) {
+    final wouldBeEdit = computeWouldBeEdit(
+      _puzzle,
+      _selectedTool,
+      position,
+      objectStrokeMode: _objectStrokeMode,
+    );
+    if (wouldBeEdit.isEmpty) return;
+    if (_objectStrokeMode == null && _selectedTool is ObjectTool) {
+      _objectStrokeMode = wouldBeEdit[position]?.objectType == null
+          ? ObjectStrokeMode.erase
+          : ObjectStrokeMode.place;
+    }
+    _applyCellEdit(wouldBeEdit);
+  }
+
+  void endToolStroke() {
+    _objectStrokeMode = null;
+  }
+
+  void _applyCellEdit(Map<CellPosition, Cell> wouldBeEdit) {
     _applyEdit(
       _puzzle.copyWith(
         cells: [

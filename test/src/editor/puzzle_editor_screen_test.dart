@@ -548,6 +548,76 @@ void main() {
       );
     });
 
+    group('when dragging with an object tool', () {
+      const col1 = CellPosition(column: 1, row: 0);
+      const col2 = CellPosition(column: 2, row: 0);
+      const col3 = CellPosition(column: 3, row: 0);
+
+      testWidgets('given the drag starts on an empty cell, then it locks to '
+          'placing and does not erase existing matching objects or flicker '
+          'when dragged back', (tester) async {
+        controller
+          ..selectTool(ObjectTool(ObjectType.craftingTable))
+          ..applySelectedToolAt(col1);
+        await showEditor(tester);
+
+        final gesture = await tester.startGesture(centerOf(tester, _topLeft));
+        await gesture.moveTo(centerOf(tester, col1));
+        await gesture.moveTo(centerOf(tester, col2));
+        await gesture.moveTo(centerOf(tester, _topLeft));
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        for (final position in [_topLeft, col1, col2]) {
+          expect(
+            controller.puzzle.cellAt(position).objectType,
+            ObjectType.craftingTable,
+          );
+        }
+      });
+
+      testWidgets('given the drag starts on a matching object, then it locks '
+          'to erasing only matching objects', (tester) async {
+        controller
+          ..selectTool(ObjectTool(ObjectType.flower))
+          ..applySelectedToolAt(col3)
+          ..selectTool(ObjectTool(ObjectType.craftingTable))
+          ..applySelectedToolAt(_topLeft)
+          ..applySelectedToolAt(col2);
+        await showEditor(tester);
+
+        final gesture = await tester.startGesture(centerOf(tester, _topLeft));
+        await gesture.moveTo(centerOf(tester, col1));
+        await gesture.moveTo(centerOf(tester, col2));
+        await gesture.moveTo(centerOf(tester, col3));
+        await gesture.moveTo(centerOf(tester, _topLeft));
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        expect(controller.puzzle.cellAt(_topLeft).objectType, isNull);
+        expect(controller.puzzle.cellAt(col1).objectType, isNull);
+        expect(controller.puzzle.cellAt(col2).objectType, isNull);
+        expect(controller.puzzle.cellAt(col3).objectType, ObjectType.flower);
+      });
+
+      testWidgets('when tapping the same cell twice, then the second tap '
+          'erases the object', (tester) async {
+        controller.selectTool(ObjectTool(ObjectType.craftingTable));
+        await showEditor(tester);
+
+        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.pumpAndSettle();
+        expect(
+          controller.puzzle.cellAt(_topLeft).objectType,
+          ObjectType.craftingTable,
+        );
+
+        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.pumpAndSettle();
+        expect(controller.puzzle.cellAt(_topLeft).objectType, isNull);
+      });
+    });
+
     testWidgets('given a small screen, then the actions show only icons', (
       tester,
     ) async {

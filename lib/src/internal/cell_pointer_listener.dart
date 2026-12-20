@@ -11,6 +11,7 @@ class CellPointerListener extends StatefulWidget {
     required this.rowCount,
     required this.cellSizePixels,
     required this.onCellPointed,
+    this.onStrokeEnd,
     this.allowsDrag = true,
   });
 
@@ -21,6 +22,8 @@ class CellPointerListener extends StatefulWidget {
   final double cellSizePixels;
 
   final ValueChanged<CellPosition> onCellPointed;
+
+  final VoidCallback? onStrokeEnd;
 
   final bool allowsDrag;
 
@@ -50,10 +53,15 @@ class _CellPointerListenerState extends State<CellPointerListener> {
     );
   }
 
+  void _endStroke() {
+    _strokeTracker.reset();
+    widget.onStrokeEnd?.call();
+  }
+
   @override
   Widget build(BuildContext context) => PrimaryPointerListener(
     onStrokeStart: _startStroke,
     onStrokeUpdate: _updateStroke,
-    onStrokeEnd: _strokeTracker.reset,
+    onStrokeEnd: _endStroke,
   );
 }

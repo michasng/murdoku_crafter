@@ -4,12 +4,20 @@ import '../domain/index.dart';
 import 'normalize_room_ids.dart';
 import 'tool/index.dart';
 
+enum ObjectStrokeMode { place, erase }
+
 Map<CellPosition, Cell> computeWouldBeEdit(
   Puzzle puzzle,
   EditorTool tool,
-  CellPosition position,
-) {
-  final wouldBeEdit = _computeToolEdit(puzzle, tool, position);
+  CellPosition position, {
+  ObjectStrokeMode? objectStrokeMode,
+}) {
+  final wouldBeEdit = _computeToolEdit(
+    puzzle,
+    tool,
+    position,
+    objectStrokeMode: objectStrokeMode,
+  );
   if (_wouldBreakReferencedRoom(puzzle, wouldBeEdit)) return const {};
   return wouldBeEdit;
 }
@@ -67,8 +75,9 @@ bool _reassignsReferencedRoom(
 Map<CellPosition, Cell> _computeToolEdit(
   Puzzle puzzle,
   EditorTool tool,
-  CellPosition position,
-) => _changedCells(puzzle, switch (tool) {
+  CellPosition position, {
+  ObjectStrokeMode? objectStrokeMode,
+}) => _changedCells(puzzle, switch (tool) {
   RoomTool(:final roomDefinitionId) => _wouldBeCellsAfterPaintingRoom(
     puzzle,
     position,
@@ -81,6 +90,7 @@ Map<CellPosition, Cell> _computeToolEdit(
       objectType,
       variant,
       orientation,
+      objectStrokeMode: objectStrokeMode,
     ),
   EraserTool() => _wouldBeCellsAfterErasing(puzzle, position),
 });
@@ -119,12 +129,29 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
   CellPosition position,
   ObjectType objectType,
   ObjectVariant variant,
-  CardinalDirection orientation,
-) {
+  CardinalDirection orientation, {
+  ObjectStrokeMode? objectStrokeMode,
+}) {
   if (objectType.isBorderObject) return const {};
+  final cell = puzzle.cellAt(position);
+  if (cell.isEmpty) return const {};
+  final matchesExisting = _hasSameObject(
+    cell,
+    objectType,
+    variant,
+    orientation,
+  );
+  if (objectStrokeMode == ObjectStrokeMode.erase) {
+    return matchesExisting
+        ? _erasedObjectInstanceAt(puzzle, position)
+        : const {};
+  }
+  if (matchesExisting) {
+    return objectStrokeMode == ObjectStrokeMode.place
+        ? const {}
+        : _erasedObjectInstanceAt(puzzle, position);
+  }
   if (!variant.isMultiCell) {
-    final cell = puzzle.cellAt(position);
-    if (cell.isEmpty) return const {};
     return {
       ..._clearedMultiCellObjectsAt(puzzle, [position]),
       position: _cellWithoutObject(cell).copyWith(
@@ -134,13 +161,11 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
     };
   }
   final footprint = objectFootprintPositions(variant, position, orientation);
-  final anchorCell = puzzle.cellAt(position);
-  if (anchorCell.isEmpty) return const {};
   for (final partPosition in footprint) {
     if (!puzzle.contains(partPosition)) return const {};
     final partCell = puzzle.cellAt(partPosition);
     if (partCell.isEmpty ||
-        partCell.roomDefinitionId != anchorCell.roomDefinitionId) {
+        partCell.roomDefinitionId != cell.roomDefinitionId) {
       return const {};
     }
   }
@@ -155,6 +180,24 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
       ),
   };
 }
+
+bool _hasSameObject(
+  Cell cell,
+  ObjectType objectType,
+  ObjectVariant variant,
+  CardinalDirection orientation,
+) =>
+    cell.objectType == objectType &&
+    cell.resolvedObjectVariant == variant &&
+    (!variant.isMultiCell || cell.objectOrientation == orientation);
+
+Map<CellPosition, Cell> _erasedObjectInstanceAt(
+  Puzzle puzzle,
+  CellPosition position,
+) => {
+  for (final instancePosition in objectInstancePositions(puzzle, position))
+    instancePosition: _cellWithoutObject(puzzle.cellAt(instancePosition)),
+};
 
 Map<CellPosition, Cell> _clearedMultiCellObjectsAt(
   Puzzle puzzle,
