@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/assets/asset_archive_codec.dart';
+import 'package:murdoku_crafter/src/assets/packed_asset_directories.dart';
 
 import '../../tool/pack_web_assets.dart';
 
@@ -68,7 +69,7 @@ void main() {
           Uint8List.fromList([14, 15]),
         );
 
-        for (final dirName in packedWebAssetDirectories) {
+        for (final dirName in packedAssetDirectories) {
           expect(
             Directory('${buildDirectory.path}/assets/assets/$dirName')
                 .existsSync(),

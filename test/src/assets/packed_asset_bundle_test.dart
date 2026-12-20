@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/assets/packed_asset_bundle.dart';
 
@@ -55,6 +55,40 @@ void main() {
           expect(fallback.requestedKeys, isEmpty);
         },
       );
+    });
+
+    group('given a percent-encoded key for a non-ASCII packed entry', () {
+      setUp(() {
+        bundle = PackedAssetBundle(
+          entries: {
+            'assets/persons/krümelmonster.png': Uint8List.fromList([1, 2, 3]),
+          },
+          fallback: fallback,
+        );
+      });
+
+      test('loads the decoded entry without querying fallback', () async {
+        final data = await bundle.load('assets/persons/kr%C3%BCmelmonster.png');
+
+        expect(data.buffer.asUint8List(), Uint8List.fromList([1, 2, 3]));
+        expect(fallback.requestedKeys, isEmpty);
+      });
+    });
+
+    group('given a key under a packed directory missing from the archive', () {
+      test('throws instead of querying fallback', () async {
+        await expectLater(
+          bundle.load('assets/persons/unknown.png'),
+          throwsA(
+            isA<FlutterError>().having(
+              (error) => error.message,
+              'message',
+              'Asset "assets/persons/unknown.png" is missing from the packed archive.',
+            ),
+          ),
+        );
+        expect(fallback.requestedKeys, isEmpty);
+      });
     });
 
     group('given a key not in the packed archive', () {

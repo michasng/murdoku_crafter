@@ -5,3 +5,4 @@ export 'format_asset_name.dart';
 export 'list_asset_names.dart';
 export 'load_packed_asset_bundle.dart';
 export 'packed_asset_bundle.dart';
+export 'packed_asset_directories.dart';

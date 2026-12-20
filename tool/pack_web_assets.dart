@@ -2,14 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:murdoku_crafter/src/assets/asset_archive_codec.dart';
-
-const packedWebAssetDirectories = [
-  'names',
-  'rooms',
-  'persons',
-  'objects',
-  'reveal',
-];
+import 'package:murdoku_crafter/src/assets/packed_asset_directories.dart';
 
 const _webAssetsRelativePath = 'assets/assets';
 const _archiveFileName = 'assets.pak';
@@ -31,7 +24,7 @@ final class PackWebAssetsResult {
 
 PackWebAssetsResult packWebAssets(
   Directory buildDirectory, {
-  List<String> directories = packedWebAssetDirectories,
+  List<String> directories = packedAssetDirectories,
   AssetArchiveCodec codec = const AssetArchiveCodec(),
 }) {
   final assetsRoot = Directory(
