@@ -229,13 +229,28 @@ void main() {
             ),
           );
 
+      Puzzle withCellList(List<Cell> cells) => cells.indexed.fold(
+        puzzle,
+        (result, entry) => result.withCellAt(
+          CellPosition(
+            column: entry.$1 % puzzle.columnCount,
+            row: entry.$1 ~/ puzzle.columnCount,
+          ),
+          entry.$2,
+        ),
+      );
+
+      Finder cardFor(String title) => find.ancestor(
+        of: find.text(title),
+        matching: find.byType(DecoratedBox),
+      );
+
       List<ObjectVariant?> legendVariants(
         WidgetTester tester,
         ObjectType type,
       ) {
-        final card = find.ancestor(
-          of: find.text(type.isOccupiable ? 'Besetzbar' : 'Nicht besetzbar'),
-          matching: find.byType(DecoratedBox),
+        final card = cardFor(
+          type.isOccupiable ? 'Besetzbar' : 'Nicht besetzbar',
         );
         return tester
             .widgetList<ObjectPicture>(
@@ -266,6 +281,15 @@ void main() {
 
         expect(find.text('Besetzbar'), findsOneWidget);
         expect(find.text('Nicht besetzbar'), findsNothing);
+      });
+
+      testWidgets('given only non-occupiable objects, shows one card', (
+        tester,
+      ) async {
+        await showSheet(tester, shown: withCells({0: cell(ObjectType.barrel)}));
+
+        expect(find.text('Besetzbar'), findsNothing);
+        expect(find.text('Nicht besetzbar'), findsOneWidget);
       });
 
       testWidgets('shows only placed variants, once each', (tester) async {
@@ -330,6 +354,223 @@ void main() {
         expect(
           tester.getTopRight(find.byType(MapView)).dx,
           lessThanOrEqualTo(tester.getTopLeft(find.text('Besetzbar')).dx),
+        );
+      });
+
+      testWidgets(
+        'aligns object names left and variant textures right, vertically centered',
+        (tester) async {
+          await showSheet(
+            tester,
+            shown: withCells({
+              0: cell(ObjectType.flower),
+              1: cell(ObjectType.cobweb),
+            }),
+          );
+
+          final card = cardFor('Besetzbar');
+          Finder legendPicture(ObjectType type) => find.descendant(
+            of: card,
+            matching: find.byWidgetPredicate(
+              (widget) => widget is ObjectPicture && widget.objectType == type,
+            ),
+          );
+
+          final flowerName = tester.getRect(find.text('Blume'));
+          final cobwebName = tester.getRect(find.text('Spinnennetz'));
+          final flowerIcon = tester.getRect(legendPicture(ObjectType.flower));
+          final cobwebIcon = tester.getRect(legendPicture(ObjectType.cobweb));
+
+          expect(flowerName.left, closeTo(cobwebName.left, 0.5));
+          expect(flowerName.right, lessThan(flowerIcon.left));
+          expect(cobwebName.right, lessThan(cobwebIcon.left));
+          expect(flowerIcon.right, closeTo(cobwebIcon.right, 0.5));
+          expect(flowerName.center.dy, closeTo(flowerIcon.center.dy, 0.5));
+          expect(cobwebName.center.dy, closeTo(cobwebIcon.center.dy, 0.5));
+        },
+      );
+
+      testWidgets(
+        'given five variants of an object, arranges them in a flush 3-column '
+        'grid with a right-aligned last row',
+        (tester) async {
+          final variants = ObjectType.flower.variants.take(5).toList();
+          await showSheet(
+            tester,
+            shown: withCellList([
+              for (final variant in variants)
+                cell(ObjectType.flower, variant: variant),
+            ]),
+          );
+
+          final card = cardFor('Besetzbar');
+          final pictures = find.descendant(
+            of: card,
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is ObjectPicture &&
+                  widget.objectType == ObjectType.flower,
+            ),
+          );
+          final rects = [
+            for (var index = 0; index < 5; index++)
+              tester.getRect(pictures.at(index)),
+          ];
+
+          for (final rect in rects) {
+            expect(rect.width, closeTo(28.0, 0.1));
+            expect(rect.height, closeTo(28.0, 0.1));
+          }
+          expect(rects[1].top, closeTo(rects[0].top, 0.1));
+          expect(rects[2].top, closeTo(rects[0].top, 0.1));
+          expect(rects[1].left, closeTo(rects[0].right, 0.1));
+          expect(rects[2].left, closeTo(rects[1].right, 0.1));
+          expect(rects[3].top, closeTo(rects[0].bottom, 0.1));
+          expect(rects[4].top, closeTo(rects[0].bottom, 0.1));
+          expect(rects[3].left, closeTo(rects[1].left, 0.1));
+          expect(rects[4].left, closeTo(rects[2].left, 0.1));
+          expect(
+            tester.getCenter(find.text('Blume')).dy,
+            closeTo((rects[0].top + rects[4].bottom) / 2, 0.5),
+          );
+        },
+      );
+
+      testWidgets(
+        'shrinks the legend to its natural width so fewer variant columns '
+        'give the map more width',
+        (tester) async {
+          final widths = <({double card, double map})>[];
+          for (final count in [1, 2, 3]) {
+            await showSheet(
+              tester,
+              shown: withCellList([
+                for (final variant in ObjectType.rail.variants.take(count))
+                  cell(ObjectType.rail, variant: variant),
+              ]),
+            );
+            widths.add((
+              card: tester.getRect(cardFor('Besetzbar')).width,
+              map: tester.getRect(find.byType(MapView)).width,
+            ));
+          }
+
+          expect(widths[1].card - widths[0].card, closeTo(28.0, 0.5));
+          expect(widths[2].card - widths[1].card, closeTo(28.0, 0.5));
+          expect(widths[0].map - widths[1].map, closeTo(28.0, 0.5));
+          expect(widths[1].map - widths[2].map, closeTo(28.0, 0.5));
+        },
+      );
+
+      testWidgets(
+        'does not cap legend width when an entry is naturally wider',
+        (tester) async {
+          await showSheet(
+            tester,
+            shown: withCellList([
+              for (final variant in ObjectType.endPortalFrame.variants)
+                cell(ObjectType.endPortalFrame, variant: variant),
+            ]),
+          );
+
+          final card = tester.getRect(cardFor('Nicht besetzbar'));
+          final label = tester.getRect(find.text('Endportalrahmen'));
+          final pictures = find.descendant(
+            of: cardFor('Nicht besetzbar'),
+            matching: find.byType(ObjectPicture),
+          );
+          final firstIcon = tester.getRect(pictures.first);
+
+          expect(tester.takeException(), isNull);
+          expect(card.width, greaterThan(170.0));
+          expect(label.right, lessThan(firstIcon.left));
+        },
+      );
+
+      for (final scenario in [
+        (
+          name: 'wider non-occupiable card',
+          cells: [
+            cell(ObjectType.flower),
+            for (final variant in ObjectType.endPortalFrame.variants)
+              cell(ObjectType.endPortalFrame, variant: variant),
+          ],
+        ),
+        (
+          name: 'wider occupiable card',
+          cells: [
+            for (final variant in ObjectType.rail.variants.take(3))
+              cell(ObjectType.rail, variant: variant),
+            cell(ObjectType.cobweb),
+            cell(ObjectType.barrel),
+          ],
+        ),
+      ]) {
+        testWidgets(
+          'given a ${scenario.name}, stretches both cards to the same width',
+          (tester) async {
+            await showSheet(tester, shown: withCellList(scenario.cells));
+
+            final occupiableCard = tester.getRect(cardFor('Besetzbar'));
+            final nonOccupiableCard = tester.getRect(
+              cardFor('Nicht besetzbar'),
+            );
+            final occupiableRightmostIcon = tester
+                .getRect(
+                  find
+                      .descendant(
+                        of: cardFor('Besetzbar'),
+                        matching: find.byType(ObjectPicture),
+                      )
+                      .last,
+                )
+                .right;
+            final nonOccupiableRightmostIcon = tester
+                .getRect(
+                  find
+                      .descendant(
+                        of: cardFor('Nicht besetzbar'),
+                        matching: find.byType(ObjectPicture),
+                      )
+                      .last,
+                )
+                .right;
+
+            expect(occupiableCard.width, closeTo(nonOccupiableCard.width, 0.5));
+            expect(occupiableCard.left, closeTo(nonOccupiableCard.left, 0.5));
+            expect(
+              occupiableRightmostIcon,
+              closeTo(nonOccupiableRightmostIcon, 0.5),
+            );
+          },
+        );
+      }
+
+      testWidgets('given many objects, scales down without overflowing', (
+        tester,
+      ) async {
+        await showSheet(
+          tester,
+          shown: withCellList([
+            cell(ObjectType.cobweb),
+            cell(ObjectType.flower),
+            cell(ObjectType.mushroom),
+            cell(ObjectType.torch),
+            cell(ObjectType.minecart),
+            cell(ObjectType.boat),
+            cell(ObjectType.barrel),
+            cell(ObjectType.melon),
+            cell(ObjectType.pumpkin),
+            cell(ObjectType.cactus),
+            cell(ObjectType.cake),
+            cell(ObjectType.bookshelf),
+          ]),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getRect(cardFor('Nicht besetzbar')).bottom,
+          lessThanOrEqualTo(PuzzleSheet.heightPoints),
         );
       });
     });
