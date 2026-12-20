@@ -131,5 +131,91 @@ void main() {
 
       expect(correct, {biankaId, carlaId, ottoId});
     });
+
+    group('given the puzzle has a unique solution', () {
+      test('when every person is on their solution cell, then everyone is '
+          'correct', () {
+        final puzzle = puzzleOf([anton(inRowClue(1)), bianka(), otto]).copyWith(
+          status: PuzzleStatus.valid,
+          solution: () => const Solution({
+            antonId: _middle,
+            biankaId: _bottomRight,
+            ottoId: _topLeft,
+          }),
+        );
+
+        final correct = findCorrectCharacterIds(puzzle, {
+          antonId: _middle,
+          biankaId: _bottomRight,
+          ottoId: _topLeft,
+        });
+
+        expect(correct, {antonId, biankaId, ottoId});
+      });
+
+      test('when two persons are swapped and one clue still holds in the wrong '
+          'cell, then both swapped persons are incorrect', () {
+        final puzzle = puzzleOf([anton(inRowClue(1)), bianka(), otto]).copyWith(
+          status: PuzzleStatus.valid,
+          solution: () => const Solution({
+            antonId: _middle,
+            biankaId: _bottomRight,
+            ottoId: _topLeft,
+          }),
+        );
+
+        final correct = findCorrectCharacterIds(puzzle, {
+          antonId: _bottomRight,
+          biankaId: _middle,
+          ottoId: _topLeft,
+        });
+
+        expect(correct, {ottoId});
+      });
+
+      test('when a person is on their solution cell but another misplaced '
+          'person breaks their relational clue, then the correctly placed '
+          'person is still correct', () {
+        final puzzle =
+            puzzleOf([
+              anton(directionClue(CardinalDirection.south, biankaId)),
+              bianka(),
+              otto,
+            ]).copyWith(
+              status: PuzzleStatus.valid,
+              solution: () => const Solution({
+                antonId: _middle,
+                biankaId: _topLeft,
+                ottoId: _bottomRight,
+              }),
+            );
+
+        final correct = findCorrectCharacterIds(puzzle, {
+          antonId: _middle,
+          biankaId: _bottomRight,
+          ottoId: _topLeft,
+        });
+
+        expect(correct, {antonId});
+      });
+
+      test('when a person is not placed, then they are incorrect', () {
+        final puzzle = puzzleOf([anton(inRowClue(1)), bianka(), otto]).copyWith(
+          status: PuzzleStatus.valid,
+          solution: () => const Solution({
+            antonId: _middle,
+            biankaId: _bottomRight,
+            ottoId: _topLeft,
+          }),
+        );
+
+        final correct = findCorrectCharacterIds(puzzle, {
+          antonId: _middle,
+          ottoId: _topLeft,
+        });
+
+        expect(correct, {antonId, ottoId});
+      });
+    });
   });
 }
