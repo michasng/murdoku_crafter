@@ -54,6 +54,8 @@ dart run tool/generate_object_texture.dart --top=redstone_block.png --front=reds
 dart run tool/generate_object_texture.dart --top=redstone_lamp.png --front=redstone_lamp.png --out=redstone_lamp.png --skip-bottom-outline
 dart run tool/generate_object_texture.dart --top=redstone_lamp_on.png --front=redstone_lamp_on.png --out=redstone_lamp_on.png --skip-bottom-outline
 dart run tool/generate_object_texture.dart --top=tnt_top.png --front=tnt_side.png --out=tnt.png --skip-bottom-outline
+dart run tool/generate_object_texture.dart --top=gold_block.png --front=gold_block.png --out=gold_block.png --skip-bottom-outline
+dart run tool/generate_object_texture.dart --top=sea_lantern.png --front=sea_lantern.png --out=sea_lantern.png --skip-bottom-outline
 dart run tool/generate_object_texture.dart --top=melon_top.png --front=melon_side.png --out=melon.png --skip-bottom-outline
 dart run tool/generate_object_texture.dart --top=pumpkin_top.png --front=pumpkin_side.png --out=pumpkin.png --skip-bottom-outline
 dart run tool/generate_object_texture.dart --top=pumpkin_top.png --front=carved_pumpkin.png --out=carved_pumpkin.png --skip-bottom-outline

@@ -190,6 +190,20 @@ enum ObjectType {
     defaultTextureName: 'tnt',
   ),
 
+  goldBlock(
+    germanNoun: 'Goldblock',
+    gender: .masculine,
+    isOccupiable: false,
+    defaultTextureName: 'gold_block',
+  ),
+
+  seaLantern(
+    germanNoun: 'Seelaterne',
+    gender: .feminine,
+    isOccupiable: false,
+    defaultTextureName: 'sea_lantern',
+  ),
+
   ore(
     germanNoun: 'Erz',
     gender: .neuter,
