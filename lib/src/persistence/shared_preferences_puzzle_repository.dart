@@ -77,11 +77,13 @@ final class SharedPreferencesPuzzleRepository implements PuzzleRepository {
       codec.decodeEntry(id: puzzle.id, rawJson: rawJson) is DecodedPuzzle,
       'Saved puzzle ${puzzle.id} cannot be decoded back',
     );
-    final isNew = await preferences.getString(_keyFor(puzzle.id)) == null;
-    final orderedIds = isNew ? await _listIds() : const <String>[];
-    final currentTopLevelOrder = isNew ? await _readSavedTopLevelOrder() : null;
+    final existing = await preferences.getString(_keyFor(puzzle.id)) != null;
+    final orderedIds = existing ? const <String>[] : await _listIds();
+    final currentTopLevelOrder = existing
+        ? null
+        : await _readSavedTopLevelOrder();
     await preferences.setString(_keyFor(puzzle.id), rawJson);
-    if (!isNew) return;
+    if (existing) return;
     await savePuzzleOrder([...orderedIds, puzzle.id]);
     if (currentTopLevelOrder == null) return;
     final storedGroups = await _readStoredGroups();
@@ -164,7 +166,8 @@ final class SharedPreferencesPuzzleRepository implements PuzzleRepository {
 
   @override
   Future<void> saveGroup(PuzzleGroup group) async {
-    final isNew = await preferences.getString(_groupKeyFor(group.id)) == null;
+    final existing =
+        await preferences.getString(_groupKeyFor(group.id)) != null;
     final currentOrder = await listTopLevelOrder();
     final uniquePuzzleIds = group.puzzleIds.toSet().toList();
     final movedIds = uniquePuzzleIds.toSet();
@@ -187,7 +190,7 @@ final class SharedPreferencesPuzzleRepository implements PuzzleRepository {
     final updatedOrder = [
       for (final entry in currentOrder)
         if (entry is! PuzzleOrderEntry || !movedIds.contains(entry.id)) entry,
-      if (isNew &&
+      if (!existing &&
           !currentOrder.any(
             (entry) => entry is GroupOrderEntry && entry.id == group.id,
           ))

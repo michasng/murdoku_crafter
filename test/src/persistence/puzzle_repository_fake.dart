@@ -70,7 +70,7 @@ class PuzzleRepositoryFake implements PuzzleRepository {
 
   @override
   Future<void> saveGroup(PuzzleGroup group) async {
-    final isNew = !groupsById.containsKey(group.id);
+    final existing = groupsById.containsKey(group.id);
     final currentOrder = await listTopLevelOrder();
     final uniquePuzzleIds = group.puzzleIds.toSet().toList();
     final movedIds = uniquePuzzleIds.toSet();
@@ -88,7 +88,7 @@ class PuzzleRepositoryFake implements PuzzleRepository {
     final updatedOrder = [
       for (final entry in currentOrder)
         if (entry is! PuzzleOrderEntry || !movedIds.contains(entry.id)) entry,
-      if (isNew &&
+      if (!existing &&
           !currentOrder.any(
             (entry) => entry is GroupOrderEntry && entry.id == group.id,
           ))
@@ -136,10 +136,10 @@ class PuzzleRepositoryFake implements PuzzleRepository {
   @override
   Future<void> savePuzzle(Puzzle puzzle) async {
     if (saveFailure case final failure?) throw failure;
-    final isNew = !puzzlesById.containsKey(puzzle.id);
+    final existing = puzzlesById.containsKey(puzzle.id);
     puzzlesById[puzzle.id] = puzzle;
     final currentTopLevelOrder = topLevelOrder;
-    if (isNew && currentTopLevelOrder != null) {
+    if (!existing && currentTopLevelOrder != null) {
       final inGroup = groupsById.values.any(
         (group) => group.puzzleIds.contains(puzzle.id),
       );
