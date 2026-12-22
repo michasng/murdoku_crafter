@@ -631,6 +631,169 @@ void main() {
         expect(repository.puzzlesById, isEmpty);
       });
     });
+
+    group('given puzzle groups', () {
+      late Puzzle p1;
+      late Puzzle p2;
+      late Puzzle p3;
+
+      Puzzle createStored(
+        String id,
+        String name, {
+        PuzzleStatus status = PuzzleStatus.valid,
+      }) => createTestPuzzle(id: id, name: name).copyWith(status: status);
+
+      setUp(() async {
+        p1 = createStored('p1', 'Villa');
+        p2 = createStored('p2', 'Schloss');
+        p3 = createStored('p3', 'Burg');
+        await repository.savePuzzle(p1);
+        await repository.savePuzzle(p2);
+        await repository.savePuzzle(p3);
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Krimis', puzzleIds: ['p2']),
+        );
+        await repository.saveGroup(const PuzzleGroup(id: 'g2', name: 'Leer'));
+        await repository.saveTopLevelOrder(const [
+          GroupOrderEntry('g1'),
+          PuzzleOrderEntry('p1'),
+          GroupOrderEntry('g2'),
+          PuzzleOrderEntry('p3'),
+        ]);
+        await controller.loadPuzzles();
+      });
+
+      test('when loaded, then top-level items preserve interleaved order', () {
+        expect(controller.topLevelItems, [
+          GroupMenuItem(
+            group: const PuzzleGroup(
+              id: 'g1',
+              name: 'Krimis',
+              puzzleIds: ['p2'],
+            ),
+            puzzles: [p2],
+          ),
+          PuzzleMenuItem(p1),
+          const GroupMenuItem(
+            group: PuzzleGroup(id: 'g2', name: 'Leer'),
+            puzzles: [],
+          ),
+          PuzzleMenuItem(p3),
+        ]);
+        expect(controller.activeGroupId, isNull);
+        expect(controller.activeGroup, isNull);
+        expect(controller.activeGroupPuzzles, isEmpty);
+        expect(controller.visiblePuzzles.map((puzzle) => puzzle.id), [
+          'p1',
+          'p3',
+        ]);
+      });
+
+      test('when a group is created, then it is stored empty at the bottom '
+          'and duplicate names are allowed', () async {
+        await controller.createGroup('Krimis');
+
+        expect(controller.groups.map((group) => (group.id, group.name)), [
+          ('g1', 'Krimis'),
+          ('g2', 'Leer'),
+          ('uploaded-1', 'Krimis'),
+        ]);
+        expect(controller.topLevelItems.last, const GroupMenuItem(
+          group: PuzzleGroup(id: 'uploaded-1', name: 'Krimis'),
+          puzzles: [],
+        ));
+      });
+
+      test('when a group is renamed, then the new name is persisted', () async {
+        await controller.renameGroup('g1', 'Klassiker');
+
+        expect(repository.groupsById['g1']?.name, 'Klassiker');
+        expect(controller.groups.first.name, 'Klassiker');
+      });
+
+      test('when an empty group is deleted, then it is removed', () async {
+        await controller.deleteGroup('g2');
+
+        expect(repository.groupsById.containsKey('g2'), isFalse);
+        expect(controller.groups.map((group) => group.id), ['g1']);
+      });
+
+      test('when a non-empty group is deleted, then it fails', () async {
+        await expectLater(controller.deleteGroup('g1'), throwsStateError);
+
+        expect(repository.groupsById.containsKey('g1'), isTrue);
+      });
+
+      test('when entering and exiting a group, then active view updates and '
+          'selection clears', () {
+        controller.togglePuzzleSelected('p1');
+        expect(controller.selectedPuzzleIds, {'p1'});
+
+        controller.enterGroup('g1');
+
+        expect(controller.activeGroupId, 'g1');
+        expect(controller.activeGroup?.name, 'Krimis');
+        expect(controller.activeGroupPuzzles.map((puzzle) => puzzle.id), ['p2']);
+        expect(controller.visiblePuzzles.map((puzzle) => puzzle.id), ['p2']);
+        expect(controller.selectedPuzzleIds, isEmpty);
+
+        controller.togglePuzzleSelected('p2');
+        expect(controller.selectedPuzzleIds, {'p2'});
+
+        controller.exitGroup();
+
+        expect(controller.activeGroupId, isNull);
+        expect(controller.activeGroup, isNull);
+        expect(controller.selectedPuzzleIds, isEmpty);
+      });
+
+      test('when entering an unknown group, then nothing changes', () {
+        controller.togglePuzzleSelected('p1');
+
+        controller.enterGroup('missing');
+
+        expect(controller.activeGroupId, isNull);
+        expect(controller.selectedPuzzleIds, {'p1'});
+      });
+
+      test('when the active empty group is deleted, then it exits to top level',
+          () async {
+        controller.enterGroup('g2');
+
+        await controller.deleteGroup('g2');
+
+        expect(controller.activeGroupId, isNull);
+        expect(controller.activeGroup, isNull);
+      });
+
+      test('exposes move target groups excluding the active group', () {
+        expect(controller.moveTargetGroups.map((group) => group.id), [
+          'g1',
+          'g2',
+        ]);
+
+        controller.enterGroup('g1');
+
+        expect(controller.moveTargetGroups.map((group) => group.id), ['g2']);
+      });
+
+      test('selection is scoped to the current view', () {
+        controller.toggleAllSelected();
+        expect(controller.selectedPuzzleIds, {'p1', 'p3'});
+        expect(controller.allSelected, isTrue);
+
+        controller.togglePuzzleSelected('p2');
+        expect(controller.isSelected('p2'), isFalse);
+
+        controller.enterGroup('g1');
+        controller.toggleAllSelected();
+        expect(controller.selectedPuzzleIds, {'p2'});
+        expect(controller.allSelected, isTrue);
+
+        controller.togglePuzzleSelected('p1');
+        expect(controller.isSelected('p1'), isFalse);
+      });
+    });
   });
 }
 

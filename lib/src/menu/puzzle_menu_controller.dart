@@ -4,6 +4,7 @@ import '../domain/index.dart';
 import '../file_exchange/index.dart';
 import '../persistence/index.dart';
 import '../print/index.dart';
+import 'top_level_menu_item.dart';
 
 final class PuzzleMenuController extends ChangeNotifier {
   PuzzleMenuController({
@@ -32,6 +33,12 @@ final class PuzzleMenuController extends ChangeNotifier {
   List<Puzzle> _puzzles = const [];
 
   List<UnreadablePuzzle> _unreadablePuzzles = const [];
+
+  List<PuzzleGroup> _groups = const [];
+
+  List<TopLevelOrderEntry> _topLevelOrder = const [];
+
+  String? _activeGroupId;
 
   PrintProgress? _printProgress;
 
@@ -64,7 +71,62 @@ final class PuzzleMenuController extends ChangeNotifier {
 
   List<Puzzle> get puzzles => _puzzles;
 
-  List<Puzzle> get visiblePuzzles => _puzzles;
+  List<PuzzleGroup> get groups => _groups;
+
+  String? get activeGroupId => _activeGroupId;
+
+  PuzzleGroup? get activeGroup {
+    final id = _activeGroupId;
+    if (id == null) return null;
+    return _findGroup(id);
+  }
+
+  List<TopLevelMenuItem> get topLevelItems {
+    final puzzlesById = {for (final puzzle in _puzzles) puzzle.id: puzzle};
+    final groupsById = {for (final group in _groups) group.id: group};
+    final items = <TopLevelMenuItem>[];
+    for (final entry in _topLevelOrder) {
+      switch (entry) {
+        case PuzzleOrderEntry(:final id):
+          if (puzzlesById[id] case final puzzle?) {
+            items.add(PuzzleMenuItem(puzzle));
+          }
+        case GroupOrderEntry(:final id):
+          if (groupsById[id] case final group?) {
+            items.add(
+              GroupMenuItem(
+                group: group,
+                puzzles: [
+                  for (final puzzleId in group.puzzleIds)
+                    ?puzzlesById[puzzleId],
+                ],
+              ),
+            );
+          }
+      }
+    }
+    return items;
+  }
+
+  List<Puzzle> get activeGroupPuzzles {
+    final group = activeGroup;
+    if (group == null) return const [];
+    final puzzlesById = {for (final puzzle in _puzzles) puzzle.id: puzzle};
+    return [for (final id in group.puzzleIds) ?puzzlesById[id]];
+  }
+
+  List<Puzzle> get visiblePuzzles {
+    if (_activeGroupId != null) return activeGroupPuzzles;
+    return [
+      for (final item in topLevelItems)
+        if (item case PuzzleMenuItem(:final puzzle)) puzzle,
+    ];
+  }
+
+  List<PuzzleGroup> get moveTargetGroups => [
+    for (final group in _groups)
+      if (group.id != _activeGroupId) group,
+  ];
 
   List<UnreadablePuzzle> get unreadablePuzzles => _unreadablePuzzles;
 
@@ -73,8 +135,49 @@ final class PuzzleMenuController extends ChangeNotifier {
   Future<void> loadPuzzles() async {
     _puzzles = await repository.listPuzzles();
     _unreadablePuzzles = await repository.listUnreadablePuzzles();
-    _selectedPuzzleIds = _selectedPuzzleIds.intersection(_visiblePuzzleIds);
+    _groups = await repository.listGroups();
+    _topLevelOrder = await repository.listTopLevelOrder();
+    if (_activeGroupId != null && activeGroup == null) {
+      _activeGroupId = null;
+      _selectedPuzzleIds = const {};
+    } else {
+      _selectedPuzzleIds = _selectedPuzzleIds.intersection(_visiblePuzzleIds);
+    }
     notifyListeners();
+  }
+
+  void enterGroup(String groupId) {
+    if (_findGroup(groupId) == null) return;
+    _activeGroupId = groupId;
+    _selectedPuzzleIds = const {};
+    notifyListeners();
+  }
+
+  void exitGroup() {
+    _activeGroupId = null;
+    _selectedPuzzleIds = const {};
+    notifyListeners();
+  }
+
+  Future<void> createGroup(String name) async {
+    await repository.saveGroup(PuzzleGroup(id: generatePuzzleId(), name: name));
+    await loadPuzzles();
+  }
+
+  Future<void> renameGroup(String groupId, String name) async {
+    final group = _findGroup(groupId);
+    if (group == null) return;
+    await repository.saveGroup(group.copyWith(name: name));
+    await loadPuzzles();
+  }
+
+  Future<void> deleteGroup(String groupId) async {
+    await repository.deleteGroup(groupId);
+    if (_activeGroupId == groupId) {
+      _activeGroupId = null;
+      _selectedPuzzleIds = const {};
+    }
+    await loadPuzzles();
   }
 
   Future<void> upgradePuzzle(UpgradeablePuzzle puzzle) async {
@@ -128,10 +231,15 @@ final class PuzzleMenuController extends ChangeNotifier {
     final reordered = [..._puzzles];
     reordered.insert(newIndex, reordered.removeAt(oldIndex));
     _puzzles = reordered;
+    final reorderedTopLevel = [
+      for (final puzzle in reordered) PuzzleOrderEntry(puzzle.id),
+    ];
+    if (_groups.isEmpty) _topLevelOrder = reorderedTopLevel;
     notifyListeners();
     await repository.savePuzzleOrder([
       for (final puzzle in reordered) puzzle.id,
     ]);
+    if (_groups.isEmpty) await repository.saveTopLevelOrder(reorderedTopLevel);
   }
 
   Future<void> deletePuzzle(String id) async {
@@ -195,6 +303,13 @@ final class PuzzleMenuController extends ChangeNotifier {
       case DecodedUnreadablePuzzle(puzzle: BrokenPuzzle(:final errorMessage)):
         throw FormatException(errorMessage);
     }
+  }
+
+  PuzzleGroup? _findGroup(String id) {
+    for (final group in _groups) {
+      if (group.id == id) return group;
+    }
+    return null;
   }
 
   void _validateUpgradeable(UpgradeablePuzzle puzzle) {

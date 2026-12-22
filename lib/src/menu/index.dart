@@ -5,3 +5,4 @@ export 'new_puzzle_settings.dart';
 export 'puzzle_action.dart';
 export 'puzzle_action_bar.dart';
 export 'puzzle_menu_controller.dart';
+export 'top_level_menu_item.dart';
