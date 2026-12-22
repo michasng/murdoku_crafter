@@ -5,19 +5,13 @@ import '../domain/index.dart';
 const _dialogWidthPixels = 400.0;
 
 class ChooseGroupDialog extends StatelessWidget {
-  const ChooseGroupDialog({
-    super.key,
-    required this.groups,
-    this.title = 'Gruppe wählen',
-  });
+  const ChooseGroupDialog({super.key, required this.groups});
 
   final List<PuzzleGroup> groups;
 
-  final String title;
-
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(title),
+    title: const Text('Gruppe wählen'),
     content: SizedBox(
       width: _dialogWidthPixels,
       child: SingleChildScrollView(
