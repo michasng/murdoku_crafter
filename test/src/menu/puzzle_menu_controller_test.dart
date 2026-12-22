@@ -906,6 +906,149 @@ void main() {
           'p3',
         ]);
       });
+
+      test('when a puzzle is created inside a group, then it is appended to '
+          'the active group', () async {
+        controller.enterGroup('g1');
+
+        await controller.createPuzzle(
+          name: 'Turm',
+          columnCount: 5,
+          rowCount: 4,
+        );
+
+        expect(repository.groupsById['g1']?.puzzleIds, ['p2', 'new-id']);
+        expect(controller.activeGroupPuzzles.map((puzzle) => puzzle.id), [
+          'p2',
+          'new-id',
+        ]);
+        expect(
+          controller.topLevelItems.any((item) => item.id == 'new-id'),
+          isFalse,
+        );
+      });
+
+      test('when a readable puzzle is uploaded inside a group, then it is '
+          'appended to the active group', () async {
+        fileExchange.pickedContents = const PuzzleJsonCodec().encode(
+          createTestPuzzle(id: 'external', name: 'Turm'),
+        );
+        controller.enterGroup('g1');
+
+        await controller.uploadPuzzle();
+
+        expect(repository.groupsById['g1']?.puzzleIds, ['p2', 'uploaded-1']);
+        expect(controller.activeGroupPuzzles.map((puzzle) => puzzle.id), [
+          'p2',
+          'uploaded-1',
+        ]);
+        expect(
+          controller.topLevelItems.any((item) => item.id == 'uploaded-1'),
+          isFalse,
+        );
+      });
+
+      test('when an upgradeable puzzle is uploaded inside a group, then it '
+          'stays top-level unreadable and is not added to the group', () async {
+        const migratingCodec = PuzzleJsonCodec(
+          migrations: SchemaMigrationRegistry(
+            latestVersion: PuzzleJsonCodec.schemaVersion,
+            steps: {PuzzleJsonCodec.schemaVersion - 1: _keepJson},
+          ),
+        );
+        final migratingController = createController(migratingCodec);
+        await migratingController.loadPuzzles();
+        migratingController.enterGroup('g1');
+        fileExchange.pickedContents = jsonEncode({
+          ..._decodeJsonObject(
+            migratingCodec.encode(createTestPuzzle(id: 'file', name: 'Altbau')),
+          ),
+          'schemaVersion': PuzzleJsonCodec.schemaVersion - 1,
+        });
+
+        await migratingController.uploadPuzzle();
+
+        expect(repository.groupsById['g1']?.puzzleIds, ['p2']);
+        expect(
+          migratingController.unreadablePuzzles.map((puzzle) => puzzle.id),
+          ['uploaded-1'],
+        );
+      });
+
+      test('when an ungrouped puzzle is duplicated, then the copy preserves '
+          'its data and is inserted directly below the original', () async {
+        final original = p1.copyWith(
+          description: 'Geheim',
+          colorScheme: () => AppColorScheme.sageOat,
+          difficulty: () => 3,
+        );
+        await repository.savePuzzle(original);
+        await controller.loadPuzzles();
+
+        await controller.duplicatePuzzle(original);
+
+        final copy = await repository.getPuzzle('uploaded-1');
+        expect(
+          copy,
+          original.copyWith(id: 'uploaded-1', name: 'Villa (Kopie)'),
+        );
+        expect(controller.topLevelItems.map((item) => item.id), [
+          'g1',
+          'p1',
+          'uploaded-1',
+          'g2',
+          'p3',
+        ]);
+        expect(repository.topLevelOrder, const [
+          GroupOrderEntry('g1'),
+          PuzzleOrderEntry('p1'),
+          PuzzleOrderEntry('uploaded-1'),
+          GroupOrderEntry('g2'),
+          PuzzleOrderEntry('p3'),
+        ]);
+      });
+
+      test('when a puzzle is duplicated repeatedly, then copy names increment',
+          () async {
+        await controller.duplicatePuzzle(p1);
+        await controller.duplicatePuzzle(p1);
+        await controller.duplicatePuzzle(p1);
+
+        expect(
+          [
+            (await repository.getPuzzle('uploaded-1'))?.name,
+            (await repository.getPuzzle('uploaded-2'))?.name,
+            (await repository.getPuzzle('uploaded-3'))?.name,
+          ],
+          ['Villa (Kopie)', 'Villa (Kopie 2)', 'Villa (Kopie 3)'],
+        );
+      });
+
+      test('when a puzzle inside a group is duplicated, then the copy is '
+          'inserted directly below the original in that group', () async {
+        await repository.savePuzzle(createStored('p4', 'Turm'));
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Krimis', puzzleIds: ['p2', 'p4']),
+        );
+        await controller.loadPuzzles();
+        controller.enterGroup('g1');
+
+        await controller.duplicatePuzzle(p2);
+
+        expect(repository.groupsById['g1']?.puzzleIds, [
+          'p2',
+          'uploaded-1',
+          'p4',
+        ]);
+        expect(
+          controller.activeGroupPuzzles.map((puzzle) => (puzzle.id, puzzle.name)),
+          [('p2', 'Schloss'), ('uploaded-1', 'Schloss (Kopie)'), ('p4', 'Turm')],
+        );
+        expect(
+          controller.topLevelItems.any((item) => item.id == 'uploaded-1'),
+          isFalse,
+        );
+      });
     });
   });
 }

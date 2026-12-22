@@ -278,6 +278,37 @@ final class PuzzleMenuController extends ChangeNotifier {
       rowCount: rowCount,
     );
     await repository.savePuzzle(puzzle);
+    if (activeGroup case final group?) {
+      await repository.saveGroup(
+        group.copyWith(puzzleIds: [...group.puzzleIds, puzzle.id]),
+      );
+    }
+    await loadPuzzles();
+  }
+
+  Future<void> duplicatePuzzle(Puzzle puzzle) async {
+    final copyId = generatePuzzleId();
+    final copy = puzzle.copyWith(
+      id: copyId,
+      name: _duplicateNameFor(puzzle.name),
+    );
+    await repository.savePuzzle(copy);
+    if (_findGroupContaining(puzzle.id) case final group?) {
+      final index = group.puzzleIds.indexOf(puzzle.id);
+      final updatedIds = [...group.puzzleIds]..insert(index + 1, copyId);
+      await repository.saveGroup(group.copyWith(puzzleIds: updatedIds));
+    } else {
+      final updatedOrder = [
+        for (final entry in _topLevelOrder)
+          if (entry is! PuzzleOrderEntry || entry.id != copyId) entry,
+      ];
+      final originalIndex = updatedOrder.indexOf(PuzzleOrderEntry(puzzle.id));
+      final insertIndex = originalIndex == -1
+          ? updatedOrder.length
+          : originalIndex + 1;
+      updatedOrder.insert(insertIndex, PuzzleOrderEntry(copyId));
+      await repository.saveTopLevelOrder(updatedOrder);
+    }
     await loadPuzzles();
   }
 
@@ -370,10 +401,15 @@ final class PuzzleMenuController extends ChangeNotifier {
   Future<void> _saveUploaded(String json, String id) async {
     switch (codec.decodeEntry(id: id, rawJson: json)) {
       case DecodedPuzzle(:final puzzle):
-        return repository.savePuzzle(puzzle.copyWith(id: id));
+        await repository.savePuzzle(puzzle.copyWith(id: id));
+        if (activeGroup case final group?) {
+          await repository.saveGroup(
+            group.copyWith(puzzleIds: [...group.puzzleIds, id]),
+          );
+        }
       case DecodedUnreadablePuzzle(puzzle: final UpgradeablePuzzle upgradeable):
         _validateUpgradeable(upgradeable);
-        return repository.saveUnreadablePuzzle(upgradeable.copyWith(id: id));
+        await repository.saveUnreadablePuzzle(upgradeable.copyWith(id: id));
       case DecodedUnreadablePuzzle(
         puzzle: UnsupportedVersionPuzzle(:final schemaVersion),
       ):
@@ -381,6 +417,24 @@ final class PuzzleMenuController extends ChangeNotifier {
       case DecodedUnreadablePuzzle(puzzle: BrokenPuzzle(:final errorMessage)):
         throw FormatException(errorMessage);
     }
+  }
+
+  String _duplicateNameFor(String originalName) {
+    final existingNames = {for (final puzzle in _puzzles) puzzle.name};
+    final firstCandidate = '$originalName (Kopie)';
+    if (!existingNames.contains(firstCandidate)) return firstCandidate;
+    var suffix = 2;
+    while (existingNames.contains('$originalName (Kopie $suffix)')) {
+      suffix++;
+    }
+    return '$originalName (Kopie $suffix)';
+  }
+
+  PuzzleGroup? _findGroupContaining(String puzzleId) {
+    for (final group in _groups) {
+      if (group.puzzleIds.contains(puzzleId)) return group;
+    }
+    return null;
   }
 
   List<String> _orderInCurrentView(Iterable<String> puzzleIds) {
