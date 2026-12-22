@@ -1,5 +1,6 @@
 export 'confirm_delete_dialog.dart';
 export 'create_puzzle_dialog.dart';
+export 'group_card.dart';
 export 'menu_screen.dart';
 export 'new_puzzle_settings.dart';
 export 'puzzle_action.dart';
