@@ -4,6 +4,7 @@ import '../domain/index.dart';
 import '../internal/tile_leading.dart';
 import '../map/index.dart';
 import 'card_layout.dart';
+import 'menu_card_drag_handle.dart';
 import 'puzzle_action.dart';
 import 'puzzle_action_bar.dart';
 import 'status_badge.dart';
@@ -77,13 +78,7 @@ class PuzzleCard extends StatelessWidget {
         padding: cardPadding,
         child: Row(
           children: [
-            ReorderableDragStartListener(
-              index: index,
-              child: const Tooltip(
-                message: 'Verschieben',
-                child: Icon(Icons.drag_handle),
-              ),
-            ),
+            MenuCardDragHandle(index: index),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {

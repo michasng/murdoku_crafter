@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import '../internal/tile_leading.dart';
 import 'card_layout.dart';
+import 'menu_card_drag_handle.dart';
 
 const _groupIconSizePixels = 32.0;
 const _menuItemSpacingPixels = 12.0;
@@ -54,13 +55,7 @@ class GroupCard extends StatelessWidget {
         padding: cardPadding,
         child: Row(
           children: [
-            ReorderableDragStartListener(
-              index: index,
-              child: const Tooltip(
-                message: 'Verschieben',
-                child: Icon(Icons.drag_handle),
-              ),
-            ),
+            MenuCardDragHandle(index: index),
             Expanded(
               child: ListTile(
                 leading: const TileLeading(
