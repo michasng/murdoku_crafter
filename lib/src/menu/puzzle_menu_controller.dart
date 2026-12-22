@@ -180,6 +180,84 @@ final class PuzzleMenuController extends ChangeNotifier {
     await loadPuzzles();
   }
 
+  Future<void> movePuzzlesToGroup(
+    Iterable<String> puzzleIds,
+    String targetGroupId,
+  ) async {
+    final targetGroup = _findGroup(targetGroupId);
+    if (targetGroup == null) return;
+    final orderedIds = _orderInCurrentView(puzzleIds);
+    if (orderedIds.isEmpty) return;
+    final movedSet = orderedIds.toSet();
+    final updatedPuzzleIds = [
+      for (final id in targetGroup.puzzleIds)
+        if (!movedSet.contains(id)) id,
+      ...orderedIds,
+    ];
+    await repository.saveGroup(
+      targetGroup.copyWith(puzzleIds: updatedPuzzleIds),
+    );
+    _selectedPuzzleIds = _selectedPuzzleIds.difference(movedSet);
+    await loadPuzzles();
+  }
+
+  Future<void> ungroupPuzzles(Iterable<String> puzzleIds) async {
+    final groupedPuzzleIds = {for (final group in _groups) ...group.puzzleIds};
+    final orderedIds = [
+      for (final id in _orderInCurrentView(puzzleIds))
+        if (groupedPuzzleIds.contains(id)) id,
+    ];
+    if (orderedIds.isEmpty) return;
+    final ungroupedSet = orderedIds.toSet();
+    for (final group in _groups) {
+      if (!group.puzzleIds.any(ungroupedSet.contains)) continue;
+      await repository.saveGroup(
+        group.copyWith(
+          puzzleIds: [
+            for (final id in group.puzzleIds)
+              if (!ungroupedSet.contains(id)) id,
+          ],
+        ),
+      );
+    }
+    await repository.saveTopLevelOrder([
+      for (final entry in _topLevelOrder)
+        if (entry is! PuzzleOrderEntry || !ungroupedSet.contains(entry.id))
+          entry,
+      for (final id in orderedIds) PuzzleOrderEntry(id),
+    ]);
+    _selectedPuzzleIds = _selectedPuzzleIds.difference(ungroupedSet);
+    await loadPuzzles();
+  }
+
+  Future<void> moveTopLevelItem({
+    required int oldIndex,
+    required int newIndex,
+  }) async {
+    final reordered = [..._topLevelOrder];
+    reordered.insert(newIndex, reordered.removeAt(oldIndex));
+    _topLevelOrder = reordered;
+    notifyListeners();
+    await repository.saveTopLevelOrder(reordered);
+  }
+
+  Future<void> moveGroupPuzzle({
+    required int oldIndex,
+    required int newIndex,
+  }) async {
+    final group = activeGroup;
+    if (group == null) return;
+    final reorderedIds = [...group.puzzleIds];
+    reorderedIds.insert(newIndex, reorderedIds.removeAt(oldIndex));
+    final updatedGroup = group.copyWith(puzzleIds: reorderedIds);
+    _groups = [
+      for (final existing in _groups)
+        existing.id == group.id ? updatedGroup : existing,
+    ];
+    notifyListeners();
+    await repository.saveGroup(updatedGroup);
+  }
+
   Future<void> upgradePuzzle(UpgradeablePuzzle puzzle) async {
     final upgraded = codec.upgrade(puzzle);
     await repository.savePuzzle(
@@ -303,6 +381,19 @@ final class PuzzleMenuController extends ChangeNotifier {
       case DecodedUnreadablePuzzle(puzzle: BrokenPuzzle(:final errorMessage)):
         throw FormatException(errorMessage);
     }
+  }
+
+  List<String> _orderInCurrentView(Iterable<String> puzzleIds) {
+    final requested = puzzleIds.toSet();
+    final ordered = [
+      for (final puzzle in visiblePuzzles)
+        if (requested.contains(puzzle.id)) puzzle.id,
+    ];
+    final seen = ordered.toSet();
+    for (final id in puzzleIds) {
+      if (seen.add(id)) ordered.add(id);
+    }
+    return ordered;
   }
 
   PuzzleGroup? _findGroup(String id) {

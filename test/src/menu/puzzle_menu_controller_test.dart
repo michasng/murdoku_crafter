@@ -793,6 +793,119 @@ void main() {
         controller.togglePuzzleSelected('p1');
         expect(controller.isSelected('p1'), isFalse);
       });
+
+      test('when top-level puzzles are moved to a group, then they append in '
+          'relative view order and leave selection', () async {
+        controller
+          ..togglePuzzleSelected('p3')
+          ..togglePuzzleSelected('p1');
+
+        await controller.movePuzzlesToGroup(['p3', 'p1'], 'g1');
+
+        expect(repository.groupsById['g1']?.puzzleIds, ['p2', 'p1', 'p3']);
+        expect(controller.topLevelItems.map((item) => item.id), ['g1', 'g2']);
+        expect(controller.selectedPuzzleIds, isEmpty);
+      });
+
+      test('when puzzles inside a group are moved to another group, then they '
+          'append in relative view order and leave selection', () async {
+        await repository.savePuzzle(createStored('p4', 'Turm'));
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Krimis', puzzleIds: ['p4', 'p2']),
+        );
+        await controller.loadPuzzles();
+        controller
+          ..enterGroup('g1')
+          ..toggleAllSelected();
+
+        await controller.movePuzzlesToGroup(['p2', 'p4'], 'g2');
+
+        expect(repository.groupsById['g1']?.puzzleIds, isEmpty);
+        expect(repository.groupsById['g2']?.puzzleIds, ['p4', 'p2']);
+        expect(controller.activeGroupPuzzles, isEmpty);
+        expect(controller.selectedPuzzleIds, isEmpty);
+      });
+
+      test('when puzzles are ungrouped, then they append to top-level order in '
+          'relative view order and leave selection', () async {
+        await repository.savePuzzle(createStored('p4', 'Turm'));
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Krimis', puzzleIds: ['p4', 'p2']),
+        );
+        await controller.loadPuzzles();
+        controller
+          ..enterGroup('g1')
+          ..toggleAllSelected();
+
+        await controller.ungroupPuzzles(['p2', 'p4']);
+
+        expect(repository.groupsById['g1']?.puzzleIds, isEmpty);
+        expect(controller.topLevelItems.map((item) => item.id), [
+          'g1',
+          'p1',
+          'g2',
+          'p3',
+          'p4',
+          'p2',
+        ]);
+        expect(repository.topLevelOrder, const [
+          GroupOrderEntry('g1'),
+          PuzzleOrderEntry('p1'),
+          GroupOrderEntry('g2'),
+          PuzzleOrderEntry('p3'),
+          PuzzleOrderEntry('p4'),
+          PuzzleOrderEntry('p2'),
+        ]);
+        expect(controller.selectedPuzzleIds, isEmpty);
+      });
+
+      test('when a top-level item is moved, then interleaved order is '
+          'persisted', () async {
+        await controller.moveTopLevelItem(oldIndex: 0, newIndex: 2);
+
+        expect(controller.topLevelItems.map((item) => item.id), [
+          'p1',
+          'g2',
+          'g1',
+          'p3',
+        ]);
+        expect(repository.topLevelOrder, const [
+          PuzzleOrderEntry('p1'),
+          GroupOrderEntry('g2'),
+          GroupOrderEntry('g1'),
+          PuzzleOrderEntry('p3'),
+        ]);
+      });
+
+      test('when a puzzle inside the active group is moved, then group order '
+          'is persisted', () async {
+        await repository.savePuzzle(createStored('p4', 'Turm'));
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Krimis', puzzleIds: ['p2', 'p4']),
+        );
+        await controller.loadPuzzles();
+        controller.enterGroup('g1');
+
+        await controller.moveGroupPuzzle(oldIndex: 1, newIndex: 0);
+
+        expect(controller.activeGroupPuzzles.map((puzzle) => puzzle.id), [
+          'p4',
+          'p2',
+        ]);
+        expect(repository.groupsById['g1']?.puzzleIds, ['p4', 'p2']);
+      });
+
+      test('when moveGroupPuzzle is called at top level, then nothing changes',
+          () async {
+        await controller.moveGroupPuzzle(oldIndex: 0, newIndex: 1);
+
+        expect(controller.topLevelItems.map((item) => item.id), [
+          'g1',
+          'p1',
+          'g2',
+          'p3',
+        ]);
+      });
     });
   });
 }
