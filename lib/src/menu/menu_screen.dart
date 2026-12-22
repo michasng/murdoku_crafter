@@ -8,19 +8,17 @@ import '../play/index.dart';
 import '../print/index.dart';
 import '../theme/index.dart';
 import '../visualization/index.dart';
-import 'app_update_banner.dart';
+import 'choose_group_dialog.dart';
 import 'confirm_delete_dialog.dart';
 import 'create_puzzle_dialog.dart';
+import 'group_card.dart';
+import 'group_menu_view.dart';
+import 'group_name_dialog.dart';
 import 'new_puzzle_settings.dart';
-import 'print_selected_bar.dart';
 import 'puzzle_action.dart';
-import 'puzzle_card.dart';
 import 'puzzle_menu_controller.dart';
+import 'top_level_menu_view.dart';
 import 'unreadable_puzzle_card.dart';
-
-const _listPadding = EdgeInsets.only(top: 8);
-const _unreadableHeadingPadding = EdgeInsets.fromLTRB(16, 16, 16, 4);
-const _unreadableListBottomPadding = EdgeInsets.only(bottom: 96);
 
 class MenuScreen extends StatefulWidget {
   const MenuScreen({
@@ -164,12 +162,25 @@ class _MenuScreenState extends State<MenuScreen> {
     }
   }
 
+  Future<void> _movePuzzlesToGroup(Iterable<String> puzzleIds) async {
+    final targetGroups = widget.controller.moveTargetGroups;
+    if (targetGroups.isEmpty) return;
+    final targetGroupId = await showDialog<String>(
+      context: context,
+      builder: (context) => ChooseGroupDialog(groups: targetGroups),
+    );
+    if (targetGroupId == null) return;
+    await widget.controller.movePuzzlesToGroup(puzzleIds, targetGroupId);
+  }
+
   Future<void> _runPuzzleAction(Puzzle puzzle, PuzzleAction action) =>
       switch (action) {
         .play => _playPuzzle(puzzle),
         .settings => _editSettings(puzzle),
         .edit => _editPuzzle(puzzle),
-        .duplicate || .moveToGroup || .removeFromGroup => Future.value(),
+        .duplicate => widget.controller.duplicatePuzzle(puzzle),
+        .moveToGroup => _movePuzzlesToGroup([puzzle.id]),
+        .removeFromGroup => widget.controller.ungroupPuzzles([puzzle.id]),
         .download => widget.controller.downloadPuzzle(puzzle),
         .delete => _deletePuzzle(puzzle.id, puzzle.name),
       };
@@ -201,110 +212,62 @@ class _MenuScreenState extends State<MenuScreen> {
     (_, .upgrade) => Future.value(),
   };
 
+  Future<void> _createGroup() async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => const GroupNameDialog(),
+    );
+    if (name == null) return;
+    await widget.controller.createGroup(name);
+  }
+
+  Future<void> _renameGroup(PuzzleGroup group) async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => GroupNameDialog(initialName: group.name),
+    );
+    if (name == null) return;
+    await widget.controller.renameGroup(group.id, name);
+  }
+
+  Future<void> _runGroupAction(PuzzleGroup group, GroupAction action) =>
+      switch (action) {
+        .rename => _renameGroup(group),
+        .delete => widget.controller.deleteGroup(group.id),
+      };
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Image.asset(
-        'assets/logos/murdoku_crafter_drip.png',
-        height: 36,
-        semanticLabel: 'Murdoku Crafter',
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.controller,
+    builder: (context, _) => switch (widget.controller.activeGroup) {
+      null => TopLevelMenuView(
+        controller: widget.controller,
+        themeController: widget.themeController,
+        updateController: widget.updateController,
+        onCreateGroup: _createGroup,
+        onCreatePuzzle: _createPuzzle,
+        onUploadPuzzle: _uploadPuzzle,
+        onPrintSelected: _printSelected,
+        onMoveSelectedToGroup: () =>
+            _movePuzzlesToGroup(widget.controller.selectedPuzzleIds),
+        onGroupAction: _runGroupAction,
+        onPuzzleAction: _runPuzzleAction,
+        onUnreadablePuzzleAction: _runUnreadablePuzzleAction,
       ),
-      actions: [
-        ListenableBuilder(
-          listenable: widget.controller,
-          builder: (context, _) => PrintSelectedBar(
-            controller: widget.controller,
-            onPrintSelected: _printSelected,
-          ),
-        ),
-        IconButton(
-          onPressed: _uploadPuzzle,
-          tooltip: 'Rätsel hochladen',
-          icon: const Icon(Icons.upload),
-        ),
-        ColorSchemePickerButton(controller: widget.themeController),
-      ],
-    ),
-    body: Column(
-      children: [
-        if (widget.updateController case final updateController?)
-          ListenableBuilder(
-            listenable: updateController,
-            builder: (context, _) => updateController.bannerVisible
-                ? AppUpdateBanner(
-                    onApplyUpdate: updateController.applyUpdate,
-                    onDismiss: updateController.dismiss,
-                  )
-                : const SizedBox.shrink(),
-          ),
-        Expanded(
-          child: ListenableBuilder(
-            listenable: widget.controller,
-            builder: (context, _) {
-              final puzzles = widget.controller.puzzles;
-              final unreadablePuzzles = widget.controller.unreadablePuzzles;
-              if (puzzles.isEmpty && unreadablePuzzles.isEmpty) {
-                return const Center(child: Text('Noch keine Rätsel'));
-              }
-              return CustomScrollView(
-                slivers: [
-                  SliverPadding(
-                    padding: _listPadding,
-                    sliver: SliverReorderableList(
-                      itemCount: puzzles.length,
-                      onReorderItem: (oldIndex, newIndex) => widget.controller
-                          .movePuzzle(oldIndex: oldIndex, newIndex: newIndex),
-                      itemBuilder: (context, index) {
-                        final puzzle = puzzles[index];
-                        return PuzzleCard(
-                          key: ValueKey(puzzle.id),
-                          puzzle: puzzle,
-                          index: index,
-                          selected: widget.controller.isSelected(puzzle.id),
-                          onSelectedChanged: (_) =>
-                              widget.controller.togglePuzzleSelected(puzzle.id),
-                          onActionSelected: (action) =>
-                              _runPuzzleAction(puzzle, action),
-                        );
-                      },
-                    ),
-                  ),
-                  if (unreadablePuzzles.isNotEmpty)
-                    SliverPadding(
-                      padding: _unreadableHeadingPadding,
-                      sliver: SliverToBoxAdapter(
-                        child: Text(
-                          'Unlesbare Rätsel',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                      ),
-                    ),
-                  SliverList.builder(
-                    itemCount: unreadablePuzzles.length,
-                    itemBuilder: (context, index) {
-                      final puzzle = unreadablePuzzles[index];
-                      return UnreadablePuzzleCard(
-                        key: ValueKey(puzzle.id),
-                        puzzle: puzzle,
-                        latestSchemaVersion:
-                            widget.controller.latestSchemaVersion,
-                        onActionSelected: (action) =>
-                            _runUnreadablePuzzleAction(puzzle, action),
-                      );
-                    },
-                  ),
-                  const SliverPadding(padding: _unreadableListBottomPadding),
-                ],
-              );
-            },
-          ),
-        ),
-      ],
-    ),
-    floatingActionButton: FloatingActionButton.extended(
-      onPressed: _createPuzzle,
-      icon: const Icon(Icons.add),
-      label: const Text('Neues Rätsel'),
-    ),
+      final group => GroupMenuView(
+        group: group,
+        controller: widget.controller,
+        themeController: widget.themeController,
+        updateController: widget.updateController,
+        onCreatePuzzle: _createPuzzle,
+        onUploadPuzzle: _uploadPuzzle,
+        onPrintSelected: _printSelected,
+        onMoveSelectedToGroup: () =>
+            _movePuzzlesToGroup(widget.controller.selectedPuzzleIds),
+        onUngroupSelected: () =>
+            widget.controller.ungroupPuzzles(widget.controller.selectedPuzzleIds),
+        onPuzzleAction: _runPuzzleAction,
+      ),
+    },
   );
 }

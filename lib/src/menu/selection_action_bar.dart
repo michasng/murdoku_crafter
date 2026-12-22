@@ -6,20 +6,30 @@ const _spinnerSizePixels = 20.0;
 const _spinnerStrokeWidthPixels = 2.0;
 const _spacingPixels = 8.0;
 
-class PrintSelectedBar extends StatelessWidget {
-  const PrintSelectedBar({
+class SelectionActionBar extends StatelessWidget {
+  const SelectionActionBar({
     super.key,
     required this.controller,
+    required this.grouped,
     required this.onPrintSelected,
+    required this.onMoveSelectedToGroup,
+    this.onUngroupSelected,
   });
 
   final PuzzleMenuController controller;
 
+  final bool grouped;
+
   final VoidCallback onPrintSelected;
+
+  final VoidCallback onMoveSelectedToGroup;
+
+  final VoidCallback? onUngroupSelected;
 
   @override
   Widget build(BuildContext context) {
     final progress = controller.printProgress;
+    final selected = controller.selectedPuzzleIds.isNotEmpty;
     return Row(
       mainAxisSize: .min,
       spacing: _spacingPixels,
@@ -49,6 +59,18 @@ class PrintSelectedBar extends StatelessWidget {
                   ),
                 ),
         ),
+        if (selected && controller.moveTargetGroups.isNotEmpty)
+          IconButton(
+            onPressed: onMoveSelectedToGroup,
+            tooltip: grouped ? 'Gruppe wechseln' : 'In Gruppe verschieben',
+            icon: const Icon(Icons.drive_file_move_outlined),
+          ),
+        if (selected && onUngroupSelected != null)
+          IconButton(
+            onPressed: onUngroupSelected,
+            tooltip: 'Aus Gruppe entfernen',
+            icon: const Icon(Icons.logout_rounded),
+          ),
       ],
     );
   }

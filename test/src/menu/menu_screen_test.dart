@@ -44,6 +44,8 @@ void main() {
       PuzzleJsonCodec codec = const PuzzleJsonCodec(),
       AppUpdateController? updateController,
     }) async {
+      var generatedIdCount = 0;
+      var newPuzzleIdCount = 0;
       await tester.pumpWidget(
         MaterialApp(
           theme: globalTheme,
@@ -56,12 +58,16 @@ void main() {
                   random: RandomStub(0),
                   nameSource: const NameSourceFake(),
                 ),
-                generatePuzzleId: () => 'new-id',
+                generatePuzzleId: () => newPuzzleIdCount++ == 0
+                    ? 'new-id'
+                    : 'new-id-$newPuzzleIdCount',
               ),
               codec: codec,
               fileExchange: fileExchange,
               printer: printer,
-              generatePuzzleId: () => 'uploaded-id',
+              generatePuzzleId: () => generatedIdCount++ == 0
+                  ? 'uploaded-id'
+                  : 'generated-id-$generatedIdCount',
             ),
             createEditorController: (puzzle) => PuzzleEditorController(
               repository: repository,
@@ -125,7 +131,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(await listedNames(tester), ['Villa', 'Anker']);
-        expect(repository.order, ['1', '2']);
+        expect(repository.topLevelOrder, const [
+          PuzzleOrderEntry('1'),
+          PuzzleOrderEntry('2'),
+        ]);
       });
 
       testWidgets('when a card is dragged outside its handle, then the order '
@@ -939,6 +948,566 @@ void main() {
           expect(find.text('Neue Version verfügbar'), findsNothing);
         });
       });
+    });
+
+    group('given groups at the top level', () {
+      Future<List<String>> listedTitles(WidgetTester tester) async => [
+        for (final tile in tester.widgetList<ListTile>(find.byType(ListTile)))
+          (tile.title! as Text).data!,
+      ];
+
+      testWidgets('renders groups and puzzles interleaved in top-level order', (
+        tester,
+      ) async {
+        await repository.savePuzzle(createTestPuzzle(id: '2', name: 'Anker'));
+        await repository.saveGroup(const PuzzleGroup(id: 'g1', name: 'Leicht'));
+        await repository.saveTopLevelOrder(const [
+          PuzzleOrderEntry('1'),
+          GroupOrderEntry('g1'),
+          PuzzleOrderEntry('2'),
+        ]);
+
+        await showMenu(tester);
+
+        expect(await listedTitles(tester), ['Villa', 'Leicht', 'Anker']);
+        expect(find.byType(GroupCard), findsOneWidget);
+        expect(find.byType(PuzzleCard), findsNWidgets(2));
+      });
+
+      testWidgets('creates a group from the top-level app bar button', (
+        tester,
+      ) async {
+        await showMenu(tester);
+
+        await tester.tap(find.byTooltip('Neue Gruppe'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextFormField), 'Favoriten');
+        await tester.tap(find.text('Erstellen'));
+        await tester.pumpAndSettle();
+
+        expect(find.widgetWithText(GroupCard, 'Favoriten'), findsOneWidget);
+        expect(repository.groupsById.values.map((g) => g.name), ['Favoriten']);
+      });
+
+      testWidgets('renames a group from its menu', (tester) async {
+        await repository.saveGroup(const PuzzleGroup(id: 'g1', name: 'Leicht'));
+        await showMenu(tester);
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(GroupCard),
+            matching: find.byTooltip('Weitere Aktionen'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Umbenennen'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextFormField), 'Schwer');
+        await tester.tap(find.text('Speichern'));
+        await tester.pumpAndSettle();
+
+        expect(find.widgetWithText(GroupCard, 'Schwer'), findsOneWidget);
+        expect(repository.groupsById['g1']?.name, 'Schwer');
+      });
+
+      testWidgets('deletes an empty group immediately without confirmation', (
+        tester,
+      ) async {
+        await repository.saveGroup(const PuzzleGroup(id: 'g1', name: 'Leicht'));
+        await showMenu(tester);
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(GroupCard),
+            matching: find.byTooltip('Weitere Aktionen'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Löschen'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ConfirmDeleteDialog), findsNothing);
+        expect(find.byType(GroupCard), findsNothing);
+        expect(repository.groupsById, isEmpty);
+      });
+
+      testWidgets('reorders interleaved groups and puzzles via drag handle', (
+        tester,
+      ) async {
+        await repository.saveGroup(const PuzzleGroup(id: 'g1', name: 'Leicht'));
+        await repository.saveTopLevelOrder(const [
+          PuzzleOrderEntry('1'),
+          GroupOrderEntry('g1'),
+        ]);
+        await showMenu(tester);
+
+        await tester.drag(
+          find.byIcon(Icons.drag_handle).last,
+          const Offset(0, -150),
+        );
+        await tester.pumpAndSettle();
+
+        expect(await listedTitles(tester), ['Leicht', 'Villa']);
+        expect(repository.topLevelOrder, const [
+          GroupOrderEntry('g1'),
+          PuzzleOrderEntry('1'),
+        ]);
+      });
+    });
+
+    group('given an active group view', () {
+      Future<List<String>> listedTitles(WidgetTester tester) async => [
+        for (final tile in tester.widgetList<ListTile>(find.byType(ListTile)))
+          (tile.title! as Text).data!,
+      ];
+
+      testWidgets(
+        'enters a group on tap, shows its title and puzzles, hides Neue Gruppe '
+        'and unreadable puzzles, and exits on back',
+        (tester) async {
+          await repository.savePuzzle(
+            createTestPuzzle(id: '2', name: 'Schloss'),
+          );
+          await repository.saveGroup(
+            const PuzzleGroup(id: 'g1', name: 'Favoriten', puzzleIds: ['2']),
+          );
+          await repository.saveUnreadablePuzzle(
+            const BrokenPuzzle(
+              id: 'broken-1',
+              name: 'Kaputtes Haus',
+              rawJson: '{bad',
+              errorMessage: 'Unexpected character',
+            ),
+          );
+          await showMenu(tester);
+
+          await tester.tap(find.widgetWithText(GroupCard, 'Favoriten'));
+          await tester.pumpAndSettle();
+
+          expect(find.widgetWithText(AppBar, 'Favoriten'), findsOneWidget);
+          expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+          expect(find.byTooltip('Neue Gruppe'), findsNothing);
+          expect(find.text('Schloss'), findsOneWidget);
+          expect(find.text('Villa'), findsNothing);
+          expect(find.text('Unlesbare Rätsel'), findsNothing);
+          expect(find.text('Kaputtes Haus'), findsNothing);
+
+          await tester.tap(find.byIcon(Icons.arrow_back));
+          await tester.pumpAndSettle();
+
+          expect(find.byTooltip('Neue Gruppe'), findsOneWidget);
+          expect(find.text('Villa'), findsOneWidget);
+          expect(find.text('Unlesbare Rätsel'), findsOneWidget);
+          expect(find.text('Kaputtes Haus'), findsOneWidget);
+        },
+      );
+
+      testWidgets('shows an empty state when the group has no puzzles', (
+        tester,
+      ) async {
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Leer'),
+        );
+        await showMenu(tester);
+
+        await tester.tap(find.widgetWithText(GroupCard, 'Leer'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Noch keine Rätsel in dieser Gruppe'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('reorders puzzles inside the group via drag handle', (
+        tester,
+      ) async {
+        await repository.savePuzzle(createTestPuzzle(id: '2', name: 'Schloss'));
+        await repository.savePuzzle(createTestPuzzle(id: '3', name: 'Burg'));
+        await repository.saveGroup(
+          const PuzzleGroup(
+            id: 'g1',
+            name: 'Favoriten',
+            puzzleIds: ['2', '3'],
+          ),
+        );
+        await showMenu(tester);
+        await tester.tap(find.widgetWithText(GroupCard, 'Favoriten'));
+        await tester.pumpAndSettle();
+
+        await tester.drag(
+          find.byIcon(Icons.drag_handle).first,
+          const Offset(0, 150),
+        );
+        await tester.pumpAndSettle();
+
+        expect(await listedTitles(tester), ['Burg', 'Schloss']);
+        expect(repository.groupsById['g1']?.puzzleIds, ['3', '2']);
+      });
+
+      testWidgets('adds a newly created puzzle to the active group', (
+        tester,
+      ) async {
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Favoriten'),
+        );
+        await showMenu(tester);
+        await tester.tap(find.widgetWithText(GroupCard, 'Favoriten'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Neues Rätsel'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextFormField), 'Turm');
+        await tester.tap(find.text('Erstellen'));
+        await tester.pumpAndSettle();
+
+        expect(find.widgetWithText(PuzzleCard, 'Turm'), findsOneWidget);
+        expect(repository.groupsById['g1']?.puzzleIds, ['new-id']);
+      });
+
+      testWidgets('adds an uploaded readable puzzle to the active group', (
+        tester,
+      ) async {
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Favoriten'),
+        );
+        fileExchange.pickedContents = const PuzzleJsonCodec().encode(
+          createTestPuzzle(id: '9', name: 'Hafen'),
+        );
+        await showMenu(tester);
+        await tester.tap(find.widgetWithText(GroupCard, 'Favoriten'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('Rätsel hochladen'));
+        await tester.pumpAndSettle();
+
+        expect(find.widgetWithText(PuzzleCard, 'Hafen'), findsOneWidget);
+        expect(repository.groupsById['g1']?.puzzleIds, ['uploaded-id']);
+      });
+    });
+
+    group('given single-puzzle menu actions', () {
+      testWidgets(
+        'duplicates a top-level puzzle immediately without a dialog',
+        (tester) async {
+          await showMenu(tester);
+
+          await choosePuzzleMenuAction(tester, 'Duplizieren');
+
+          expect(find.byType(AlertDialog), findsNothing);
+          expect(find.text('Villa (Kopie)'), findsOneWidget);
+          expect(repository.puzzlesById.values.map((p) => p.name), [
+            'Villa',
+            'Villa (Kopie)',
+          ]);
+        },
+      );
+
+      testWidgets(
+        'duplicates a grouped puzzle immediately into the same group',
+        (tester) async {
+          await repository.savePuzzle(
+            createTestPuzzle(id: '2', name: 'Schloss'),
+          );
+          await repository.saveGroup(
+            const PuzzleGroup(id: 'g1', name: 'Favoriten', puzzleIds: ['2']),
+          );
+          await showMenu(tester);
+          await tester.tap(find.widgetWithText(GroupCard, 'Favoriten'));
+          await tester.pumpAndSettle();
+
+          await choosePuzzleMenuAction(tester, 'Duplizieren');
+
+          expect(find.byType(AlertDialog), findsNothing);
+          expect(find.text('Schloss (Kopie)'), findsOneWidget);
+          expect(repository.groupsById['g1']?.puzzleIds, ['2', 'uploaded-id']);
+        },
+      );
+
+      testWidgets('hides In Gruppe verschieben when no groups exist', (
+        tester,
+      ) async {
+        await showMenu(tester);
+
+        await tester.tap(find.byTooltip('Weitere Aktionen'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('In Gruppe verschieben'), findsNothing);
+      });
+
+      testWidgets('moves a top-level puzzle into a chosen group', (
+        tester,
+      ) async {
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Favoriten'),
+        );
+        await showMenu(tester);
+
+        await tester.tap(
+          find.descendant(
+            of: find.byType(PuzzleCard),
+            matching: find.byTooltip('Weitere Aktionen'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('In Gruppe verschieben'));
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.descendant(
+            of: find.byType(ChooseGroupDialog),
+            matching: find.text('Favoriten'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PuzzleCard), findsNothing);
+        expect(repository.groupsById['g1']?.puzzleIds, ['1']);
+      });
+
+      testWidgets(
+        'hides Gruppe wechseln inside a group when no other group exists',
+        (tester) async {
+          await repository.savePuzzle(
+            createTestPuzzle(id: '2', name: 'Schloss'),
+          );
+          await repository.saveGroup(
+            const PuzzleGroup(id: 'g1', name: 'Favoriten', puzzleIds: ['2']),
+          );
+          await showMenu(tester);
+          await tester.tap(find.widgetWithText(GroupCard, 'Favoriten'));
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.byTooltip('Weitere Aktionen'));
+          await tester.pumpAndSettle();
+
+          expect(find.text('Gruppe wechseln'), findsNothing);
+          expect(find.text('Aus Gruppe entfernen'), findsOneWidget);
+        },
+      );
+
+      testWidgets('moves a grouped puzzle to another group', (tester) async {
+        await repository.savePuzzle(createTestPuzzle(id: '2', name: 'Schloss'));
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Leicht', puzzleIds: ['2']),
+        );
+        await repository.saveGroup(const PuzzleGroup(id: 'g2', name: 'Schwer'));
+        await showMenu(tester);
+        await tester.tap(find.widgetWithText(GroupCard, 'Leicht'));
+        await tester.pumpAndSettle();
+
+        await choosePuzzleMenuAction(tester, 'Gruppe wechseln');
+        await tester.tap(
+          find.descendant(
+            of: find.byType(ChooseGroupDialog),
+            matching: find.text('Schwer'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PuzzleCard), findsNothing);
+        expect(repository.groupsById['g1']?.puzzleIds, isEmpty);
+        expect(repository.groupsById['g2']?.puzzleIds, ['2']);
+      });
+
+      testWidgets('removes a grouped puzzle from its group', (tester) async {
+        await repository.savePuzzle(createTestPuzzle(id: '2', name: 'Schloss'));
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Leicht', puzzleIds: ['2']),
+        );
+        await showMenu(tester);
+        await tester.tap(find.widgetWithText(GroupCard, 'Leicht'));
+        await tester.pumpAndSettle();
+
+        await choosePuzzleMenuAction(tester, 'Aus Gruppe entfernen');
+
+        expect(find.byType(PuzzleCard), findsNothing);
+        expect(repository.groupsById['g1']?.puzzleIds, isEmpty);
+      });
+    });
+
+    group('given bulk selection actions', () {
+      Finder puzzleCheckboxes() => find.descendant(
+        of: find.byType(PuzzleCard),
+        matching: find.byType(Checkbox),
+      );
+
+      IconButton printSelectedButton(WidgetTester tester) =>
+          tester.widget<IconButton>(
+            find.ancestor(
+              of: find.byTooltip('Ausgewählte drucken'),
+              matching: find.byType(IconButton),
+            ),
+          );
+
+      testWidgets('hides bulk group actions when no puzzle is selected', (
+        tester,
+      ) async {
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Favoriten'),
+        );
+        await showMenu(tester);
+
+        expect(find.byTooltip('In Gruppe verschieben'), findsNothing);
+        expect(find.byTooltip('Gruppe wechseln'), findsNothing);
+        expect(find.byTooltip('Aus Gruppe entfernen'), findsNothing);
+      });
+
+      testWidgets(
+        'hides bulk move at top level when no target group exists',
+        (tester) async {
+          await showMenu(tester);
+
+          await tester.tap(puzzleCheckboxes().first);
+          await tester.pump();
+
+          expect(find.byTooltip('In Gruppe verschieben'), findsNothing);
+          expect(find.byTooltip('Aus Gruppe entfernen'), findsNothing);
+        },
+      );
+
+      testWidgets(
+        'moves selected top-level puzzles into a chosen group via top bar',
+        (tester) async {
+          await repository.savePuzzle(
+            createTestPuzzle(id: '2', name: 'Schloss'),
+          );
+          await repository.saveGroup(
+            const PuzzleGroup(id: 'g1', name: 'Favoriten'),
+          );
+          await showMenu(tester);
+
+          await tester.tap(find.byTooltip('Alle auswählen'));
+          await tester.pump();
+
+          expect(find.byTooltip('In Gruppe verschieben'), findsOneWidget);
+          expect(find.byTooltip('Aus Gruppe entfernen'), findsNothing);
+
+          await tester.tap(find.byTooltip('In Gruppe verschieben'));
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.descendant(
+              of: find.byType(ChooseGroupDialog),
+              matching: find.text('Favoriten'),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.byType(PuzzleCard), findsNothing);
+          expect(repository.groupsById['g1']?.puzzleIds, ['2', '1']);
+        },
+      );
+
+      testWidgets(
+        'hides Gruppe wechseln and ungroups selected puzzles inside the only '
+        'group',
+        (tester) async {
+          await repository.savePuzzle(
+            createTestPuzzle(id: '2', name: 'Schloss'),
+          );
+          await repository.savePuzzle(createTestPuzzle(id: '3', name: 'Burg'));
+          await repository.saveGroup(
+            const PuzzleGroup(
+              id: 'g1',
+              name: 'Leicht',
+              puzzleIds: ['2', '3'],
+            ),
+          );
+          await showMenu(tester);
+          await tester.tap(find.widgetWithText(GroupCard, 'Leicht'));
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.byTooltip('Alle auswählen'));
+          await tester.pump();
+
+          expect(find.byTooltip('Gruppe wechseln'), findsNothing);
+          expect(find.byTooltip('Aus Gruppe entfernen'), findsOneWidget);
+
+          await tester.tap(find.byTooltip('Aus Gruppe entfernen'));
+          await tester.pumpAndSettle();
+
+          expect(
+            find.text('Noch keine Rätsel in dieser Gruppe'),
+            findsOneWidget,
+          );
+          expect(repository.groupsById['g1']?.puzzleIds, isEmpty);
+        },
+      );
+
+      testWidgets(
+        'moves selected puzzles inside a group to another group via top bar',
+        (tester) async {
+          await repository.savePuzzle(
+            createTestPuzzle(id: '2', name: 'Schloss'),
+          );
+          await repository.savePuzzle(createTestPuzzle(id: '3', name: 'Burg'));
+          await repository.saveGroup(
+            const PuzzleGroup(
+              id: 'g1',
+              name: 'Leicht',
+              puzzleIds: ['2', '3'],
+            ),
+          );
+          await repository.saveGroup(
+            const PuzzleGroup(id: 'g2', name: 'Schwer'),
+          );
+          await showMenu(tester);
+          await tester.tap(find.widgetWithText(GroupCard, 'Leicht'));
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.byTooltip('Alle auswählen'));
+          await tester.pump();
+
+          await tester.tap(find.byTooltip('Gruppe wechseln'));
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.descendant(
+              of: find.byType(ChooseGroupDialog),
+              matching: find.text('Schwer'),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(repository.groupsById['g1']?.puzzleIds, isEmpty);
+          expect(repository.groupsById['g2']?.puzzleIds, ['2', '3']);
+        },
+      );
+
+      testWidgets(
+        'scopes select all to the active group and disables print when an '
+        'invalid puzzle is selected',
+        (tester) async {
+          await repository.savePuzzle(
+            createTestPuzzle(
+              id: '2',
+              name: 'Schloss',
+            ).copyWith(status: PuzzleStatus.valid),
+          );
+          await repository.savePuzzle(
+            createTestPuzzle(
+              id: '3',
+              name: 'Burg',
+            ).copyWith(status: PuzzleStatus.invalid),
+          );
+          await repository.saveGroup(
+            const PuzzleGroup(
+              id: 'g1',
+              name: 'Mix',
+              puzzleIds: ['2', '3'],
+            ),
+          );
+          await showMenu(tester);
+          await tester.tap(find.widgetWithText(GroupCard, 'Mix'));
+          await tester.pumpAndSettle();
+
+          await tester.tap(puzzleCheckboxes().at(0));
+          await tester.pump();
+          expect(printSelectedButton(tester).onPressed, isNotNull);
+
+          await tester.tap(find.byTooltip('Alle auswählen'));
+          await tester.pump();
+          expect(printSelectedButton(tester).onPressed, isNull);
+        },
+      );
     });
   });
 }
