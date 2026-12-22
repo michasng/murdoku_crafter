@@ -92,6 +92,17 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> choosePuzzleMenuAction(
+      WidgetTester tester,
+      String label, {
+      int index = 0,
+    }) async {
+      await tester.tap(find.byTooltip('Weitere Aktionen').at(index));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
     group('given several puzzles', () {
       setUp(() async {
         await repository.savePuzzle(createTestPuzzle(id: '2', name: 'Anker'));
@@ -133,7 +144,7 @@ void main() {
     ) async {
       await showMenu(tester);
 
-      await choosePuzzleAction(tester, find.byTooltip('Löschen'));
+      await choosePuzzleMenuAction(tester, 'Löschen');
       await tester.tap(find.widgetWithText(FilledButton, 'Löschen'));
       await tester.pumpAndSettle();
 
@@ -146,7 +157,7 @@ void main() {
     ) async {
       await showMenu(tester);
 
-      await choosePuzzleAction(tester, find.byTooltip('Löschen'));
+      await choosePuzzleMenuAction(tester, 'Löschen');
       await tester.tap(find.text('Abbrechen'));
       await tester.pumpAndSettle();
 
@@ -159,7 +170,7 @@ void main() {
     ) async {
       await showMenu(tester);
 
-      await choosePuzzleAction(tester, find.byTooltip('Herunterladen'));
+      await choosePuzzleMenuAction(tester, 'Herunterladen');
 
       expect(fileExchange.downloadedFiles.map((file) => file.fileName), [
         'Villa.json',
@@ -191,22 +202,19 @@ void main() {
             ),
           );
 
-      testWidgets(
-        'then every card has a checkbox, disabled only when invalid',
-        (tester) async {
-          await showMenu(tester);
+      testWidgets('then every card has an enabled checkbox', (tester) async {
+        await showMenu(tester);
 
-          final checkboxes = tester
-              .widgetList<Checkbox>(puzzleCheckboxes())
-              .toList();
+        final checkboxes = tester
+            .widgetList<Checkbox>(puzzleCheckboxes())
+            .toList();
 
-          expect(checkboxes.map((box) => box.onChanged == null), [
-            false,
-            false,
-            true,
-          ]);
-        },
-      );
+        expect(checkboxes.map((box) => box.onChanged != null), [
+          true,
+          true,
+          true,
+        ]);
+      });
 
       testWidgets('when none is selected, then print selected is disabled', (
         tester,
@@ -319,8 +327,7 @@ void main() {
         await tester.tap(puzzleCheckboxes().at(1));
         await tester.pump();
 
-        await tester.tap(find.byTooltip('Löschen').at(1));
-        await tester.pumpAndSettle();
+        await choosePuzzleMenuAction(tester, 'Löschen', index: 1);
         await tester.tap(find.widgetWithText(FilledButton, 'Löschen'));
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Ausgewählte drucken'));
@@ -421,7 +428,7 @@ void main() {
     ) async {
       await showMenu(tester);
 
-      await choosePuzzleAction(tester, find.byTooltip('Einstellungen'));
+      await choosePuzzleMenuAction(tester, 'Einstellungen');
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Name'),
         'Schloss',

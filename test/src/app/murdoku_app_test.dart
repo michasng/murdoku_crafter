@@ -189,7 +189,10 @@ void main() {
       await tester.pumpWidget(startApp());
       await tester.pumpAndSettle();
       await createPuzzle(tester, 'Villa');
-      await choosePuzzleAction(tester, find.byTooltip('Einstellungen'));
+      await tester.tap(find.byTooltip('Weitere Aktionen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Einstellungen'));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Beschreibung'),
         'Ein Krimi',

@@ -16,6 +16,8 @@ class PuzzleCard extends StatelessWidget {
     required this.onActionSelected,
     this.selected = false,
     this.onSelectedChanged,
+    this.grouped = false,
+    this.groupTargetsAvailable = false,
   });
 
   final Puzzle puzzle;
@@ -27,6 +29,10 @@ class PuzzleCard extends StatelessWidget {
   final bool selected;
 
   final ValueChanged<bool>? onSelectedChanged;
+
+  final bool grouped;
+
+  final bool groupTargetsAvailable;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +67,9 @@ class PuzzleCard extends StatelessWidget {
       },
     );
     final actionBar = PuzzleActionBar(
-      isValid: puzzle.status == PuzzleStatus.valid,
+      valid: puzzle.status == PuzzleStatus.valid,
+      grouped: grouped,
+      groupTargetsAvailable: groupTargetsAvailable,
       onSelected: onActionSelected,
     );
     return Card(
@@ -69,12 +77,6 @@ class PuzzleCard extends StatelessWidget {
         padding: cardPadding,
         child: Row(
           children: [
-            Checkbox(
-              value: selected,
-              onChanged: puzzle.status == PuzzleStatus.valid
-                  ? (value) => onSelectedChanged?.call(value ?? false)
-                  : null,
-            ),
             ReorderableDragStartListener(
               index: index,
               child: const Tooltip(
@@ -103,6 +105,12 @@ class PuzzleCard extends StatelessWidget {
                   );
                 },
               ),
+            ),
+            Checkbox(
+              value: selected,
+              onChanged: onSelectedChanged == null
+                  ? null
+                  : (value) => onSelectedChanged?.call(value ?? false),
             ),
           ],
         ),
