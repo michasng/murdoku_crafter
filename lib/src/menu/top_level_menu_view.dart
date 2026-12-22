@@ -14,6 +14,7 @@ import 'selection_action_bar.dart';
 import 'top_level_menu_item.dart';
 import 'unreadable_puzzle_card.dart';
 
+const _logoHeightPixels = 36.0;
 const _unreadableHeadingPadding = EdgeInsets.fromLTRB(16, 16, 16, 4);
 
 class TopLevelMenuView extends StatelessWidget {
@@ -63,7 +64,7 @@ class TopLevelMenuView extends StatelessWidget {
     return MenuScaffold(
       title: Image.asset(
         'assets/logos/murdoku_crafter_drip.png',
-        height: 36,
+        height: _logoHeightPixels,
         semanticLabel: 'Murdoku Crafter',
       ),
       selectionBar: SelectionActionBar(
