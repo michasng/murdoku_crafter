@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'menu_item_label.dart';
 import 'puzzle_action.dart';
 
 const _spacingPixels = 8.0;
-const _menuItemSpacingPixels = 12.0;
 
 class PuzzleActionBar extends StatelessWidget {
   const PuzzleActionBar({
@@ -90,15 +90,10 @@ class PuzzleActionBar extends StatelessWidget {
     Color? foregroundColor,
   }) => PopupMenuItem(
     value: action,
-    child: Row(
-      mainAxisSize: .min,
-      spacing: _menuItemSpacingPixels,
-      children: [
-        Icon(icon, color: foregroundColor),
-        Flexible(
-          child: Text(label, style: TextStyle(color: foregroundColor)),
-        ),
-      ],
+    child: MenuItemLabel(
+      icon: icon,
+      label: label,
+      foregroundColor: foregroundColor,
     ),
   );
 }

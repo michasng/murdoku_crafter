@@ -4,9 +4,9 @@ import '../domain/index.dart';
 import '../internal/tile_leading.dart';
 import 'card_layout.dart';
 import 'menu_card_drag_handle.dart';
+import 'menu_item_label.dart';
 
 const _groupIconSizePixels = 32.0;
-const _menuItemSpacingPixels = 12.0;
 
 enum GroupAction { rename, delete }
 
@@ -34,21 +34,10 @@ class GroupCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final empty = puzzleCount == 0;
-    final deleteRow = Row(
-      mainAxisSize: .min,
-      spacing: _menuItemSpacingPixels,
-      children: [
-        Icon(
-          Icons.delete_outline_rounded,
-          color: empty ? colorScheme.error : null,
-        ),
-        Flexible(
-          child: Text(
-            'Löschen',
-            style: TextStyle(color: empty ? colorScheme.error : null),
-          ),
-        ),
-      ],
+    final deleteLabel = MenuItemLabel(
+      icon: Icons.delete_outline_rounded,
+      label: 'Löschen',
+      foregroundColor: empty ? colorScheme.error : null,
     );
     return Card(
       child: Padding(
@@ -76,23 +65,19 @@ class GroupCard extends StatelessWidget {
               itemBuilder: (context) => [
                 const PopupMenuItem(
                   value: .rename,
-                  child: Row(
-                    mainAxisSize: .min,
-                    spacing: _menuItemSpacingPixels,
-                    children: [
-                      Icon(Icons.edit_rounded),
-                      Flexible(child: Text('Umbenennen')),
-                    ],
+                  child: MenuItemLabel(
+                    icon: Icons.edit_rounded,
+                    label: 'Umbenennen',
                   ),
                 ),
                 PopupMenuItem(
                   value: .delete,
                   enabled: empty,
                   child: empty
-                      ? deleteRow
+                      ? deleteLabel
                       : Tooltip(
                           message: 'Nur leere Gruppen können gelöscht werden',
-                          child: deleteRow,
+                          child: deleteLabel,
                         ),
                 ),
               ],
