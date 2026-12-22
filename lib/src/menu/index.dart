@@ -1,3 +1,4 @@
+export 'choose_group_dialog.dart';
 export 'confirm_delete_dialog.dart';
 export 'create_puzzle_dialog.dart';
 export 'group_card.dart';
