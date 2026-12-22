@@ -193,7 +193,7 @@ void main() {
           controller
             ..togglePuzzleSelected('1')
             ..togglePuzzleSelected('3');
-          await controller.movePuzzle(oldIndex: 0, newIndex: 2);
+          await controller.moveTopLevelItem(oldIndex: 0, newIndex: 2);
 
           await controller.printSelected();
 

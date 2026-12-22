@@ -333,24 +333,6 @@ final class PuzzleMenuController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> movePuzzle({
-    required int oldIndex,
-    required int newIndex,
-  }) async {
-    final reordered = [..._puzzles];
-    reordered.insert(newIndex, reordered.removeAt(oldIndex));
-    _puzzles = reordered;
-    final reorderedTopLevel = [
-      for (final puzzle in reordered) PuzzleOrderEntry(puzzle.id),
-    ];
-    if (_groups.isEmpty) _topLevelOrder = reorderedTopLevel;
-    notifyListeners();
-    await repository.savePuzzleOrder([
-      for (final puzzle in reordered) puzzle.id,
-    ]);
-    if (_groups.isEmpty) await repository.saveTopLevelOrder(reorderedTopLevel);
-  }
-
   Future<void> deletePuzzle(String id) async {
     await repository.deletePuzzle(id);
     await loadPuzzles();
