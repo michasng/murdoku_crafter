@@ -172,11 +172,8 @@ final class PuzzleMenuController extends ChangeNotifier {
   }
 
   Future<void> deleteGroup(String groupId) async {
+    if (_activeGroupId == groupId) return;
     await repository.deleteGroup(groupId);
-    if (_activeGroupId == groupId) {
-      _activeGroupId = null;
-      _selectedPuzzleIds = const {};
-    }
     await loadPuzzles();
   }
 

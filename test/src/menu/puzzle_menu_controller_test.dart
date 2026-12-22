@@ -756,14 +756,14 @@ void main() {
         expect(controller.selectedPuzzleIds, {'p1'});
       });
 
-      test('when the active empty group is deleted, then it exits to top level',
-          () async {
+      test('when the active group is deleted, then nothing changes', () async {
         controller.enterGroup('g2');
 
         await controller.deleteGroup('g2');
 
-        expect(controller.activeGroupId, isNull);
-        expect(controller.activeGroup, isNull);
+        expect(repository.groupsById.containsKey('g2'), isTrue);
+        expect(controller.activeGroupId, 'g2');
+        expect(controller.activeGroup?.id, 'g2');
       });
 
       test('exposes move target groups excluding the active group', () {
