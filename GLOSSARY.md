@@ -164,6 +164,10 @@ Stands in for a named person in a clue: holds for at least one other person of t
 
 ## App
 
+**Group (German: Gruppe)**:
+A named collection of **Puzzles** shown as a single entry at the top level of the puzzle menu; a puzzle belongs to at most one group, and groups cannot contain other groups.
+_Avoid_: Folder, directory, Ordner, Verzeichnis
+
 **Color scheme (German: Farbschema)**:
 A predefined pastel set of colors used to theme the app or an individual puzzle.
 _Avoid_: Palette, theme, Farbpalette
