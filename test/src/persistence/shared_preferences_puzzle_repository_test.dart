@@ -318,5 +318,303 @@ void main() {
         expect(await repository.listUnreadablePuzzles(), isEmpty);
       });
     });
+
+    group('given groups', () {
+      test('when none are stored, then listGroups returns empty', () async {
+        expect(await repository.listGroups(), isEmpty);
+      });
+
+      test(
+        'when groups are saved, then they are listed and survive restart',
+        () async {
+          await repository.savePuzzle(
+            createTestPuzzle(id: 'p1', name: 'Villa'),
+          );
+          await repository.savePuzzle(
+            createTestPuzzle(id: 'p2', name: 'Bahnhof'),
+          );
+
+          await repository.saveGroup(
+            const PuzzleGroup(
+              id: 'g1',
+              name: 'Leicht',
+              puzzleIds: ['p2', 'p1'],
+            ),
+          );
+          await repository.saveGroup(
+            const PuzzleGroup(id: 'g2', name: 'Leicht'),
+          );
+
+          final restarted = SharedPreferencesPuzzleRepository(
+            preferences: SharedPreferencesAsync(),
+            codec: const PuzzleJsonCodec(),
+          );
+
+          expect(await restarted.listGroups(), [
+            const PuzzleGroup(
+              id: 'g1',
+              name: 'Leicht',
+              puzzleIds: ['p2', 'p1'],
+            ),
+            const PuzzleGroup(id: 'g2', name: 'Leicht'),
+          ]);
+        },
+      );
+
+      test(
+        'when a group is renamed or reordered, then it is updated in place',
+        () async {
+          await repository.savePuzzle(
+            createTestPuzzle(id: 'p1', name: 'Villa'),
+          );
+          await repository.savePuzzle(
+            createTestPuzzle(id: 'p2', name: 'Bahnhof'),
+          );
+          await repository.saveGroup(
+            const PuzzleGroup(id: 'g1', name: 'Alt', puzzleIds: ['p1', 'p2']),
+          );
+          await repository.saveGroup(
+            const PuzzleGroup(id: 'g2', name: 'Zweite'),
+          );
+
+          await repository.saveGroup(
+            const PuzzleGroup(id: 'g1', name: 'Neu', puzzleIds: ['p2', 'p1']),
+          );
+
+          expect(await repository.listGroups(), [
+            const PuzzleGroup(id: 'g1', name: 'Neu', puzzleIds: ['p2', 'p1']),
+            const PuzzleGroup(id: 'g2', name: 'Zweite'),
+          ]);
+        },
+      );
+
+      test('when a puzzle is saved into another group, then it leaves the first group', () async {
+        await repository.savePuzzle(createTestPuzzle(id: 'p1', name: 'Villa'));
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Eins', puzzleIds: ['p1']),
+        );
+
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g2', name: 'Zwei', puzzleIds: ['p1']),
+        );
+
+        expect(await repository.listGroups(), [
+          const PuzzleGroup(id: 'g1', name: 'Eins'),
+          const PuzzleGroup(id: 'g2', name: 'Zwei', puzzleIds: ['p1']),
+        ]);
+      });
+
+      test('when an empty group is deleted, then it leaves groups and top-level order', () async {
+        await repository.saveGroup(const PuzzleGroup(id: 'g1', name: 'Leer'));
+        await repository.saveGroup(const PuzzleGroup(id: 'g2', name: 'Bleibt'));
+
+        await repository.deleteGroup('g1');
+
+        expect(await repository.listGroups(), [
+          const PuzzleGroup(id: 'g2', name: 'Bleibt'),
+        ]);
+        expect(await repository.listTopLevelOrder(), [
+          const GroupOrderEntry('g2'),
+        ]);
+      });
+
+      test(
+        'when a non-empty group is deleted, then it throws and stays intact',
+        () async {
+          await repository.savePuzzle(
+            createTestPuzzle(id: 'p1', name: 'Villa'),
+          );
+          await repository.saveGroup(
+            const PuzzleGroup(id: 'g1', name: 'Voll', puzzleIds: ['p1']),
+          );
+
+          await expectLater(repository.deleteGroup('g1'), throwsStateError);
+          expect(await repository.listGroups(), [
+            const PuzzleGroup(id: 'g1', name: 'Voll', puzzleIds: ['p1']),
+          ]);
+        },
+      );
+
+      test('when a grouped puzzle is deleted, then it leaves its group and top-level order', () async {
+        await repository.savePuzzle(createTestPuzzle(id: 'p1', name: 'Villa'));
+        await repository.savePuzzle(
+          createTestPuzzle(id: 'p2', name: 'Bahnhof'),
+        );
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Gruppe', puzzleIds: ['p1']),
+        );
+
+        await repository.deletePuzzle('p1');
+
+        expect(await repository.listGroups(), [
+          const PuzzleGroup(id: 'g1', name: 'Gruppe'),
+        ]);
+        expect(await repository.listTopLevelOrder(), [
+          const PuzzleOrderEntry('p2'),
+          const GroupOrderEntry('g1'),
+        ]);
+        await repository.deleteGroup('g1');
+        expect(await repository.listGroups(), isEmpty);
+      });
+
+      test('when a grouped puzzle is deleted and re-saved with the same ID, then it is no longer in the group', () async {
+        await repository.savePuzzle(createTestPuzzle(id: 'p1', name: 'Villa'));
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Gruppe', puzzleIds: ['p1']),
+        );
+
+        await repository.deletePuzzle('p1');
+        await repository.savePuzzle(createTestPuzzle(id: 'p1', name: 'Villa'));
+
+        expect(await repository.listGroups(), [
+          const PuzzleGroup(id: 'g1', name: 'Gruppe'),
+        ]);
+        expect(await repository.listTopLevelOrder(), const [
+          GroupOrderEntry('g1'),
+          PuzzleOrderEntry('p1'),
+        ]);
+      });
+
+      test('when multiple new puzzles are saved alongside groups, then each is appended to top-level order', () async {
+        await repository.saveGroup(const PuzzleGroup(id: 'g1', name: 'Eins'));
+
+        await repository.savePuzzle(createTestPuzzle(id: 'p1', name: 'Zebra'));
+        await repository.savePuzzle(createTestPuzzle(id: 'p2', name: 'Anker'));
+
+        expect(await repository.listTopLevelOrder(), const [
+          GroupOrderEntry('g1'),
+          PuzzleOrderEntry('p1'),
+          PuzzleOrderEntry('p2'),
+        ]);
+      });
+
+      test('when a top-level puzzle is deleted and re-saved, then it moves to the end of top-level order', () async {
+        await repository.savePuzzle(createTestPuzzle(id: 'p1', name: 'Villa'));
+        await repository.saveGroup(const PuzzleGroup(id: 'g1', name: 'Eins'));
+        await repository.saveTopLevelOrder(const [
+          PuzzleOrderEntry('p1'),
+          GroupOrderEntry('g1'),
+        ]);
+
+        await repository.deletePuzzle('p1');
+        await repository.savePuzzle(createTestPuzzle(id: 'p1', name: 'Villa'));
+
+        expect(await repository.listTopLevelOrder(), const [
+          GroupOrderEntry('g1'),
+          PuzzleOrderEntry('p1'),
+        ]);
+      });
+
+      test('when an existing puzzle is updated, then its top-level or group position stays', () async {
+        await repository.savePuzzle(createTestPuzzle(id: 'p1', name: 'Villa'));
+        await repository.savePuzzle(
+          createTestPuzzle(id: 'p2', name: 'Bahnhof'),
+        );
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Gruppe', puzzleIds: ['p1']),
+        );
+        await repository.saveTopLevelOrder(const [
+          GroupOrderEntry('g1'),
+          PuzzleOrderEntry('p2'),
+        ]);
+
+        await repository.savePuzzle(createTestPuzzle(id: 'p1', name: 'Zoo'));
+        await repository.savePuzzle(createTestPuzzle(id: 'p2', name: 'Anker'));
+
+        expect(await repository.listGroups(), [
+          const PuzzleGroup(id: 'g1', name: 'Gruppe', puzzleIds: ['p1']),
+        ]);
+        expect(await repository.listTopLevelOrder(), const [
+          GroupOrderEntry('g1'),
+          PuzzleOrderEntry('p2'),
+        ]);
+      });
+
+      test('when top-level order interleaves groups and puzzles, then it survives restart', () async {
+        await repository.savePuzzle(createTestPuzzle(id: 'p1', name: 'Villa'));
+        await repository.savePuzzle(
+          createTestPuzzle(id: 'p2', name: 'Bahnhof'),
+        );
+        await repository.saveGroup(const PuzzleGroup(id: 'g1', name: 'Eins'));
+        await repository.saveGroup(const PuzzleGroup(id: 'g2', name: 'Zwei'));
+
+        await repository.saveTopLevelOrder(const [
+          PuzzleOrderEntry('p2'),
+          GroupOrderEntry('g2'),
+          PuzzleOrderEntry('p1'),
+          GroupOrderEntry('g1'),
+        ]);
+
+        final restarted = SharedPreferencesPuzzleRepository(
+          preferences: SharedPreferencesAsync(),
+          codec: const PuzzleJsonCodec(),
+        );
+
+        expect(await restarted.listTopLevelOrder(), const [
+          PuzzleOrderEntry('p2'),
+          GroupOrderEntry('g2'),
+          PuzzleOrderEntry('p1'),
+          GroupOrderEntry('g1'),
+        ]);
+        expect((await restarted.listGroups()).map((group) => group.id), [
+          'g2',
+          'g1',
+        ]);
+      });
+
+      test('given legacy puzzleOrder without top-level order, then existing puzzles appear ungrouped in legacy order', () async {
+        await storeWithoutOrder('1', 'Villa');
+        await storeWithoutOrder('2', 'Bahnhof');
+        await storeWithoutOrder('3', 'Anker');
+        await repository.savePuzzleOrder(['1', '2']);
+
+        expect(await repository.listTopLevelOrder(), const [
+          PuzzleOrderEntry('1'),
+          PuzzleOrderEntry('2'),
+          PuzzleOrderEntry('3'),
+        ]);
+      });
+
+      test('given unreadable puzzles, then they stay out of groups and top-level order', () async {
+        await repository.savePuzzle(createTestPuzzle(id: 'p1', name: 'Villa'));
+        await preferences.setString('puzzle.broken', 'not json');
+        await repository.saveGroup(
+          const PuzzleGroup(
+            id: 'g1',
+            name: 'Gruppe',
+            puzzleIds: ['p1', 'broken'],
+          ),
+        );
+
+        expect(await repository.listGroups(), [
+          const PuzzleGroup(id: 'g1', name: 'Gruppe', puzzleIds: ['p1']),
+        ]);
+        expect(await repository.listTopLevelOrder(), const [
+          GroupOrderEntry('g1'),
+        ]);
+        expect(
+          (await repository.listUnreadablePuzzles()).map((puzzle) => puzzle.id),
+          ['broken'],
+        );
+      });
+
+      test(
+        'when a puzzle is in a group, then its stored JSON stays group-free',
+        () async {
+          await repository.savePuzzle(
+            createTestPuzzle(id: 'p1', name: 'Villa'),
+          );
+          await repository.saveGroup(
+            const PuzzleGroup(id: 'g1', name: 'Gruppe', puzzleIds: ['p1']),
+          );
+
+          final storedJson = await preferences.getString('puzzle.p1');
+
+          expect(storedJson, isNotNull);
+          expect(storedJson, isNot(contains('g1')));
+          expect(storedJson, isNot(contains('Gruppe')));
+        },
+      );
+    });
   });
 }
