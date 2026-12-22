@@ -216,8 +216,10 @@ void main() {
         expect(printSelectedButton(tester).onPressed, isNull);
       });
 
-      testWidgets('when select all is toggled, then valid puzzles are '
-          'selected', (tester) async {
+      testWidgets('when select all is toggled, then all puzzles are '
+          'selected and print is disabled while an invalid puzzle is selected', (
+        tester,
+      ) async {
         await showMenu(tester);
 
         await tester.tap(find.byTooltip('Alle auswählen'));
@@ -225,9 +227,9 @@ void main() {
 
         expect(
           tester.widgetList<Checkbox>(puzzleCheckboxes()).map((b) => b.value),
-          [true, true, false],
+          [true, true, true],
         );
-        expect(printSelectedButton(tester).onPressed, isNotNull);
+        expect(printSelectedButton(tester).onPressed, isNull);
       });
 
       testWidgets('when print selected is pressed and cancelled, then the '
@@ -289,7 +291,9 @@ void main() {
         printer.batchProgress = (page: 3, pageCount: 12);
         printer.dialog = Completer<void>();
         await showMenu(tester);
-        await tester.tap(find.byTooltip('Alle auswählen'));
+        await tester.tap(puzzleCheckboxes().at(0));
+        await tester.pump();
+        await tester.tap(puzzleCheckboxes().at(1));
         await tester.pump();
 
         await tester.tap(find.byTooltip('Ausgewählte drucken'));
@@ -310,7 +314,9 @@ void main() {
       testWidgets('when a selected puzzle is deleted, then it leaves the '
           'selection', (tester) async {
         await showMenu(tester);
-        await tester.tap(find.byTooltip('Alle auswählen'));
+        await tester.tap(puzzleCheckboxes().at(0));
+        await tester.pump();
+        await tester.tap(puzzleCheckboxes().at(1));
         await tester.pump();
 
         await tester.tap(find.byTooltip('Löschen').at(1));
@@ -340,7 +346,15 @@ void main() {
       printer.failure = StateError('no printer');
       await showMenu(tester);
 
-      await tester.tap(find.byTooltip('Alle auswählen'));
+      await tester.tap(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Schloss'),
+            matching: find.byType(Card),
+          ),
+          matching: find.byType(Checkbox),
+        ),
+      );
       await tester.pump();
       await tester.tap(find.byTooltip('Ausgewählte drucken'));
       await tester.pumpAndSettle();

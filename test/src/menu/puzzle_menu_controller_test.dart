@@ -71,7 +71,7 @@ void main() {
       },
     );
 
-    group('given valid and invalid stored puzzles', () {
+    group('given valid, invalid, and unchecked stored puzzles', () {
       Puzzle createStored(String id, {required PuzzleStatus status}) =>
           createTestPuzzle(id: id, name: 'Fall $id').copyWith(status: status);
 
@@ -85,20 +85,27 @@ void main() {
         await repository.savePuzzle(
           createStored('3', status: PuzzleStatus.valid),
         );
+        await repository.savePuzzle(
+          createStored('4', status: PuzzleStatus.unchecked),
+        );
         await controller.loadPuzzles();
       });
 
-      test('when all are selected, then only valid puzzles are', () {
+      test('when all are selected, then all readable puzzles are selected', () {
         controller.toggleAllSelected();
 
-        expect(controller.selectedPuzzleIds, {'1', '3'});
+        expect(controller.selectedPuzzleIds, {'1', '2', '3', '4'});
         expect(controller.selectedPuzzles.map((puzzle) => puzzle.id), [
           '1',
+          '2',
           '3',
+          '4',
         ]);
         expect(controller.allSelected, isTrue);
         expect(controller.isSelected('1'), isTrue);
-        expect(controller.isSelected('2'), isFalse);
+        expect(controller.isSelected('2'), isTrue);
+        expect(controller.isSelected('4'), isTrue);
+        expect(controller.printable, isFalse);
       });
 
       test('when all are selected again, then none are', () {
@@ -108,18 +115,53 @@ void main() {
 
         expect(controller.selectedPuzzleIds, isEmpty);
         expect(controller.allSelected, isFalse);
+        expect(controller.printable, isFalse);
       });
 
-      test('when an invalid puzzle is toggled, then it stays unselected', () {
-        controller.togglePuzzleSelected('2');
+      test(
+        'when an invalid or unchecked puzzle is toggled, then it is selected '
+        'but not printable',
+        () {
+          controller.togglePuzzleSelected('2');
+          expect(controller.selectedPuzzleIds, {'2'});
+          expect(controller.printable, isFalse);
 
-        expect(controller.selectedPuzzleIds, isEmpty);
+          controller.togglePuzzleSelected('4');
+          expect(controller.selectedPuzzleIds, {'2', '4'});
+          expect(controller.printable, isFalse);
+        },
+      );
+
+      test('when only valid puzzles are selected, then it is printable', () {
+        controller
+          ..togglePuzzleSelected('1')
+          ..togglePuzzleSelected('3');
+
+        expect(controller.printable, isTrue);
       });
+
+      test(
+        'when a valid and an invalid puzzle are selected, then printing is '
+        'refused',
+        () async {
+          controller
+            ..togglePuzzleSelected('1')
+            ..togglePuzzleSelected('2');
+
+          expect(controller.printable, isFalse);
+
+          await controller.printSelected();
+
+          expect(printer.printedBatches, isEmpty);
+        },
+      );
 
       test(
         'when a selected puzzle is deleted, then it is deselected',
         () async {
-          controller.toggleAllSelected();
+          controller
+            ..togglePuzzleSelected('1')
+            ..togglePuzzleSelected('3');
 
           await controller.deletePuzzle('1');
 
@@ -128,23 +170,29 @@ void main() {
       );
 
       test(
-        'when a selected puzzle becomes invalid, then it is deselected',
+        'when a selected puzzle becomes invalid, then it stays selected and '
+        'becomes unprintable',
         () async {
-          controller.toggleAllSelected();
+          controller
+            ..togglePuzzleSelected('1')
+            ..togglePuzzleSelected('3');
 
           await repository.savePuzzle(
             createStored('1', status: PuzzleStatus.invalid),
           );
           await controller.loadPuzzles();
 
-          expect(controller.selectedPuzzleIds, {'3'});
+          expect(controller.selectedPuzzleIds, {'1', '3'});
+          expect(controller.printable, isFalse);
         },
       );
 
       test(
         'when selected are printed, then they print in menu order',
         () async {
-          controller.toggleAllSelected();
+          controller
+            ..togglePuzzleSelected('1')
+            ..togglePuzzleSelected('3');
           await controller.movePuzzle(oldIndex: 0, newIndex: 2);
 
           await controller.printSelected();
@@ -157,6 +205,8 @@ void main() {
       );
 
       test('when nothing is selected, then nothing is printed', () async {
+        expect(controller.printable, isFalse);
+
         await controller.printSelected();
 
         expect(printer.printedBatches, isEmpty);
@@ -167,7 +217,9 @@ void main() {
         () async {
           printer.batchProgress = (page: 3, pageCount: 12);
           printer.dialog = Completer<void>();
-          controller.toggleAllSelected();
+          controller
+            ..togglePuzzleSelected('1')
+            ..togglePuzzleSelected('3');
 
           final printing = controller.printSelected();
 
@@ -184,7 +236,7 @@ void main() {
 
       test('when printing selected fails, then printing ends', () async {
         printer.failure = StateError('no printer');
-        controller.toggleAllSelected();
+        controller.togglePuzzleSelected('1');
 
         await expectLater(controller.printSelected(), throwsStateError);
 
@@ -195,7 +247,7 @@ void main() {
         'when printing selected while already printing, then it is refused',
         () async {
           printer.dialog = Completer<void>();
-          controller.toggleAllSelected();
+          controller.togglePuzzleSelected('1');
 
           final printing = controller.printSelected();
           await controller.printSelected();

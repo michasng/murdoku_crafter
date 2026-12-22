@@ -46,22 +46,25 @@ final class PuzzleMenuController extends ChangeNotifier {
   Set<String> get selectedPuzzleIds => _selectedPuzzleIds;
 
   List<Puzzle> get selectedPuzzles => [
-    for (final puzzle in _puzzles)
+    for (final puzzle in visiblePuzzles)
       if (isSelected(puzzle.id)) puzzle,
   ];
 
   bool get allSelected =>
       _selectedPuzzleIds.isNotEmpty &&
-      _selectedPuzzleIds.length == _validPuzzleIds.length;
+      _selectedPuzzleIds.length == visiblePuzzles.length;
 
-  bool get hasValidPuzzles => _validPuzzleIds.isNotEmpty;
+  bool get printable =>
+      selectedPuzzles.isNotEmpty &&
+      selectedPuzzles.every((puzzle) => puzzle.status == PuzzleStatus.valid);
 
-  Iterable<String> get _validPuzzleIds => [
-    for (final puzzle in _puzzles)
-      if (puzzle.status == PuzzleStatus.valid) puzzle.id,
-  ];
+  Set<String> get _visiblePuzzleIds => {
+    for (final puzzle in visiblePuzzles) puzzle.id,
+  };
 
   List<Puzzle> get puzzles => _puzzles;
+
+  List<Puzzle> get visiblePuzzles => _puzzles;
 
   List<UnreadablePuzzle> get unreadablePuzzles => _unreadablePuzzles;
 
@@ -70,8 +73,7 @@ final class PuzzleMenuController extends ChangeNotifier {
   Future<void> loadPuzzles() async {
     _puzzles = await repository.listPuzzles();
     _unreadablePuzzles = await repository.listUnreadablePuzzles();
-    final validPuzzleIds = _validPuzzleIds.toSet();
-    _selectedPuzzleIds = _selectedPuzzleIds.intersection(validPuzzleIds);
+    _selectedPuzzleIds = _selectedPuzzleIds.intersection(_visiblePuzzleIds);
     notifyListeners();
   }
 
@@ -107,7 +109,7 @@ final class PuzzleMenuController extends ChangeNotifier {
   }
 
   void togglePuzzleSelected(String id) {
-    if (!_validPuzzleIds.contains(id)) return;
+    if (!_visiblePuzzleIds.contains(id)) return;
     _selectedPuzzleIds = isSelected(id)
         ? ({..._selectedPuzzleIds}..remove(id))
         : {..._selectedPuzzleIds, id};
@@ -115,7 +117,7 @@ final class PuzzleMenuController extends ChangeNotifier {
   }
 
   void toggleAllSelected() {
-    _selectedPuzzleIds = allSelected ? const {} : _validPuzzleIds.toSet();
+    _selectedPuzzleIds = allSelected ? const {} : _visiblePuzzleIds;
     notifyListeners();
   }
 
@@ -152,9 +154,8 @@ final class PuzzleMenuController extends ChangeNotifier {
     PrintHorizontalMargins horizontalMargins =
         PrintHorizontalMargins.defaultMargins,
   }) async {
-    if (printing) return;
+    if (printing || !printable) return;
     final puzzles = selectedPuzzles;
-    if (puzzles.isEmpty) return;
     _printProgress = (page: 0, pageCount: 0);
     notifyListeners();
     try {

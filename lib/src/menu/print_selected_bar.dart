@@ -28,7 +28,7 @@ class PrintSelectedBar extends StatelessWidget {
           message: 'Alle auswählen',
           child: Checkbox(
             value: controller.allSelected,
-            onChanged: controller.hasValidPuzzles
+            onChanged: controller.visiblePuzzles.isNotEmpty
                 ? (_) => controller.toggleAllSelected()
                 : null,
           ),
@@ -36,9 +36,9 @@ class PrintSelectedBar extends StatelessWidget {
         if (progress != null && progress.pageCount > 0)
           Text('${progress.page} / ${progress.pageCount}'),
         IconButton(
-          onPressed: controller.selectedPuzzleIds.isEmpty || controller.printing
-              ? null
-              : onPrintSelected,
+          onPressed: controller.printable && !controller.printing
+              ? onPrintSelected
+              : null,
           tooltip: 'Ausgewählte drucken',
           icon: progress == null
               ? const Icon(Icons.local_printshop_rounded)
