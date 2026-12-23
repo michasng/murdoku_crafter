@@ -38,6 +38,27 @@ class PuzzleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final badge = switch (puzzle.status) {
+      PuzzleStatus.valid => switch (puzzle.difficulty) {
+        null => null,
+        final difficulty => StatusBadge(
+          label: 'Schwierigkeit: $difficulty',
+          backgroundColor: colorScheme.tertiaryContainer,
+          foregroundColor: colorScheme.onTertiaryContainer,
+        ),
+      },
+      PuzzleStatus.invalid => StatusBadge(
+        label: 'ungültig',
+        backgroundColor: colorScheme.errorContainer,
+        foregroundColor: colorScheme.onErrorContainer,
+      ),
+      PuzzleStatus.unchecked => StatusBadge(
+        label: 'ungeprüft',
+        backgroundColor: colorScheme.surfaceContainerHighest,
+        foregroundColor: colorScheme.onSurfaceVariant,
+      ),
+    };
+
     final summary = ListTile(
       leading: SizedBox.square(
         dimension: tileLeadingSizePixels,
@@ -46,26 +67,10 @@ class PuzzleCard extends StatelessWidget {
         ),
       ),
       title: Text(puzzle.name, style: puzzleCardTitleTextStyle),
-      subtitle: switch (puzzle.status) {
-        PuzzleStatus.valid => switch (puzzle.difficulty) {
-          null => null,
-          final difficulty => StatusBadge(
-            label: 'Schwierigkeit: $difficulty',
-            backgroundColor: colorScheme.tertiaryContainer,
-            foregroundColor: colorScheme.onTertiaryContainer,
-          ),
-        },
-        PuzzleStatus.invalid => StatusBadge(
-          label: 'ungültig',
-          backgroundColor: colorScheme.errorContainer,
-          foregroundColor: colorScheme.onErrorContainer,
-        ),
-        PuzzleStatus.unchecked => StatusBadge(
-          label: 'ungeprüft',
-          backgroundColor: colorScheme.surfaceContainerHighest,
-          foregroundColor: colorScheme.onSurfaceVariant,
-        ),
-      },
+      subtitle: Row(
+        spacing: 16,
+        children: [Text('${puzzle.columnCount} x ${puzzle.rowCount}'), ?badge],
+      ),
     );
     final actionBar = PuzzleActionBar(
       valid: puzzle.status == PuzzleStatus.valid,
