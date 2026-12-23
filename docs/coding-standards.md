@@ -32,7 +32,7 @@ Design modules and contracts by these principles. Name them to discuss trade-off
   - Boolean values as adjectives without `is`/`has`/`can` prefixes (`disabled`, `valid`, `loading`)
   - Functions start with verbs (`findUser`, `isValid`)
   - Include units and formats (`durationSeconds`, `payloadJson`)
-- **No Magic Values**: Extract named constants or enums to provide context; self-explanatory literals are fine
+- **Magic Values**: Keep literals inline when the call site explains their role; extract constants to the most local scope for reuse or to provide non-obvious context
 - Remove dead code, commented-out blocks, and leftover `TODO`s
 - Use strict typing and null-safety (avoid `dynamic` and not-null assertions `!`)
 - Do not suppress static analysis or linter checks (`// ignore:`)
