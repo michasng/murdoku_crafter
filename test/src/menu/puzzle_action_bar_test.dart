@@ -13,16 +13,14 @@ void main() {
     Future<void> showBar(
       WidgetTester tester, {
       bool valid = true,
-      bool grouped = false,
-      bool groupTargetsAvailable = false,
+      bool movable = false,
     }) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: PuzzleActionBar(
               valid: valid,
-              grouped: grouped,
-              groupTargetsAvailable: groupTargetsAvailable,
+              movable: movable,
               onSelected: selectedActions.add,
             ),
           ),
@@ -70,7 +68,7 @@ void main() {
     group('when the overflow menu is opened', () {
       for (final (label, expectedAction) in [
         ('Einstellungen', PuzzleAction.settings),
-        ('Duplizieren', PuzzleAction.duplicate),
+        ('Kopieren', PuzzleAction.copy),
         ('Herunterladen', PuzzleAction.download),
         ('Löschen', PuzzleAction.delete),
       ]) {
@@ -87,72 +85,26 @@ void main() {
         });
       }
 
-      group('given no target groups and not grouped', () {
-        testWidgets('hides group actions', (tester) async {
-          await showBar(tester, grouped: false, groupTargetsAvailable: false);
+      group('given not movable', () {
+        testWidgets('hides Verschieben', (tester) async {
+          await showBar(tester, movable: false);
 
           await openMenu(tester);
 
-          expect(find.text('In Gruppe verschieben'), findsNothing);
-          expect(find.text('Gruppe wechseln'), findsNothing);
-          expect(find.text('Aus Gruppe entfernen'), findsNothing);
+          expect(find.text('Verschieben'), findsNothing);
         });
       });
 
-      group('given target groups and not grouped', () {
-        testWidgets('offers In Gruppe verschieben and hides ungroup', (
-          tester,
-        ) async {
-          await showBar(tester, grouped: false, groupTargetsAvailable: true);
+      group('given movable', () {
+        testWidgets('offers Verschieben and triggers move', (tester) async {
+          await showBar(tester, movable: true);
 
           await openMenu(tester);
 
-          expect(find.text('In Gruppe verschieben'), findsOneWidget);
-          expect(find.text('Gruppe wechseln'), findsNothing);
-          expect(find.text('Aus Gruppe entfernen'), findsNothing);
-
-          await tester.tap(find.text('In Gruppe verschieben'));
+          await tester.tap(find.text('Verschieben'));
           await tester.pumpAndSettle();
 
-          expect(selectedActions, [PuzzleAction.moveToGroup]);
-        });
-      });
-
-      group('given a grouped puzzle with no other target groups', () {
-        testWidgets('offers Aus Gruppe entfernen and hides Gruppe wechseln', (
-          tester,
-        ) async {
-          await showBar(tester, grouped: true, groupTargetsAvailable: false);
-
-          await openMenu(tester);
-
-          expect(find.text('In Gruppe verschieben'), findsNothing);
-          expect(find.text('Gruppe wechseln'), findsNothing);
-          expect(find.text('Aus Gruppe entfernen'), findsOneWidget);
-
-          await tester.tap(find.text('Aus Gruppe entfernen'));
-          await tester.pumpAndSettle();
-
-          expect(selectedActions, [PuzzleAction.removeFromGroup]);
-        });
-      });
-
-      group('given a grouped puzzle with other target groups', () {
-        testWidgets('offers Gruppe wechseln and Aus Gruppe entfernen', (
-          tester,
-        ) async {
-          await showBar(tester, grouped: true, groupTargetsAvailable: true);
-
-          await openMenu(tester);
-
-          expect(find.text('In Gruppe verschieben'), findsNothing);
-          expect(find.text('Gruppe wechseln'), findsOneWidget);
-          expect(find.text('Aus Gruppe entfernen'), findsOneWidget);
-
-          await tester.tap(find.text('Gruppe wechseln'));
-          await tester.pumpAndSettle();
-
-          expect(selectedActions, [PuzzleAction.moveToGroup]);
+          expect(selectedActions, [PuzzleAction.move]);
         });
       });
     });

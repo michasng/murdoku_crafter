@@ -17,8 +17,7 @@ class PuzzleCard extends StatelessWidget {
     required this.onActionSelected,
     this.selected = false,
     this.onSelectedChanged,
-    this.grouped = false,
-    this.groupTargetsAvailable = false,
+    this.movable = false,
   });
 
   final Puzzle puzzle;
@@ -31,9 +30,7 @@ class PuzzleCard extends StatelessWidget {
 
   final ValueChanged<bool>? onSelectedChanged;
 
-  final bool grouped;
-
-  final bool groupTargetsAvailable;
+  final bool movable;
 
   @override
   Widget build(BuildContext context) {
@@ -74,8 +71,7 @@ class PuzzleCard extends StatelessWidget {
     );
     final actionBar = PuzzleActionBar(
       valid: puzzle.status == PuzzleStatus.valid,
-      grouped: grouped,
-      groupTargetsAvailable: groupTargetsAvailable,
+      movable: movable,
       onSelected: onActionSelected,
     );
     return Card(

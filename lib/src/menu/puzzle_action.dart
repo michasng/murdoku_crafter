@@ -6,11 +6,9 @@ enum PuzzleAction {
 
   settings,
 
-  duplicate,
+  copy,
 
-  moveToGroup,
-
-  removeFromGroup,
+  move,
 
   download,
 

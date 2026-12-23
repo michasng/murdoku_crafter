@@ -4,6 +4,7 @@ import '../domain/index.dart';
 import '../file_exchange/index.dart';
 import '../persistence/index.dart';
 import '../print/index.dart';
+import 'puzzle_destination.dart';
 import 'top_level_menu_item.dart';
 
 final class PuzzleMenuController extends ChangeNotifier {
@@ -128,6 +129,8 @@ final class PuzzleMenuController extends ChangeNotifier {
       if (group.id != _activeGroupId) group,
   ];
 
+  bool get movable => _activeGroupId != null || _groups.isNotEmpty;
+
   List<UnreadablePuzzle> get unreadablePuzzles => _unreadablePuzzles;
 
   int get latestSchemaVersion => codec.latestSchemaVersion;
@@ -177,7 +180,54 @@ final class PuzzleMenuController extends ChangeNotifier {
     await loadPuzzles();
   }
 
-  Future<void> movePuzzlesToGroup(
+  Future<void> copyPuzzles(
+    Iterable<String> puzzleIds,
+    PuzzleDestination destination,
+  ) async {
+    final targetGroup = switch (destination) {
+      GroupDestination(:final groupId) => _findGroup(groupId),
+      UngroupedDestination() => null,
+    };
+    if (destination is GroupDestination && targetGroup == null) return;
+    final puzzlesById = {for (final puzzle in _puzzles) puzzle.id: puzzle};
+    final sources = [
+      for (final id in _orderInCurrentView(puzzleIds)) ?puzzlesById[id],
+    ];
+    if (sources.isEmpty) return;
+    final copiedIds = <String>[];
+    for (final source in sources) {
+      final copyId = generatePuzzleId();
+      await repository.savePuzzle(source.copyWith(id: copyId));
+      copiedIds.add(copyId);
+    }
+    if (targetGroup != null) {
+      await repository.saveGroup(
+        targetGroup.copyWith(puzzleIds: [...targetGroup.puzzleIds, ...copiedIds]),
+      );
+    } else {
+      final copiedSet = copiedIds.toSet();
+      await repository.saveTopLevelOrder([
+        for (final entry in _topLevelOrder)
+          if (entry is! PuzzleOrderEntry || !copiedSet.contains(entry.id))
+            entry,
+        for (final id in copiedIds) PuzzleOrderEntry(id),
+      ]);
+    }
+    _selectedPuzzleIds = _selectedPuzzleIds.difference({
+      for (final source in sources) source.id,
+    });
+    await loadPuzzles();
+  }
+
+  Future<void> movePuzzles(
+    Iterable<String> puzzleIds,
+    PuzzleDestination destination,
+  ) => switch (destination) {
+    GroupDestination(:final groupId) => _movePuzzlesToGroup(puzzleIds, groupId),
+    UngroupedDestination() => _ungroupPuzzles(puzzleIds),
+  };
+
+  Future<void> _movePuzzlesToGroup(
     Iterable<String> puzzleIds,
     String targetGroupId,
   ) async {
@@ -198,7 +248,7 @@ final class PuzzleMenuController extends ChangeNotifier {
     await loadPuzzles();
   }
 
-  Future<void> ungroupPuzzles(Iterable<String> puzzleIds) async {
+  Future<void> _ungroupPuzzles(Iterable<String> puzzleIds) async {
     final groupedPuzzleIds = {for (final group in _groups) ...group.puzzleIds};
     final orderedIds = [
       for (final id in _orderInCurrentView(puzzleIds))
@@ -279,32 +329,6 @@ final class PuzzleMenuController extends ChangeNotifier {
       await repository.saveGroup(
         group.copyWith(puzzleIds: [...group.puzzleIds, puzzle.id]),
       );
-    }
-    await loadPuzzles();
-  }
-
-  Future<void> duplicatePuzzle(Puzzle puzzle) async {
-    final copyId = generatePuzzleId();
-    final copy = puzzle.copyWith(
-      id: copyId,
-      name: _duplicateNameFor(puzzle.name),
-    );
-    await repository.savePuzzle(copy);
-    if (_findGroupContaining(puzzle.id) case final group?) {
-      final index = group.puzzleIds.indexOf(puzzle.id);
-      final updatedIds = [...group.puzzleIds]..insert(index + 1, copyId);
-      await repository.saveGroup(group.copyWith(puzzleIds: updatedIds));
-    } else {
-      final updatedOrder = [
-        for (final entry in _topLevelOrder)
-          if (entry is! PuzzleOrderEntry || entry.id != copyId) entry,
-      ];
-      final originalIndex = updatedOrder.indexOf(PuzzleOrderEntry(puzzle.id));
-      final insertIndex = originalIndex == -1
-          ? updatedOrder.length
-          : originalIndex + 1;
-      updatedOrder.insert(insertIndex, PuzzleOrderEntry(copyId));
-      await repository.saveTopLevelOrder(updatedOrder);
     }
     await loadPuzzles();
   }
@@ -396,24 +420,6 @@ final class PuzzleMenuController extends ChangeNotifier {
       case DecodedUnreadablePuzzle(puzzle: BrokenPuzzle(:final errorMessage)):
         throw FormatException(errorMessage);
     }
-  }
-
-  String _duplicateNameFor(String originalName) {
-    final existingNames = {for (final puzzle in _puzzles) puzzle.name};
-    final firstCandidate = '$originalName (Kopie)';
-    if (!existingNames.contains(firstCandidate)) return firstCandidate;
-    var suffix = 2;
-    while (existingNames.contains('$originalName (Kopie $suffix)')) {
-      suffix++;
-    }
-    return '$originalName (Kopie $suffix)';
-  }
-
-  PuzzleGroup? _findGroupContaining(String puzzleId) {
-    for (final group in _groups) {
-      if (group.puzzleIds.contains(puzzleId)) return group;
-    }
-    return null;
   }
 
   List<String> _orderInCurrentView(Iterable<String> puzzleIds) {

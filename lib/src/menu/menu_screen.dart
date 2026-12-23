@@ -8,7 +8,7 @@ import '../play/index.dart';
 import '../print/index.dart';
 import '../theme/index.dart';
 import '../visualization/index.dart';
-import 'choose_group_dialog.dart';
+import 'choose_destination_dialog.dart';
 import 'confirm_delete_dialog.dart';
 import 'create_puzzle_dialog.dart';
 import 'group_card.dart';
@@ -16,6 +16,7 @@ import 'group_menu_view.dart';
 import 'group_name_dialog.dart';
 import 'new_puzzle_settings.dart';
 import 'puzzle_action.dart';
+import 'puzzle_destination.dart';
 import 'puzzle_menu_controller.dart';
 import 'top_level_menu_view.dart';
 import 'unreadable_puzzle_card.dart';
@@ -162,15 +163,43 @@ class _MenuScreenState extends State<MenuScreen> {
     }
   }
 
-  Future<void> _movePuzzlesToGroup(Iterable<String> puzzleIds) async {
-    final targetGroups = widget.controller.moveTargetGroups;
-    if (targetGroups.isEmpty) return;
-    final targetGroupId = await showDialog<String>(
+  Future<void> _copyPuzzles(Iterable<String> puzzleIds) async {
+    final ids = puzzleIds.toList();
+    if (ids.isEmpty) return;
+    final destination = await showDialog<PuzzleDestination>(
       context: context,
-      builder: (context) => ChooseGroupDialog(groups: targetGroups),
+      builder: (context) => ChooseDestinationDialog(
+        title: 'Wohin kopieren?',
+        groups: widget.controller.groups,
+        includeUngrouped: true,
+      ),
     );
-    if (targetGroupId == null) return;
-    await widget.controller.movePuzzlesToGroup(puzzleIds, targetGroupId);
+    if (destination == null) return;
+    await widget.controller.copyPuzzles(ids, destination);
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('${ids.length} Rätsel kopiert')));
+  }
+
+  Future<void> _movePuzzles(Iterable<String> puzzleIds) async {
+    if (!widget.controller.movable) return;
+    final ids = puzzleIds.toList();
+    if (ids.isEmpty) return;
+    final destination = await showDialog<PuzzleDestination>(
+      context: context,
+      builder: (context) => ChooseDestinationDialog(
+        title: 'Wohin verschieben?',
+        groups: widget.controller.moveTargetGroups,
+        includeUngrouped: widget.controller.activeGroupId != null,
+      ),
+    );
+    if (destination == null) return;
+    await widget.controller.movePuzzles(ids, destination);
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('${ids.length} Rätsel verschoben')));
   }
 
   Future<void> _runPuzzleAction(Puzzle puzzle, PuzzleAction action) =>
@@ -178,9 +207,8 @@ class _MenuScreenState extends State<MenuScreen> {
         .play => _playPuzzle(puzzle),
         .settings => _editSettings(puzzle),
         .edit => _editPuzzle(puzzle),
-        .duplicate => widget.controller.duplicatePuzzle(puzzle),
-        .moveToGroup => _movePuzzlesToGroup([puzzle.id]),
-        .removeFromGroup => widget.controller.ungroupPuzzles([puzzle.id]),
+        .copy => _copyPuzzles([puzzle.id]),
+        .move => _movePuzzles([puzzle.id]),
         .download => widget.controller.downloadPuzzle(puzzle),
         .delete => _deletePuzzle(puzzle.id, puzzle.name),
       };
@@ -248,8 +276,10 @@ class _MenuScreenState extends State<MenuScreen> {
         onCreatePuzzle: _createPuzzle,
         onUploadPuzzle: _uploadPuzzle,
         onPrintSelected: _printSelected,
-        onMoveSelectedToGroup: () =>
-            _movePuzzlesToGroup(widget.controller.selectedPuzzleIds),
+        onCopySelected: () =>
+            _copyPuzzles(widget.controller.selectedPuzzleIds),
+        onMoveSelected: () =>
+            _movePuzzles(widget.controller.selectedPuzzleIds),
         onGroupAction: _runGroupAction,
         onPuzzleAction: _runPuzzleAction,
         onUnreadablePuzzleAction: _runUnreadablePuzzleAction,
@@ -262,10 +292,10 @@ class _MenuScreenState extends State<MenuScreen> {
         onCreatePuzzle: _createPuzzle,
         onUploadPuzzle: _uploadPuzzle,
         onPrintSelected: _printSelected,
-        onMoveSelectedToGroup: () =>
-            _movePuzzlesToGroup(widget.controller.selectedPuzzleIds),
-        onUngroupSelected: () =>
-            widget.controller.ungroupPuzzles(widget.controller.selectedPuzzleIds),
+        onCopySelected: () =>
+            _copyPuzzles(widget.controller.selectedPuzzleIds),
+        onMoveSelected: () =>
+            _movePuzzles(widget.controller.selectedPuzzleIds),
         onPuzzleAction: _runPuzzleAction,
       ),
     },

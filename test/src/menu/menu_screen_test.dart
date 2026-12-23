@@ -1188,43 +1188,66 @@ void main() {
 
     group('given single-puzzle menu actions', () {
       testWidgets(
-        'duplicates a top-level puzzle immediately without a dialog',
+        'copies a top-level puzzle via dialog even when no groups exist',
         (tester) async {
           await showMenu(tester);
 
-          await choosePuzzleMenuAction(tester, 'Duplizieren');
+          await choosePuzzleMenuAction(tester, 'Kopieren');
 
-          expect(find.byType(AlertDialog), findsNothing);
-          expect(find.text('Villa (Kopie)'), findsOneWidget);
-          expect(repository.puzzlesById.values.map((p) => p.name), [
-            'Villa',
-            'Villa (Kopie)',
-          ]);
-        },
-      );
-
-      testWidgets(
-        'duplicates a grouped puzzle immediately into the same group',
-        (tester) async {
-          await repository.savePuzzle(
-            createTestPuzzle(id: '2', name: 'Schloss'),
+          expect(find.text('Wohin kopieren?'), findsOneWidget);
+          await tester.tap(
+            find.descendant(
+              of: find.byType(ChooseDestinationDialog),
+              matching: find.text('Ohne Gruppe'),
+            ),
           );
-          await repository.saveGroup(
-            const PuzzleGroup(id: 'g1', name: 'Favoriten', puzzleIds: ['2']),
-          );
-          await showMenu(tester);
-          await tester.tap(find.widgetWithText(GroupCard, 'Favoriten'));
           await tester.pumpAndSettle();
 
-          await choosePuzzleMenuAction(tester, 'Duplizieren');
-
-          expect(find.byType(AlertDialog), findsNothing);
-          expect(find.text('Schloss (Kopie)'), findsOneWidget);
-          expect(repository.groupsById['g1']?.puzzleIds, ['2', 'uploaded-id']);
+          expect(find.widgetWithText(PuzzleCard, 'Villa'), findsNWidgets(2));
+          expect(repository.puzzlesById.values.map((p) => p.name), [
+            'Villa',
+            'Villa',
+          ]);
+          expect(find.text('1 Rätsel kopiert'), findsOneWidget);
         },
       );
 
-      testWidgets('hides In Gruppe verschieben when no groups exist', (
+      testWidgets('copies a grouped puzzle into the same group via dialog', (
+        tester,
+      ) async {
+        await repository.savePuzzle(
+          createTestPuzzle(id: '2', name: 'Schloss'),
+        );
+        await repository.saveGroup(
+          const PuzzleGroup(id: 'g1', name: 'Favoriten', puzzleIds: ['2']),
+        );
+        await showMenu(tester);
+        await tester.tap(find.widgetWithText(GroupCard, 'Favoriten'));
+        await tester.pumpAndSettle();
+
+        await choosePuzzleMenuAction(tester, 'Kopieren');
+
+        expect(
+          find.descendant(
+            of: find.byType(ChooseDestinationDialog),
+            matching: find.text('Ohne Gruppe'),
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(
+          find.descendant(
+            of: find.byType(ChooseDestinationDialog),
+            matching: find.text('Favoriten'),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.widgetWithText(PuzzleCard, 'Schloss'), findsNWidgets(2));
+        expect(repository.groupsById['g1']?.puzzleIds, ['2', 'uploaded-id']);
+        expect(find.text('1 Rätsel kopiert'), findsOneWidget);
+      });
+
+      testWidgets('hides Verschieben at top level when no groups exist', (
         tester,
       ) async {
         await showMenu(tester);
@@ -1232,7 +1255,7 @@ void main() {
         await tester.tap(find.byTooltip('Weitere Aktionen'));
         await tester.pumpAndSettle();
 
-        expect(find.text('In Gruppe verschieben'), findsNothing);
+        expect(find.text('Verschieben'), findsNothing);
       });
 
       testWidgets('moves a top-level puzzle into a chosen group', (
@@ -1250,11 +1273,20 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.text('In Gruppe verschieben'));
+        await tester.tap(find.text('Verschieben'));
         await tester.pumpAndSettle();
+
+        expect(find.text('Wohin verschieben?'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(ChooseDestinationDialog),
+            matching: find.text('Ohne Gruppe'),
+          ),
+          findsNothing,
+        );
         await tester.tap(
           find.descendant(
-            of: find.byType(ChooseGroupDialog),
+            of: find.byType(ChooseDestinationDialog),
             matching: find.text('Favoriten'),
           ),
         );
@@ -1262,10 +1294,12 @@ void main() {
 
         expect(find.byType(PuzzleCard), findsNothing);
         expect(repository.groupsById['g1']?.puzzleIds, ['1']);
+        expect(find.text('1 Rätsel verschoben'), findsOneWidget);
       });
 
       testWidgets(
-        'hides Gruppe wechseln inside a group when no other group exists',
+        'moves a grouped puzzle to ungrouped via dialog when no other group '
+        'exists',
         (tester) async {
           await repository.savePuzzle(
             createTestPuzzle(id: '2', name: 'Schloss'),
@@ -1277,11 +1311,26 @@ void main() {
           await tester.tap(find.widgetWithText(GroupCard, 'Favoriten'));
           await tester.pumpAndSettle();
 
-          await tester.tap(find.byTooltip('Weitere Aktionen'));
+          await choosePuzzleMenuAction(tester, 'Verschieben');
+
+          expect(
+            find.descendant(
+              of: find.byType(ChooseDestinationDialog),
+              matching: find.text('Favoriten'),
+            ),
+            findsNothing,
+          );
+          await tester.tap(
+            find.descendant(
+              of: find.byType(ChooseDestinationDialog),
+              matching: find.text('Ohne Gruppe'),
+            ),
+          );
           await tester.pumpAndSettle();
 
-          expect(find.text('Gruppe wechseln'), findsNothing);
-          expect(find.text('Aus Gruppe entfernen'), findsOneWidget);
+          expect(find.byType(PuzzleCard), findsNothing);
+          expect(repository.groupsById['g1']?.puzzleIds, isEmpty);
+          expect(find.text('1 Rätsel verschoben'), findsOneWidget);
         },
       );
 
@@ -1295,10 +1344,17 @@ void main() {
         await tester.tap(find.widgetWithText(GroupCard, 'Leicht'));
         await tester.pumpAndSettle();
 
-        await choosePuzzleMenuAction(tester, 'Gruppe wechseln');
+        await choosePuzzleMenuAction(tester, 'Verschieben');
+        expect(
+          find.descendant(
+            of: find.byType(ChooseDestinationDialog),
+            matching: find.text('Leicht'),
+          ),
+          findsNothing,
+        );
         await tester.tap(
           find.descendant(
-            of: find.byType(ChooseGroupDialog),
+            of: find.byType(ChooseDestinationDialog),
             matching: find.text('Schwer'),
           ),
         );
@@ -1307,21 +1363,7 @@ void main() {
         expect(find.byType(PuzzleCard), findsNothing);
         expect(repository.groupsById['g1']?.puzzleIds, isEmpty);
         expect(repository.groupsById['g2']?.puzzleIds, ['2']);
-      });
-
-      testWidgets('removes a grouped puzzle from its group', (tester) async {
-        await repository.savePuzzle(createTestPuzzle(id: '2', name: 'Schloss'));
-        await repository.saveGroup(
-          const PuzzleGroup(id: 'g1', name: 'Leicht', puzzleIds: ['2']),
-        );
-        await showMenu(tester);
-        await tester.tap(find.widgetWithText(GroupCard, 'Leicht'));
-        await tester.pumpAndSettle();
-
-        await choosePuzzleMenuAction(tester, 'Aus Gruppe entfernen');
-
-        expect(find.byType(PuzzleCard), findsNothing);
-        expect(repository.groupsById['g1']?.puzzleIds, isEmpty);
+        expect(find.text('1 Rätsel verschoben'), findsOneWidget);
       });
     });
 
@@ -1329,6 +1371,11 @@ void main() {
       Finder puzzleCheckboxes() => find.descendant(
         of: find.byType(PuzzleCard),
         matching: find.byType(Checkbox),
+      );
+
+      Finder appBarAction(String tooltip) => find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byTooltip(tooltip),
       );
 
       IconButton printSelectedButton(WidgetTester tester) =>
@@ -1339,7 +1386,7 @@ void main() {
             ),
           );
 
-      testWidgets('hides bulk group actions when no puzzle is selected', (
+      testWidgets('hides bulk copy and move when no puzzle is selected', (
         tester,
       ) async {
         await repository.saveGroup(
@@ -1347,26 +1394,25 @@ void main() {
         );
         await showMenu(tester);
 
-        expect(find.byTooltip('In Gruppe verschieben'), findsNothing);
-        expect(find.byTooltip('Gruppe wechseln'), findsNothing);
-        expect(find.byTooltip('Aus Gruppe entfernen'), findsNothing);
+        expect(appBarAction('Kopieren'), findsNothing);
+        expect(appBarAction('Verschieben'), findsNothing);
       });
 
       testWidgets(
-        'hides bulk move at top level when no target group exists',
+        'offers bulk copy and hides bulk move at top level when no group exists',
         (tester) async {
           await showMenu(tester);
 
           await tester.tap(puzzleCheckboxes().first);
           await tester.pump();
 
-          expect(find.byTooltip('In Gruppe verschieben'), findsNothing);
-          expect(find.byTooltip('Aus Gruppe entfernen'), findsNothing);
+          expect(appBarAction('Kopieren'), findsOneWidget);
+          expect(appBarAction('Verschieben'), findsNothing);
         },
       );
 
       testWidgets(
-        'moves selected top-level puzzles into a chosen group via top bar',
+        'copies selected top-level puzzles into a chosen group via top bar',
         (tester) async {
           await repository.savePuzzle(
             createTestPuzzle(id: '2', name: 'Schloss'),
@@ -1379,27 +1425,27 @@ void main() {
           await tester.tap(find.byTooltip('Alle auswählen'));
           await tester.pump();
 
-          expect(find.byTooltip('In Gruppe verschieben'), findsOneWidget);
-          expect(find.byTooltip('Aus Gruppe entfernen'), findsNothing);
-
-          await tester.tap(find.byTooltip('In Gruppe verschieben'));
+          await tester.tap(appBarAction('Kopieren'));
           await tester.pumpAndSettle();
           await tester.tap(
             find.descendant(
-              of: find.byType(ChooseGroupDialog),
+              of: find.byType(ChooseDestinationDialog),
               matching: find.text('Favoriten'),
             ),
           );
           await tester.pumpAndSettle();
 
-          expect(find.byType(PuzzleCard), findsNothing);
-          expect(repository.groupsById['g1']?.puzzleIds, ['2', '1']);
+          expect(find.byType(PuzzleCard), findsNWidgets(2));
+          expect(repository.groupsById['g1']?.puzzleIds, [
+            'uploaded-id',
+            'generated-id-2',
+          ]);
+          expect(find.text('2 Rätsel kopiert'), findsOneWidget);
         },
       );
 
       testWidgets(
-        'hides Gruppe wechseln and ungroups selected puzzles inside the only '
-        'group',
+        'copies selected puzzles inside a group to ungrouped via top bar',
         (tester) async {
           await repository.savePuzzle(
             createTestPuzzle(id: '2', name: 'Schloss'),
@@ -1419,10 +1465,88 @@ void main() {
           await tester.tap(find.byTooltip('Alle auswählen'));
           await tester.pump();
 
-          expect(find.byTooltip('Gruppe wechseln'), findsNothing);
-          expect(find.byTooltip('Aus Gruppe entfernen'), findsOneWidget);
+          await tester.tap(appBarAction('Kopieren'));
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.descendant(
+              of: find.byType(ChooseDestinationDialog),
+              matching: find.text('Ohne Gruppe'),
+            ),
+          );
+          await tester.pumpAndSettle();
 
-          await tester.tap(find.byTooltip('Aus Gruppe entfernen'));
+          expect(repository.groupsById['g1']?.puzzleIds, ['2', '3']);
+          expect(
+            repository.puzzlesById['uploaded-id']?.name,
+            'Schloss',
+          );
+          expect(
+            repository.puzzlesById['generated-id-2']?.name,
+            'Burg',
+          );
+          expect(find.text('2 Rätsel kopiert'), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'moves selected top-level puzzles into a chosen group via top bar',
+        (tester) async {
+          await repository.savePuzzle(
+            createTestPuzzle(id: '2', name: 'Schloss'),
+          );
+          await repository.saveGroup(
+            const PuzzleGroup(id: 'g1', name: 'Favoriten'),
+          );
+          await showMenu(tester);
+
+          await tester.tap(find.byTooltip('Alle auswählen'));
+          await tester.pump();
+
+          await tester.tap(appBarAction('Verschieben'));
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.descendant(
+              of: find.byType(ChooseDestinationDialog),
+              matching: find.text('Favoriten'),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.byType(PuzzleCard), findsNothing);
+          expect(repository.groupsById['g1']?.puzzleIds, ['2', '1']);
+          expect(find.text('2 Rätsel verschoben'), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'moves selected puzzles inside the only group to ungrouped via dialog',
+        (tester) async {
+          await repository.savePuzzle(
+            createTestPuzzle(id: '2', name: 'Schloss'),
+          );
+          await repository.savePuzzle(createTestPuzzle(id: '3', name: 'Burg'));
+          await repository.saveGroup(
+            const PuzzleGroup(
+              id: 'g1',
+              name: 'Leicht',
+              puzzleIds: ['2', '3'],
+            ),
+          );
+          await showMenu(tester);
+          await tester.tap(find.widgetWithText(GroupCard, 'Leicht'));
+          await tester.pumpAndSettle();
+
+          await tester.tap(find.byTooltip('Alle auswählen'));
+          await tester.pump();
+
+          await tester.tap(appBarAction('Verschieben'));
+          await tester.pumpAndSettle();
+          await tester.tap(
+            find.descendant(
+              of: find.byType(ChooseDestinationDialog),
+              matching: find.text('Ohne Gruppe'),
+            ),
+          );
           await tester.pumpAndSettle();
 
           expect(
@@ -1430,6 +1554,7 @@ void main() {
             findsOneWidget,
           );
           expect(repository.groupsById['g1']?.puzzleIds, isEmpty);
+          expect(find.text('2 Rätsel verschoben'), findsOneWidget);
         },
       );
 
@@ -1457,11 +1582,11 @@ void main() {
           await tester.tap(find.byTooltip('Alle auswählen'));
           await tester.pump();
 
-          await tester.tap(find.byTooltip('Gruppe wechseln'));
+          await tester.tap(appBarAction('Verschieben'));
           await tester.pumpAndSettle();
           await tester.tap(
             find.descendant(
-              of: find.byType(ChooseGroupDialog),
+              of: find.byType(ChooseDestinationDialog),
               matching: find.text('Schwer'),
             ),
           );
@@ -1469,6 +1594,7 @@ void main() {
 
           expect(repository.groupsById['g1']?.puzzleIds, isEmpty);
           expect(repository.groupsById['g2']?.puzzleIds, ['2', '3']);
+          expect(find.text('2 Rätsel verschoben'), findsOneWidget);
         },
       );
 

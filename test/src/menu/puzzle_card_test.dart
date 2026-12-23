@@ -19,8 +19,7 @@ void main() {
       WidgetTester tester, {
       required Puzzle puzzle,
       bool selected = false,
-      bool grouped = false,
-      bool groupTargetsAvailable = false,
+      bool movable = false,
     }) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -33,8 +32,7 @@ void main() {
                   puzzle: puzzle,
                   index: 0,
                   selected: selected,
-                  grouped: grouped,
-                  groupTargetsAvailable: groupTargetsAvailable,
+                  movable: movable,
                   onSelectedChanged: selectionChanges.add,
                   onActionSelected: selectedActions.add,
                 ),
@@ -76,20 +74,19 @@ void main() {
       expect(titleLeft, lessThan(checkboxLeft));
     });
 
-    testWidgets('forwards group state to its overflow menu', (tester) async {
+    testWidgets('forwards movable state to its overflow menu', (tester) async {
       await showCard(
         tester,
         puzzle: createTestPuzzle(id: '1', name: 'Villa'),
-        grouped: true,
-        groupTargetsAvailable: true,
+        movable: true,
       );
 
       await tester.tap(find.byTooltip('Weitere Aktionen'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Gruppe wechseln'));
+      await tester.tap(find.text('Verschieben'));
       await tester.pumpAndSettle();
 
-      expect(selectedActions, [PuzzleAction.moveToGroup]);
+      expect(selectedActions, [PuzzleAction.move]);
     });
   });
 }

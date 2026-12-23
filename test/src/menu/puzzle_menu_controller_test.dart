@@ -794,13 +794,30 @@ void main() {
         expect(controller.isSelected('p1'), isFalse);
       });
 
+      test('movable is false at top level without groups and true once a group '
+          'exists or inside a group', () async {
+        expect(controller.movable, isTrue);
+
+        await controller.deleteGroup('g2');
+        controller.enterGroup('g1');
+        expect(controller.movable, isTrue);
+
+        await controller.movePuzzles(['p2'], const UngroupedDestination());
+        controller.exitGroup();
+        await controller.deleteGroup('g1');
+        expect(controller.movable, isFalse);
+      });
+
       test('when top-level puzzles are moved to a group, then they append in '
           'relative view order and leave selection', () async {
         controller
           ..togglePuzzleSelected('p3')
           ..togglePuzzleSelected('p1');
 
-        await controller.movePuzzlesToGroup(['p3', 'p1'], 'g1');
+        await controller.movePuzzles(
+          ['p3', 'p1'],
+          const GroupDestination('g1'),
+        );
 
         expect(repository.groupsById['g1']?.puzzleIds, ['p2', 'p1', 'p3']);
         expect(controller.topLevelItems.map((item) => item.id), ['g1', 'g2']);
@@ -818,7 +835,10 @@ void main() {
           ..enterGroup('g1')
           ..toggleAllSelected();
 
-        await controller.movePuzzlesToGroup(['p2', 'p4'], 'g2');
+        await controller.movePuzzles(
+          ['p2', 'p4'],
+          const GroupDestination('g2'),
+        );
 
         expect(repository.groupsById['g1']?.puzzleIds, isEmpty);
         expect(repository.groupsById['g2']?.puzzleIds, ['p4', 'p2']);
@@ -826,8 +846,8 @@ void main() {
         expect(controller.selectedPuzzleIds, isEmpty);
       });
 
-      test('when puzzles are ungrouped, then they append to top-level order in '
-          'relative view order and leave selection', () async {
+      test('when puzzles are moved to ungrouped, then they append to top-level '
+          'order in relative view order and leave selection', () async {
         await repository.savePuzzle(createStored('p4', 'Turm'));
         await repository.saveGroup(
           const PuzzleGroup(id: 'g1', name: 'Krimis', puzzleIds: ['p4', 'p2']),
@@ -837,7 +857,10 @@ void main() {
           ..enterGroup('g1')
           ..toggleAllSelected();
 
-        await controller.ungroupPuzzles(['p2', 'p4']);
+        await controller.movePuzzles(
+          ['p2', 'p4'],
+          const UngroupedDestination(),
+        );
 
         expect(repository.groupsById['g1']?.puzzleIds, isEmpty);
         expect(controller.topLevelItems.map((item) => item.id), [
@@ -975,8 +998,9 @@ void main() {
         );
       });
 
-      test('when an ungrouped puzzle is duplicated, then the copy preserves '
-          'its data and is inserted directly below the original', () async {
+      test('when puzzles are copied to ungrouped, then independent copies '
+          'keep their data and names, append in relative view order, and '
+          'leave selection', () async {
         final original = p1.copyWith(
           description: 'Geheim',
           colorScheme: () => AppColorScheme.sageOat,
@@ -984,70 +1008,117 @@ void main() {
         );
         await repository.savePuzzle(original);
         await controller.loadPuzzles();
+        controller
+          ..togglePuzzleSelected('p3')
+          ..togglePuzzleSelected('p1');
 
-        await controller.duplicatePuzzle(original);
+        await controller.copyPuzzles(
+          ['p3', 'p1'],
+          const UngroupedDestination(),
+        );
 
-        final copy = await repository.getPuzzle('uploaded-1');
         expect(
-          copy,
-          original.copyWith(id: 'uploaded-1', name: 'Villa (Kopie)'),
+          await repository.getPuzzle('uploaded-1'),
+          original.copyWith(id: 'uploaded-1'),
+        );
+        expect(
+          await repository.getPuzzle('uploaded-2'),
+          p3.copyWith(id: 'uploaded-2'),
         );
         expect(controller.topLevelItems.map((item) => item.id), [
           'g1',
           'p1',
-          'uploaded-1',
           'g2',
           'p3',
+          'uploaded-1',
+          'uploaded-2',
         ]);
         expect(repository.topLevelOrder, const [
           GroupOrderEntry('g1'),
           PuzzleOrderEntry('p1'),
-          PuzzleOrderEntry('uploaded-1'),
           GroupOrderEntry('g2'),
           PuzzleOrderEntry('p3'),
+          PuzzleOrderEntry('uploaded-1'),
+          PuzzleOrderEntry('uploaded-2'),
         ]);
+        expect(controller.selectedPuzzleIds, isEmpty);
       });
 
-      test('when a puzzle is duplicated repeatedly, then copy names increment',
+      test('when puzzles are copied to a group, then copies append in '
+          'relative view order with original names and originals stay put',
           () async {
-        await controller.duplicatePuzzle(p1);
-        await controller.duplicatePuzzle(p1);
-        await controller.duplicatePuzzle(p1);
+        controller
+          ..togglePuzzleSelected('p3')
+          ..togglePuzzleSelected('p1');
 
-        expect(
-          [
-            (await repository.getPuzzle('uploaded-1'))?.name,
-            (await repository.getPuzzle('uploaded-2'))?.name,
-            (await repository.getPuzzle('uploaded-3'))?.name,
-          ],
-          ['Villa (Kopie)', 'Villa (Kopie 2)', 'Villa (Kopie 3)'],
+        await controller.copyPuzzles(
+          ['p3', 'p1'],
+          const GroupDestination('g1'),
         );
+
+        expect(repository.groupsById['g1']?.puzzleIds, [
+          'p2',
+          'uploaded-1',
+          'uploaded-2',
+        ]);
+        expect((await repository.getPuzzle('uploaded-1'))?.name, 'Villa');
+        expect((await repository.getPuzzle('uploaded-2'))?.name, 'Burg');
+        expect(controller.topLevelItems.map((item) => item.id), [
+          'g1',
+          'p1',
+          'g2',
+          'p3',
+        ]);
+        expect(controller.selectedPuzzleIds, isEmpty);
       });
 
-      test('when a puzzle inside a group is duplicated, then the copy is '
-          'inserted directly below the original in that group', () async {
+      test('when puzzles inside a group are copied to the same group, then '
+          'copies append at the end of that group with original names',
+          () async {
         await repository.savePuzzle(createStored('p4', 'Turm'));
         await repository.saveGroup(
           const PuzzleGroup(id: 'g1', name: 'Krimis', puzzleIds: ['p2', 'p4']),
         );
         await controller.loadPuzzles();
-        controller.enterGroup('g1');
+        controller
+          ..enterGroup('g1')
+          ..toggleAllSelected();
 
-        await controller.duplicatePuzzle(p2);
+        await controller.copyPuzzles(
+          ['p4', 'p2'],
+          const GroupDestination('g1'),
+        );
 
         expect(repository.groupsById['g1']?.puzzleIds, [
           'p2',
-          'uploaded-1',
           'p4',
+          'uploaded-1',
+          'uploaded-2',
         ]);
         expect(
           controller.activeGroupPuzzles.map((puzzle) => (puzzle.id, puzzle.name)),
-          [('p2', 'Schloss'), ('uploaded-1', 'Schloss (Kopie)'), ('p4', 'Turm')],
+          [
+            ('p2', 'Schloss'),
+            ('p4', 'Turm'),
+            ('uploaded-1', 'Schloss'),
+            ('uploaded-2', 'Turm'),
+          ],
         );
-        expect(
-          controller.topLevelItems.any((item) => item.id == 'uploaded-1'),
-          isFalse,
+        expect(controller.selectedPuzzleIds, isEmpty);
+      });
+
+      test('when puzzles are copied to an unknown group, then nothing changes',
+          () async {
+        await controller.copyPuzzles(
+          ['p1'],
+          const GroupDestination('missing'),
         );
+
+        expect(controller.puzzles.map((puzzle) => puzzle.id).toSet(), {
+          'p1',
+          'p2',
+          'p3',
+        });
       });
     });
   });

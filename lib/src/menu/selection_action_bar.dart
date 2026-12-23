@@ -6,21 +6,18 @@ class SelectionActionBar extends StatelessWidget {
   const SelectionActionBar({
     super.key,
     required this.controller,
-    required this.grouped,
     required this.onPrintSelected,
-    required this.onMoveSelectedToGroup,
-    this.onUngroupSelected,
+    required this.onCopySelected,
+    required this.onMoveSelected,
   });
 
   final PuzzleMenuController controller;
 
-  final bool grouped;
-
   final VoidCallback onPrintSelected;
 
-  final VoidCallback onMoveSelectedToGroup;
+  final VoidCallback onCopySelected;
 
-  final VoidCallback? onUngroupSelected;
+  final VoidCallback onMoveSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -53,17 +50,17 @@ class SelectionActionBar extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
         ),
-        if (selected && controller.moveTargetGroups.isNotEmpty)
+        if (selected)
           IconButton(
-            onPressed: onMoveSelectedToGroup,
-            tooltip: grouped ? 'Gruppe wechseln' : 'In Gruppe verschieben',
-            icon: const Icon(Icons.drive_file_move_outlined),
+            onPressed: onCopySelected,
+            tooltip: 'Kopieren',
+            icon: const Icon(Icons.copy_rounded),
           ),
-        if (selected && onUngroupSelected != null)
+        if (selected && controller.movable)
           IconButton(
-            onPressed: onUngroupSelected,
-            tooltip: 'Aus Gruppe entfernen',
-            icon: const Icon(Icons.logout_rounded),
+            onPressed: onMoveSelected,
+            tooltip: 'Verschieben',
+            icon: const Icon(Icons.drive_file_move_outlined),
           ),
       ],
     );

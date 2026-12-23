@@ -8,15 +8,12 @@ class PuzzleActionBar extends StatelessWidget {
     super.key,
     required this.valid,
     required this.onSelected,
-    this.grouped = false,
-    this.groupTargetsAvailable = false,
+    this.movable = false,
   });
 
   final bool valid;
 
-  final bool grouped;
-
-  final bool groupTargetsAvailable;
+  final bool movable;
 
   final ValueChanged<PuzzleAction> onSelected;
 
@@ -48,21 +45,15 @@ class PuzzleActionBar extends StatelessWidget {
               label: 'Einstellungen',
             ),
             _menuItem(
-              action: .duplicate,
+              action: .copy,
               icon: Icons.copy_rounded,
-              label: 'Duplizieren',
+              label: 'Kopieren',
             ),
-            if (groupTargetsAvailable)
+            if (movable)
               _menuItem(
-                action: .moveToGroup,
+                action: .move,
                 icon: Icons.drive_file_move_outlined,
-                label: grouped ? 'Gruppe wechseln' : 'In Gruppe verschieben',
-              ),
-            if (grouped)
-              _menuItem(
-                action: .removeFromGroup,
-                icon: Icons.logout_rounded,
-                label: 'Aus Gruppe entfernen',
+                label: 'Verschieben',
               ),
             _menuItem(
               action: .download,

@@ -20,8 +20,8 @@ class GroupMenuView extends StatelessWidget {
     required this.onCreatePuzzle,
     required this.onUploadPuzzle,
     required this.onPrintSelected,
-    required this.onMoveSelectedToGroup,
-    required this.onUngroupSelected,
+    required this.onCopySelected,
+    required this.onMoveSelected,
     required this.onPuzzleAction,
   });
 
@@ -39,16 +39,16 @@ class GroupMenuView extends StatelessWidget {
 
   final VoidCallback onPrintSelected;
 
-  final VoidCallback onMoveSelectedToGroup;
+  final VoidCallback onCopySelected;
 
-  final VoidCallback onUngroupSelected;
+  final VoidCallback onMoveSelected;
 
   final void Function(Puzzle puzzle, PuzzleAction action) onPuzzleAction;
 
   @override
   Widget build(BuildContext context) {
     final puzzles = controller.activeGroupPuzzles;
-    final groupTargetsAvailable = controller.moveTargetGroups.isNotEmpty;
+    final movable = controller.movable;
     return MenuScaffold(
       leading: IconButton(
         onPressed: controller.exitGroup,
@@ -58,10 +58,9 @@ class GroupMenuView extends StatelessWidget {
       title: Text(group.name),
       selectionBar: SelectionActionBar(
         controller: controller,
-        grouped: true,
         onPrintSelected: onPrintSelected,
-        onMoveSelectedToGroup: onMoveSelectedToGroup,
-        onUngroupSelected: onUngroupSelected,
+        onCopySelected: onCopySelected,
+        onMoveSelected: onMoveSelected,
       ),
       themeController: themeController,
       updateController: updateController,
@@ -87,8 +86,7 @@ class GroupMenuView extends StatelessWidget {
                         puzzle: puzzle,
                         index: index,
                         selected: controller.isSelected(puzzle.id),
-                        grouped: true,
-                        groupTargetsAvailable: groupTargetsAvailable,
+                        movable: movable,
                         onSelectedChanged: (_) =>
                             controller.togglePuzzleSelected(puzzle.id),
                         onActionSelected: (action) =>
