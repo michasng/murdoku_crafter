@@ -94,7 +94,7 @@ class _Solution extends StatelessWidget {
           '${entry.ordinal}. ${puzzle.name}',
           style: TextStyle(
             fontFamily: pixelFontFamily,
-            fontSize: 30,
+            fontSize: 24,
             fontWeight: FontWeight.normal,
             height: pixelFontLineHeight,
             color: theme.colorScheme.onSurface,

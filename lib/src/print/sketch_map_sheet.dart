@@ -69,7 +69,7 @@ class _SketchMapEntryView extends StatelessWidget {
         style: const TextStyle(
           fontFamily: pixelFontFamily,
           color: Colors.black,
-          fontSize: 28,
+          fontSize: 24,
           fontWeight: FontWeight.normal,
           height: pixelFontLineHeight,
         ),
