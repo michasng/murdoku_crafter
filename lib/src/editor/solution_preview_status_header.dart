@@ -4,15 +4,10 @@ import '../solver/index.dart';
 import 'solution_preview_colors.dart';
 import 'solution_preview_controller.dart';
 
-const _headerHeightPixels = 64.0;
-const _indicatorSizePixels = 20.0;
-const _spinnerStrokeWidthPixels = 2.0;
-const _horizontalPaddingPixels = 16.0;
-const _contentSpacingPixels = 12.0;
-const _lineSpacingPixels = 2.0;
-
 class SolutionPreviewStatusHeader extends StatelessWidget {
   const SolutionPreviewStatusHeader({super.key, required this.preview});
+
+  static const _indicatorSizePixels = 20.0;
 
   final SolutionPreviewController preview;
 
@@ -29,10 +24,7 @@ class SolutionPreviewStatusHeader extends StatelessWidget {
     final result = preview.result;
     if (preview.computing) {
       return (
-        CircularProgressIndicator(
-          strokeWidth: _spinnerStrokeWidthPixels,
-          color: colorScheme.primary,
-        ),
+        CircularProgressIndicator(strokeWidth: 2, color: colorScheme.primary),
         'Wird geprüft …',
         'Suche nach Lösungen',
       );
@@ -85,13 +77,11 @@ class SolutionPreviewStatusHeader extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final (indicator, title, subtitle) = _resolveContent(colorScheme);
     return SizedBox(
-      height: _headerHeightPixels,
+      height: 64,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: _horizontalPaddingPixels,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
-          spacing: _contentSpacingPixels,
+          spacing: 12,
           children: [
             SizedBox.square(
               dimension: _indicatorSizePixels,
@@ -101,7 +91,7 @@ class SolutionPreviewStatusHeader extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: _lineSpacingPixels,
+                spacing: 2,
                 children: [
                   Text(
                     title,

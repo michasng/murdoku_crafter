@@ -7,11 +7,6 @@ import '../domain/index.dart';
 import 'collect_room_border_edges.dart';
 import 'room_texture_image.dart';
 
-const _gridLineWidthCellFraction = 0.02;
-const _borderLineWidthCellFraction = 0.08;
-const _gridLineOpacity = 0.15;
-const _roomFillOpacity = 0.85;
-
 class MapPainter extends CustomPainter {
   const MapPainter({
     required this.puzzle,
@@ -46,7 +41,7 @@ class MapPainter extends CustomPainter {
   void _paintTextures(Canvas canvas, double cellSize) {
     canvas.saveLayer(
       null,
-      Paint()..color = Colors.white.withValues(alpha: _roomFillOpacity),
+      Paint()..color = Colors.white.withValues(alpha: 0.85),
     );
     for (final room in rooms) {
       final path = Path();
@@ -75,9 +70,9 @@ class MapPainter extends CustomPainter {
 
   void _paintGridLines(Canvas canvas, double cellSize) {
     final paint = Paint()
-      ..color = lineColor.withValues(alpha: _gridLineOpacity)
+      ..color = lineColor.withValues(alpha: 0.15)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = cellSize * _gridLineWidthCellFraction;
+      ..strokeWidth = cellSize * 0.02;
     for (final room in rooms) {
       for (final cell in room.cells) {
         canvas.drawRect(_cellRect(cell, cellSize), paint);
@@ -88,7 +83,7 @@ class MapPainter extends CustomPainter {
   void _paintRoomBorders(Canvas canvas, double cellSize) {
     final paint = Paint()
       ..color = lineColor
-      ..strokeWidth = cellSize * _borderLineWidthCellFraction
+      ..strokeWidth = cellSize * 0.08
       ..strokeCap = StrokeCap.square;
     for (final (start, end) in collectRoomBorderEdges(puzzle, rooms)) {
       canvas.drawLine(start * cellSize, end * cellSize, paint);

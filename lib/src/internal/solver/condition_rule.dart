@@ -7,13 +7,11 @@ import 'exclusion_collector.dart';
 import 'read_tracking_options.dart';
 import 'solver_context.dart';
 
-const _difficultyWeight = 1;
-
 final class ConditionRule implements DeductionRule {
   const ConditionRule();
 
   @override
-  int get difficultyWeight => _difficultyWeight;
+  int get difficultyWeight => 1;
 
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) => [

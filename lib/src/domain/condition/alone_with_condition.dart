@@ -13,8 +13,6 @@ import 'person_reference.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-const _referencedCountInRoom = 1;
-
 final class AloneWithCondition extends Condition {
   const AloneWithCondition({required this.persons, required super.isNegated})
     : super(isUnique: false);
@@ -70,7 +68,7 @@ final class AloneWithCondition extends Condition {
         Truth.countEquals([
           for (final other in others)
             if (roleReference.matches(other)) inRoomOf(other),
-        ], target: _referencedCountInRoom),
+        ], target: 1),
       ]);
     }
     return Truth.all([

@@ -1,10 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-const _horizontalPaddingPixels = 16.0;
-const _verticalPaddingPixels = 8.0;
-const _contentSpacingPixels = 12.0;
-const _borderWidthPixels = 1.0;
-
 class AppUpdateBanner extends StatelessWidget {
   const AppUpdateBanner({
     super.key,
@@ -24,19 +19,13 @@ class AppUpdateBanner extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(
-            bottom: BorderSide(
-              color: colorScheme.outlineVariant,
-              width: _borderWidthPixels,
-            ),
+            bottom: BorderSide(color: colorScheme.outlineVariant, width: 1),
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: _horizontalPaddingPixels,
-            vertical: _verticalPaddingPixels,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(
-            spacing: _contentSpacingPixels,
+            spacing: 12,
             children: [
               Icon(
                 Icons.system_update_alt,
@@ -45,9 +34,8 @@ class AppUpdateBanner extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Neue Version verfügbar',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSecondaryContainer,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: colorScheme.onSecondaryContainer),
                 ),
               ),
               FilledButton.tonal(

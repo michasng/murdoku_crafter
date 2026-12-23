@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-const _spacingPixels = 12.0;
-
 class MenuItemLabel extends StatelessWidget {
   const MenuItemLabel({
     super.key,
@@ -19,7 +17,7 @@ class MenuItemLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: .min,
-    spacing: _spacingPixels,
+    spacing: 12,
     children: [
       Icon(icon, color: foregroundColor),
       Flexible(

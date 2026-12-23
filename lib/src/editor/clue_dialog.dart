@@ -9,19 +9,6 @@ import 'condition_strategy/index.dart';
 import 'edited_clue.dart';
 import 'solution_preview_colors.dart';
 
-const _screenMarginPixels = 24.0;
-const _maxWidthPixels = 720.0;
-const _maxHeightPixels = 900.0;
-const _conditionRowSpacingPixels = 2.0;
-const _conditionRowCornerRadiusPixels = 12.0;
-const _highlightedRowPaddingPixels = 12.0;
-const _diagnosticTagHorizontalPaddingPixels = 8.0;
-const _diagnosticTagVerticalPaddingPixels = 2.0;
-const _diagnosticTagCornerRadiusPixels = 999.0;
-const _diagnosticTagSpacingPixels = 4.0;
-const _redundantTintOpacity = 0.14;
-const _diagnosticTagBackgroundOpacity = 0.12;
-
 enum _ConditionDiagnostic { conflict, redundant }
 
 final class _ConditionEntry {
@@ -113,12 +100,9 @@ class _ClueDialogState extends State<ClueDialog> {
   Widget build(BuildContext context) {
     final editingIndex = _editingIndex;
     return Dialog(
-      insetPadding: const EdgeInsets.all(_screenMarginPixels),
+      insetPadding: const EdgeInsets.all(24),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: _maxWidthPixels,
-          maxHeight: _maxHeightPixels,
-        ),
+        constraints: const BoxConstraints(maxWidth: 720, maxHeight: 900),
         child: SizedBox.expand(
           child: _isEditingCondition
               ? ConditionForm(
@@ -155,20 +139,15 @@ class _ClueDialogState extends State<ClueDialog> {
     };
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: accentColor.withValues(alpha: _diagnosticTagBackgroundOpacity),
-        borderRadius: BorderRadius.circular(_diagnosticTagCornerRadiusPixels),
+        color: accentColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: _diagnosticTagHorizontalPaddingPixels,
-          vertical: _diagnosticTagVerticalPaddingPixels,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         child: Text(
           label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: accentColor,
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: accentColor, fontWeight: FontWeight.w700),
         ),
       ),
     );
@@ -185,9 +164,7 @@ class _ClueDialogState extends State<ClueDialog> {
       null => null,
       _ConditionDiagnostic.conflict => colorScheme.errorContainer,
       _ConditionDiagnostic.redundant => Color.alphaBlend(
-        SolutionPreviewColors.redundant.withValues(
-          alpha: _redundantTintOpacity,
-        ),
+        SolutionPreviewColors.redundant.withValues(alpha: 0.14),
         colorScheme.surface,
       ),
     };
@@ -198,15 +175,13 @@ class _ClueDialogState extends State<ClueDialog> {
       onPressed: () => _remove(index),
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: _conditionRowSpacingPixels),
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: ListTile(
         tileColor: tileColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(_conditionRowCornerRadiusPixels),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         contentPadding: diagnostic == null
             ? EdgeInsets.zero
-            : const EdgeInsets.only(left: _highlightedRowPaddingPixels),
+            : const EdgeInsets.only(left: 12),
         title: ClueText(
           clue: Clue([entry.condition]),
           owner: widget.character,
@@ -217,7 +192,7 @@ class _ClueDialogState extends State<ClueDialog> {
             ? deleteButton
             : Row(
                 mainAxisSize: MainAxisSize.min,
-                spacing: _diagnosticTagSpacingPixels,
+                spacing: 4,
                 children: [
                   _buildDiagnosticTag(context, diagnostic),
                   deleteButton,

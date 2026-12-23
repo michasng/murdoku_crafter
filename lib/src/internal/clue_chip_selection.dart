@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-const _chipSpacingPixels = 8.0;
-
 class ClueChipSelection<T> extends StatelessWidget {
   const ClueChipSelection({
     super.key,
@@ -29,7 +27,7 @@ class ClueChipSelection<T> extends StatelessWidget {
   Widget build(BuildContext context) => InputDecorator(
     decoration: InputDecoration(labelText: label, helperText: selectionHint),
     child: Wrap(
-      spacing: _chipSpacingPixels,
+      spacing: 8.0,
       children: [
         for (final option in options)
           FilterChip(

@@ -1,8 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-const _spanCellFraction = 0.6;
-const _strokeWidthCellFraction = 0.08;
-
 class ExclusionMark extends StatelessWidget {
   const ExclusionMark({super.key, required this.color});
 
@@ -22,10 +19,10 @@ class _ExclusionMarkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final inset = size.shortestSide * (1 - _spanCellFraction) / 2;
+    final inset = size.shortestSide * 0.2;
     final paint = Paint()
       ..color = color
-      ..strokeWidth = size.shortestSide * _strokeWidthCellFraction
+      ..strokeWidth = size.shortestSide * 0.08
       ..strokeCap = StrokeCap.round;
     canvas
       ..drawLine(

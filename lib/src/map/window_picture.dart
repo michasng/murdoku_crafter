@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import '../internal/window_asset_path.dart';
 
-const _windowThicknessCellFraction = 1 / 8;
-
 class WindowPicture extends StatelessWidget {
   const WindowPicture({
     super.key,
@@ -26,7 +24,7 @@ class WindowPicture extends StatelessWidget {
     BorderEdgeOrientation.vertical => cellSizePixels,
   };
 
-  double get _thicknessPixels => cellSizePixels * _windowThicknessCellFraction;
+  double get _thicknessPixels => cellSizePixels / 8;
 
   @override
   Widget build(BuildContext context) => Image.asset(

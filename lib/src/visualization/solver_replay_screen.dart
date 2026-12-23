@@ -6,9 +6,6 @@ import '../map/index.dart';
 import '../solver/index.dart';
 import 'solver_replay_controller.dart';
 
-const _paddingPixels = 16.0;
-const _summarySpacingPixels = 4.0;
-
 class SolverReplayScreen extends StatelessWidget {
   const SolverReplayScreen({super.key, required this.controller});
 
@@ -31,10 +28,10 @@ class SolverReplayScreen extends StatelessWidget {
             children: [
               ?header,
               Padding(
-                padding: const EdgeInsets.all(_paddingPixels),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: .start,
-                  spacing: _summarySpacingPixels,
+                  spacing: 4,
                   children: [
                     Text(
                       'Ergebnis: '
@@ -74,7 +71,7 @@ class SolverReplayScreen extends StatelessWidget {
       listenable: controller,
       builder: (context, _) => ResponsiveMapLayout(
         map: Padding(
-          padding: const EdgeInsets.all(_paddingPixels),
+          padding: const EdgeInsets.all(16),
           child: MapView(
             puzzle: controller.puzzle,
             placements: controller.placements,

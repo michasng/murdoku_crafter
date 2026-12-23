@@ -3,29 +3,22 @@ import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/internal/clue_text.dart';
 
-const _manVictim = Character(
-  id: 0,
-  name: 'Chris',
-  gender: Gender.man,
-  skin: Skin.defaultSkin,
-  isVictim: true,
-);
-const _womanVictim = Character(
-  id: 1,
-  name: 'Eva',
-  gender: Gender.woman,
-  skin: Skin.defaultSkin,
-  isVictim: true,
-);
-
 void main() {
   group('ClueText', () {
+    const manVictim = Character(
+      id: 0,
+      name: 'Chris',
+      gender: Gender.man,
+      skin: Skin.defaultSkin,
+      isVictim: true,
+    );
+
     testWidgets('given the victim clue of a man, then key terms are bold', (
       tester,
     ) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: ClueText(clue: Clue.victim, owner: _manVictim, characters: []),
+          home: ClueText(clue: Clue.victim, owner: manVictim, characters: []),
         ),
       );
 
@@ -56,7 +49,13 @@ void main() {
         const MaterialApp(
           home: ClueText(
             clue: Clue.victim,
-            owner: _womanVictim,
+            owner: Character(
+              id: 1,
+              name: 'Eva',
+              gender: Gender.woman,
+              skin: Skin.defaultSkin,
+              isVictim: true,
+            ),
             characters: [],
           ),
         ),
@@ -76,7 +75,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: ClueText(clue: Clue.none, owner: _manVictim, characters: []),
+          home: ClueText(clue: Clue.none, owner: manVictim, characters: []),
         ),
       );
 

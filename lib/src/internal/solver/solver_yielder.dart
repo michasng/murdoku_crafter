@@ -1,11 +1,9 @@
 import '../../solver/cancellation_token.dart';
 
-const _defaultYieldInterval = Duration(milliseconds: 16);
-
 final class SolverYielder {
   SolverYielder({
     this.cancellationToken,
-    this.yieldInterval = _defaultYieldInterval,
+    this.yieldInterval = const Duration(milliseconds: 16),
     Future<void> Function()? yieldToEventLoop,
     Duration Function()? elapsed,
   }) : _yieldToEventLoop = yieldToEventLoop ?? _defaultYield,

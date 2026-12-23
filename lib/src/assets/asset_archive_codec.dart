@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-const _magicBytes = [0x4D, 0x50, 0x41, 0x4B];
-const _formatVersion = 1;
-const _uint32ByteLength = 4;
-const _headerByteLength = 9;
-
 final class AssetArchiveCodec {
   const AssetArchiveCodec();
+
+  static const _magicBytes = [0x4D, 0x50, 0x41, 0x4B];
+  static const _formatVersion = 1;
+  static const _uint32ByteLength = 4;
+  static const _headerByteLength = 9;
 
   Uint8List encode(Map<String, Uint8List> entries) {
     final sortedKeys = entries.keys.toList()..sort();

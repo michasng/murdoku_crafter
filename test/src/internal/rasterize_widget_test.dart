@@ -5,22 +5,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/internal/rasterize_widget.dart';
 
-const _size = Size(20, 10);
-const _pixelRatio = 3.0;
-const _svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10">'
-    '<rect width="20" height="10" fill="#ff0000"/></svg>';
-
 void main() {
   group('rasterizeWidget', () {
+    const size = Size(20, 10);
+    const pixelRatio = 3.0;
+
     testWidgets('then the image is the size times the pixel ratio', (
       tester,
     ) async {
       final image = await tester.runAsync(
         () => rasterizeWidget(
           widget: const ColoredBox(color: Colors.blue),
-          size: _size,
-          pixelRatio: _pixelRatio,
+          size: size,
+          pixelRatio: pixelRatio,
           view: tester.view,
         ),
       );
@@ -34,9 +31,14 @@ void main() {
     ) async {
       final image = await tester.runAsync(
         () => rasterizeWidget(
-          widget: SvgPicture.string(_svg, width: 20, height: 10),
-          size: _size,
-          pixelRatio: _pixelRatio,
+          widget: SvgPicture.string(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10">'
+            '<rect width="20" height="10" fill="#ff0000"/></svg>',
+            width: 20,
+            height: 10,
+          ),
+          size: size,
+          pixelRatio: pixelRatio,
           view: tester.view,
         ),
       );

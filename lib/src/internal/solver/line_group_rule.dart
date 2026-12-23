@@ -5,17 +5,13 @@ import 'exclusion_collector.dart';
 import 'line_axis.dart';
 import 'solver_context.dart';
 
-const _minimumGroupSize = 2;
-
-const _difficultyWeight = 5;
-
 final class LineGroupRule implements DeductionRule {
   const LineGroupRule(this.axis);
 
   final LineAxis axis;
 
   @override
-  int get difficultyWeight => _difficultyWeight;
+  int get difficultyWeight => 5;
 
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) {
@@ -31,7 +27,7 @@ final class LineGroupRule implements DeductionRule {
     final collector = ExclusionCollector(options);
     for (var groupMask = 1; groupMask < everyoneMask; groupMask++) {
       final groupSize = _countBits(groupMask);
-      if (groupSize < _minimumGroupSize) continue;
+      if (groupSize < 2) continue;
       final members = [
         for (var index = 0; index < characterIds.length; index++)
           if (groupMask & (1 << index) != 0) index,

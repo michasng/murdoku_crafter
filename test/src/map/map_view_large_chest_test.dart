@@ -6,14 +6,6 @@ import 'package:murdoku_crafter/src/map/index.dart';
 
 import '../multi_cell_variant_of.dart';
 
-const _bedroom = RoomDefinition(
-  id: 1,
-  name: 'Schlafzimmer',
-  texture: RoomTexture('bretter_eiche'),
-);
-
-const _chestTypes = [ObjectType.chest, ObjectType.christmasChest];
-
 Cell _part(ObjectType type, int partIndex) => Cell(
   roomDefinitionId: 1,
   roomId: 1,
@@ -27,17 +19,24 @@ void main() {
   group('MapView large chests', () {
     testWidgets('given large chests, then each part is drawn with '
         'nearest-neighbor scaling', (tester) async {
+      const chestTypes = [ObjectType.chest, ObjectType.christmasChest];
       final puzzle = Puzzle(
         id: 'id',
         name: 'Villa',
         columnCount: 4,
         rowCount: 1,
         cells: [
-          for (final type in _chestTypes)
+          for (final type in chestTypes)
             for (var partIndex = 0; partIndex < 2; partIndex++)
               _part(type, partIndex),
         ],
-        roomDefinitions: [_bedroom],
+        roomDefinitions: const [
+          RoomDefinition(
+            id: 1,
+            name: 'Schlafzimmer',
+            texture: RoomTexture('bretter_eiche'),
+          ),
+        ],
         characters: [],
         status: PuzzleStatus.unchecked,
       );
@@ -54,7 +53,7 @@ void main() {
         ),
       );
 
-      for (final type in _chestTypes) {
+      for (final type in chestTypes) {
         for (var partIndex = 0; partIndex < 2; partIndex++) {
           final path = objectPartAssetPath(
             type,

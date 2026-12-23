@@ -4,8 +4,6 @@ import 'app_color_scheme.dart';
 import 'color_scheme_option.dart';
 import 'theme_controller.dart';
 
-const _checkSpacingPixels = 12.0;
-
 class ColorSchemePickerButton extends StatelessWidget {
   const ColorSchemePickerButton({super.key, required this.controller});
 
@@ -31,7 +29,7 @@ class ColorSchemePickerButton extends StatelessWidget {
                 ColorSchemeOption(colorScheme: colorScheme),
                 const Spacer(),
                 if (colorScheme == controller.colorScheme) ...[
-                  const SizedBox(width: _checkSpacingPixels),
+                  const SizedBox(width: 12),
                   const Icon(Icons.check),
                 ],
               ],

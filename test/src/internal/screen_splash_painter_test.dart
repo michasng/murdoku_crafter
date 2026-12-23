@@ -5,26 +5,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/internal/rasterize_widget.dart';
 import 'package:murdoku_crafter/src/play/index.dart';
 
-const _screenSize = Size(300, 200);
-const _pixelRatio = 1.0;
-
-// The flat red of the splatter's pixels, matching the map art's blood
-// fills: red, green, blue and alpha channel.
-const _expectedSplashChannels = [0xB0, 0x3A, 0x3A, 0xFF];
-
-// How deep into the screen the test searches for splatter along each edge.
-const _edgeBandPixels = 6.0;
-
 void main() {
   group('ScreenSplashPainter', () {
+    const screenSize = Size(300, 200);
     late ByteData pixels;
 
     Future<void> rasterizeSplash(WidgetTester tester) async {
       final image = await tester.runAsync(
         () => rasterizeWidget(
           widget: const ScreenSplash(opacity: 1),
-          size: _screenSize,
-          pixelRatio: _pixelRatio,
+          size: screenSize,
+          pixelRatio: 1,
           view: tester.view,
         ),
       );
@@ -37,14 +28,17 @@ void main() {
     }
 
     int splashPixelCountIn(Rect region) {
+      // The flat red of the splatter's pixels, matching the map art's blood
+      // fills: red, green, blue and alpha channel.
+      const expectedSplashChannels = [0xB0, 0x3A, 0x3A, 0xFF];
       var count = 0;
       for (var y = region.top; y < region.bottom; y++) {
         for (var x = region.left; x < region.right; x++) {
-          final offset = ((y * _screenSize.width) + x).round() * 4;
+          final offset = ((y * screenSize.width) + x).round() * 4;
           final isSplashRed = [
             for (var channel = 0; channel < 4; channel++)
               pixels.getUint8(offset + channel) ==
-                  _expectedSplashChannels[channel],
+                  expectedSplashChannels[channel],
           ].every((matches) => matches);
           if (isSplashRed) count++;
         }
@@ -57,13 +51,15 @@ void main() {
     ) async {
       await rasterizeSplash(tester);
 
-      final width = _screenSize.width;
-      final height = _screenSize.height;
+      // How deep into the screen the test searches for splatter along each edge.
+      const edgeBandPixels = 6.0;
+      final width = screenSize.width;
+      final height = screenSize.height;
       final edgeBands = [
-        Rect.fromLTWH(0, 0, _edgeBandPixels, height),
-        Rect.fromLTWH(width - _edgeBandPixels, 0, _edgeBandPixels, height),
-        Rect.fromLTWH(0, 0, width, _edgeBandPixels),
-        Rect.fromLTWH(0, height - _edgeBandPixels, width, _edgeBandPixels),
+        Rect.fromLTWH(0, 0, edgeBandPixels, height),
+        Rect.fromLTWH(width - edgeBandPixels, 0, edgeBandPixels, height),
+        Rect.fromLTWH(0, 0, width, edgeBandPixels),
+        Rect.fromLTWH(0, height - edgeBandPixels, width, edgeBandPixels),
       ];
       for (final band in edgeBands) {
         expect(splashPixelCountIn(band), greaterThan(0));
@@ -75,7 +71,7 @@ void main() {
     ) async {
       await rasterizeSplash(tester);
 
-      final quadrantSize = _screenSize / 2;
+      final quadrantSize = screenSize / 2;
       for (final quadrant in [
         Offset.zero & quadrantSize,
         Offset(quadrantSize.width, 0) & quadrantSize,

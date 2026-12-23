@@ -1,10 +1,6 @@
 import '../../domain/index.dart';
 import '../../editor/condition_strategy/index.dart';
 
-const _referenceToggleId = 'reference';
-const _personOptionId = 'person';
-const _objectOptionId = 'object';
-
 final class DirectionConditionStrategy implements ConditionStrategy {
   const DirectionConditionStrategy({
     required this.label,
@@ -13,6 +9,10 @@ final class DirectionConditionStrategy implements ConditionStrategy {
     required this.objectLabel,
     required this.flags,
   });
+
+  static const _referenceToggleId = 'reference';
+  static const _personOptionId = 'person';
+  static const _objectOptionId = 'object';
 
   @override
   final String label;

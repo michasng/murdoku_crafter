@@ -2,17 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/internal/locate_border_edge.dart';
 
-const _roomA = RoomDefinition(
-  id: 1,
-  name: 'Raum A',
-  texture: RoomTexture('bretter_eiche'),
-);
-const _roomB = RoomDefinition(
-  id: 2,
-  name: 'Raum B',
-  texture: RoomTexture('sand'),
-);
-
 final _puzzle = Puzzle(
   id: 'id',
   name: 'Villa',
@@ -26,7 +15,14 @@ final _puzzle = Puzzle(
     Cell(roomDefinitionId: 2, roomId: 2),
     Cell.empty,
   ],
-  roomDefinitions: const [_roomA, _roomB],
+  roomDefinitions: const [
+    RoomDefinition(
+      id: 1,
+      name: 'Raum A',
+      texture: RoomTexture('bretter_eiche'),
+    ),
+    RoomDefinition(id: 2, name: 'Raum B', texture: RoomTexture('sand')),
+  ],
   characters: const [],
   status: PuzzleStatus.unchecked,
 );

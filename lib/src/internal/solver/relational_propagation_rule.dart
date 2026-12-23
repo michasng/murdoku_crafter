@@ -8,13 +8,11 @@ import 'describe_person_condition.dart';
 import 'read_tracking_options.dart';
 import 'solver_context.dart';
 
-const _difficultyWeight = 2;
-
 final class RelationalPropagationRule implements DeductionRule {
   const RelationalPropagationRule();
 
   @override
-  int get difficultyWeight => _difficultyWeight;
+  int get difficultyWeight => 2;
 
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) => [

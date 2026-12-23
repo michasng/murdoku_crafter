@@ -3,12 +3,12 @@ import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/internal/solver/solver_progress_reporter.dart';
 import 'package:murdoku_crafter/src/solver/index.dart';
 
-const _topLeft = CellPosition(column: 0, row: 0);
-const _bottomRight = CellPosition(column: 1, row: 1);
-
 void main() {
   group('SolverProgressReporter', () {
+    const topLeft = CellPosition(column: 0, row: 0);
+
     test('throttles same-phase updates until the interval elapses', () {
+      const bottomRight = CellPosition(column: 1, row: 1);
       final emitted = <SolverProgress>[];
       var now = Duration.zero;
       var buildCalls = 0;
@@ -22,7 +22,7 @@ void main() {
         phase: SolverPhase.searching,
         positionsByCharacterId: () {
           buildCalls++;
-          return const {0: _topLeft};
+          return const {0: topLeft};
         },
       );
       now = const Duration(milliseconds: 100);
@@ -30,7 +30,7 @@ void main() {
         phase: SolverPhase.searching,
         positionsByCharacterId: () {
           buildCalls++;
-          return const {0: _bottomRight};
+          return const {0: bottomRight};
         },
       );
       now = const Duration(milliseconds: 200);
@@ -38,7 +38,7 @@ void main() {
         phase: SolverPhase.searching,
         positionsByCharacterId: () {
           buildCalls++;
-          return const {0: _bottomRight};
+          return const {0: bottomRight};
         },
       );
 
@@ -46,11 +46,11 @@ void main() {
       expect(emitted, [
         const SolverProgress(
           phase: SolverPhase.searching,
-          positionsByCharacterId: {0: _topLeft},
+          positionsByCharacterId: {0: topLeft},
         ),
         const SolverProgress(
           phase: SolverPhase.searching,
-          positionsByCharacterId: {0: _bottomRight},
+          positionsByCharacterId: {0: bottomRight},
         ),
       ]);
     });
@@ -71,7 +71,7 @@ void main() {
       now = const Duration(milliseconds: 50);
       reporter.report(
         phase: SolverPhase.buildingSolutionPath,
-        positionsByCharacterId: () => const {0: _topLeft},
+        positionsByCharacterId: () => const {0: topLeft},
         placedPersonCount: 1,
         totalPersonCount: 3,
       );
@@ -83,7 +83,7 @@ void main() {
         ),
         const SolverProgress(
           phase: SolverPhase.buildingSolutionPath,
-          positionsByCharacterId: {0: _topLeft},
+          positionsByCharacterId: {0: topLeft},
           placedPersonCount: 1,
           totalPersonCount: 3,
         ),

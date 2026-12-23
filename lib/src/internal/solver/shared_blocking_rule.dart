@@ -5,13 +5,11 @@ import 'exclusion_collector.dart';
 import 'find_cells_blocked_by_every_option.dart';
 import 'solver_context.dart';
 
-const _difficultyWeight = 4;
-
 final class SharedBlockingRule implements DeductionRule {
   const SharedBlockingRule();
 
   @override
-  int get difficultyWeight => _difficultyWeight;
+  int get difficultyWeight => 4;
 
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) {

@@ -2,12 +2,10 @@ import '../../domain/index.dart';
 import '../../solver/solver_phase.dart';
 import '../../solver/solver_progress.dart';
 
-const _defaultThrottleInterval = Duration(milliseconds: 200);
-
 final class SolverProgressReporter {
   SolverProgressReporter({
     this.onProgress,
-    this.throttleInterval = _defaultThrottleInterval,
+    this.throttleInterval = const Duration(milliseconds: 200),
     Duration Function()? elapsed,
   }) : _elapsed = elapsed ?? _defaultElapsed();
 

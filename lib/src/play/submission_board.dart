@@ -14,8 +14,6 @@ import 'submission_result.dart';
 import 'submission_result_banner.dart';
 import 'victim_fall_turns.dart';
 
-const _mapPaddingPixels = 16.0;
-
 class SubmissionBoard extends StatefulWidget {
   const SubmissionBoard({
     super.key,
@@ -249,7 +247,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
             ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(_mapPaddingPixels),
+              padding: const EdgeInsets.all(16),
               child: Stack(
                 children: [
                   TransformableView(

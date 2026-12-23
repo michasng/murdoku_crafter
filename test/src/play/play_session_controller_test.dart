@@ -6,12 +6,7 @@ import 'package:murdoku_crafter/src/play/index.dart';
 import '../solver/build_test_puzzle.dart';
 import 'solved_test_puzzle.dart';
 
-const _topLeft = CellPosition(column: 0, row: 0);
-const _topRight = CellPosition(column: 3, row: 0);
-const _middle = CellPosition(column: 1, row: 1);
-const _emptyCell = CellPosition(column: 3, row: 1);
 const _table = CellPosition(column: 2, row: 2);
-const _bottomLeft = CellPosition(column: 0, row: 2);
 
 final _puzzle = buildTestPuzzle(
   roomRows: ['aaaa', 'aab.', 'aaaa'],
@@ -21,6 +16,10 @@ final _puzzle = buildTestPuzzle(
 
 void main() {
   group('PlaySessionController', () {
+    const topLeft = CellPosition(column: 0, row: 0);
+    const topRight = CellPosition(column: 3, row: 0);
+    const middle = CellPosition(column: 1, row: 1);
+    const emptyCell = CellPosition(column: 3, row: 1);
     late PlaySessionController controller;
     late int notificationCount;
 
@@ -49,18 +48,18 @@ void main() {
 
     group('given a character is selected', () {
       test('when a cell is tapped, then it shows its candidate mark', () {
-        controller.tapCell(_middle);
+        controller.tapCell(middle);
 
         expect(controller.candidateMarks, {
-          _middle: [anton()],
+          middle: [anton()],
         });
         expect(notificationCount, 1);
       });
 
       test('when a cell is tapped twice, then its candidate mark is gone', () {
         controller
-          ..tapCell(_middle)
-          ..tapCell(_middle);
+          ..tapCell(middle)
+          ..tapCell(middle);
 
         expect(controller.candidateMarks, isEmpty);
       });
@@ -68,12 +67,12 @@ void main() {
       test('when another character marks the same cell, then both show', () {
         controller
           ..selectTool(const PlayCharacterTool(biankaId))
-          ..tapCell(_middle)
+          ..tapCell(middle)
           ..selectTool(const PlayCharacterTool(antonId))
-          ..tapCell(_middle);
+          ..tapCell(middle);
 
         expect(controller.candidateMarks, {
-          _middle: [anton(), bianka()],
+          middle: [anton(), bianka()],
         });
       });
 
@@ -88,60 +87,60 @@ void main() {
       );
 
       test('when a cell is held, then the character is placed there', () {
-        controller.holdCell(_middle);
+        controller.holdCell(middle);
 
-        expect(controller.placements, {_middle: anton()});
+        expect(controller.placements, {middle: anton()});
         expect(notificationCount, 1);
       });
     });
 
     group('given a character is placed', () {
-      setUp(() => placeAt(antonId, _topLeft));
+      setUp(() => placeAt(antonId, topLeft));
 
       test('then the other cells of its row and column are blocked', () {
         expect(controller.blockedCells, {
           const CellPosition(column: 1, row: 0),
           const CellPosition(column: 2, row: 0),
-          _topRight,
+          topRight,
           const CellPosition(column: 0, row: 1),
-          _bottomLeft,
+          const CellPosition(column: 0, row: 2),
         });
       });
 
       test('when it is placed elsewhere, then it moves', () {
-        controller.holdCell(_middle);
+        controller.holdCell(middle);
 
-        expect(controller.placements, {_middle: anton()});
+        expect(controller.placements, {middle: anton()});
       });
 
       test('when it is placed on a cell blocked only by itself, then it '
           'moves', () {
-        controller.holdCell(_topRight);
+        controller.holdCell(topRight);
 
-        expect(controller.placements, {_topRight: anton()});
+        expect(controller.placements, {topRight: anton()});
       });
 
       test('when another character is placed on its cell, then it is '
           'refused', () {
-        placeAt(biankaId, _topLeft);
+        placeAt(biankaId, topLeft);
 
-        expect(controller.placements, {_topLeft: anton()});
+        expect(controller.placements, {topLeft: anton()});
       });
 
       test('when another character is placed on a blocked cell, then it is '
           'refused', () {
-        placeAt(biankaId, _topRight);
+        placeAt(biankaId, topRight);
 
-        expect(controller.placements, {_topLeft: anton()});
+        expect(controller.placements, {topLeft: anton()});
       });
 
       test('when a blocked cell is tapped, then nothing is marked', () {
         controller.selectTool(const PlayCharacterTool(biankaId));
         notificationCount = 0;
 
-        controller.tapCell(_topRight);
+        controller.tapCell(topRight);
         controller.selectTool(const ExclusionTool());
-        controller.tapCell(_topRight);
+        controller.tapCell(topRight);
 
         expect(controller.candidateMarks, isEmpty);
         expect(controller.exclusionMarks, isEmpty);
@@ -151,7 +150,7 @@ void main() {
       test('when the eraser is used on it, then it is removed', () {
         controller
           ..selectTool(const PlayEraserTool())
-          ..tapCell(_topLeft);
+          ..tapCell(topLeft);
 
         expect(controller.placements, isEmpty);
         expect(controller.blockedCells, isEmpty);
@@ -161,32 +160,32 @@ void main() {
           'blocked', () {
         controller
           ..selectTool(const PlayEraserTool())
-          ..tapCell(_topRight);
+          ..tapCell(topRight);
 
-        expect(controller.placements, {_topLeft: anton()});
-        expect(controller.blockedCells, contains(_topRight));
+        expect(controller.placements, {topLeft: anton()});
+        expect(controller.blockedCells, contains(topRight));
       });
     });
 
     test('when a character is placed, then candidate marks in its row, '
         'column and cell are removed', () {
       controller
-        ..tapCell(_topRight)
-        ..tapCell(_middle)
+        ..tapCell(topRight)
+        ..tapCell(middle)
         ..selectTool(const PlayCharacterTool(biankaId))
-        ..tapCell(_topLeft);
+        ..tapCell(topLeft);
 
-      placeAt(antonId, _topLeft);
+      placeAt(antonId, topLeft);
 
       expect(controller.candidateMarks, {
-        _middle: [anton()],
+        middle: [anton()],
       });
     });
 
     group('when a character is placed on', () {
       for (final (description, position) in [
         ('a non-occupiable object', _table),
-        ('an empty cell', _emptyCell),
+        ('an empty cell', emptyCell),
       ]) {
         test('$description, then it is refused', () {
           placeAt(antonId, position);
@@ -200,29 +199,29 @@ void main() {
       setUp(() => controller.selectTool(const ExclusionTool()));
 
       test('when a cell is tapped, then it shows an exclusion mark', () {
-        controller.tapCell(_topRight);
+        controller.tapCell(topRight);
 
-        expect(controller.exclusionMarks, {_topRight});
+        expect(controller.exclusionMarks, {topRight});
       });
 
       test('when a cell is tapped twice, then its exclusion mark is gone', () {
         controller
-          ..tapCell(_topRight)
-          ..tapCell(_topRight);
+          ..tapCell(topRight)
+          ..tapCell(topRight);
 
         expect(controller.exclusionMarks, isEmpty);
       });
 
       test('when an empty cell is tapped, then nothing is marked', () {
-        controller.tapCell(_emptyCell);
+        controller.tapCell(emptyCell);
 
         expect(controller.exclusionMarks, isEmpty);
       });
 
       group('given a marked cell becomes blocked', () {
         setUp(() {
-          controller.tapCell(_topRight);
-          placeAt(antonId, _topLeft);
+          controller.tapCell(topRight);
+          placeAt(antonId, topLeft);
         });
 
         test('then its mark is hidden', () {
@@ -232,18 +231,18 @@ void main() {
         test('when the placement is erased, then its mark comes back', () {
           controller
             ..selectTool(const PlayEraserTool())
-            ..tapCell(_topLeft);
+            ..tapCell(topLeft);
 
-          expect(controller.exclusionMarks, {_topRight});
+          expect(controller.exclusionMarks, {topRight});
         });
       });
 
       test('when the eraser is used on a marked cell, then the mark is '
           'removed', () {
         controller
-          ..tapCell(_topRight)
+          ..tapCell(topRight)
           ..selectTool(const PlayEraserTool())
-          ..tapCell(_topRight);
+          ..tapCell(topRight);
 
         expect(controller.exclusionMarks, isEmpty);
       });
@@ -252,11 +251,11 @@ void main() {
           'candidate marks are removed at once', () {
         controller
           ..selectTool(const PlayCharacterTool(antonId))
-          ..tapCell(_middle)
+          ..tapCell(middle)
           ..selectTool(const PlayCharacterTool(biankaId))
-          ..tapCell(_middle)
+          ..tapCell(middle)
           ..selectTool(const PlayEraserTool())
-          ..tapCell(_middle);
+          ..tapCell(middle);
 
         expect(controller.candidateMarks, isEmpty);
       });
@@ -266,20 +265,20 @@ void main() {
           'candidate marks on the next tap', () {
         controller
           ..selectTool(const PlayCharacterTool(antonId))
-          ..tapCell(_middle)
+          ..tapCell(middle)
           ..selectTool(const PlayCharacterTool(biankaId))
-          ..tapCell(_middle)
+          ..tapCell(middle)
           ..selectTool(const ExclusionTool())
-          ..tapCell(_middle)
+          ..tapCell(middle)
           ..selectTool(const PlayEraserTool())
-          ..tapCell(_middle);
+          ..tapCell(middle);
 
         expect(controller.exclusionMarks, isEmpty);
         expect(controller.candidateMarks, {
-          _middle: [anton(), bianka()],
+          middle: [anton(), bianka()],
         });
 
-        controller.tapCell(_middle);
+        controller.tapCell(middle);
 
         expect(controller.candidateMarks, isEmpty);
       });
@@ -290,9 +289,9 @@ void main() {
         test('when a markable cell is hovered, then their candidate mark is '
             'previewed, never their placement', () {
           expect(
-            controller.cursorPreviewAt(_middle),
+            controller.cursorPreviewAt(middle),
             CursorPreview({
-              _middle: CellCursorPreview(
+              middle: CellCursorPreview(
                 placed: {const CandidateInitialVisual(antonId)},
               ),
             }),
@@ -301,12 +300,12 @@ void main() {
 
         test('when a cell already holding their candidate mark is hovered, '
             'then taking it back is previewed', () {
-          controller.tapCell(_middle);
+          controller.tapCell(middle);
 
           expect(
-            controller.cursorPreviewAt(_middle),
+            controller.cursorPreviewAt(middle),
             CursorPreview({
-              _middle: CellCursorPreview(
+              middle: CellCursorPreview(
                 erased: {const CandidateInitialVisual(antonId)},
               ),
             }),
@@ -319,19 +318,19 @@ void main() {
         });
 
         test('when an empty cell is hovered, then nothing is previewed', () {
-          expect(controller.cursorPreviewAt(_emptyCell), CursorPreview.none);
+          expect(controller.cursorPreviewAt(emptyCell), CursorPreview.none);
         });
       });
 
       group('given a character is placed', () {
-        setUp(() => placeAt(antonId, _topLeft));
+        setUp(() => placeAt(antonId, topLeft));
 
         test('when their own cell is hovered, then nothing is previewed', () {
-          expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
+          expect(controller.cursorPreviewAt(topLeft), CursorPreview.none);
         });
 
         test('when a blocked cell is hovered, then nothing is previewed', () {
-          expect(controller.cursorPreviewAt(_topRight), CursorPreview.none);
+          expect(controller.cursorPreviewAt(topRight), CursorPreview.none);
         });
       });
       group('given the exclusion tool is selected', () {
@@ -340,9 +339,9 @@ void main() {
         test('when a free cell is hovered, then the exclusion mark is '
             'previewed', () {
           expect(
-            controller.cursorPreviewAt(_topRight),
+            controller.cursorPreviewAt(topRight),
             CursorPreview({
-              _topRight: CellCursorPreview(
+              topRight: CellCursorPreview(
                 placed: {const ExclusionIconVisual()},
               ),
             }),
@@ -351,12 +350,12 @@ void main() {
 
         test('when a cell already holding an exclusion mark is hovered, '
             'then taking it back is previewed', () {
-          controller.tapCell(_topRight);
+          controller.tapCell(topRight);
 
           expect(
-            controller.cursorPreviewAt(_topRight),
+            controller.cursorPreviewAt(topRight),
             CursorPreview({
-              _topRight: CellCursorPreview(
+              topRight: CellCursorPreview(
                 erased: {const ExclusionIconVisual()},
               ),
             }),
@@ -365,9 +364,9 @@ void main() {
 
         test('when a cell with a placed person is hovered, then nothing is '
             'previewed', () {
-          placeAt(antonId, _topLeft);
+          placeAt(antonId, topLeft);
 
-          expect(controller.cursorPreviewAt(_topLeft), CursorPreview.none);
+          expect(controller.cursorPreviewAt(topLeft), CursorPreview.none);
         });
       });
 
@@ -376,13 +375,13 @@ void main() {
 
         test('when a cell with a placed person is hovered, then their removal '
             'is previewed', () {
-          placeAt(antonId, _topLeft);
+          placeAt(antonId, topLeft);
           controller.selectTool(const PlayEraserTool());
 
           expect(
-            controller.cursorPreviewAt(_topLeft),
+            controller.cursorPreviewAt(topLeft),
             CursorPreview({
-              _topLeft: CellCursorPreview(
+              topLeft: CellCursorPreview(
                 erased: {const PersonTokenVisual(antonId)},
               ),
             }),
@@ -393,13 +392,13 @@ void main() {
             'removal is previewed', () {
           controller
             ..selectTool(const ExclusionTool())
-            ..tapCell(_topRight)
+            ..tapCell(topRight)
             ..selectTool(const PlayEraserTool());
 
           expect(
-            controller.cursorPreviewAt(_topRight),
+            controller.cursorPreviewAt(topRight),
             CursorPreview({
-              _topRight: CellCursorPreview(
+              topRight: CellCursorPreview(
                 erased: {const ExclusionIconVisual()},
               ),
             }),
@@ -410,15 +409,15 @@ void main() {
             'hovered, then both removals are previewed', () {
           controller
             ..selectTool(const ExclusionTool())
-            ..tapCell(_middle)
+            ..tapCell(middle)
             ..selectTool(const PlayCharacterTool(antonId))
-            ..holdCell(_middle)
+            ..holdCell(middle)
             ..selectTool(const PlayEraserTool());
 
           expect(
-            controller.cursorPreviewAt(_middle),
+            controller.cursorPreviewAt(middle),
             CursorPreview({
-              _middle: CellCursorPreview(
+              middle: CellCursorPreview(
                 erased: {
                   const PersonTokenVisual(antonId),
                   const ExclusionIconVisual(),
@@ -432,15 +431,15 @@ void main() {
             'removing all of them is previewed', () {
           controller
             ..selectTool(const PlayCharacterTool(antonId))
-            ..tapCell(_middle)
+            ..tapCell(middle)
             ..selectTool(const PlayCharacterTool(biankaId))
-            ..tapCell(_middle)
+            ..tapCell(middle)
             ..selectTool(const PlayEraserTool());
 
           expect(
-            controller.cursorPreviewAt(_middle),
+            controller.cursorPreviewAt(middle),
             CursorPreview({
-              _middle: CellCursorPreview(
+              middle: CellCursorPreview(
                 erased: {
                   const CandidateInitialVisual(antonId),
                   const CandidateInitialVisual(biankaId),
@@ -454,24 +453,24 @@ void main() {
             'hovered, then only removing the exclusion mark is previewed', () {
           controller
             ..selectTool(const PlayCharacterTool(biankaId))
-            ..tapCell(_middle)
+            ..tapCell(middle)
             ..selectTool(const ExclusionTool())
-            ..tapCell(_middle)
+            ..tapCell(middle)
             ..selectTool(const PlayEraserTool());
 
           expect(
-            controller.cursorPreviewAt(_middle),
+            controller.cursorPreviewAt(middle),
             CursorPreview({
-              _middle: CellCursorPreview(erased: {const ExclusionIconVisual()}),
+              middle: CellCursorPreview(erased: {const ExclusionIconVisual()}),
             }),
           );
         });
 
         test('when a blocked cell is hovered, then nothing is previewed', () {
-          placeAt(antonId, _topLeft);
+          placeAt(antonId, topLeft);
           controller.selectTool(const PlayEraserTool());
 
-          expect(controller.cursorPreviewAt(_topRight), CursorPreview.none);
+          expect(controller.cursorPreviewAt(topRight), CursorPreview.none);
         });
       });
     });

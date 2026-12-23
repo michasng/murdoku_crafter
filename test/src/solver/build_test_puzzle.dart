@@ -1,9 +1,6 @@
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/editor/normalize_room_ids.dart';
 
-const _emptyCellSymbol = '.';
-const _firstRoomSymbol = 'a';
-
 const antonId = 0;
 
 const biankaId = 1;
@@ -140,7 +137,8 @@ Puzzle buildTestPuzzle({
   Map<CellPosition, ObjectType> objects = const {},
   required List<Character> characters,
 }) {
-  final symbols = roomRows.join().split('').toSet()..remove(_emptyCellSymbol);
+  const emptyCellSymbol = '.';
+  final symbols = roomRows.join().split('').toSet()..remove(emptyCellSymbol);
   return normalizeRoomIds(
     Puzzle(
       id: 'test',
@@ -151,10 +149,10 @@ Puzzle buildTestPuzzle({
         for (final (row, roomRow) in roomRows.indexed)
           for (final (column, symbol) in roomRow.split('').indexed)
             Cell(
-              roomDefinitionId: symbol == _emptyCellSymbol
+              roomDefinitionId: symbol == emptyCellSymbol
                   ? null
                   : _roomDefinitionIdOf(symbol),
-              roomId: symbol == _emptyCellSymbol
+              roomId: symbol == emptyCellSymbol
                   ? null
                   : _roomDefinitionIdOf(symbol),
               objectType: objects[CellPosition(column: column, row: row)],
@@ -175,4 +173,4 @@ Puzzle buildTestPuzzle({
 }
 
 int _roomDefinitionIdOf(String symbol) =>
-    symbol.codeUnitAt(0) - _firstRoomSymbol.codeUnitAt(0);
+    symbol.codeUnitAt(0) - 'a'.codeUnitAt(0);

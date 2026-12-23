@@ -19,7 +19,6 @@ const _bedroom = RoomDefinition(
   name: 'Schlafzimmer',
   texture: RoomTexture('bretter_eiche'),
 );
-const _hall = RoomDefinition(id: 2, name: 'Flur', texture: RoomTexture('sand'));
 
 final _horizontalWindowFinder = find.image(
   AssetImage(windowAssetPath(BorderEdgeOrientation.horizontal)),
@@ -60,13 +59,13 @@ final _puzzle = Puzzle(
     Cell(roomDefinitionId: 1, roomId: 1),
     Cell.empty,
   ],
-  roomDefinitions: [_bedroom, _hall],
+  roomDefinitions: const [
+    _bedroom,
+    RoomDefinition(id: 2, name: 'Flur', texture: RoomTexture('sand')),
+  ],
   characters: [],
   status: PuzzleStatus.unchecked,
 );
-
-const _firstCell = CellPosition(column: 0, row: 0);
-const _secondRowThirdColumn = CellPosition(column: 2, row: 1);
 
 Future<ui.Image> _createImage(int width, int height) {
   final completer = Completer<ui.Image>();
@@ -82,6 +81,9 @@ Future<ui.Image> _createImage(int width, int height) {
 
 void main() {
   group('MapView', () {
+    const firstCell = CellPosition(column: 0, row: 0);
+    const secondRowThirdColumn = CellPosition(column: 2, row: 1);
+
     Future<void> showMap(WidgetTester tester, {required Size size}) =>
         tester.pumpWidget(
           MaterialApp(
@@ -210,7 +212,7 @@ void main() {
               height: 300,
               child: MapView(
                 puzzle: _puzzle.copyWith(cells: cells),
-                placements: {_firstCell: anton},
+                placements: {firstCell: anton},
                 exclusionMarks: {
                   CellPosition(column: 2, row: 0),
                   CellPosition(column: 0, row: 1),
@@ -318,7 +320,7 @@ void main() {
 
       testWidgets('then a person is 1.8 cells tall, centered, with the feet '
           '0.25 cell above the cell bottom', (tester) async {
-        await showStandingPersons(tester, {_firstCell: anton});
+        await showStandingPersons(tester, {firstCell: anton});
 
         // The cell size is 75: 300 pixels over rows and number bands.
         final firstColumnNumber = tester.getRect(find.text('1').first);
@@ -335,8 +337,8 @@ void main() {
       testWidgets('then a person of a front row is drawn over a person of a '
           'back row', (tester) async {
         await showStandingPersons(tester, {
-          _secondRowThirdColumn: berta,
-          _firstCell: anton,
+          secondRowThirdColumn: berta,
+          firstCell: anton,
         });
 
         final tops = [
@@ -365,7 +367,7 @@ void main() {
             height: 300,
             child: MapView(
               puzzle: _puzzle,
-              placements: {_firstCell: anton},
+              placements: {firstCell: anton},
               decoratePlacedCharacter: (character, cellSizePixels, token) =>
                   KeyedSubtree(key: ValueKey(character.name), child: token),
             ),
@@ -418,7 +420,7 @@ void main() {
                   candidateCell: [bianka],
                 },
                 exclusionMarks: {exclusionCell},
-                placements: {_firstCell: anton},
+                placements: {firstCell: anton},
                 cursorPreview: CursorPreview({
                   previewCell: CellCursorPreview(
                     placed: {const ExclusionIconVisual()},
@@ -490,7 +492,7 @@ void main() {
               child: MapView(
                 puzzle: _puzzle.copyWith(characters: [anton]),
                 exclusionMarks: {exclusionCell},
-                placements: {_firstCell: anton},
+                placements: {firstCell: anton},
                 cursorPreview: CursorPreview({
                   previewCell: CellCursorPreview(
                     placed: {const ExclusionIconVisual()},
@@ -562,7 +564,7 @@ void main() {
             height: 300,
             child: MapView(
               puzzle: _puzzle,
-              candidateMarks: {_firstCell: characters},
+              candidateMarks: {firstCell: characters},
             ),
           ),
         ),
@@ -617,7 +619,7 @@ void main() {
         await showMap(
           tester,
           cursorPreview: CursorPreview({
-            _secondRowThirdColumn: CellCursorPreview(
+            secondRowThirdColumn: CellCursorPreview(
               placed: {const CandidateInitialVisual(1)},
             ),
           }),
@@ -628,7 +630,7 @@ void main() {
         await showMap(
           tester,
           candidateMarks: {
-            _secondRowThirdColumn: [bianka],
+            secondRowThirdColumn: [bianka],
           },
         );
 
@@ -641,10 +643,10 @@ void main() {
         await showMap(
           tester,
           candidateMarks: {
-            _secondRowThirdColumn: [anton],
+            secondRowThirdColumn: [anton],
           },
           cursorPreview: CursorPreview({
-            _secondRowThirdColumn: CellCursorPreview(
+            secondRowThirdColumn: CellCursorPreview(
               placed: {const CandidateInitialVisual(1)},
             ),
           }),
@@ -654,7 +656,7 @@ void main() {
         await showMap(
           tester,
           candidateMarks: {
-            _secondRowThirdColumn: [anton, bianka],
+            secondRowThirdColumn: [anton, bianka],
           },
         );
 
@@ -902,7 +904,7 @@ void main() {
 
         await tester.tapAt(center);
 
-        expect(tappedCells, [_secondRowThirdColumn]);
+        expect(tappedCells, [secondRowThirdColumn]);
         expect(heldCells, isEmpty);
       });
 
@@ -913,7 +915,7 @@ void main() {
 
         await tester.longPressAt(center);
 
-        expect(heldCells, [_secondRowThirdColumn]);
+        expect(heldCells, [secondRowThirdColumn]);
         expect(tappedCells, isEmpty);
       });
 
@@ -964,9 +966,9 @@ void main() {
       testWidgets('when a cell is tapped, then it is reported', (tester) async {
         await showPointableMap(tester);
 
-        await tester.tapAt(centerOf(tester, _secondRowThirdColumn));
+        await tester.tapAt(centerOf(tester, secondRowThirdColumn));
 
-        expect(pointedCells, [_secondRowThirdColumn]);
+        expect(pointedCells, [secondRowThirdColumn]);
       });
 
       testWidgets('when a cell is tapped twice, then it is reported twice', (
@@ -974,10 +976,10 @@ void main() {
       ) async {
         await showPointableMap(tester);
 
-        await tester.tapAt(centerOf(tester, _firstCell));
-        await tester.tapAt(centerOf(tester, _firstCell));
+        await tester.tapAt(centerOf(tester, firstCell));
+        await tester.tapAt(centerOf(tester, firstCell));
 
-        expect(pointedCells, [_firstCell, _firstCell]);
+        expect(pointedCells, [firstCell, firstCell]);
       });
 
       for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
@@ -986,7 +988,7 @@ void main() {
           (tester) async {
             await showPointableMap(tester);
             final gesture = await tester.startGesture(
-              centerOf(tester, _firstCell),
+              centerOf(tester, firstCell),
               kind: kind,
             );
 
@@ -996,7 +998,7 @@ void main() {
             await gesture.up();
 
             expect(pointedCells, [
-              _firstCell,
+              firstCell,
               const CellPosition(column: 1, row: 0),
               const CellPosition(column: 2, row: 0),
             ]);
@@ -1008,13 +1010,13 @@ void main() {
         tester,
       ) async {
         await showPointableMap(tester);
-        final gesture = await tester.startGesture(centerOf(tester, _firstCell));
+        final gesture = await tester.startGesture(centerOf(tester, firstCell));
 
         await gesture.moveBy(const Offset(200, 0));
         await gesture.up();
 
         expect(pointedCells, [
-          _firstCell,
+          firstCell,
           const CellPosition(column: 1, row: 0),
           const CellPosition(column: 2, row: 0),
         ]);
@@ -1024,12 +1026,12 @@ void main() {
         tester,
       ) async {
         await showPointableMap(tester);
-        final gesture = await tester.startGesture(centerOf(tester, _firstCell));
+        final gesture = await tester.startGesture(centerOf(tester, firstCell));
 
         await gesture.moveBy(const Offset(0, -100));
         await gesture.up();
 
-        expect(pointedCells, [_firstCell]);
+        expect(pointedCells, [firstCell]);
       });
 
       for (final (:buttons, :name) in [
@@ -1040,7 +1042,7 @@ void main() {
             'reported', (tester) async {
           await showPointableMap(tester);
           final gesture = await tester.startGesture(
-            centerOf(tester, _firstCell),
+            centerOf(tester, firstCell),
             kind: PointerDeviceKind.mouse,
             buttons: buttons,
           );
@@ -1138,7 +1140,7 @@ void main() {
         await mouse.up();
         await tester.pump();
 
-        expect(tappedCells, [_secondRowThirdColumn]);
+        expect(tappedCells, [secondRowThirdColumn]);
       });
 
       testWidgets('when the mouse holds the hovered cell, then the hold is '
@@ -1156,7 +1158,7 @@ void main() {
         await mouse.up();
         await tester.pump();
 
-        expect(heldCells, [_secondRowThirdColumn]);
+        expect(heldCells, [secondRowThirdColumn]);
       });
     });
 

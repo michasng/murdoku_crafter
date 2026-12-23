@@ -2,10 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'puzzle_menu_controller.dart';
 
-const _spinnerSizePixels = 20.0;
-const _spinnerStrokeWidthPixels = 2.0;
-const _spacingPixels = 8.0;
-
 class SelectionActionBar extends StatelessWidget {
   const SelectionActionBar({
     super.key,
@@ -32,7 +28,7 @@ class SelectionActionBar extends StatelessWidget {
     final selected = controller.selectedPuzzleIds.isNotEmpty;
     return Row(
       mainAxisSize: .min,
-      spacing: _spacingPixels,
+      spacing: 8,
       children: [
         Tooltip(
           message: 'Alle auswählen',
@@ -53,10 +49,8 @@ class SelectionActionBar extends StatelessWidget {
           icon: progress == null
               ? const Icon(Icons.local_printshop_rounded)
               : const SizedBox.square(
-                  dimension: _spinnerSizePixels,
-                  child: CircularProgressIndicator(
-                    strokeWidth: _spinnerStrokeWidthPixels,
-                  ),
+                  dimension: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
                 ),
         ),
         if (selected && controller.moveTargetGroups.isNotEmpty)

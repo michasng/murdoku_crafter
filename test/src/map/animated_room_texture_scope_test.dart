@@ -5,10 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/map/index.dart';
 
-const _waterTexture = RoomTexture('wasser');
-const _magmaTexture = RoomTexture('magma');
-const _oakTexture = RoomTexture('bretter_eiche');
-
 Future<ui.Image> _createImage() async {
   final recorder = ui.PictureRecorder();
   ui.Canvas(recorder).drawRect(const ui.Rect.fromLTWH(0, 0, 1, 1), ui.Paint());
@@ -17,6 +13,9 @@ Future<ui.Image> _createImage() async {
 
 void main() {
   group('AnimatedRoomTextureScope', () {
+    const waterTexture = RoomTexture('wasser');
+    const magmaTexture = RoomTexture('magma');
+    const oakTexture = RoomTexture('bretter_eiche');
     late List<ui.Image> waterFrames;
     late List<ui.Image> magmaFrames;
     late ui.Image oakFrame;
@@ -33,9 +32,9 @@ void main() {
     ) => tester.pumpWidget(
       AnimatedRoomTextureScope(
         frames: {
-          _waterTexture: waterFrames,
-          _magmaTexture: magmaFrames,
-          _oakTexture: [oakFrame],
+          waterTexture: waterFrames,
+          magmaTexture: magmaFrames,
+          oakTexture: [oakFrame],
         },
         child: Builder(
           builder: (context) {
@@ -53,8 +52,8 @@ void main() {
 
       await pumpScope(tester, seen);
 
-      expect(seen.last[_waterTexture], same(waterFrames[0]));
-      expect(seen.last[_magmaTexture], same(magmaFrames[0]));
+      expect(seen.last[waterTexture], same(waterFrames[0]));
+      expect(seen.last[magmaTexture], same(magmaFrames[0]));
     });
 
     testWidgets('given a texture\'s frame duration elapsed, then it advances '
@@ -63,9 +62,9 @@ void main() {
       await pumpScope(tester, seen);
 
       await tester.pump();
-      await tester.pump(_waterTexture.frameDuration);
+      await tester.pump(waterTexture.frameDuration);
 
-      expect(seen.last[_waterTexture], same(waterFrames[1]));
+      expect(seen.last[waterTexture], same(waterFrames[1]));
     });
 
     testWidgets('given less than a texture\'s frame duration elapsed, then it '
@@ -74,9 +73,9 @@ void main() {
       await pumpScope(tester, seen);
 
       await tester.pump();
-      await tester.pump(_magmaTexture.frameDuration * 0.5);
+      await tester.pump(magmaTexture.frameDuration * 0.5);
 
-      expect(seen.last[_magmaTexture], same(magmaFrames[0]));
+      expect(seen.last[magmaTexture], same(magmaFrames[0]));
     });
 
     testWidgets('given the last frame is passed, then it loops back to the '
@@ -85,9 +84,9 @@ void main() {
       await pumpScope(tester, seen);
 
       await tester.pump();
-      await tester.pump(_waterTexture.frameDuration * waterFrames.length);
+      await tester.pump(waterTexture.frameDuration * waterFrames.length);
 
-      expect(seen.last[_waterTexture], same(waterFrames[0]));
+      expect(seen.last[waterTexture], same(waterFrames[0]));
     });
 
     testWidgets('given a static texture, then it keeps its only frame', (
@@ -99,7 +98,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 5));
 
-      expect(seen.last[_oakTexture], same(oakFrame));
+      expect(seen.last[oakTexture], same(oakFrame));
     });
 
     testWidgets('given animation advances, then firstFramesOf still returns '
@@ -108,9 +107,9 @@ void main() {
       await tester.pumpWidget(
         AnimatedRoomTextureScope(
           frames: {
-            _waterTexture: waterFrames,
-            _magmaTexture: magmaFrames,
-            _oakTexture: [oakFrame],
+            waterTexture: waterFrames,
+            magmaTexture: magmaFrames,
+            oakTexture: [oakFrame],
           },
           child: Builder(
             builder: (context) {
@@ -122,12 +121,12 @@ void main() {
       );
 
       await tester.pump();
-      await tester.pump(_waterTexture.frameDuration);
+      await tester.pump(waterTexture.frameDuration);
 
       expect(firstFrames, hasLength(1));
-      expect(firstFrames.single[_waterTexture], same(waterFrames[0]));
-      expect(firstFrames.single[_magmaTexture], same(magmaFrames[0]));
-      expect(firstFrames.single[_oakTexture], same(oakFrame));
+      expect(firstFrames.single[waterTexture], same(waterFrames[0]));
+      expect(firstFrames.single[magmaTexture], same(magmaFrames[0]));
+      expect(firstFrames.single[oakTexture], same(oakFrame));
     });
 
     testWidgets('given only a static RoomTextureScope, then firstFramesOf '
@@ -135,7 +134,7 @@ void main() {
       late Map<RoomTexture, ui.Image> firstFrames;
       await tester.pumpWidget(
         RoomTextureScope(
-          images: {_oakTexture: oakFrame},
+          images: {oakTexture: oakFrame},
           child: Builder(
             builder: (context) {
               firstFrames = AnimatedRoomTextureScope.firstFramesOf(context);
@@ -145,7 +144,7 @@ void main() {
         ),
       );
 
-      expect(firstFrames[_oakTexture], same(oakFrame));
+      expect(firstFrames[oakTexture], same(oakFrame));
     });
   });
 }

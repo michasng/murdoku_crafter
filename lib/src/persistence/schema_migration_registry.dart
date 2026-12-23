@@ -2,8 +2,6 @@ typedef JsonObject = Map<String, Object?>;
 
 typedef SchemaMigrationStep = JsonObject Function(JsonObject json);
 
-const _schemaVersionKey = 'schemaVersion';
-
 final class SchemaMigrationRegistry {
   const SchemaMigrationRegistry({
     required this.latestVersion,
@@ -24,13 +22,14 @@ final class SchemaMigrationRegistry {
   }
 
   JsonObject migrate(JsonObject json) {
-    final version = json[_schemaVersionKey];
+    const schemaVersionKey = 'schemaVersion';
+    final version = json[schemaVersionKey];
     if (version is! int || !supports(version)) {
       throw FormatException('Unsupported schema version $version');
     }
     var migrated = json;
     for (var step = version; step < latestVersion; step++) {
-      migrated = {...?steps[step]?.call(migrated), _schemaVersionKey: step + 1};
+      migrated = {...?steps[step]?.call(migrated), schemaVersionKey: step + 1};
     }
     return migrated;
   }

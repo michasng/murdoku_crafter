@@ -12,8 +12,6 @@ import '../pan_and_zoom_map.dart';
 import '../solver/build_test_puzzle.dart';
 import 'solved_test_puzzle.dart';
 
-const _topLeft = CellPosition(column: 0, row: 0);
-
 final _puzzle = buildTestPuzzle(
   roomRows: ['aaaa', 'aaaa', 'aaaa', 'aaaa'],
   characters: [anton(inRowClue(1)), bianka(), otto],
@@ -21,6 +19,7 @@ final _puzzle = buildTestPuzzle(
 
 void main() {
   group('PlayScreen', () {
+    const topLeft = CellPosition(column: 0, row: 0);
     late PlaySessionController controller;
 
     setUp(() => controller = PlaySessionController(puzzle: _puzzle));
@@ -141,10 +140,10 @@ void main() {
           'is placed', (tester) async {
         await showPlayScreen(tester, size: wideSize);
 
-        await tester.longPressAt(centerOf(tester, _topLeft));
+        await tester.longPressAt(centerOf(tester, topLeft));
         await tester.pump();
 
-        expect(controller.placements, {_topLeft: anton(inRowClue(1))});
+        expect(controller.placements, {topLeft: anton(inRowClue(1))});
       });
 
       testWidgets('when a cell is clicked secondarily, then nothing is '
@@ -152,7 +151,7 @@ void main() {
         await showPlayScreen(tester, size: wideSize);
 
         await tester.tapAt(
-          centerOf(tester, _topLeft),
+          centerOf(tester, topLeft),
           buttons: kSecondaryButton,
         );
         await tester.pump();
@@ -167,10 +166,10 @@ void main() {
           await showPlayScreen(tester, size: wideSize);
 
           await tester.tap(find.text('Ausschließen'));
-          await tester.tapAt(centerOf(tester, _topLeft));
+          await tester.tapAt(centerOf(tester, topLeft));
           await tester.pump();
 
-          expect(controller.exclusionMarks, {_topLeft});
+          expect(controller.exclusionMarks, {topLeft});
         },
       );
     });
@@ -196,7 +195,7 @@ void main() {
       testWidgets('when the wheel zooms toward a cell, then long pressing '
           'places under the cursor', (tester) async {
         await showPlayScreen(tester, size: wideSize);
-        final center = centerOf(tester, _topLeft);
+        final center = centerOf(tester, topLeft);
 
         await tester.sendEventToBinding(
           PointerScrollEvent(
@@ -208,14 +207,14 @@ void main() {
         await tester.longPressAt(center);
         await tester.pump();
 
-        expect(controller.placements, {_topLeft: anton(inRowClue(1))});
+        expect(controller.placements, {topLeft: anton(inRowClue(1))});
       });
 
       testWidgets('when the map is panned, then taps hit the shifted cell', (
         tester,
       ) async {
         await showPlayScreen(tester, size: wideSize);
-        final topLeftCenter = centerOf(tester, _topLeft);
+        final topLeftCenter = centerOf(tester, topLeft);
         final cellWidth = mapRectOf(tester).width / _puzzle.columnCount;
 
         await panWithRightButton(tester, Offset(-cellWidth, 0));
@@ -235,7 +234,7 @@ void main() {
         );
 
         final pan = await tester.startGesture(
-          centerOf(tester, _topLeft),
+          centerOf(tester, topLeft),
           kind: PointerDeviceKind.mouse,
           buttons: kSecondaryButton,
         );
@@ -263,7 +262,7 @@ void main() {
         await showPlayScreen(tester, size: wideSize);
 
         final first = await tester.startGesture(
-          centerOf(tester, _topLeft),
+          centerOf(tester, topLeft),
           kind: PointerDeviceKind.touch,
         );
         final second = await tester.startGesture(
@@ -284,7 +283,7 @@ void main() {
         await showPlayScreen(tester, size: wideSize);
 
         final first = await tester.startGesture(
-          centerOf(tester, _topLeft),
+          centerOf(tester, topLeft),
           kind: PointerDeviceKind.touch,
         );
         final second = await tester.startGesture(

@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 
-const _dialogWidthPixels = 400.0;
-
 class ChooseGroupDialog extends StatelessWidget {
   const ChooseGroupDialog({super.key, required this.groups});
 
@@ -13,7 +11,7 @@ class ChooseGroupDialog extends StatelessWidget {
   Widget build(BuildContext context) => AlertDialog(
     title: const Text('Gruppe wählen'),
     content: SizedBox(
-      width: _dialogWidthPixels,
+      width: 400,
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: .min,

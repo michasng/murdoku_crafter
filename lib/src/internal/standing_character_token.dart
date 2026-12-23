@@ -4,10 +4,6 @@ import '../domain/index.dart';
 import '../map/index.dart';
 import 'character_badge.dart';
 
-const _heightCellFraction = 1.8;
-const _feetLiftCellFraction = 0.25;
-const _badgeSizeFraction = 0.4;
-
 class StandingCharacterToken extends StatelessWidget {
   const StandingCharacterToken({
     super.key,
@@ -27,10 +23,10 @@ class StandingCharacterToken extends StatelessWidget {
       alignment: Alignment.bottomCenter,
       children: [
         Positioned(
-          bottom: cellSizePixels * _feetLiftCellFraction,
+          bottom: cellSizePixels * 0.25,
           child: StandingSkinPicture(
             skin: character.skin,
-            heightPixels: cellSizePixels * _heightCellFraction,
+            heightPixels: cellSizePixels * 1.8,
           ),
         ),
         Positioned(
@@ -38,7 +34,7 @@ class StandingCharacterToken extends StatelessWidget {
           bottom: 0,
           child: CharacterBadge(
             character: character,
-            sizePixels: cellSizePixels * _badgeSizeFraction,
+            sizePixels: cellSizePixels * 0.4,
           ),
         ),
       ],

@@ -8,10 +8,6 @@ import 'package:murdoku_crafter/src/solver/index.dart';
 import '../create_test_puzzle.dart';
 import '../solver/puzzle_solver_stub.dart';
 
-const _topLeft = CellPosition(column: 0, row: 0);
-const _middle = CellPosition(column: 1, row: 1);
-const _bottomRight = CellPosition(column: 2, row: 2);
-const _debounceDelay = Duration(milliseconds: 250);
 final _blockedByTopLeft = {
   const CellPosition(column: 1, row: 0),
   const CellPosition(column: 2, row: 0),
@@ -83,6 +79,10 @@ Future<void> _waitUntilSolved(SolutionPreviewController preview) {
 
 void main() {
   group('SolutionPreviewController', () {
+    const topLeft = CellPosition(column: 0, row: 0);
+    const middle = CellPosition(column: 1, row: 1);
+    const bottomRight = CellPosition(column: 2, row: 2);
+    const debounceDelay = Duration(milliseconds: 250);
     late Puzzle puzzle;
     late PuzzleSolverStub solver;
     late _FakeClock clock;
@@ -95,7 +95,7 @@ void main() {
       preview = SolutionPreviewController(
         solver: solver.solve,
         puzzle: puzzle,
-        debounceDelay: _debounceDelay,
+        debounceDelay: debounceDelay,
         createTimer: clock.createTimer,
       );
     });
@@ -116,53 +116,56 @@ void main() {
     });
 
     group('when started', () {
-      test('solves immediately and maps single-cell deductions to placements '
-          'with blocked cells and multi-cell deductions to candidate marks', () async {
-        final [first, second, third, ..._] = puzzle.characters;
-        solver.result = SolverResult(
-          status: SolverStatus.unique,
-          solutions: [
-            Solution({
-              first.id: _topLeft,
-              second.id: _middle,
-              third.id: _bottomRight,
-            }),
-          ],
-          steps: const [],
-          deducedOptionsByCharacterId: {
-            first.id: {_topLeft},
-            second.id: {_middle, _bottomRight},
-            third.id: const {},
-          },
-        );
+      test(
+        'solves immediately and maps single-cell deductions to placements '
+        'with blocked cells and multi-cell deductions to candidate marks',
+        () async {
+          final [first, second, third, ..._] = puzzle.characters;
+          solver.result = SolverResult(
+            status: SolverStatus.unique,
+            solutions: [
+              Solution({
+                first.id: topLeft,
+                second.id: middle,
+                third.id: bottomRight,
+              }),
+            ],
+            steps: const [],
+            deducedOptionsByCharacterId: {
+              first.id: {topLeft},
+              second.id: {middle, bottomRight},
+              third.id: const {},
+            },
+          );
 
-        preview.start();
-        await _waitUntilSolved(preview);
+          preview.start();
+          await _waitUntilSolved(preview);
 
-        expect(preview.computing, isFalse);
-        expect(preview.result, solver.result);
-        expect(preview.placements, {_topLeft: first});
-        expect(preview.blockedCells, _blockedByTopLeft);
-        expect(preview.candidateMarks, {
-          _middle: [second],
-          _bottomRight: [second],
-        });
-      });
+          expect(preview.computing, isFalse);
+          expect(preview.result, solver.result);
+          expect(preview.placements, {topLeft: first});
+          expect(preview.blockedCells, _blockedByTopLeft);
+          expect(preview.candidateMarks, {
+            middle: [second],
+            bottomRight: [second],
+          });
+        },
+      );
 
       test('surfaces deduction snapshot from progress before full solve '
           'completes', () async {
         final [first, second, ..._] = puzzle.characters;
         final pendingResult = solver.pendingResult = Completer();
         final deducedOptions = {
-          first.id: {_topLeft},
-          second.id: {_middle, _bottomRight},
+          first.id: {topLeft},
+          second.id: {middle, bottomRight},
         };
 
         preview.start();
         solver.progressCallbacks.single?.call(
           SolverProgress(
             phase: SolverPhase.searching,
-            positionsByCharacterId: {first.id: _topLeft},
+            positionsByCharacterId: {first.id: topLeft},
             deducedOptionsByCharacterId: deducedOptions,
           ),
         );
@@ -170,11 +173,11 @@ void main() {
         expect(preview.computing, isTrue);
         expect(preview.result, isNull);
         expect(preview.deducedOptionsByCharacterId, deducedOptions);
-        expect(preview.placements, {_topLeft: first});
+        expect(preview.placements, {topLeft: first});
         expect(preview.blockedCells, _blockedByTopLeft);
         expect(preview.candidateMarks, {
-          _middle: [second],
-          _bottomRight: [second],
+          middle: [second],
+          bottomRight: [second],
         });
 
         final finalResult = SolverResult(
@@ -198,16 +201,16 @@ void main() {
         solver.result = SolverResult(
           status: SolverStatus.unique,
           solutions: [
-            Solution({first.id: _topLeft}),
+            Solution({first.id: topLeft}),
           ],
           steps: const [],
           deducedOptionsByCharacterId: {
-            first.id: {_topLeft},
+            first.id: {topLeft},
           },
         );
         preview.start();
         await _waitUntilSolved(preview);
-        expect(preview.placements, {_topLeft: first});
+        expect(preview.placements, {topLeft: first});
 
         final edited = puzzle.copyWith(name: 'Schloss');
         preview.onPuzzleChanged(edited);
@@ -220,7 +223,7 @@ void main() {
         expect(preview.candidateMarks, isEmpty);
         expect(solver.solvedPuzzles, [puzzle]);
 
-        clock.elapse(_debounceDelay - const Duration(milliseconds: 1));
+        clock.elapse(debounceDelay - const Duration(milliseconds: 1));
         expect(solver.solvedPuzzles, [puzzle]);
 
         clock.elapse(const Duration(milliseconds: 1));
@@ -270,7 +273,7 @@ void main() {
         expect(preview.result, isNull);
         expect(preview.computing, isTrue);
 
-        clock.elapse(_debounceDelay);
+        clock.elapse(debounceDelay);
         const secondResult = SolverResult(
           status: SolverStatus.none,
           solutions: [],
@@ -293,8 +296,8 @@ void main() {
           solutions: const [],
           steps: const [],
           deducedOptionsByCharacterId: {
-            first.id: {_topLeft},
-            second.id: {_middle, _bottomRight},
+            first.id: {topLeft},
+            second.id: {middle, bottomRight},
           },
         );
         preview.start();
@@ -308,10 +311,10 @@ void main() {
         expect(preview.placements, isEmpty);
         expect(preview.blockedCells, isEmpty);
         expect(preview.candidateMarks, {
-          _middle: [second],
-          _bottomRight: [second],
+          middle: [second],
+          bottomRight: [second],
         });
-        expect(preview.deducedOptionsByCharacterId?[first.id], {_topLeft});
+        expect(preview.deducedOptionsByCharacterId?[first.id], {topLeft});
         expect(preview.result, solver.result);
       });
 
@@ -430,11 +433,11 @@ void main() {
         solver.result = SolverResult(
           status: SolverStatus.unique,
           solutions: [
-            Solution({first.id: _topLeft}),
+            Solution({first.id: topLeft}),
           ],
           steps: const [],
           deducedOptionsByCharacterId: {
-            first.id: {_topLeft},
+            first.id: {topLeft},
           },
         );
         preview.toggleEnabled();
@@ -448,28 +451,30 @@ void main() {
         expect(preview.placements, isEmpty);
       });
 
-      test('cancelling verification keeps an in-flight preview solve running',
-          () async {
-        final pendingResult = solver.pendingResult = Completer();
-        preview.start();
-        final verification = preview.verify();
+      test(
+        'cancelling verification keeps an in-flight preview solve running',
+        () async {
+          final pendingResult = solver.pendingResult = Completer();
+          preview.start();
+          final verification = preview.verify();
 
-        preview.cancelVerification();
+          preview.cancelVerification();
 
-        expect(solver.cancellationTokens.single?.cancelled, isFalse);
-        expect(preview.computing, isTrue);
+          expect(solver.cancellationTokens.single?.cancelled, isFalse);
+          expect(preview.computing, isTrue);
 
-        const expected = SolverResult(
-          status: SolverStatus.unique,
-          solutions: [],
-          steps: [],
-        );
-        pendingResult.complete(expected);
-        await verification;
+          const expected = SolverResult(
+            status: SolverStatus.unique,
+            solutions: [],
+            steps: [],
+          );
+          pendingResult.complete(expected);
+          await verification;
 
-        expect(preview.computing, isFalse);
-        expect(preview.result, expected);
-      });
+          expect(preview.computing, isFalse);
+          expect(preview.result, expected);
+        },
+      );
 
       test('cancelling verification stops a standalone run when preview is '
           'disabled', () async {
@@ -494,7 +499,7 @@ void main() {
 
         preview.onPuzzleChanged(puzzle.copyWith(name: 'Stopped'));
         preview.stop();
-        clock.elapse(_debounceDelay * 2);
+        clock.elapse(debounceDelay * 2);
 
         expect(preview.enabled, isTrue);
         expect(preview.computing, isFalse);
@@ -512,8 +517,8 @@ void main() {
           steps: const [],
           deducedOptionsByCharacterId: {
             first.id: const {},
-            second.id: {_topLeft},
-            third.id: {_topLeft, _middle, _bottomRight},
+            second.id: {topLeft},
+            third.id: {topLeft, middle, bottomRight},
           },
         );
 
@@ -541,7 +546,7 @@ void main() {
         solver.result = SolverResult(
           status: SolverStatus.unique,
           solutions: [
-            Solution({victim.id: _topLeft, suspect.id: _middle}),
+            Solution({victim.id: topLeft, suspect.id: middle}),
           ],
           steps: const [],
         );
@@ -565,8 +570,8 @@ void main() {
         solver.result = SolverResult(
           status: SolverStatus.multiple,
           solutions: [
-            Solution({victim.id: _topLeft, suspect.id: _middle}),
-            Solution({victim.id: _middle, suspect.id: _topLeft}),
+            Solution({victim.id: topLeft, suspect.id: middle}),
+            Solution({victim.id: middle, suspect.id: topLeft}),
           ],
           steps: const [],
         );
@@ -579,66 +584,72 @@ void main() {
     });
 
     group('condition diagnostics', () {
-      test('exposes conflicting and redundant condition indices per person and '
-          'keeps them visible when that person overlay is toggled off', () async {
-        final [first, second, ..._] = puzzle.characters;
-        solver.result = SolverResult(
-          status: SolverStatus.none,
-          solutions: const [],
-          steps: const [],
-          conflictingConditions: {
-            ConditionReference(characterId: first.id, conditionIndex: 1),
-          },
-          redundantConditions: {
-            ConditionReference(characterId: second.id, conditionIndex: 0),
-          },
-        );
+      test(
+        'exposes conflicting and redundant condition indices per person and '
+        'keeps them visible when that person overlay is toggled off',
+        () async {
+          final [first, second, ..._] = puzzle.characters;
+          solver.result = SolverResult(
+            status: SolverStatus.none,
+            solutions: const [],
+            steps: const [],
+            conflictingConditions: {
+              ConditionReference(characterId: first.id, conditionIndex: 1),
+            },
+            redundantConditions: {
+              ConditionReference(characterId: second.id, conditionIndex: 0),
+            },
+          );
 
-        preview.start();
-        await _waitUntilSolved(preview);
+          preview.start();
+          await _waitUntilSolved(preview);
 
-        expect(preview.conflictingConditionIndices(first.id), {1});
-        expect(preview.conflictingConditionIndices(second.id), isEmpty);
-        expect(preview.redundantConditionIndices(second.id), {0});
-        expect(preview.redundantConditionIndices(first.id), isEmpty);
+          expect(preview.conflictingConditionIndices(first.id), {1});
+          expect(preview.conflictingConditionIndices(second.id), isEmpty);
+          expect(preview.redundantConditionIndices(second.id), {0});
+          expect(preview.redundantConditionIndices(first.id), isEmpty);
 
-        preview.toggleCharacter(first.id);
+          preview.toggleCharacter(first.id);
 
-        expect(preview.isCharacterVisible(first.id), isFalse);
-        expect(preview.conflictingConditionIndices(first.id), {1});
-        expect(preview.redundantConditionIndices(second.id), {0});
-      });
+          expect(preview.isCharacterVisible(first.id), isFalse);
+          expect(preview.conflictingConditionIndices(first.id), {1});
+          expect(preview.redundantConditionIndices(second.id), {0});
+        },
+      );
 
-      test('hides condition diagnostics while disabled or recomputing', () async {
-        final [first, second, ..._] = puzzle.characters;
-        solver.result = SolverResult(
-          status: SolverStatus.none,
-          solutions: const [],
-          steps: const [],
-          conflictingConditions: {
-            ConditionReference(characterId: first.id, conditionIndex: 0),
-          },
-          redundantConditions: {
-            ConditionReference(characterId: second.id, conditionIndex: 0),
-          },
-        );
-        preview.start();
-        await _waitUntilSolved(preview);
+      test(
+        'hides condition diagnostics while disabled or recomputing',
+        () async {
+          final [first, second, ..._] = puzzle.characters;
+          solver.result = SolverResult(
+            status: SolverStatus.none,
+            solutions: const [],
+            steps: const [],
+            conflictingConditions: {
+              ConditionReference(characterId: first.id, conditionIndex: 0),
+            },
+            redundantConditions: {
+              ConditionReference(characterId: second.id, conditionIndex: 0),
+            },
+          );
+          preview.start();
+          await _waitUntilSolved(preview);
 
-        preview.onPuzzleChanged(puzzle.copyWith(name: 'Geändert'));
-        expect(preview.computing, isTrue);
-        expect(preview.conflictingConditionIndices(first.id), isEmpty);
-        expect(preview.redundantConditionIndices(second.id), isEmpty);
+          preview.onPuzzleChanged(puzzle.copyWith(name: 'Geändert'));
+          expect(preview.computing, isTrue);
+          expect(preview.conflictingConditionIndices(first.id), isEmpty);
+          expect(preview.redundantConditionIndices(second.id), isEmpty);
 
-        clock.elapse(_debounceDelay);
-        await _waitUntilSolved(preview);
-        expect(preview.conflictingConditionIndices(first.id), {0});
+          clock.elapse(debounceDelay);
+          await _waitUntilSolved(preview);
+          expect(preview.conflictingConditionIndices(first.id), {0});
 
-        preview.toggleEnabled();
-        expect(preview.enabled, isFalse);
-        expect(preview.conflictingConditionIndices(first.id), isEmpty);
-        expect(preview.redundantConditionIndices(second.id), isEmpty);
-      });
+          preview.toggleEnabled();
+          expect(preview.enabled, isFalse);
+          expect(preview.conflictingConditionIndices(first.id), isEmpty);
+          expect(preview.redundantConditionIndices(second.id), isEmpty);
+        },
+      );
     });
   });
 }

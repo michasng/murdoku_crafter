@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'app_color_scheme.dart';
 import 'color_scheme_swatches.dart';
 
-const _optionSpacingPixels = 12.0;
-
 class ColorSchemeOption extends StatelessWidget {
   const ColorSchemeOption({super.key, required this.colorScheme});
 
@@ -15,7 +13,7 @@ class ColorSchemeOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: .min,
-    spacing: _optionSpacingPixels,
+    spacing: 12,
     children: [
       ColorSchemeSwatches(colorScheme: colorScheme),
       Flexible(

@@ -17,14 +17,6 @@ import 'puzzle_printer.dart';
 import 'puzzle_sheet.dart';
 import 'run_batch_print.dart';
 
-const _printDotsPerInch = 300;
-const _pointsPerInch = 72;
-const _pixelsPerPoint = _printDotsPerInch / _pointsPerInch;
-const _batchName = 'Murdoku';
-const _noViewMessage = 'No view to render the page in.';
-const _encodingFailedMessage = 'The page could not be encoded.';
-const _pageSize = Size(PuzzleSheet.widthPoints, PuzzleSheet.heightPoints);
-
 Future<void> _defaultPresentPdf(Uint8List documentBytes, String name) async {
   await Printing.layoutPdf(onLayout: (_) => documentBytes, name: name);
 }
@@ -77,15 +69,19 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
           );
         }
         final documentBytes = await document.save();
-        await presentPdf(documentBytes, _batchName);
+        await presentPdf(documentBytes, 'Murdoku');
       },
       onProgress: onProgress,
     );
   }
 
   Future<Uint8List> _renderPage(PrintPage page) async {
+    const printDotsPerInch = 300;
+    const pointsPerInch = 72;
+    const pixelsPerPoint = printDotsPerInch / pointsPerInch;
+    const pageSize = Size(PuzzleSheet.widthPoints, PuzzleSheet.heightPoints);
     final view = ui.PlatformDispatcher.instance.implicitView;
-    if (view == null) throw StateError(_noViewMessage);
+    if (view == null) throw StateError('No view to render the page in.');
     final firstFrames = {
       for (final MapEntry(key: texture, value: frames) in textureFrames.entries)
         if (frames.isNotEmpty) texture: frames.first,
@@ -95,8 +91,8 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
         bundle: assetBundle ?? rootBundle,
         child: MediaQuery(
           data: const MediaQueryData(
-            size: _pageSize,
-            devicePixelRatio: _pixelsPerPoint,
+            size: pageSize,
+            devicePixelRatio: pixelsPerPoint,
           ),
           child: SkinScope(
             images: skinImages,
@@ -108,13 +104,13 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
           ),
         ),
       ),
-      size: _pageSize,
-      pixelRatio: _pixelsPerPoint,
+      size: pageSize,
+      pixelRatio: pixelsPerPoint,
       view: view,
     );
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
-    if (byteData == null) throw StateError(_encodingFailedMessage);
+    if (byteData == null) throw StateError('The page could not be encoded.');
     return byteData.buffer.asUint8List();
   }
 }

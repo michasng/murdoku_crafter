@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-const _pointsPerCentimeter = 72.0 / 2.54;
-
 class PrintHorizontalMargins {
   const PrintHorizontalMargins({
     this.leftCentimeters = defaultCentimeters,
@@ -14,6 +12,8 @@ class PrintHorizontalMargins {
          rightCentimeters >= minimumCentimeters &&
              rightCentimeters <= maximumCentimeters,
        );
+
+  static const _pointsPerCentimeter = 72.0 / 2.54;
 
   static const minimumCentimeters = 0.0;
 

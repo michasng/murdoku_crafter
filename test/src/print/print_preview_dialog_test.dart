@@ -10,8 +10,6 @@ import 'package:murdoku_crafter/src/theme/index.dart';
 
 import '../create_test_puzzle.dart';
 
-const _waterTexture = RoomTexture('wasser');
-
 Future<ui.Image> _createTestImage() async {
   final recorder = ui.PictureRecorder();
   ui.Canvas(recorder).drawRect(const ui.Rect.fromLTWH(0, 0, 1, 1), ui.Paint());
@@ -169,6 +167,7 @@ void main() {
 
     group('given animated room textures and skins', () {
       testWidgets('uses static first-frame textures and skins', (tester) async {
+        const waterTexture = RoomTexture('wasser');
         final waterFrames = [
           await _createTestImage(),
           await _createTestImage(),
@@ -179,15 +178,15 @@ void main() {
         await openDialog(
           tester,
           puzzles: [puzzle],
-          textureFrames: {_waterTexture: waterFrames},
+          textureFrames: {waterTexture: waterFrames},
           skinImages: {Skin.defaultSkin: skinImage},
         );
 
-        await tester.pump(_waterTexture.frameDuration);
+        await tester.pump(waterTexture.frameDuration);
 
         final sheetContext = tester.element(find.byType(PuzzleSheet));
         expect(
-          RoomTextureScope.imagesOf(sheetContext)[_waterTexture],
+          RoomTextureScope.imagesOf(sheetContext)[waterTexture],
           same(waterFrames[0]),
         );
         expect(

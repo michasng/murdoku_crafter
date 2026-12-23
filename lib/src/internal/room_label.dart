@@ -1,8 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-const _paddingFontSizeFraction = 0.3;
-const _backgroundOpacity = 0.8;
-
 class RoomLabel extends StatelessWidget {
   const RoomLabel({super.key, required this.text, required this.fontSize});
 
@@ -13,17 +10,16 @@ class RoomLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final padding = fontSize * 0.3;
     return Align(
       alignment: Alignment.bottomCenter,
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Container(
-          margin: EdgeInsets.all(fontSize * _paddingFontSizeFraction),
-          padding: EdgeInsets.symmetric(
-            horizontal: fontSize * _paddingFontSizeFraction,
-          ),
+          margin: EdgeInsets.all(padding),
+          padding: EdgeInsets.symmetric(horizontal: padding),
           decoration: BoxDecoration(
-            color: colorScheme.surface.withValues(alpha: _backgroundOpacity),
+            color: colorScheme.surface.withValues(alpha: 0.8),
             borderRadius: BorderRadius.circular(fontSize),
           ),
           child: Text(

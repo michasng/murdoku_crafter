@@ -11,8 +11,6 @@ import 'solver_context.dart';
 import 'solver_progress_reporter.dart';
 import 'solver_yielder.dart';
 
-const _maximumSolutionCount = 2;
-
 final class BacktrackingSearch {
   BacktrackingSearch({
     required this.context,
@@ -20,6 +18,8 @@ final class BacktrackingSearch {
     SolverYielder? yielder,
     this.progressReporter,
   }) : _yielder = yielder ?? SolverYielder();
+
+  static const _maximumSolutionCount = 2;
 
   final SolverContext context;
 
@@ -201,9 +201,7 @@ final class BacktrackingSearch {
             options,
             kind: SolverStepKind.deduction,
             characterId: excludedByCharacterId.keys.singleOrNull,
-            cells: {
-              for (final cells in excludedByCharacterId.values) ...cells,
-            },
+            cells: {for (final cells in excludedByCharacterId.values) ...cells},
             excludedCellsByCharacterId: excludedByCharacterId,
             title: deduction.title,
             subtitle: deduction.subtitle,

@@ -2,40 +2,22 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_color_scheme.dart';
 
-const _fontFamily = 'Nunito';
 const pixelFontFamily = 'Jersey10';
 const pixelFontLineHeight = 1.05;
-const _cornerRadiusPixels = 20.0;
-const _dialogCornerRadiusPixels = 28.0;
-const _inputCornerRadiusPixels = 14.0;
-const _focusedInputBorderWidthPixels = 2.0;
-const _floatingActionButtonElevation = 2.0;
-const _appBarTitleFontSizePixels = 22.0;
-const _appBarPuzzleTitleFontSizePixels = 30.0;
 const appBarPuzzleTitleTextStyle = TextStyle(
   fontFamily: pixelFontFamily,
-  fontSize: _appBarPuzzleTitleFontSizePixels,
+  fontSize: 30,
   fontWeight: FontWeight.normal,
 );
-const _dividerThicknessPixels = 1.0;
-const _dividerIndentPixels = 16.0;
-const _selectedTileOpacity = 0.7;
-const _errorContainerOpacity = 0.25;
-const _outlineOpacity = 0.12;
-const _mutedTextOpacity = 0.75;
-const _minimumTileHeightPixels = 64.0;
-const _buttonPadding = EdgeInsets.symmetric(horizontal: 16);
-const _cardMargin = EdgeInsets.symmetric(horizontal: 16, vertical: 6);
 
 ThemeData buildTheme(AppColorScheme colorScheme) {
+  const fontFamily = 'Nunito';
+  const dividerIndentPixels = 16.0;
   final background = colorScheme.background;
   final surface = colorScheme.surface;
   final text = colorScheme.text;
   final secondary = colorScheme.secondary;
-  final outline = Color.alphaBlend(
-    text.withValues(alpha: _outlineOpacity),
-    background,
-  );
+  final outline = Color.alphaBlend(text.withValues(alpha: 0.12), background);
   final materialColorScheme = ColorScheme.fromSeed(
     seedColor: colorScheme.primary,
     primary: colorScheme.primary,
@@ -51,16 +33,13 @@ ThemeData buildTheme(AppColorScheme colorScheme) {
     error: colorScheme.destructive,
     onError: surface,
     errorContainer: Color.alphaBlend(
-      colorScheme.destructive.withValues(alpha: _errorContainerOpacity),
+      colorScheme.destructive.withValues(alpha: 0.25),
       surface,
     ),
     onErrorContainer: text,
     surface: surface,
     onSurface: text,
-    onSurfaceVariant: Color.alphaBlend(
-      text.withValues(alpha: _mutedTextOpacity),
-      surface,
-    ),
+    onSurfaceVariant: Color.alphaBlend(text.withValues(alpha: 0.75), surface),
     surfaceContainerLowest: surface,
     surfaceContainerLow: surface,
     surfaceContainer: surface,
@@ -69,15 +48,15 @@ ThemeData buildTheme(AppColorScheme colorScheme) {
     outlineVariant: outline,
   );
   final roundedShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(_cornerRadiusPixels),
+    borderRadius: BorderRadius.circular(20),
   );
   final inputBorder = UnderlineInputBorder(
-    borderRadius: BorderRadius.circular(_inputCornerRadiusPixels),
+    borderRadius: BorderRadius.circular(14),
     borderSide: BorderSide.none,
   );
   return ThemeData(
     colorScheme: materialColorScheme,
-    fontFamily: _fontFamily,
+    fontFamily: fontFamily,
     scaffoldBackgroundColor: background,
     appBarTheme: AppBarTheme(
       backgroundColor: background,
@@ -85,8 +64,8 @@ ThemeData buildTheme(AppColorScheme colorScheme) {
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       titleTextStyle: TextStyle(
-        fontFamily: _fontFamily,
-        fontSize: _appBarTitleFontSizePixels,
+        fontFamily: fontFamily,
+        fontSize: 22,
         fontWeight: FontWeight.w900,
         color: text,
       ),
@@ -94,24 +73,24 @@ ThemeData buildTheme(AppColorScheme colorScheme) {
     cardTheme: CardThemeData(
       color: surface,
       elevation: 0,
-      margin: _cardMargin,
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       shape: roundedShape,
       clipBehavior: Clip.antiAlias,
     ),
     listTileTheme: ListTileThemeData(
       shape: roundedShape,
-      minTileHeight: _minimumTileHeightPixels,
+      minTileHeight: 64,
       selectedColor: text,
       selectedTileColor: Color.alphaBlend(
-        secondary.withValues(alpha: _selectedTileOpacity),
+        secondary.withValues(alpha: 0.7),
         surface,
       ),
     ),
     dividerTheme: DividerThemeData(
       color: outline,
-      thickness: _dividerThicknessPixels,
-      indent: _dividerIndentPixels,
-      endIndent: _dividerIndentPixels,
+      thickness: 1,
+      indent: dividerIndentPixels,
+      endIndent: dividerIndentPixels,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -119,18 +98,13 @@ ThemeData buildTheme(AppColorScheme colorScheme) {
       border: inputBorder,
       enabledBorder: inputBorder,
       focusedBorder: inputBorder.copyWith(
-        borderSide: BorderSide(
-          color: colorScheme.primary,
-          width: _focusedInputBorderWidthPixels,
-        ),
+        borderSide: BorderSide(color: colorScheme.primary, width: 2),
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: surface,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(_dialogCornerRadiusPixels),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: surface,
@@ -143,12 +117,14 @@ ThemeData buildTheme(AppColorScheme colorScheme) {
       shape: roundedShape,
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(padding: _buttonPadding),
+      style: FilledButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+      ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: secondary,
       foregroundColor: text,
-      elevation: _floatingActionButtonElevation,
+      elevation: 2,
       shape: roundedShape,
     ),
   );

@@ -6,8 +6,6 @@ import 'card_layout.dart';
 import 'menu_card_drag_handle.dart';
 import 'menu_item_label.dart';
 
-const _groupIconSizePixels = 32.0;
-
 enum GroupAction { rename, delete }
 
 class GroupCard extends StatelessWidget {
@@ -48,10 +46,7 @@ class GroupCard extends StatelessWidget {
             Expanded(
               child: ListTile(
                 leading: const TileLeading(
-                  child: Icon(
-                    Icons.folder_outlined,
-                    size: _groupIconSizePixels,
-                  ),
+                  child: Icon(Icons.folder_outlined, size: 32),
                 ),
                 title: Text(group.name, style: puzzleCardTitleTextStyle),
                 subtitle: Text('$puzzleCount Rätsel'),

@@ -1,11 +1,9 @@
 import 'dart:typed_data';
 
-const _bytesPerPixel = 4;
-
 final class RgbaPixels {
   RgbaPixels({required this.width, required this.height, required this.bytes})
     : assert(width > 0 && height > 0),
-      assert(bytes.length == width * height * _bytesPerPixel);
+      assert(bytes.length == width * height * 4);
 
   final int width;
 

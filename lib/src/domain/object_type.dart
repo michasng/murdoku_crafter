@@ -3,11 +3,6 @@ import 'cell_offset.dart';
 import 'grammatical_gender.dart';
 import 'object_variant.dart';
 
-const _largeChestFootprint = [
-  CellOffset.zero,
-  CellOffset(columnDelta: 1, rowDelta: 0),
-];
-
 enum ObjectType {
   cobweb(
     germanNoun: 'Spinnennetz',
@@ -297,6 +292,11 @@ enum ObjectType {
   });
 
   static const defaultOrientation = CardinalDirection.south;
+
+  static const _largeChestFootprint = [
+    CellOffset.zero,
+    CellOffset(columnDelta: 1, rowDelta: 0),
+  ];
 
   final String germanNoun;
 

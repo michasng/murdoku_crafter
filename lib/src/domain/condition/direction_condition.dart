@@ -17,8 +17,6 @@ import 'person_reference.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-const _cellCenterOffset = 0.5;
-
 final class DirectionCondition extends Condition {
   const DirectionCondition({
     required this.directions,
@@ -100,8 +98,8 @@ final class DirectionCondition extends Condition {
     final referencedObjectType = objectType;
     if (referencedObjectType != null) {
       if (referencedObjectType.isBorderObject) {
-        final cellCenterColumn = cell.column + _cellCenterOffset;
-        final cellCenterRow = cell.row + _cellCenterOffset;
+        final cellCenterColumn = cell.column + 0.5;
+        final cellCenterRow = cell.row + 0.5;
         return Truth.of(
           mapFacts.borderEdgesOfObject(referencedObjectType).any((edge) {
             final midpoint = edge.midpoint;

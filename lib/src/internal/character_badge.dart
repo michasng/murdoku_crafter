@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 
-const _badgeFontSizeFraction = 0.7;
-
 class CharacterBadge extends StatelessWidget {
   const CharacterBadge({
     super.key,
@@ -30,7 +28,7 @@ class CharacterBadge extends StatelessWidget {
           child: Text(
             character.initial,
             style: TextStyle(
-              fontSize: sizePixels * _badgeFontSizeFraction,
+              fontSize: sizePixels * 0.7,
               fontWeight: FontWeight.bold,
               color: colorScheme.onSurface,
             ),

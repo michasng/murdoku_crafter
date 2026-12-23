@@ -1,9 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-const _correctColor = Color(0xFF2E8B57);
-const _ringWidthCellFraction = 0.08;
-const _crossSizeCellFraction = 0.9;
-
 class VerdictMarker extends StatelessWidget {
   const VerdictMarker({
     super.key,
@@ -25,14 +21,14 @@ class VerdictMarker extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: _correctColor,
-                  width: cellSizePixels * _ringWidthCellFraction,
+                  color: const Color(0xFF2E8B57),
+                  width: cellSizePixels * 0.08,
                 ),
               ),
             )
           : Icon(
               Icons.close,
-              size: cellSizePixels * _crossSizeCellFraction,
+              size: cellSizePixels * 0.9,
               color: Theme.of(context).colorScheme.error,
             ),
     ),

@@ -18,11 +18,6 @@ import 'tool/index.dart';
 import 'unsaved_changes_dialog.dart';
 import 'verification_dialog.dart';
 
-const _labeledActionsMinimumWidthPixels = 960.0;
-const _mapPaddingPixels = 16.0;
-const _actionSpacingPixels = 8.0;
-const _appBarActionBarPadding = EdgeInsets.only(right: 8);
-
 class PuzzleEditorScreen extends StatefulWidget {
   const PuzzleEditorScreen({
     super.key,
@@ -145,7 +140,7 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
         listenable: controller,
         builder: (context, _) => Row(
           mainAxisSize: .min,
-          spacing: _actionSpacingPixels,
+          spacing: 8,
           children: [
             EditorActionButton(
               label: 'Vorschau',
@@ -213,7 +208,7 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final widthPixels = MediaQuery.sizeOf(context).width;
-    final hasCompactActions = widthPixels < _labeledActionsMinimumWidthPixels;
+    final hasCompactActions = widthPixels < 960;
     return ListenableBuilder(
       listenable: controller,
       builder: (context, child) => PopScope(
@@ -244,14 +239,14 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
               ),
               actions: [
                 Padding(
-                  padding: _appBarActionBarPadding,
+                  padding: const EdgeInsets.only(right: 8),
                   child: _buildActionBar(context, isCompact: hasCompactActions),
                 ),
               ],
             ),
             body: ResponsiveMapLayout(
               map: Padding(
-                padding: const EdgeInsets.all(_mapPaddingPixels),
+                padding: const EdgeInsets.all(16),
                 child: Stack(
                   children: [
                     ListenableBuilder(

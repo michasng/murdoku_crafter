@@ -24,14 +24,10 @@ import '../persistence/puzzle_repository_fake.dart';
 import '../random_stub.dart';
 import '../solver/puzzle_solver_stub.dart';
 
-const _topLeft = CellPosition(column: 0, row: 0);
 final _textures = [
   const RoomTexture('wasser'),
   for (var index = 0; index < 40; index++) RoomTexture('textur_$index'),
 ];
-
-const _textureScrollStepPixels = 100.0;
-const _skins = [Skin('alex'), Skin('darth_vader'), Skin.defaultSkin];
 
 Finder _objectTile(ObjectType objectType) =>
     find.widgetWithText(ListTile, objectType.germanNoun);
@@ -49,6 +45,8 @@ final _horizontalWindowAsset = windowAssetPath(
 
 void main() {
   group('PuzzleEditorScreen', () {
+    const topLeft = CellPosition(column: 0, row: 0);
+    const skins = [Skin('alex'), Skin('darth_vader'), Skin.defaultSkin];
     late PuzzleRepositoryFake repository;
     late PuzzleSolverStub solver;
     late PuzzleEditorController controller;
@@ -81,7 +79,7 @@ void main() {
         RoomTextureCatalogScope(
           textures: _textures,
           child: SkinCatalogScope(
-            skins: _skins,
+            skins: skins,
             child: MaterialApp(
               home: PuzzleEditorScreen(
                 controller: controller,
@@ -151,7 +149,7 @@ void main() {
       await showEditor(tester);
 
       await createRoom(tester, 'Küche');
-      await tester.tapAt(centerOf(tester, _topLeft));
+      await tester.tapAt(centerOf(tester, topLeft));
       await tester.pumpAndSettle();
 
       expect(
@@ -179,9 +177,10 @@ void main() {
         final lastTexture = find.byKey(ValueKey(_textures.last));
         expect(lastTexture, findsNothing);
 
+        const textureScrollStepPixels = 100.0;
         await tester.scrollUntilVisible(
           lastTexture,
-          _textureScrollStepPixels,
+          textureScrollStepPixels,
           scrollable: find
               .descendant(
                 of: find.byType(GridView),
@@ -191,7 +190,7 @@ void main() {
         );
         await tester.drag(
           find.byType(GridView),
-          const Offset(0, -_textureScrollStepPixels),
+          const Offset(0, -textureScrollStepPixels),
         );
         await tester.pumpAndSettle();
         await tester.tap(lastTexture);
@@ -220,9 +219,9 @@ void main() {
 
       await tester.tap(find.text('Radierer'));
       await tester.dragFrom(
-        centerOf(tester, _topLeft),
+        centerOf(tester, topLeft),
         centerOf(tester, const CellPosition(column: 3, row: 0)) -
-            centerOf(tester, _topLeft),
+            centerOf(tester, topLeft),
       );
       await tester.pumpAndSettle();
 
@@ -536,7 +535,7 @@ void main() {
       await showEditor(tester);
 
       await tester.tap(find.text(ObjectType.craftingTable.germanNoun));
-      await tester.tapAt(centerOf(tester, _topLeft));
+      await tester.tapAt(centerOf(tester, topLeft));
       await tester.pumpAndSettle();
 
       expect(
@@ -561,14 +560,14 @@ void main() {
           ..applySelectedToolAt(col1);
         await showEditor(tester);
 
-        final gesture = await tester.startGesture(centerOf(tester, _topLeft));
+        final gesture = await tester.startGesture(centerOf(tester, topLeft));
         await gesture.moveTo(centerOf(tester, col1));
         await gesture.moveTo(centerOf(tester, col2));
-        await gesture.moveTo(centerOf(tester, _topLeft));
+        await gesture.moveTo(centerOf(tester, topLeft));
         await gesture.up();
         await tester.pumpAndSettle();
 
-        for (final position in [_topLeft, col1, col2]) {
+        for (final position in [topLeft, col1, col2]) {
           expect(
             controller.puzzle.cellAt(position).objectType,
             ObjectType.craftingTable,
@@ -582,19 +581,19 @@ void main() {
           ..selectTool(ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(col3)
           ..selectTool(ObjectTool(ObjectType.craftingTable))
-          ..applySelectedToolAt(_topLeft)
+          ..applySelectedToolAt(topLeft)
           ..applySelectedToolAt(col2);
         await showEditor(tester);
 
-        final gesture = await tester.startGesture(centerOf(tester, _topLeft));
+        final gesture = await tester.startGesture(centerOf(tester, topLeft));
         await gesture.moveTo(centerOf(tester, col1));
         await gesture.moveTo(centerOf(tester, col2));
         await gesture.moveTo(centerOf(tester, col3));
-        await gesture.moveTo(centerOf(tester, _topLeft));
+        await gesture.moveTo(centerOf(tester, topLeft));
         await gesture.up();
         await tester.pumpAndSettle();
 
-        expect(controller.puzzle.cellAt(_topLeft).objectType, isNull);
+        expect(controller.puzzle.cellAt(topLeft).objectType, isNull);
         expect(controller.puzzle.cellAt(col1).objectType, isNull);
         expect(controller.puzzle.cellAt(col2).objectType, isNull);
         expect(controller.puzzle.cellAt(col3).objectType, ObjectType.flower);
@@ -605,16 +604,16 @@ void main() {
         controller.selectTool(ObjectTool(ObjectType.craftingTable));
         await showEditor(tester);
 
-        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tapAt(centerOf(tester, topLeft));
         await tester.pumpAndSettle();
         expect(
-          controller.puzzle.cellAt(_topLeft).objectType,
+          controller.puzzle.cellAt(topLeft).objectType,
           ObjectType.craftingTable,
         );
 
-        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tapAt(centerOf(tester, topLeft));
         await tester.pumpAndSettle();
-        expect(controller.puzzle.cellAt(_topLeft).objectType, isNull);
+        expect(controller.puzzle.cellAt(topLeft).objectType, isNull);
       });
     });
 
@@ -642,7 +641,7 @@ void main() {
           solutions: const [],
           steps: const [],
           deducedOptionsByCharacterId: {
-            first.id: {_topLeft},
+            first.id: {topLeft},
             second.id: {middle, bottomRight},
           },
         );
@@ -651,7 +650,7 @@ void main() {
         expect(find.text('Vorschau'), findsOneWidget);
         expect(find.byIcon(Icons.visibility_rounded), findsOneWidget);
         final initialMap = tester.widget<MapView>(find.byType(MapView));
-        expect(initialMap.placements, {_topLeft: first});
+        expect(initialMap.placements, {topLeft: first});
         expect(initialMap.blockedCells, isNotEmpty);
         expect(initialMap.candidateMarks, {
           middle: [second],
@@ -672,7 +671,7 @@ void main() {
 
         expect(find.byIcon(Icons.visibility_rounded), findsOneWidget);
         final restoredMap = tester.widget<MapView>(find.byType(MapView));
-        expect(restoredMap.placements, {_topLeft: first});
+        expect(restoredMap.placements, {topLeft: first});
       });
 
       testWidgets('tapping persons toggles only their map visuals and turns '
@@ -683,7 +682,7 @@ void main() {
           solutions: const [],
           steps: const [],
           deducedOptionsByCharacterId: {
-            first.id: {_topLeft},
+            first.id: {topLeft},
             second.id: {middle, bottomRight},
           },
         );
@@ -785,12 +784,12 @@ void main() {
         solver.result = SolverResult(
           status: SolverStatus.unique,
           solutions: [
-            Solution({victim.id: _topLeft, murderer.id: middle}),
+            Solution({victim.id: topLeft, murderer.id: middle}),
           ],
           steps: const [],
           difficulty: 15,
           deducedOptionsByCharacterId: {
-            victim.id: {_topLeft},
+            victim.id: {topLeft},
             murderer.id: {middle},
             other.id: {middle, bottomRight},
           },
@@ -914,7 +913,7 @@ void main() {
         await showEditor(tester);
         await createRoom(tester, 'Küche');
         final kitchenId = controller.puzzle.roomDefinitions.last.id;
-        final center = centerOf(tester, _topLeft);
+        final center = centerOf(tester, topLeft);
         final unzoomedCellWidth = cellWidth(tester);
 
         await tester.sendEventToBinding(
@@ -936,7 +935,7 @@ void main() {
         await showEditor(tester);
         await createRoom(tester, 'Küche');
         final kitchenId = controller.puzzle.roomDefinitions.last.id;
-        final topLeftCenter = centerOf(tester, _topLeft);
+        final topLeftCenter = centerOf(tester, topLeft);
         final rectBefore = mapRectOf(tester);
 
         await panWithRightButton(tester, Offset(-cellWidth(tester), 0));
@@ -965,7 +964,7 @@ void main() {
         final rectBefore = mapRectOf(tester);
 
         final first = await tester.startGesture(
-          centerOf(tester, _topLeft),
+          centerOf(tester, topLeft),
           kind: PointerDeviceKind.touch,
         );
         await tester.pump();
@@ -1241,7 +1240,7 @@ void main() {
               title: [TextSegment.plain('${character.name}: Widerspruch')],
               subtitle: const [],
               optionsByCharacterId: {
-                character.id: {_topLeft},
+                character.id: {topLeft},
               },
             ),
           ],
@@ -1476,11 +1475,11 @@ void main() {
       ) async {
         await showEditor(tester);
         await createRoom(tester, 'Küche');
-        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tapAt(centerOf(tester, topLeft));
         await tester.tapAt(centerOf(tester, secondCell));
         await selectFlower(tester);
 
-        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tapAt(centerOf(tester, topLeft));
         await tester.tap(variantThumbnail(poppy.id));
         await tester.pumpAndSettle();
         await tester.tapAt(centerOf(tester, secondCell));
@@ -1493,7 +1492,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(controller.puzzle.cellAt(_topLeft).objectVariant, isNull);
+        expect(controller.puzzle.cellAt(topLeft).objectVariant, isNull);
         expect(controller.puzzle.cellAt(secondCell).objectVariant, poppy);
       });
 
@@ -1501,16 +1500,16 @@ void main() {
           'object swaps its variant in place', (tester) async {
         await showEditor(tester);
         await createRoom(tester, 'Küche');
-        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tapAt(centerOf(tester, topLeft));
         await selectFlower(tester);
-        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tapAt(centerOf(tester, topLeft));
 
         await tester.tap(variantThumbnail(poppy.id));
         await tester.pumpAndSettle();
-        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tapAt(centerOf(tester, topLeft));
         await tester.pumpAndSettle();
 
-        expect(controller.puzzle.cellAt(_topLeft).objectVariant, poppy);
+        expect(controller.puzzle.cellAt(topLeft).objectVariant, poppy);
       });
 
       testWidgets('when a variant is picked, then its object tile shows that '
@@ -1548,7 +1547,7 @@ void main() {
       ) async {
         await showEditor(tester);
         await createRoom(tester, 'Küche');
-        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tapAt(centerOf(tester, topLeft));
         await selectFlower(tester);
         await tester.tap(variantThumbnail(poppy.id));
         await tester.pumpAndSettle();
@@ -1556,7 +1555,7 @@ void main() {
         await tester.tap(find.widgetWithText(ListTile, 'Radierer'));
         await tester.pumpAndSettle();
         await selectFlower(tester);
-        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tapAt(centerOf(tester, topLeft));
         await tester.pumpAndSettle();
 
         expect(
@@ -1566,7 +1565,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(controller.puzzle.cellAt(_topLeft).objectVariant, poppy);
+        expect(controller.puzzle.cellAt(topLeft).objectVariant, poppy);
       });
     });
 
@@ -1588,18 +1587,18 @@ void main() {
           'rotating via R changes nothing', (tester) async {
         await showEditor(tester);
         await createRoom(tester, 'Küche');
-        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tapAt(centerOf(tester, topLeft));
         await tester.tapAt(centerOf(tester, secondCell));
         await selectLargeChest(tester);
 
         await tester.sendKeyEvent(LogicalKeyboardKey.keyR);
-        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tapAt(centerOf(tester, topLeft));
         await tester.pumpAndSettle();
 
-        expect(controller.puzzle.cellAt(_topLeft).objectPartIndex, 0);
+        expect(controller.puzzle.cellAt(topLeft).objectPartIndex, 0);
         expect(controller.puzzle.cellAt(secondCell).objectPartIndex, 1);
         expect(
-          controller.puzzle.cellAt(_topLeft).objectOrientation,
+          controller.puzzle.cellAt(topLeft).objectOrientation,
           ObjectType.defaultOrientation,
         );
         expect(find.byIcon(Icons.rotate_right_rounded), findsNothing);
@@ -1625,10 +1624,10 @@ void main() {
 
         await tester.tap(bedTile);
         await tester.pumpAndSettle();
-        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tapAt(centerOf(tester, topLeft));
         await tester.pumpAndSettle();
 
-        expect(controller.puzzle.cellAt(_topLeft).objectType, ObjectType.bed);
+        expect(controller.puzzle.cellAt(topLeft).objectType, ObjectType.bed);
         expect(
           controller.puzzle
               .cellAt(const CellPosition(column: 0, row: 1))
@@ -1643,7 +1642,7 @@ void main() {
         await tester.tap(_objectTile(ObjectType.bed));
         await tester.pumpAndSettle();
 
-        final gesture = await tester.startGesture(centerOf(tester, _topLeft));
+        final gesture = await tester.startGesture(centerOf(tester, topLeft));
         await gesture.moveTo(
           centerOf(tester, const CellPosition(column: 1, row: 0)),
         );
@@ -1653,7 +1652,7 @@ void main() {
         await gesture.up();
         await tester.pumpAndSettle();
 
-        expect(controller.puzzle.cellAt(_topLeft).objectType, ObjectType.bed);
+        expect(controller.puzzle.cellAt(topLeft).objectType, ObjectType.bed);
         expect(
           controller.puzzle
               .cellAt(const CellPosition(column: 1, row: 0))
@@ -1968,10 +1967,10 @@ void main() {
         const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
         controller
           ..selectTool(ObjectTool(ObjectType.flower))
-          ..applySelectedToolAt(_topLeft)
+          ..applySelectedToolAt(topLeft)
           ..selectTool(ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(topWall);
-        final topLeftBefore = controller.puzzle.cellAt(_topLeft);
+        final topLeftBefore = controller.puzzle.cellAt(topLeft);
 
         await showEditor(tester);
         await tester.tap(find.widgetWithText(ListTile, 'Radierer'));
@@ -2008,7 +2007,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(controller.puzzle.borderObjects, isEmpty);
-        expect(controller.puzzle.cellAt(_topLeft), topLeftBefore);
+        expect(controller.puzzle.cellAt(topLeft), topLeftBefore);
       });
 
       testWidgets('when the eraser hovers and clicks a cell interior next to a '
@@ -2017,7 +2016,7 @@ void main() {
         const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
         controller
           ..selectTool(ObjectTool(ObjectType.flower))
-          ..applySelectedToolAt(_topLeft)
+          ..applySelectedToolAt(topLeft)
           ..selectTool(ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(topWall);
 
@@ -2025,11 +2024,11 @@ void main() {
         await tester.tap(find.widgetWithText(ListTile, 'Radierer'));
         await tester.pumpAndSettle();
 
-        final cellCenter = centerOf(tester, _topLeft);
+        final cellCenter = centerOf(tester, topLeft);
         await tester.tapAt(cellCenter);
         await tester.pumpAndSettle();
-        expect(controller.puzzle.cellAt(_topLeft).objectType, isNull);
-        expect(controller.puzzle.cellAt(_topLeft).roomDefinitionId, 0);
+        expect(controller.puzzle.cellAt(topLeft).objectType, isNull);
+        expect(controller.puzzle.cellAt(topLeft).roomDefinitionId, 0);
 
         final hover = await tester.createGesture(kind: PointerDeviceKind.mouse);
         await hover.addPointer(location: Offset.zero);
@@ -2044,7 +2043,7 @@ void main() {
 
         await tester.tapAt(cellCenter);
         await tester.pumpAndSettle();
-        expect(controller.puzzle.cellAt(_topLeft).roomDefinitionId, 0);
+        expect(controller.puzzle.cellAt(topLeft).roomDefinitionId, 0);
         expect(controller.puzzle.borderObjects, {topWall: ObjectType.window});
       });
 
@@ -2054,14 +2053,14 @@ void main() {
         const innerWall = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
         controller
           ..createRoomDefinition(name: 'Flur', texture: RoomTexture('sand'))
-          ..applySelectedToolAt(_topLeft)
+          ..applySelectedToolAt(topLeft)
           ..selectTool(ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(innerWall)
           ..selectTool(const RoomTool(0));
 
         await showEditor(tester);
 
-        final cellCenter = centerOf(tester, _topLeft);
+        final cellCenter = centerOf(tester, topLeft);
         final hover = await tester.createGesture(kind: PointerDeviceKind.mouse);
         await hover.addPointer(location: Offset.zero);
         addTearDown(hover.removePointer);
@@ -2075,7 +2074,7 @@ void main() {
 
         await tester.tapAt(cellCenter);
         await tester.pumpAndSettle();
-        expect(controller.puzzle.cellAt(_topLeft).roomDefinitionId, 1);
+        expect(controller.puzzle.cellAt(topLeft).roomDefinitionId, 1);
         expect(controller.puzzle.borderObjects, {innerWall: ObjectType.window});
       });
     });
@@ -2109,11 +2108,11 @@ void main() {
 
         await tester.tap(find.text('${firstCharacter.name} (Er)'));
         await tester.pumpAndSettle();
-        await tester.tapAt(centerOf(tester, _topLeft));
+        await tester.tapAt(centerOf(tester, topLeft));
         await tester.pumpAndSettle();
 
         expect(controller.selectedTool, initialTool);
-        expect(controller.puzzle.cellAt(_topLeft).draftCharacterId, isNull);
+        expect(controller.puzzle.cellAt(topLeft).draftCharacterId, isNull);
         expect(
           find.descendant(
             of: find.byType(MapView),
@@ -2328,7 +2327,7 @@ void main() {
           RoomTextureCatalogScope(
             textures: _textures,
             child: SkinCatalogScope(
-              skins: _skins,
+              skins: skins,
               child: MaterialApp(
                 home: Builder(
                   builder: (context) => Scaffold(
@@ -2377,7 +2376,7 @@ void main() {
         (tester) async {
           await showEditorOverMenu(tester);
           controller.selectTool(ObjectTool(ObjectType.flower));
-          controller.applySelectedToolAt(_topLeft);
+          controller.applySelectedToolAt(topLeft);
           await tester.pumpAndSettle();
 
           await tester.tap(find.byType(BackButton));
@@ -2406,7 +2405,7 @@ void main() {
         (tester) async {
           await showEditorOverMenu(tester);
           controller.selectTool(ObjectTool(ObjectType.flower));
-          controller.applySelectedToolAt(_topLeft);
+          controller.applySelectedToolAt(topLeft);
           await tester.pumpAndSettle();
 
           await tester.tap(find.byType(BackButton));
@@ -2432,7 +2431,7 @@ void main() {
         (tester) async {
           await showEditorOverMenu(tester);
           controller.selectTool(ObjectTool(ObjectType.flower));
-          controller.applySelectedToolAt(_topLeft);
+          controller.applySelectedToolAt(topLeft);
           await tester.pumpAndSettle();
 
           await tester.tap(find.byType(BackButton));
@@ -2458,7 +2457,7 @@ void main() {
         (tester) async {
           await showEditorOverMenu(tester);
           controller.selectTool(ObjectTool(ObjectType.flower));
-          controller.applySelectedToolAt(_topLeft);
+          controller.applySelectedToolAt(topLeft);
           await tester.pumpAndSettle();
 
           await tester.tap(find.byType(BackButton));
@@ -2479,7 +2478,7 @@ void main() {
         (tester) async {
           await showEditorOverMenu(tester);
           controller.selectTool(ObjectTool(ObjectType.flower));
-          controller.applySelectedToolAt(_topLeft);
+          controller.applySelectedToolAt(topLeft);
           await tester.pumpAndSettle();
 
           await tester.binding.handlePopRoute();
@@ -2496,7 +2495,7 @@ void main() {
         (tester) async {
           await showEditorOverMenu(tester);
           controller.selectTool(ObjectTool(ObjectType.flower));
-          controller.applySelectedToolAt(_topLeft);
+          controller.applySelectedToolAt(topLeft);
           await tester.pumpAndSettle();
 
           await tester.tap(find.text('Speichern'));

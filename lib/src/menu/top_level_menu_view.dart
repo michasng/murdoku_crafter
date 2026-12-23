@@ -14,9 +14,6 @@ import 'selection_action_bar.dart';
 import 'top_level_menu_item.dart';
 import 'unreadable_puzzle_card.dart';
 
-const _logoHeightPixels = 36.0;
-const _unreadableHeadingPadding = EdgeInsets.fromLTRB(16, 16, 16, 4);
-
 class TopLevelMenuView extends StatelessWidget {
   const TopLevelMenuView({
     super.key,
@@ -64,7 +61,7 @@ class TopLevelMenuView extends StatelessWidget {
     return MenuScaffold(
       title: Image.asset(
         'assets/logos/murdoku_crafter_drip.png',
-        height: _logoHeightPixels,
+        height: 36,
         semanticLabel: 'Murdoku Crafter',
       ),
       selectionBar: SelectionActionBar(
@@ -124,7 +121,7 @@ class TopLevelMenuView extends StatelessWidget {
                 ),
                 if (unreadablePuzzles.isNotEmpty)
                   SliverPadding(
-                    padding: _unreadableHeadingPadding,
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                     sliver: SliverToBoxAdapter(
                       child: Text(
                         'Unlesbare Rätsel',

@@ -1,42 +1,35 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 
-const _anton = Character(
-  id: 0,
-  name: 'Anton',
-  gender: Gender.man,
-  skin: Skin.defaultSkin,
-  isVictim: false,
-);
-const _bianka = Character(
-  id: 1,
-  name: 'Bianka',
-  gender: Gender.woman,
-  skin: Skin.defaultSkin,
-  isVictim: false,
-);
-const _chris = Character(
-  id: 2,
-  name: 'Chris',
-  gender: Gender.man,
-  skin: Skin.defaultSkin,
-  isVictim: true,
-);
-const _eva = Character(
-  id: 3,
-  name: 'Eva',
-  gender: Gender.woman,
-  skin: Skin.defaultSkin,
-  isVictim: true,
-);
-const _characters = [_anton, _bianka, _chris];
-
 Clue _clue(Condition condition) => Clue([condition]);
 
 void main() {
   group('formatClue', () {
-    String format(Clue clue, {Character owner = _anton}) =>
-        formatClueAsText(clue, owner: owner, characters: _characters);
+    const anton = Character(
+      id: 0,
+      name: 'Anton',
+      gender: Gender.man,
+      skin: Skin.defaultSkin,
+      isVictim: false,
+    );
+    const bianka = Character(
+      id: 1,
+      name: 'Bianka',
+      gender: Gender.woman,
+      skin: Skin.defaultSkin,
+      isVictim: false,
+    );
+    const chris = Character(
+      id: 2,
+      name: 'Chris',
+      gender: Gender.man,
+      skin: Skin.defaultSkin,
+      isVictim: true,
+    );
+    const characters = [anton, bianka, chris];
+
+    String format(Clue clue, {Character owner = anton}) =>
+        formatClueAsText(clue, owner: owner, characters: characters);
 
     test('given a clue without conditions, then there is no hint', () {
       expect(format(Clue.none), 'Kein Hinweis');
@@ -44,7 +37,7 @@ void main() {
 
     test('given the victim clue of a man, then key terms are bold', () {
       expect(
-        formatClue(Clue.victim, owner: _chris, characters: _characters),
+        formatClue(Clue.victim, owner: chris, characters: characters),
         const [
           TextSegment.plain('Er war '),
           TextSegment.bold('allein'),
@@ -56,8 +49,16 @@ void main() {
     });
 
     test('given the victim clue of a woman, then she is the subject', () {
+      const eva = Character(
+        id: 3,
+        name: 'Eva',
+        gender: Gender.woman,
+        skin: Skin.defaultSkin,
+        isVictim: true,
+      );
+
       expect(
-        format(Clue.victim, owner: _eva),
+        format(Clue.victim, owner: eva),
         'Sie war allein mit der Person, die den Mord begangen hat.',
       );
     });
@@ -66,7 +67,7 @@ void main() {
       expect(
         format(
           _clue(const InRowCondition(row: 2, isNegated: false)),
-          owner: _bianka,
+          owner: bianka,
         ),
         'Sie war in Zeile 3.',
       );
@@ -79,7 +80,7 @@ void main() {
               isNegated: false,
             ),
           ),
-          owner: _bianka,
+          owner: bianka,
         ),
         'Sie war die einzige Person in einer Spalte mit einer Blume.',
       );
@@ -94,7 +95,7 @@ void main() {
         ),
       );
 
-      expect(formatClue(clue, owner: _anton, characters: _characters), [
+      expect(formatClue(clue, owner: anton, characters: characters), [
         const TextSegment.plain('Er war die '),
         const TextSegment.bold('einzige'),
         const TextSegment.plain(' Person '),
@@ -256,8 +257,8 @@ void main() {
           _clue(
             const AloneWithCondition(persons: [AnySuspect()], isNegated: false),
           ),
-          owner: _anton,
-          characters: _characters,
+          owner: anton,
+          characters: characters,
         ),
         contains(const TextSegment.bold('Verdächtigen')),
       );
@@ -307,7 +308,7 @@ void main() {
               isNegated: false,
             ),
           ),
-          owner: _bianka,
+          owner: bianka,
         ),
         'Sie war allein mit einer Frau.',
       );
@@ -653,7 +654,7 @@ void main() {
         ),
       );
 
-      expect(formatClue(clue, owner: _anton, characters: _characters), const [
+      expect(formatClue(clue, owner: anton, characters: characters), const [
         TextSegment.plain('Er war in der '),
         TextSegment.bold('Küche'),
         TextSegment.plain('.'),

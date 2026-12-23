@@ -5,8 +5,6 @@ import 'deduction_rule.dart';
 import 'line_axis.dart';
 import 'solver_context.dart';
 
-const _difficultyWeight = 4;
-
 typedef _CountBound = ({
   int count,
   Set<int> readCharacterIds,
@@ -19,7 +17,7 @@ final class RoomHeadcountRule implements DeductionRule {
   const RoomHeadcountRule();
 
   @override
-  int get difficultyWeight => _difficultyWeight;
+  int get difficultyWeight => 4;
 
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) {

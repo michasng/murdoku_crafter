@@ -1,14 +1,14 @@
 import 'dart:math';
 
-const _chunkCount = 4;
-const _chunkLimit = 0x10000;
-const _hexadecimalRadix = 16;
-const _chunkDigitCount = 4;
-
-String generateRandomPuzzleId(Random random) => [
-  for (var chunk = 0; chunk < _chunkCount; chunk++)
-    random
-        .nextInt(_chunkLimit)
-        .toRadixString(_hexadecimalRadix)
-        .padLeft(_chunkDigitCount, '0'),
-].join();
+String generateRandomPuzzleId(Random random) {
+  const chunkCount = 4;
+  const chunkLimit = 0x10000;
+  const chunkDigitCount = 4;
+  return [
+    for (var chunk = 0; chunk < chunkCount; chunk++)
+      random
+          .nextInt(chunkLimit)
+          .toRadixString(16)
+          .padLeft(chunkDigitCount, '0'),
+  ].join();
+}

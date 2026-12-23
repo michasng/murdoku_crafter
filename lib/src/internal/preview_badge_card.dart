@@ -4,10 +4,6 @@ import 'preview_semantics.dart';
 
 const previewBadgeImageSizePixels = 64.0;
 
-const _badgePadding = EdgeInsets.all(12.0);
-const _cornerRadiusPixels = 20.0;
-const _elevation = 4.0;
-
 class PreviewBadgeCard extends StatelessWidget {
   const PreviewBadgeCard({
     super.key,
@@ -36,10 +32,10 @@ class PreviewBadgeCard extends StatelessWidget {
     );
     return Material(
       color: Theme.of(context).colorScheme.surfaceContainer,
-      elevation: _elevation,
-      borderRadius: BorderRadius.circular(_cornerRadiusPixels),
+      elevation: 4.0,
+      borderRadius: BorderRadius.circular(20.0),
       child: Padding(
-        padding: _badgePadding,
+        padding: const EdgeInsets.all(12.0),
         child: leading == null && trailing == null
             ? content
             : Row(

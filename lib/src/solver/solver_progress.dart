@@ -3,10 +3,6 @@ import 'package:collection/collection.dart';
 import '../domain/index.dart';
 import 'solver_phase.dart';
 
-const _optionsEquality = MapEquality<int, Set<CellPosition>>(
-  values: SetEquality<CellPosition>(),
-);
-
 final class SolverProgress {
   const SolverProgress({
     required this.phase,
@@ -15,6 +11,10 @@ final class SolverProgress {
     this.totalPersonCount,
     this.deducedOptionsByCharacterId,
   });
+
+  static const _optionsEquality = MapEquality<int, Set<CellPosition>>(
+    values: SetEquality<CellPosition>(),
+  );
 
   final SolverPhase phase;
 

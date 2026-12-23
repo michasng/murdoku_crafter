@@ -28,29 +28,6 @@ import 'object_picture.dart';
 import 'room_texture_scope.dart';
 import 'window_picture.dart';
 
-const _numberFontSizeCellFraction = 0.4;
-const _labelFontSizeCellFraction = 0.25;
-const _numberBandCount = 1;
-const _candidateMarkFontSizeCellFraction = 0.2;
-const _candidateMarkPaddingCellFraction = 0.05;
-const _candidateMarkShadowOpacity = 0.8;
-const _candidateMarkShadowBlurRadius = 4.0;
-const _blockedCellShadeOpacity = 0.4;
-const _highlightedCellOpacity = 0.4;
-const _previewOpacity = 0.5;
-const _halfCellFraction = 0.5;
-
-// The interactive layers need stable keys: the cursor preview comes and
-// goes as children of the same stack, and without keys a preview change
-// re-diffs the keyless children so that the layers' elements — and with
-// them the recognizers of a running tap or hold and the hover listener's
-// press bookkeeping — are destroyed and recreated.
-const _pointedCellsLayerKey = ValueKey('pointed cells layer');
-const _pointedBorderEdgesLayerKey = ValueKey('pointed border edges layer');
-const _tappedCellsLayerKey = ValueKey('tapped cells layer');
-const _hoveredCellLayerKey = ValueKey('hovered cell layer');
-const _hoveredBorderEdgeLayerKey = ValueKey('hovered border edge layer');
-
 class MapView extends StatelessWidget {
   const MapView({
     super.key,
@@ -76,6 +53,10 @@ class MapView extends StatelessWidget {
     this.buildPlacedCharacterOverlay,
     this.alignment = Alignment.center,
   });
+
+  static const _numberBandCount = 1;
+
+  static const _previewOpacity = 0.5;
 
   final Puzzle puzzle;
 
@@ -300,7 +281,7 @@ class MapView extends StatelessWidget {
                     color: _resolveContrastColor(
                       resolveCellBrightnessAt(position),
                       colorScheme,
-                    ).withValues(alpha: _blockedCellShadeOpacity),
+                    ).withValues(alpha: 0.4),
                     child: const SizedBox.expand(),
                   ),
                 ),
@@ -309,9 +290,7 @@ class MapView extends StatelessWidget {
                   position,
                   cellSize,
                   ColoredBox(
-                    color: colorScheme.error.withValues(
-                      alpha: _highlightedCellOpacity,
-                    ),
+                    color: colorScheme.error.withValues(alpha: 0.4),
                     child: const SizedBox.expand(),
                   ),
                 ),
@@ -377,10 +356,7 @@ class MapView extends StatelessWidget {
                       cellSize * (room.labelCells.first.row + _numberBandCount),
                   width: cellSize * room.labelCells.length,
                   height: cellSize,
-                  child: RoomLabel(
-                    text: room.label,
-                    fontSize: cellSize * _labelFontSizeCellFraction,
-                  ),
+                  child: RoomLabel(text: room.label, fontSize: cellSize * 0.25),
                 ),
               ...buildPlacedCharacterLayer(buildPlacedCharacterOverlay),
               for (final MapEntry(key: edge, value: edgePreview)
@@ -426,9 +402,15 @@ class MapView extends StatelessWidget {
                       ),
                     ),
               ],
+              // The interactive layers need stable keys: the cursor preview
+              // comes and goes as children of the same stack, and without keys
+              // a preview change re-diffs the keyless children so that the
+              // layers' elements — and with them the recognizers of a running
+              // tap or hold and the hover listener's press bookkeeping — are
+              // destroyed and recreated.
               if (onBorderEdgePointed case final onBorderEdgePointed?)
                 Positioned.fill(
-                  key: _pointedBorderEdgesLayerKey,
+                  key: const ValueKey('pointed border edges layer'),
                   child: BorderEdgePointerListener(
                     puzzle: puzzle,
                     cellSizePixels: cellSize,
@@ -442,7 +424,7 @@ class MapView extends StatelessWidget {
                 )
               else if (onCellPointed case final onCellPointed?)
                 Positioned(
-                  key: _pointedCellsLayerKey,
+                  key: const ValueKey('pointed cells layer'),
                   left: cellSize,
                   top: cellSize,
                   width: cellSize * puzzle.columnCount,
@@ -458,7 +440,7 @@ class MapView extends StatelessWidget {
                 ),
               if (onCellTapped != null || onCellHeld != null)
                 Positioned(
-                  key: _tappedCellsLayerKey,
+                  key: const ValueKey('tapped cells layer'),
                   left: cellSize,
                   top: cellSize,
                   width: cellSize * puzzle.columnCount,
@@ -473,7 +455,7 @@ class MapView extends StatelessWidget {
                 ),
               if (onHoveredBorderEdge case final onHoveredBorderEdge?)
                 Positioned.fill(
-                  key: _hoveredBorderEdgeLayerKey,
+                  key: const ValueKey('hovered border edge layer'),
                   child: BorderEdgeHoverListener(
                     puzzle: puzzle,
                     cellSizePixels: cellSize,
@@ -485,7 +467,7 @@ class MapView extends StatelessWidget {
                 )
               else if (onHoveredCell case final onHoveredCell?)
                 Positioned(
-                  key: _hoveredCellLayerKey,
+                  key: const ValueKey('hovered cell layer'),
                   left: cellSize,
                   top: cellSize,
                   width: cellSize * puzzle.columnCount,
@@ -517,7 +499,7 @@ class MapView extends StatelessWidget {
     width: cellSize,
     height: cellSize,
     child: Padding(
-      padding: EdgeInsets.all(cellSize * _candidateMarkPaddingCellFraction),
+      padding: EdgeInsets.all(cellSize * 0.05),
       child: Wrap(children: marks),
     ),
   );
@@ -597,14 +579,11 @@ class MapView extends StatelessWidget {
     return Text(
       initial,
       style: TextStyle(
-        fontSize: cellSize * _candidateMarkFontSizeCellFraction,
+        fontSize: cellSize * 0.2,
         fontWeight: FontWeight.bold,
         color: _resolveContrastColor(backgroundBrightness, colorScheme),
         shadows: [
-          Shadow(
-            color: shadowColor.withValues(alpha: _candidateMarkShadowOpacity),
-            blurRadius: _candidateMarkShadowBlurRadius,
-          ),
+          Shadow(color: shadowColor.withValues(alpha: 0.8), blurRadius: 4),
         ],
       ),
     );
@@ -691,9 +670,7 @@ class MapView extends StatelessWidget {
     return switch (edge.orientation) {
       BorderEdgeOrientation.horizontal => Positioned(
         left: cellSize * (edge.column + _numberBandCount),
-        top:
-            cellSize * (edge.row + _numberBandCount) -
-            window.heightPixels * _halfCellFraction,
+        top: cellSize * (edge.row + _numberBandCount) - window.heightPixels / 2,
         width: window.widthPixels,
         height: window.heightPixels,
         child: picture,
@@ -701,7 +678,7 @@ class MapView extends StatelessWidget {
       BorderEdgeOrientation.vertical => Positioned(
         left:
             cellSize * (edge.column + _numberBandCount) -
-            window.widthPixels * _halfCellFraction,
+            window.widthPixels / 2,
         top: cellSize * (edge.row + _numberBandCount),
         width: window.widthPixels,
         height: window.heightPixels,
@@ -723,9 +700,6 @@ class MapView extends StatelessWidget {
   );
 
   Widget _buildNumber(int number, double cellSize) => Center(
-    child: Text(
-      '$number',
-      style: TextStyle(fontSize: cellSize * _numberFontSizeCellFraction),
-    ),
+    child: Text('$number', style: TextStyle(fontSize: cellSize * 0.4)),
   );
 }

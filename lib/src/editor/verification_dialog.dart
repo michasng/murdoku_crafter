@@ -8,12 +8,6 @@ import '../visualization/index.dart';
 import 'puzzle_editor_controller.dart';
 import 'verification_result_dialog.dart';
 
-const _indicatorSizePixels = 24.0;
-const _indicatorStrokeWidthPixels = 3.0;
-const _previewMapSizePixels = 320.0;
-const _spacingPixels = 16.0;
-const _counterSpacingPixels = 4.0;
-
 class VerificationDialog extends StatefulWidget {
   const VerificationDialog({
     super.key,
@@ -99,31 +93,31 @@ class _VerificationDialogState extends State<VerificationDialog> {
         phase == SolverPhase.buildingSolutionPath &&
         placedPersonCount != null &&
         totalPersonCount != null;
+    const previewMapSizePixels = 320.0;
+    const spacingPixels = 16.0;
     return AlertDialog(
       title: const Text('Rätsel wird geprüft'),
       content: SingleChildScrollView(
         child: SizedBox(
-          width: _previewMapSizePixels,
+          width: previewMapSizePixels,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: _spacingPixels,
+            spacing: spacingPixels,
             children: [
               Row(
                 mainAxisSize: MainAxisSize.min,
-                spacing: _spacingPixels,
+                spacing: spacingPixels,
                 children: [
                   const SizedBox.square(
-                    dimension: _indicatorSizePixels,
-                    child: CircularProgressIndicator(
-                      strokeWidth: _indicatorStrokeWidthPixels,
-                    ),
+                    dimension: 24,
+                    child: CircularProgressIndicator(strokeWidth: 3),
                   ),
                   Flexible(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: _counterSpacingPixels,
+                      spacing: 4,
                       children: [
                         Text(formatSolverPhase(phase)),
                         if (counterShown)
@@ -137,7 +131,7 @@ class _VerificationDialogState extends State<VerificationDialog> {
                 ],
               ),
               SizedBox.square(
-                dimension: _previewMapSizePixels,
+                dimension: previewMapSizePixels,
                 child: MapView(
                   puzzle: puzzle,
                   placements: _placementsFor(puzzle, progress),

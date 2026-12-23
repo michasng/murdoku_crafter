@@ -1,9 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-const _paddingPixels = 24.0;
-const _spacingPixels = 16.0;
-const _actionSpacingPixels = 8.0;
-
 class ClueDialogFrame extends StatelessWidget {
   const ClueDialogFrame({
     super.key,
@@ -20,16 +16,16 @@ class ClueDialogFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(_paddingPixels),
+    padding: const EdgeInsets.all(24.0),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: _spacingPixels,
+      spacing: 16.0,
       children: [
         Text(title, style: Theme.of(context).textTheme.headlineSmall),
         Expanded(child: body),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
-          spacing: _actionSpacingPixels,
+          spacing: 8.0,
           children: actions,
         ),
       ],

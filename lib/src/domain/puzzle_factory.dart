@@ -23,9 +23,6 @@ final class PuzzleFactory {
 
   static const maximumCanvasSize = 12;
 
-  static const _defaultRoomDefinitionId = 0;
-  static const _defaultRoomId = 0;
-
   final CharacterNameGenerator nameGenerator;
 
   final SkinPicker skinPicker;
@@ -49,6 +46,7 @@ final class PuzzleFactory {
       maximumCanvasSize,
       'rowCount',
     );
+    const defaultRoomDefinitionId = 0;
     final suspectCount = min(columnCount, rowCount) - 1;
     return Puzzle(
       id: generatePuzzleId(),
@@ -57,14 +55,11 @@ final class PuzzleFactory {
       rowCount: rowCount,
       cells: List.filled(
         columnCount * rowCount,
-        const Cell(
-          roomDefinitionId: _defaultRoomDefinitionId,
-          roomId: _defaultRoomId,
-        ),
+        const Cell(roomDefinitionId: defaultRoomDefinitionId, roomId: 0),
       ),
       roomDefinitions: [
         RoomDefinition(
-          id: _defaultRoomDefinitionId,
+          id: defaultRoomDefinitionId,
           name: 'Wald',
           texture: RoomTexture.defaultTexture,
           gender: GrammaticalGender.masculine,

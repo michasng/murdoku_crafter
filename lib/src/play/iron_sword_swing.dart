@@ -5,8 +5,6 @@ import '../map/index.dart';
 
 const ironSwordWindupBackTurns = 0.25;
 
-const _cellCenterFraction = 0.5;
-
 IronSwordHand resolveIronSwordHand({
   required CellPosition murdererCell,
   required CellPosition victimCell,
@@ -20,14 +18,15 @@ double computeIronSwordAimTurns({
   required CellPosition victimCell,
   IronSwordHand? hand,
 }) {
+  const cellCenterFraction = 0.5;
   final resolvedHand =
       hand ??
       resolveIronSwordHand(murdererCell: murdererCell, victimCell: victimCell);
   final deltaX =
-      (victimCell.column + _cellCenterFraction) -
+      (victimCell.column + cellCenterFraction) -
       (murdererCell.column + resolvedHand.cellXFraction);
   final deltaY =
-      (victimCell.row + _cellCenterFraction) -
+      (victimCell.row + cellCenterFraction) -
       (murdererCell.row + resolvedHand.cellYFraction);
   return math.atan2(deltaX, -deltaY) / (2 * math.pi);
 }

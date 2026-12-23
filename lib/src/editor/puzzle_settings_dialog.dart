@@ -3,11 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import '../theme/index.dart';
 
-const _fieldSpacingPixels = 16.0;
-const _descriptionMinimumLines = 3;
-const _descriptionMaximumLines = 8;
-const _dialogWidthPixels = 400.0;
-
 class PuzzleSettingsDialog extends StatefulWidget {
   const PuzzleSettingsDialog({super.key, required this.settings});
 
@@ -49,13 +44,13 @@ class _PuzzleSettingsDialogState extends State<PuzzleSettingsDialog> {
   Widget build(BuildContext context) => AlertDialog(
     title: const Text('Einstellungen'),
     content: SizedBox(
-      width: _dialogWidthPixels,
+      width: 400,
       child: Form(
         key: _formKey,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: .min,
-            spacing: _fieldSpacingPixels,
+            spacing: 16,
             children: [
               TextFormField(
                 controller: _nameController,
@@ -69,8 +64,8 @@ class _PuzzleSettingsDialogState extends State<PuzzleSettingsDialog> {
               TextFormField(
                 controller: _descriptionController,
                 decoration: const InputDecoration(labelText: 'Beschreibung'),
-                minLines: _descriptionMinimumLines,
-                maxLines: _descriptionMaximumLines,
+                minLines: 3,
+                maxLines: 8,
                 keyboardType: TextInputType.multiline,
               ),
               DropdownButtonFormField<AppColorScheme?>(

@@ -8,25 +8,15 @@ import 'print_horizontal_margins.dart';
 import 'puzzle_sheet.dart';
 import 'sketch_map_layout.dart';
 
-const _titleGapPoints = 12.0;
-const _titleFontSizePoints = 28.0;
-const _columnCount = 2;
-const _rowCount = 2;
-const _gridLineWidthCellFraction = 0.02;
-const _objectOutlineWidthCellFraction = 0.015;
-const _borderLineWidthCellFraction = 0.08;
-const _windowLongSideCellFraction = 0.8;
-const _windowShortSideCellFraction = 0.2;
-const _occupiableInsetCellFraction = 0.075;
-const _cornerRadiusShortSideFraction = 0.25;
-const _gridLineColor = Color(0xFF9E9E9E);
-const _blockedFillColor = Color(0xFFC8C8C8);
-
 typedef SketchMapEntry = ({int ordinal, Puzzle puzzle});
 
 class SketchMapSheet extends StatelessWidget {
   const SketchMapSheet({super.key, required this.entries})
     : assert(entries.length <= maximumEntryCount);
+
+  static const _columnCount = 2;
+
+  static const _rowCount = 2;
 
   static const maximumEntryCount = _columnCount * _rowCount;
 
@@ -71,7 +61,7 @@ class _SketchMapEntryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    spacing: _titleGapPoints,
+    spacing: 12,
     children: [
       Text(
         '${entry.ordinal}. ${entry.puzzle.name}',
@@ -79,7 +69,7 @@ class _SketchMapEntryView extends StatelessWidget {
         style: const TextStyle(
           fontFamily: pixelFontFamily,
           color: Colors.black,
-          fontSize: _titleFontSizePoints,
+          fontSize: 28,
           fontWeight: FontWeight.normal,
           height: pixelFontLineHeight,
         ),
@@ -98,6 +88,8 @@ class _SketchMapEntryView extends StatelessWidget {
 
 class _SketchMapPainter extends CustomPainter {
   _SketchMapPainter(this.puzzle) : layout = SketchMapLayout.fromPuzzle(puzzle);
+
+  static const _blockedFillColor = Color(0xFFC8C8C8);
 
   final Puzzle puzzle;
 
@@ -130,7 +122,7 @@ class _SketchMapPainter extends CustomPainter {
   void _paintRoomBorders(Canvas canvas, double cellSize) {
     final paint = Paint()
       ..color = Colors.black
-      ..strokeWidth = cellSize * _borderLineWidthCellFraction
+      ..strokeWidth = cellSize * 0.08
       ..strokeCap = StrokeCap.square;
     for (final (start, end) in layout.roomBorderEdges) {
       canvas.drawLine(start * cellSize, end * cellSize, paint);
@@ -146,20 +138,17 @@ class _SketchMapPainter extends CustomPainter {
         gridBounds.right * cellSize,
         gridBounds.bottom * cellSize,
       );
-      canvas.drawRRect(
-        _roundedRect(bounds.deflate(cellSize * _occupiableInsetCellFraction)),
-        paint,
-      );
+      canvas.drawRRect(_roundedRect(bounds.deflate(cellSize * 0.075)), paint);
     }
   }
 
   void _paintWindows(Canvas canvas, double cellSize) {
+    const longSide = 0.8;
+    const shortSide = 0.2;
     final fill = Paint()..color = Colors.white;
     final outline = _objectOutlinePaint(cellSize);
     for (final edge in layout.borderObjectEdges) {
       final midpoint = edge.midpoint;
-      const longSide = _windowLongSideCellFraction;
-      const shortSide = _windowShortSideCellFraction;
       final isHorizontal = edge.orientation == BorderEdgeOrientation.horizontal;
       final windowRect = Rect.fromCenter(
         center: Offset(midpoint.column, midpoint.row) * cellSize,
@@ -173,20 +162,18 @@ class _SketchMapPainter extends CustomPainter {
 
   RRect _roundedRect(Rect bounds) => RRect.fromRectAndRadius(
     bounds,
-    Radius.circular(
-      min(bounds.width, bounds.height) * _cornerRadiusShortSideFraction,
-    ),
+    Radius.circular(min(bounds.width, bounds.height) * 0.25),
   );
 
   Paint _gridPaint(double cellSize) => Paint()
-    ..color = _gridLineColor
+    ..color = const Color(0xFF9E9E9E)
     ..style = PaintingStyle.stroke
-    ..strokeWidth = cellSize * _gridLineWidthCellFraction;
+    ..strokeWidth = cellSize * 0.02;
 
   Paint _objectOutlinePaint(double cellSize) => Paint()
     ..color = _blockedFillColor
     ..style = PaintingStyle.stroke
-    ..strokeWidth = cellSize * _objectOutlineWidthCellFraction;
+    ..strokeWidth = cellSize * 0.015;
 
   Rect _cellRect(CellPosition cell, double cellSize) => Rect.fromLTWH(
     cell.column * cellSize,

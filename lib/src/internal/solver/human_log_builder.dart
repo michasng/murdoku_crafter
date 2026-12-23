@@ -14,11 +14,6 @@ import 'solver_context.dart';
 import 'solver_progress_reporter.dart';
 import 'solver_yielder.dart';
 
-const _maximumHypothesisDepth = 2;
-const _hypothesisWeightPerDepth = 10;
-const _guessWeight = 50;
-const _placementWeight = 1;
-
 // Mirrors how a person solves: hypotheses are tried only once deduction
 // is stuck.
 final class HumanLogBuilder {
@@ -81,9 +76,7 @@ final class HumanLogBuilder {
     return _rebuildSnapshots(orderedSteps);
   }
 
-  Set<ConditionReference> _findRedundantConditions(
-    List<SolverStep> keptSteps,
-  ) {
+  Set<ConditionReference> _findRedundantConditions(List<SolverStep> keptSteps) {
     final usedConditions = {
       for (final step in keptSteps) ...?_sourceConditionsByStep[step],
     };
@@ -236,7 +229,8 @@ final class HumanLogBuilder {
   }
 
   Future<bool> _ruleOutByHypothesis(ReasoningState state) async {
-    for (var depth = 1; depth <= _maximumHypothesisDepth; depth++) {
+    const maximumHypothesisDepth = 2;
+    for (var depth = 1; depth <= maximumHypothesisDepth; depth++) {
       final characterIds = state.undecidedCharacterIds.sortedBy<num>(
         (characterId) => state.options[characterId]?.length ?? 0,
       );
@@ -335,7 +329,7 @@ final class HumanLogBuilder {
         const TextSegment.plain(' kein mögliches Feld mehr.'),
       ],
       premises: refutation.premises,
-      difficultyWeight: depth * _hypothesisWeightPerDepth,
+      difficultyWeight: depth * 10,
     );
     _logStep(
       state,
@@ -375,7 +369,7 @@ final class HumanLogBuilder {
         const TextSegment.plain(' auf ein Feld gesetzt und geprüft.'),
       ],
       premises: const {},
-      difficultyWeight: _guessWeight,
+      difficultyWeight: 50,
     );
     _logStep(
       state,
@@ -412,7 +406,7 @@ final class HumanLogBuilder {
           const TextSegment.plain(' ist nur noch ein Feld möglich.'),
         ],
         premises: state.originsOf([characterId]),
-        difficultyWeight: _placementWeight,
+        difficultyWeight: 1,
       );
       _logStep(state, step);
       state.propagatePlacement(characterId, {step});

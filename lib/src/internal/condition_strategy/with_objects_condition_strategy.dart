@@ -1,12 +1,6 @@
 import '../../domain/index.dart';
 import '../../editor/condition_strategy/index.dart';
 
-const _relationToggleId = 'relation';
-const _sameRoomOptionId = 'sameRoom';
-const _besideOptionId = 'beside';
-const _onOptionId = 'on';
-const _inFrontOfOptionId = 'inFrontOf';
-
 typedef _ConditionBuilder = Condition Function({
   required Set<ObjectType> objectTypes,
   required bool isUnique,
@@ -35,6 +29,12 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
     required this.inFrontOfSelectionMode,
     required this.flags,
   });
+
+  static const _relationToggleId = 'relation';
+  static const _sameRoomOptionId = 'sameRoom';
+  static const _besideOptionId = 'beside';
+  static const _onOptionId = 'on';
+  static const _inFrontOfOptionId = 'inFrontOf';
 
   @override
   final String label;

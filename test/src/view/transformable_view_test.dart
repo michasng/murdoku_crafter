@@ -4,8 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:murdoku_crafter/src/view/index.dart';
 
-const _viewSize = Size(400, 300);
-
 class _TransformingProbe extends StatefulWidget {
   const _TransformingProbe(this.record);
 
@@ -75,7 +73,7 @@ void main() {
       ViewTransformController? controller,
       Size Function(Size slotSize)? contentSizeFor,
       bool singlePointerPan = false,
-      Size size = _viewSize,
+      Size size = const Size(400, 300),
     }) => tester.pumpWidget(
       MaterialApp(
         home: Align(

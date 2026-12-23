@@ -5,19 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/generate_service_worker_manifest.dart';
 
-const _swTemplate = '''
+void main() {
+  group('generateServiceWorkerManifest', () {
+    const swTemplate = '''
 const ASSET_MANIFEST = /*__ASSET_MANIFEST__*/;
 const CACHE_VERSION = /*__CACHE_VERSION__*/;
 ''';
-
-void main() {
-  group('generateServiceWorkerManifest', () {
     late Directory buildDirectory;
 
     setUp(() {
-      buildDirectory = Directory.systemTemp.createTempSync(
-        'sw_manifest_test_',
-      );
+      buildDirectory = Directory.systemTemp.createTempSync('sw_manifest_test_');
     });
 
     tearDown(() {
@@ -26,55 +23,50 @@ void main() {
       }
     });
 
-    test(
-      'computes deterministic SHA-256 hashes, excludes sw.js and 404.html, '
-      'and injects manifest and version into sw.js',
-      () {
-        _writeText(buildDirectory, 'sw.js', _swTemplate);
-        _writeText(buildDirectory, '404.html', '<html>fallback</html>');
-        _writeText(buildDirectory, 'flutter_service_worker.js', '// old');
-        _writeText(buildDirectory, '.last_build_id', '12345');
-        _writeText(buildDirectory, 'index.html', 'abc');
-        _writeBytes(buildDirectory, 'assets/assets/assets.pak', []);
+    test('computes deterministic SHA-256 hashes, excludes sw.js and 404.html, '
+        'and injects manifest and version into sw.js', () {
+      _writeText(buildDirectory, 'sw.js', swTemplate);
+      _writeText(buildDirectory, '404.html', '<html>fallback</html>');
+      _writeText(buildDirectory, 'flutter_service_worker.js', '// old');
+      _writeText(buildDirectory, '.last_build_id', '12345');
+      _writeText(buildDirectory, 'index.html', 'abc');
+      _writeBytes(buildDirectory, 'assets/assets/assets.pak', []);
 
-        final result = generateServiceWorkerManifest(buildDirectory);
+      final result = generateServiceWorkerManifest(buildDirectory);
 
-        expect(result.assetHashes, {
-          'assets/assets/assets.pak':
-              'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-          'index.html':
-              'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
-        });
-        expect(result.cacheVersion, matches(RegExp(r'^[0-9a-f]{64}$')));
+      expect(result.assetHashes, {
+        'assets/assets/assets.pak':
+            'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+        'index.html':
+            'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+      });
+      expect(result.cacheVersion, matches(RegExp(r'^[0-9a-f]{64}$')));
 
-        final updatedSw = result.serviceWorkerFile.readAsStringSync();
-        expect(updatedSw, isNot(contains('/*__ASSET_MANIFEST__*/')));
-        expect(updatedSw, isNot(contains('/*__CACHE_VERSION__*/')));
-        expect(
-          updatedSw,
-          contains(
-            'const ASSET_MANIFEST = ${jsonEncode(result.assetHashes)};',
-          ),
-        );
-        expect(
-          updatedSw,
-          contains('const CACHE_VERSION = "${result.cacheVersion}";'),
-        );
-      },
-    );
+      final updatedSw = result.serviceWorkerFile.readAsStringSync();
+      expect(updatedSw, isNot(contains('/*__ASSET_MANIFEST__*/')));
+      expect(updatedSw, isNot(contains('/*__CACHE_VERSION__*/')));
+      expect(
+        updatedSw,
+        contains('const ASSET_MANIFEST = ${jsonEncode(result.assetHashes)};'),
+      );
+      expect(
+        updatedSw,
+        contains('const CACHE_VERSION = "${result.cacheVersion}";'),
+      );
+    });
 
     test(
       'produces a different cacheVersion when any precached file changes',
       () {
-        _writeText(buildDirectory, 'sw.js', _swTemplate);
+        _writeText(buildDirectory, 'sw.js', swTemplate);
         _writeText(buildDirectory, 'index.html', 'v1');
         final firstResult = generateServiceWorkerManifest(buildDirectory);
 
-        _writeText(buildDirectory, 'sw.js', _swTemplate);
+        _writeText(buildDirectory, 'sw.js', swTemplate);
         final repeatedResult = generateServiceWorkerManifest(buildDirectory);
         expect(repeatedResult.cacheVersion, firstResult.cacheVersion);
 
-        _writeText(buildDirectory, 'sw.js', _swTemplate);
+        _writeText(buildDirectory, 'sw.js', swTemplate);
         _writeText(buildDirectory, 'index.html', 'v2');
         final secondResult = generateServiceWorkerManifest(buildDirectory);
 

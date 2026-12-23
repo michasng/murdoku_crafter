@@ -9,13 +9,6 @@ import '../solver/index.dart';
 import '../visualization/index.dart';
 import 'verification_report.dart';
 
-const _solutionMapSizePixels = 320.0;
-const _spacingPixels = 12.0;
-const _summaryRunSpacingPixels = 4.0;
-const _dialogInsetPadding = EdgeInsets.symmetric(horizontal: 40, vertical: 24);
-const _dialogContentPadding = EdgeInsets.fromLTRB(24, 16, 24, 24);
-const _dialogHorizontalChromePixels = 128.0;
-
 class VerificationResultDialog extends StatelessWidget {
   const VerificationResultDialog({
     super.key,
@@ -24,6 +17,9 @@ class VerificationResultDialog extends StatelessWidget {
     required this.createReplayController,
     required this.onSave,
   });
+
+  static const _solutionMapSizePixels = 320.0;
+  static const _spacingPixels = 12.0;
 
   final Puzzle puzzle;
 
@@ -62,7 +58,7 @@ class VerificationResultDialog extends StatelessWidget {
     final difficulty = report.result.difficulty;
     return Wrap(
       spacing: _spacingPixels,
-      runSpacing: _summaryRunSpacingPixels,
+      runSpacing: 4,
       children: [
         Text(formatAssumptionsRequired(report.result.assumptionsRequired)),
         if (difficulty != null) Text('Schwierigkeit: $difficulty'),
@@ -108,6 +104,13 @@ class VerificationResultDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const dialogInsetPadding = EdgeInsets.symmetric(
+      horizontal: 40,
+      vertical: 24,
+    );
+    const dialogContentPadding = EdgeInsets.fromLTRB(24, 16, 24, 24);
+    final dialogHorizontalChromePixels =
+        dialogInsetPadding.horizontal + dialogContentPadding.horizontal;
     final solutions = report.result.solutions;
     final uniqueSolution = report.result.status == SolverStatus.unique
         ? solutions.singleOrNull
@@ -115,11 +118,11 @@ class VerificationResultDialog extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxContentWidth = constraints.maxWidth.isFinite
-            ? max(0.0, constraints.maxWidth - _dialogHorizontalChromePixels)
+            ? max(0.0, constraints.maxWidth - dialogHorizontalChromePixels)
             : double.infinity;
         return AlertDialog(
-          insetPadding: _dialogInsetPadding,
-          contentPadding: _dialogContentPadding,
+          insetPadding: dialogInsetPadding,
+          contentPadding: dialogContentPadding,
           title: Row(
             spacing: _spacingPixels,
             children: [

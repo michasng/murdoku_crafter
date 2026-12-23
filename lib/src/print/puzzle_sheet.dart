@@ -9,13 +9,6 @@ import '../map/index.dart';
 import '../theme/index.dart';
 import 'print_horizontal_margins.dart';
 
-const _sectionSpacingPoints = 16.0;
-const _titleFontSizePoints = 38.0;
-const _legendIconSizePoints = 28.0;
-const _legendIconsPerRow = 3;
-const _legendSpacingPoints = 8.0;
-const _cardPaddingPoints = 10.0;
-
 class PuzzleSheet extends StatelessWidget {
   const PuzzleSheet({
     super.key,
@@ -36,6 +29,7 @@ class PuzzleSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const sectionSpacingPoints = 16.0;
     final theme = Theme.of(context);
     final textColor = theme.colorScheme.onSurface;
     final legend = collectObjectLegend(puzzle);
@@ -49,14 +43,14 @@ class PuzzleSheet extends StatelessWidget {
         child: Padding(
           padding: horizontalMargins.toEdgeInsets(),
           child: Column(
-            spacing: _sectionSpacingPoints,
+            spacing: sectionSpacingPoints,
             children: [
               Text(
                 '$ordinal. ${puzzle.name}',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: pixelFontFamily,
-                  fontSize: _titleFontSizePoints,
+                  fontSize: 38,
                   fontWeight: FontWeight.normal,
                   height: pixelFontLineHeight,
                   color: textColor,
@@ -73,10 +67,10 @@ class PuzzleSheet extends StatelessWidget {
                   builder: (context, constraints) {
                     final maxPersonsHeight = max(
                       0.0,
-                      (constraints.maxHeight - _sectionSpacingPoints) / 2,
+                      (constraints.maxHeight - sectionSpacingPoints) / 2,
                     );
                     return Column(
-                      spacing: _sectionSpacingPoints,
+                      spacing: sectionSpacingPoints,
                       children: [
                         ConstrainedBox(
                           constraints: BoxConstraints(
@@ -100,7 +94,7 @@ class PuzzleSheet extends StatelessWidget {
                               : Align(
                                   alignment: Alignment.bottomCenter,
                                   child: Row(
-                                    spacing: _sectionSpacingPoints,
+                                    spacing: sectionSpacingPoints,
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
@@ -146,7 +140,7 @@ class _Legend extends StatelessWidget {
     child: IntrinsicWidth(
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        spacing: _legendSpacingPoints,
+        spacing: 8,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (legend.occupiable.isNotEmpty)
@@ -179,11 +173,11 @@ class _LegendCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(cardCornerRadiusPoints),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(_cardPaddingPoints),
+        padding: const EdgeInsets.all(10),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: _legendSpacingPoints,
+          spacing: 8,
           children: [
             Text(
               title,
@@ -197,7 +191,7 @@ class _LegendCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.center,
-                spacing: _legendSpacingPoints,
+                spacing: 8,
                 children: [
                   Text(
                     objectType.germanNoun,
@@ -223,25 +217,28 @@ class _VariantGrid extends StatelessWidget {
   final List<ObjectVariant> variants;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.end,
-    children: [
-      for (var start = 0; start < variants.length; start += _legendIconsPerRow)
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final variant in variants.sublist(
-              start,
-              min(start + _legendIconsPerRow, variants.length),
-            ))
-              ObjectPicture(
-                objectType: objectType,
-                variant: variant,
-                sizePixels: _legendIconSizePoints,
-              ),
-          ],
-        ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    const iconsPerRow = 3;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (var start = 0; start < variants.length; start += iconsPerRow)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final variant in variants.sublist(
+                start,
+                min(start + iconsPerRow, variants.length),
+              ))
+                ObjectPicture(
+                  objectType: objectType,
+                  variant: variant,
+                  sizePixels: 28,
+                ),
+            ],
+          ),
+      ],
+    );
+  }
 }

@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import 'new_puzzle_settings.dart';
 
-const _fieldSpacingPixels = 16.0;
-
 class CreatePuzzleDialog extends StatefulWidget {
   const CreatePuzzleDialog({super.key});
 
@@ -52,7 +50,7 @@ class _CreatePuzzleDialogState extends State<CreatePuzzleDialog> {
       key: _formKey,
       child: Column(
         mainAxisSize: .min,
-        spacing: _fieldSpacingPixels,
+        spacing: 16,
         children: [
           TextFormField(
             controller: _nameController,

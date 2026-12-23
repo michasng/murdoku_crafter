@@ -11,21 +11,6 @@ import '../../solver/build_test_puzzle.dart';
 import '../../solver/segments_as_text.dart';
 import 'deduction_rule_fake.dart';
 
-const _topLeft = CellPosition(column: 0, row: 0);
-const _topRight = CellPosition(column: 1, row: 0);
-const _bottomLeft = CellPosition(column: 0, row: 1);
-const _bottomRight = CellPosition(column: 1, row: 1);
-
-const _cell00 = CellPosition(column: 0, row: 0);
-const _cell11 = CellPosition(column: 1, row: 1);
-const _cell22 = CellPosition(column: 2, row: 2);
-const _cell01 = CellPosition(column: 0, row: 1);
-const _cell02 = CellPosition(column: 0, row: 2);
-const _cell10 = CellPosition(column: 1, row: 0);
-const _cell12 = CellPosition(column: 1, row: 2);
-const _cell20 = CellPosition(column: 2, row: 0);
-const _cell21 = CellPosition(column: 2, row: 1);
-
 Deduction _deduction({
   required int characterId,
   required Set<CellPosition> excludedCells,
@@ -40,6 +25,21 @@ Deduction _deduction({
 
 void main() {
   group('HumanLogBuilder', () {
+    const topLeft = CellPosition(column: 0, row: 0);
+    const topRight = CellPosition(column: 1, row: 0);
+    const bottomLeft = CellPosition(column: 0, row: 1);
+    const bottomRight = CellPosition(column: 1, row: 1);
+
+    const cell00 = CellPosition(column: 0, row: 0);
+    const cell11 = CellPosition(column: 1, row: 1);
+    const cell22 = CellPosition(column: 2, row: 2);
+    const cell01 = CellPosition(column: 0, row: 1);
+    const cell02 = CellPosition(column: 0, row: 2);
+    const cell10 = CellPosition(column: 1, row: 0);
+    const cell12 = CellPosition(column: 1, row: 2);
+    const cell20 = CellPosition(column: 2, row: 0);
+    const cell21 = CellPosition(column: 2, row: 1);
+
     test(
       'given two deductions rule out different cells for a person, then '
       'that person\'s placement step has both deductions as premises',
@@ -53,11 +53,11 @@ void main() {
           rules: [
             DeductionRuleFake((context, options) {
               final antonOptions = options[antonId] ?? const {};
-              if (!antonOptions.contains(_topRight)) return const [];
+              if (!antonOptions.contains(topRight)) return const [];
               return [
                 _deduction(
                   characterId: antonId,
-                  excludedCells: {_topRight},
+                  excludedCells: {topRight},
                   title: 'Rule 1',
                 ),
               ];
@@ -65,8 +65,8 @@ void main() {
             DeductionRuleFake((context, options) {
               final antonOptions = options[antonId] ?? const {};
               final toExclude = antonOptions.intersection({
-                _bottomLeft,
-                _bottomRight,
+                bottomLeft,
+                bottomRight,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -78,7 +78,7 @@ void main() {
               ];
             }),
           ],
-          solution: const Solution({antonId: _topLeft, biankaId: _bottomRight}),
+          solution: const Solution({antonId: topLeft, biankaId: bottomRight}),
         );
 
         final steps = await builder.build();
@@ -112,7 +112,7 @@ void main() {
         rules: [
           DeductionRuleFake((context, options) {
             final toExclude = (options[antonId] ?? const {}).difference({
-              _cell00,
+              cell00,
             });
             if (toExclude.isEmpty) return const [];
             return [
@@ -125,9 +125,9 @@ void main() {
           }),
           DeductionRuleFake((context, options) {
             final toExclude = (options[biankaId] ?? const {}).intersection({
-              _cell12,
-              _cell21,
-              _cell22,
+              cell12,
+              cell21,
+              cell22,
             });
             if (toExclude.isEmpty) return const [];
             return [
@@ -140,9 +140,9 @@ void main() {
           }),
         ],
         solution: const Solution({
-          antonId: _cell00,
-          biankaId: _cell11,
-          carlaId: _cell22,
+          antonId: cell00,
+          biankaId: cell11,
+          carlaId: cell22,
         }),
       );
 
@@ -193,8 +193,8 @@ void main() {
           rules: [
             DeductionRuleFake((context, options) {
               final toExclude = (options[antonId] ?? const {}).difference({
-                _cell00,
-                _cell11,
+                cell00,
+                cell11,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -207,8 +207,8 @@ void main() {
             }),
             DeductionRuleFake((context, options) {
               final toExclude = (options[biankaId] ?? const {}).difference({
-                _cell01,
-                _cell02,
+                cell01,
+                cell02,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -221,7 +221,7 @@ void main() {
             }),
             DeductionRuleFake((context, options) {
               final toExclude = (options[carlaId] ?? const {}).intersection({
-                _cell22,
+                cell22,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -234,9 +234,9 @@ void main() {
             }),
           ],
           solution: const Solution({
-            antonId: _cell11,
-            biankaId: _cell02,
-            carlaId: _cell20,
+            antonId: cell11,
+            biankaId: cell02,
+            carlaId: cell20,
           }),
         );
 
@@ -257,7 +257,7 @@ void main() {
               step.characterId == antonId,
         );
         expect(hypothesis.characterId, antonId);
-        expect(hypothesis.cells, {_cell00});
+        expect(hypothesis.cells, {cell00});
         expect(hypothesis.premises, [biankaClue]);
         expect(
           antonPlacement.premises,
@@ -278,8 +278,8 @@ void main() {
         rules: [
           DeductionRuleFake((context, options) {
             final toExclude = (options[antonId] ?? const {}).difference({
-              _cell00,
-              _cell11,
+              cell00,
+              cell11,
             });
             if (toExclude.isEmpty) return const [];
             return [
@@ -292,8 +292,8 @@ void main() {
           }),
           DeductionRuleFake((context, options) {
             final toExclude = (options[biankaId] ?? const {}).difference({
-              _cell02,
-              _cell12,
+              cell02,
+              cell12,
             });
             if (toExclude.isEmpty) return const [];
             return [
@@ -306,8 +306,8 @@ void main() {
           }),
           DeductionRuleFake((context, options) {
             final toExclude = (options[carlaId] ?? const {}).difference({
-              _cell20,
-              _cell21,
+              cell20,
+              cell21,
             });
             if (toExclude.isEmpty) return const [];
             return [
@@ -323,17 +323,17 @@ void main() {
             final biankaOptions = options[biankaId] ?? const {};
             final carlaOptions = options[carlaId] ?? const {};
             final antonIsAt00 =
-                antonOptions.length == 1 && antonOptions.contains(_cell00);
+                antonOptions.length == 1 && antonOptions.contains(cell00);
             final carlaNotInRow2 = carlaOptions.every((cell) => cell.row != 2);
             if (!antonIsAt00 ||
                 !carlaNotInRow2 ||
-                !biankaOptions.contains(_cell12)) {
+                !biankaOptions.contains(cell12)) {
               return const [];
             }
             return [
               _deduction(
                 characterId: biankaId,
-                excludedCells: {_cell12},
+                excludedCells: {cell12},
                 title: 'Cross deduction',
                 readCharacterIds: {antonId, carlaId},
               ),
@@ -341,9 +341,9 @@ void main() {
           }),
         ],
         solution: const Solution({
-          antonId: _cell11,
-          biankaId: _cell02,
-          carlaId: _cell20,
+          antonId: cell11,
+          biankaId: cell02,
+          carlaId: cell20,
         }),
       );
 
@@ -359,7 +359,7 @@ void main() {
         (step) => step.kind == SolverStepKind.hypothesis,
       );
       expect(hypothesis.characterId, antonId);
-      expect(hypothesis.cells, {_cell00});
+      expect(hypothesis.cells, {cell00});
       expect(hypothesis.premises, unorderedEquals([biankaClue, carlaClue]));
     });
 
@@ -374,11 +374,11 @@ void main() {
         rules: [
           DeductionRuleFake((context, options) {
             final antonOptions = options[antonId] ?? const {};
-            if (!antonOptions.contains(_cell20)) return const [];
+            if (!antonOptions.contains(cell20)) return const [];
             return [
               _deduction(
                 characterId: antonId,
-                excludedCells: {_cell20},
+                excludedCells: {cell20},
                 title: 'Anton unrelated',
               ),
             ];
@@ -431,7 +431,7 @@ void main() {
           DeductionRuleFake((context, options) {
             final toExclude = {
               for (final cell in options[biankaId] ?? const <CellPosition>{})
-                if (cell != _cell11) cell,
+                if (cell != cell11) cell,
             };
             if (toExclude.isEmpty) return const [];
             return [
@@ -444,9 +444,9 @@ void main() {
           }),
         ],
         solution: const Solution({
-          antonId: _cell00,
-          biankaId: _cell11,
-          carlaId: _cell22,
+          antonId: cell00,
+          biankaId: cell11,
+          carlaId: cell22,
         }),
       );
 
@@ -474,11 +474,11 @@ void main() {
           rules: [
             DeductionRuleFake((context, options) {
               final antonOptions = options[antonId] ?? const {};
-              if (!antonOptions.contains(_cell20)) return const [];
+              if (!antonOptions.contains(cell20)) return const [];
               return [
                 _deduction(
                   characterId: antonId,
-                  excludedCells: {_cell20},
+                  excludedCells: {cell20},
                   title: 'Anton unrelated',
                 ),
               ];
@@ -518,7 +518,7 @@ void main() {
               final biankaOptions = options[biankaId] ?? const {};
               if (biankaOptions.any((cell) => cell.row == 0)) return const [];
               final toExclude = (options[carlaId] ?? const {}).difference({
-                _cell22,
+                cell22,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -533,7 +533,7 @@ void main() {
             DeductionRuleFake((context, options) {
               final toExclude = {
                 for (final cell in options[antonId] ?? const <CellPosition>{})
-                  if (cell != _cell00) cell,
+                  if (cell != cell00) cell,
               };
               if (toExclude.isEmpty) return const [];
               return [
@@ -546,9 +546,9 @@ void main() {
             }),
           ],
           solution: const Solution({
-            antonId: _cell00,
-            biankaId: _cell11,
-            carlaId: _cell22,
+            antonId: cell00,
+            biankaId: cell11,
+            carlaId: cell22,
           }),
         );
 
@@ -589,22 +589,22 @@ void main() {
         rules: [
           DeductionRuleFake((context, options) {
             final antonOptions = options[antonId] ?? const {};
-            if (!antonOptions.contains(_topRight)) return const [];
+            if (!antonOptions.contains(topRight)) return const [];
             return [
               _deduction(
                 characterId: antonId,
-                excludedCells: {_topRight},
+                excludedCells: {topRight},
                 title: 'Anton not top-right',
               ),
             ];
           }),
           DeductionRuleFake((context, options) {
             final antonOptions = options[antonId] ?? const {};
-            if (!antonOptions.contains(_bottomLeft)) return const [];
+            if (!antonOptions.contains(bottomLeft)) return const [];
             return [
               _deduction(
                 characterId: antonId,
-                excludedCells: {_bottomLeft},
+                excludedCells: {bottomLeft},
                 title: 'Anton not bottom-left',
               ),
             ];
@@ -612,11 +612,11 @@ void main() {
           DeductionRuleFake((context, options) {
             final antonOptions = options[antonId] ?? const {};
             final missingEither =
-                !antonOptions.contains(_topRight) ||
-                !antonOptions.contains(_bottomLeft);
+                !antonOptions.contains(topRight) ||
+                !antonOptions.contains(bottomLeft);
             if (!missingEither) return const [];
             final toExclude = (options[biankaId] ?? const {}).difference({
-              _bottomRight,
+              bottomRight,
             });
             if (toExclude.isEmpty) return const [];
             return [
@@ -629,7 +629,7 @@ void main() {
             ];
           }),
         ],
-        solution: const Solution({antonId: _topLeft, biankaId: _bottomRight}),
+        solution: const Solution({antonId: topLeft, biankaId: bottomRight}),
       );
 
       final steps = await builder.build();
@@ -662,8 +662,8 @@ void main() {
         rules: [
           DeductionRuleFake((context, options) {
             final toExclude = (options[antonId] ?? const {}).difference({
-              _cell00,
-              _cell11,
+              cell00,
+              cell11,
             });
             if (toExclude.isEmpty) return const [];
             return [
@@ -676,8 +676,8 @@ void main() {
           }),
           DeductionRuleFake((context, options) {
             final toExclude = (options[biankaId] ?? const {}).difference({
-              _cell02,
-              _cell12,
+              cell02,
+              cell12,
             });
             if (toExclude.isEmpty) return const [];
             return [
@@ -690,11 +690,11 @@ void main() {
           }),
           DeductionRuleFake((context, options) {
             final carlaOptions = options[carlaId] ?? const {};
-            if (!carlaOptions.contains(_cell00)) return const [];
+            if (!carlaOptions.contains(cell00)) return const [];
             return [
               _deduction(
                 characterId: carlaId,
-                excludedCells: {_cell00},
+                excludedCells: {cell00},
                 title: 'Carla unneeded',
               ),
             ];
@@ -718,17 +718,17 @@ void main() {
             final biankaOptions = options[biankaId] ?? const {};
             final carlaOptions = options[carlaId] ?? const {};
             final antonIsAt00 =
-                antonOptions.length == 1 && antonOptions.contains(_cell00);
+                antonOptions.length == 1 && antonOptions.contains(cell00);
             final carlaNotInRow2 = carlaOptions.every((cell) => cell.row != 2);
             if (!antonIsAt00 ||
                 !carlaNotInRow2 ||
-                !biankaOptions.contains(_cell12)) {
+                !biankaOptions.contains(cell12)) {
               return const [];
             }
             return [
               _deduction(
                 characterId: biankaId,
-                excludedCells: {_cell12},
+                excludedCells: {cell12},
                 title: 'Cross deduction',
                 readCharacterIds: {antonId, carlaId},
               ),
@@ -736,9 +736,9 @@ void main() {
           }),
         ],
         solution: const Solution({
-          antonId: _cell11,
-          biankaId: _cell02,
-          carlaId: _cell20,
+          antonId: cell11,
+          biankaId: cell02,
+          carlaId: cell20,
         }),
       );
 
@@ -757,7 +757,7 @@ void main() {
         (step) => step.kind == SolverStepKind.hypothesis,
       );
       expect(hypothesis.characterId, antonId);
-      expect(hypothesis.cells, {_cell00});
+      expect(hypothesis.cells, {cell00});
       expect(
         hypothesis.premises,
         unorderedEquals([biankaClue, carlaNotInRow2, carlaUnneeded]),
@@ -776,7 +776,7 @@ void main() {
         rules: [
           DeductionRuleFake((context, options) {
             final antonExcluded = (options[antonId] ?? const {}).difference({
-              _cell00,
+              cell00,
             });
             if (antonExcluded.isEmpty) return const [];
             return [
@@ -789,11 +789,11 @@ void main() {
           }),
           DeductionRuleFake((context, options) {
             final biankaExcluded = (options[biankaId] ?? const {}).intersection(
-              {_cell21, _cell22},
+              {cell21, cell22},
             );
             final carlaExcluded = (options[carlaId] ?? const {}).intersection({
-              _cell11,
-              _cell12,
+              cell11,
+              cell12,
             });
             if (biankaExcluded.isEmpty && carlaExcluded.isEmpty) {
               return const [];
@@ -812,7 +812,7 @@ void main() {
           }, difficultyWeight: 4),
           DeductionRuleFake((context, options) {
             final biankaExcluded = (options[biankaId] ?? const {}).intersection(
-              {_cell12},
+              {cell12},
             );
             if (biankaExcluded.isEmpty) return const [];
             return [
@@ -825,9 +825,9 @@ void main() {
           }),
         ],
         solution: const Solution({
-          antonId: _cell00,
-          biankaId: _cell11,
-          carlaId: _cell22,
+          antonId: cell00,
+          biankaId: cell11,
+          carlaId: cell22,
         }),
       );
 
@@ -840,19 +840,16 @@ void main() {
       final sharedStep = sharedSteps.single;
       expect(sharedStep.characterId, isNull);
       expect(sharedStep.difficultyWeight, 4);
-      expect(sharedStep.cells, {_cell11, _cell12, _cell21, _cell22});
+      expect(sharedStep.cells, {cell11, cell12, cell21, cell22});
       expect(sharedStep.excludedCellsByCharacterId, {
-        biankaId: {_cell21, _cell22},
-        carlaId: {_cell11, _cell12},
+        biankaId: {cell21, cell22},
+        carlaId: {cell11, cell12},
       });
       expect(
         sharedStep.optionsByCharacterId[biankaId],
-        isNot(contains(_cell21)),
+        isNot(contains(cell21)),
       );
-      expect(
-        sharedStep.optionsByCharacterId[carlaId],
-        isNot(contains(_cell11)),
-      );
+      expect(sharedStep.optionsByCharacterId[carlaId], isNot(contains(cell11)));
       final biankaPlacement = steps.singleWhere(
         (step) =>
             step.kind == SolverStepKind.placement &&
@@ -888,7 +885,7 @@ void main() {
           ),
           DeductionRuleFake((context, options) {
             final antonExcluded = (options[antonId] ?? const {}).difference({
-              _topLeft,
+              topLeft,
             });
             if (antonExcluded.isEmpty) return const [];
             return [
@@ -900,7 +897,7 @@ void main() {
             ];
           }),
         ],
-        solution: const Solution({antonId: _topLeft, biankaId: _bottomRight}),
+        solution: const Solution({antonId: topLeft, biankaId: bottomRight}),
       );
 
       final steps = await builder.build();
@@ -922,9 +919,9 @@ void main() {
         rules: [
           DeductionRuleFake((context, options) {
             final antonExcluded = (options[antonId] ?? const {}).intersection({
-              _topRight,
-              _bottomLeft,
-              _bottomRight,
+              topRight,
+              bottomLeft,
+              bottomRight,
             });
             if (antonExcluded.isEmpty) return const [];
             return [
@@ -940,7 +937,7 @@ void main() {
             ];
           }),
         ],
-        solution: const Solution({antonId: _topLeft, biankaId: _bottomRight}),
+        solution: const Solution({antonId: topLeft, biankaId: bottomRight}),
       );
 
       final steps = await builder.build();
@@ -950,7 +947,7 @@ void main() {
       );
       expect(step.characterId, antonId);
       expect(step.excludedCellsByCharacterId, {
-        antonId: {_topRight, _bottomLeft, _bottomRight},
+        antonId: {topRight, bottomLeft, bottomRight},
       });
     });
 
@@ -965,7 +962,7 @@ void main() {
       final builder = HumanLogBuilder(
         context: SolverContext(puzzle),
         rules: const [],
-        solution: const Solution({antonId: _topLeft, biankaId: _bottomRight}),
+        solution: const Solution({antonId: topLeft, biankaId: bottomRight}),
         yielder: SolverYielder(
           cancellationToken: token,
           yieldInterval: Duration.zero,
@@ -995,8 +992,8 @@ void main() {
           rules: [
             DeductionRuleFake((context, options) {
               final toExclude = (options[antonId] ?? const {}).intersection({
-                _cell02,
-                _cell20,
+                cell02,
+                cell20,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1009,7 +1006,7 @@ void main() {
             }),
             DeductionRuleFake((context, options) {
               final toExclude = (options[antonId] ?? const {}).intersection({
-                _cell22,
+                cell22,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1022,7 +1019,7 @@ void main() {
             }),
             DeductionRuleFake((context, options) {
               final toExclude = (options[biankaId] ?? const {}).difference({
-                _cell11,
+                cell11,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1035,9 +1032,9 @@ void main() {
             }),
           ],
           solution: const Solution({
-            antonId: _cell00,
-            biankaId: _cell11,
-            carlaId: _cell22,
+            antonId: cell00,
+            biankaId: cell11,
+            carlaId: cell22,
           }),
         );
 
@@ -1068,11 +1065,11 @@ void main() {
           rules: [
             DeductionRuleFake((context, options) {
               final toExclude = (options[antonId] ?? const {}).intersection({
-                _cell01,
-                _cell10,
-                _cell11,
-                _cell12,
-                _cell21,
+                cell01,
+                cell10,
+                cell11,
+                cell12,
+                cell21,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1085,11 +1082,11 @@ void main() {
             }, difficultyWeight: 5),
             DeductionRuleFake((context, options) {
               final toExclude = (options[biankaId] ?? const {}).intersection({
-                _cell00,
-                _cell01,
-                _cell02,
-                _cell10,
-                _cell20,
+                cell00,
+                cell01,
+                cell02,
+                cell10,
+                cell20,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1102,9 +1099,9 @@ void main() {
             }, difficultyWeight: 1),
             DeductionRuleFake((context, options) {
               final toExclude = (options[antonId] ?? const {}).intersection({
-                _cell02,
-                _cell20,
-                _cell22,
+                cell02,
+                cell20,
+                cell22,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1117,9 +1114,9 @@ void main() {
             }, difficultyWeight: 5),
             DeductionRuleFake((context, options) {
               final toExclude = (options[biankaId] ?? const {}).intersection({
-                _cell12,
-                _cell21,
-                _cell22,
+                cell12,
+                cell21,
+                cell22,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1132,9 +1129,9 @@ void main() {
             }, difficultyWeight: 1),
           ],
           solution: const Solution({
-            antonId: _cell00,
-            biankaId: _cell11,
-            carlaId: _cell22,
+            antonId: cell00,
+            biankaId: cell11,
+            carlaId: cell22,
           }),
         );
 
@@ -1167,8 +1164,8 @@ void main() {
           rules: [
             DeductionRuleFake((context, options) {
               final toExclude = (options[antonId] ?? const {}).intersection({
-                _cell02,
-                _cell20,
+                cell02,
+                cell20,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1181,7 +1178,7 @@ void main() {
             }),
             DeductionRuleFake((context, options) {
               final toExclude = (options[antonId] ?? const {}).intersection({
-                _cell22,
+                cell22,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1194,7 +1191,7 @@ void main() {
             }),
             DeductionRuleFake((context, options) {
               final toExclude = (options[biankaId] ?? const {}).difference({
-                _cell11,
+                cell11,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1207,9 +1204,9 @@ void main() {
             }),
           ],
           solution: const Solution({
-            antonId: _cell00,
-            biankaId: _cell11,
-            carlaId: _cell22,
+            antonId: cell00,
+            biankaId: cell11,
+            carlaId: cell22,
           }),
         );
 
@@ -1222,13 +1219,13 @@ void main() {
         final antonPlacement = steps[4];
         final carlaPlacement = steps[5];
         expect(biankaClue.optionsByCharacterId[antonId], allCells);
-        expect(biankaClue.optionsByCharacterId[biankaId], {_cell11});
+        expect(biankaClue.optionsByCharacterId[biankaId], {cell11});
         expect(biankaPlacement.optionsByCharacterId[antonId], allCells);
-        expect(biankaPlacement.optionsByCharacterId[biankaId], {_cell11});
-        expect(antonPart1.optionsByCharacterId[antonId], {_cell00, _cell22});
-        expect(antonPart2.optionsByCharacterId[antonId], {_cell00});
-        expect(antonPlacement.optionsByCharacterId[antonId], {_cell00});
-        expect(carlaPlacement.optionsByCharacterId[carlaId], {_cell22});
+        expect(biankaPlacement.optionsByCharacterId[biankaId], {cell11});
+        expect(antonPart1.optionsByCharacterId[antonId], {cell00, cell22});
+        expect(antonPart2.optionsByCharacterId[antonId], {cell00});
+        expect(antonPlacement.optionsByCharacterId[antonId], {cell00});
+        expect(carlaPlacement.optionsByCharacterId[carlaId], {cell22});
       },
     );
 
@@ -1245,11 +1242,11 @@ void main() {
           rules: [
             DeductionRuleFake((context, options) {
               final toExclude = (options[antonId] ?? const {}).intersection({
-                _cell01,
-                _cell10,
-                _cell11,
-                _cell12,
-                _cell21,
+                cell01,
+                cell10,
+                cell11,
+                cell12,
+                cell21,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1262,11 +1259,11 @@ void main() {
             }, difficultyWeight: 3),
             DeductionRuleFake((context, options) {
               final toExclude = (options[biankaId] ?? const {}).intersection({
-                _cell00,
-                _cell01,
-                _cell02,
-                _cell10,
-                _cell20,
+                cell00,
+                cell01,
+                cell02,
+                cell10,
+                cell20,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1279,9 +1276,9 @@ void main() {
             }, difficultyWeight: 3),
             DeductionRuleFake((context, options) {
               final toExclude = (options[antonId] ?? const {}).intersection({
-                _cell02,
-                _cell20,
-                _cell22,
+                cell02,
+                cell20,
+                cell22,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1294,9 +1291,9 @@ void main() {
             }, difficultyWeight: 3),
             DeductionRuleFake((context, options) {
               final toExclude = (options[biankaId] ?? const {}).intersection({
-                _cell12,
-                _cell21,
-                _cell22,
+                cell12,
+                cell21,
+                cell22,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1309,9 +1306,9 @@ void main() {
             }, difficultyWeight: 3),
           ],
           solution: const Solution({
-            antonId: _cell00,
-            biankaId: _cell11,
-            carlaId: _cell22,
+            antonId: cell00,
+            biankaId: cell11,
+            carlaId: cell22,
           }),
         );
 
@@ -1343,7 +1340,7 @@ void main() {
           rules: [
             DeductionRuleFake((context, options) {
               final toExclude = (options[carlaId] ?? const {}).intersection({
-                _cell20,
+                cell20,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1356,7 +1353,7 @@ void main() {
             }),
             DeductionRuleFake((context, options) {
               final toExclude = (options[antonId] ?? const {}).difference({
-                _cell00,
+                cell00,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1368,7 +1365,7 @@ void main() {
               ];
             }),
           ],
-          solution: const Solution({antonId: _cell00}),
+          solution: const Solution({antonId: cell00}),
         );
 
         final steps = await builder.build();
@@ -1391,10 +1388,10 @@ void main() {
           rules: [
             DeductionRuleFake((context, options) {
               final antonExcluded = (options[antonId] ?? const {}).intersection(
-                {_cell01, _cell10, _cell11, _cell12, _cell21},
+                {cell01, cell10, cell11, cell12, cell21},
               );
               final biankaExcluded = (options[biankaId] ?? const {})
-                  .intersection({_cell00, _cell01, _cell02, _cell10, _cell20});
+                  .intersection({cell00, cell01, cell02, cell10, cell20});
               if (antonExcluded.isEmpty && biankaExcluded.isEmpty) {
                 return const [];
               }
@@ -1412,8 +1409,8 @@ void main() {
             }),
             DeductionRuleFake((context, options) {
               final toExclude = (options[antonId] ?? const {}).intersection({
-                _cell02,
-                _cell20,
+                cell02,
+                cell20,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1426,7 +1423,7 @@ void main() {
             }),
             DeductionRuleFake((context, options) {
               final toExclude = (options[antonId] ?? const {}).intersection({
-                _cell22,
+                cell22,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1439,9 +1436,9 @@ void main() {
             }),
             DeductionRuleFake((context, options) {
               final toExclude = (options[biankaId] ?? const {}).intersection({
-                _cell12,
-                _cell21,
-                _cell22,
+                cell12,
+                cell21,
+                cell22,
               });
               if (toExclude.isEmpty) return const [];
               return [
@@ -1454,9 +1451,9 @@ void main() {
             }),
           ],
           solution: const Solution({
-            antonId: _cell00,
-            biankaId: _cell11,
-            carlaId: _cell22,
+            antonId: cell00,
+            biankaId: cell11,
+            carlaId: cell22,
           }),
         );
 

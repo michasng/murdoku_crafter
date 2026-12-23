@@ -1,13 +1,6 @@
 import '../../domain/index.dart';
 import '../../editor/condition_strategy/index.dart';
 
-const _axisToggleId = 'axis';
-const _rowOptionId = 'row';
-const _columnOptionId = 'column';
-const _modeToggleId = 'mode';
-const _numberOptionId = 'number';
-const _objectsOptionId = 'objects';
-
 final class LineConditionStrategy implements ConditionStrategy {
   const LineConditionStrategy({
     required this.label,
@@ -19,6 +12,13 @@ final class LineConditionStrategy implements ConditionStrategy {
     required this.numberFlags,
     required this.objectsFlags,
   });
+
+  static const _axisToggleId = 'axis';
+  static const _rowOptionId = 'row';
+  static const _columnOptionId = 'column';
+  static const _modeToggleId = 'mode';
+  static const _numberOptionId = 'number';
+  static const _objectsOptionId = 'objects';
 
   @override
   final String label;

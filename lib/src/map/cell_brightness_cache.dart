@@ -8,13 +8,6 @@ import 'rgba_pixels.dart';
 
 typedef _ObjectCellCacheKey = (RoomTexture, ObjectVariant, int?);
 
-const _bytesPerPixel = 4;
-const _maxChannelValue = 255.0;
-const _redLumaWeight = 0.2126;
-const _greenLumaWeight = 0.7152;
-const _blueLumaWeight = 0.0722;
-const _lightBackgroundLumaThreshold = 0.5;
-
 class CellBrightnessCache {
   CellBrightnessCache({
     required this._roomTexturePixels,
@@ -24,6 +17,10 @@ class CellBrightnessCache {
   CellBrightnessCache.empty()
     : _roomTexturePixels = const {},
       _objectPixelsByAssetPath = const {};
+
+  static const _bytesPerPixel = 4;
+
+  static const _maxChannelValue = 255.0;
 
   final Map<RoomTexture, RgbaPixels> _roomTexturePixels;
 
@@ -155,13 +152,8 @@ class CellBrightnessCache {
   }
 
   double _computePerceivedLuma(double red, double green, double blue) =>
-      (_redLumaWeight * red +
-          _greenLumaWeight * green +
-          _blueLumaWeight * blue) /
-      _maxChannelValue;
+      (0.2126 * red + 0.7152 * green + 0.0722 * blue) / _maxChannelValue;
 
   ui.Brightness _classifyLumaBrightness(double meanLuma) =>
-      meanLuma >= _lightBackgroundLumaThreshold
-      ? ui.Brightness.light
-      : ui.Brightness.dark;
+      meanLuma >= 0.5 ? ui.Brightness.light : ui.Brightness.dark;
 }

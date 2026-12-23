@@ -3,11 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'map_rect_of.dart';
 
-const _panByPixels = Offset(-100, 0);
-const _zoomByPixels = Offset(0, -100);
-const _positionTolerancePixels = 0.01;
-
 Future<void> panAndZoomMap(WidgetTester tester, Finder staysFixed) async {
+  const panByPixels = Offset(-100, 0);
   final fixedTopRight = tester.getTopRight(staysFixed);
   final rectBeforePan = mapRectOf(tester);
 
@@ -16,13 +13,13 @@ Future<void> panAndZoomMap(WidgetTester tester, Finder staysFixed) async {
     kind: PointerDeviceKind.mouse,
     buttons: kSecondaryButton,
   );
-  await pan.moveBy(_panByPixels);
+  await pan.moveBy(panByPixels);
   await pan.up();
   await tester.pump();
 
   expect(
     mapRectOf(tester).left,
-    closeTo(rectBeforePan.left + _panByPixels.dx, _positionTolerancePixels),
+    closeTo(rectBeforePan.left + panByPixels.dx, 0.01),
   );
   expect(tester.getTopRight(staysFixed), fixedTopRight);
 
@@ -30,7 +27,7 @@ Future<void> panAndZoomMap(WidgetTester tester, Finder staysFixed) async {
   await tester.sendEventToBinding(
     PointerScrollEvent(
       position: mapRectOf(tester).center,
-      scrollDelta: _zoomByPixels,
+      scrollDelta: const Offset(0, -100),
     ),
   );
   await tester.pump();

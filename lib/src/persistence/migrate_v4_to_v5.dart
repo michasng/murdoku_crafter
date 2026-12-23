@@ -1,7 +1,5 @@
 import 'schema_migration_registry.dart';
 
-const _inRoomTypeKey = 'inRoom';
-
 // Casts are unavoidable: legacy JSON is untyped and only trusted by shape.
 
 // Room identifiers are assigned per connected region of one room definition,
@@ -127,8 +125,7 @@ Map<String, Object?> _migrateCharacter(
   if (clue is! List<Object?>) return character;
   final conditions = <Object?>[];
   for (final condition in clue) {
-    if (condition is! Map<String, Object?> ||
-        condition['type'] != _inRoomTypeKey) {
+    if (condition is! Map<String, Object?> || condition['type'] != 'inRoom') {
       conditions.add(condition);
       continue;
     }

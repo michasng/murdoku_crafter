@@ -17,9 +17,6 @@ final _tablesOffDiagonal = {
   _bottomLeft: ObjectType.cactus,
 };
 
-const _diagonal3By3Rows = ['abb', 'bbb', 'bbb'];
-const _middle = CellPosition(column: 1, row: 1);
-const _bottomRight3By3 = CellPosition(column: 2, row: 2);
 final _tablesOff3By3Diagonal = {
   CellPosition(column: 1, row: 0): ObjectType.cactus,
   CellPosition(column: 2, row: 0): ObjectType.cactus,
@@ -66,7 +63,7 @@ Future<SolverResult> _solve3By3Diagonal({
   Clue biankaClue = Clue.none,
 }) => _solve(
   buildTestPuzzle(
-    roomRows: _diagonal3By3Rows,
+    roomRows: const ['abb', 'bbb', 'bbb'],
     objects: _tablesOff3By3Diagonal,
     characters: [anton(antonClue), bianka(biankaClue), otto],
   ),
@@ -80,6 +77,9 @@ Solution _solution({
 
 void main() {
   group('solvePuzzle', () {
+    const middle = CellPosition(column: 1, row: 1);
+    const bottomRight3By3 = CellPosition(column: 2, row: 2);
+
     test(
       'given a room without clues, then it has two different solutions',
       () async {
@@ -207,7 +207,7 @@ void main() {
     });
 
     group('given Anton is at a wall on the 3x3 map', () {
-      final wallCells = {_topLeft, _bottomRight3By3};
+      final wallCells = {_topLeft, bottomRight3By3};
 
       test('then he is not in the middle', () async {
         final result = await _solve3By3Diagonal(
@@ -237,7 +237,7 @@ void main() {
           result.solutions.map(
             (solution) => solution.positionsByCharacterId[antonId],
           ),
-          everyElement(_middle),
+          everyElement(middle),
         );
       });
 
@@ -265,7 +265,7 @@ void main() {
             result.solutions.map(
               (solution) => solution.positionsByCharacterId[antonId],
             ),
-            everyElement(_middle),
+            everyElement(middle),
           );
         },
       );
@@ -284,7 +284,7 @@ void main() {
           result.solutions.map(
             (solution) => solution.positionsByCharacterId[antonId],
           ),
-          everyElement(isNot(_middle)),
+          everyElement(isNot(middle)),
         );
       });
 
@@ -300,7 +300,7 @@ void main() {
           result.solutions.map(
             (solution) => solution.positionsByCharacterId[antonId],
           ),
-          everyElement(_middle),
+          everyElement(middle),
         );
       });
 
@@ -379,7 +379,7 @@ void main() {
 
           expect(result.status, SolverStatus.unique);
           expect(result.solutions, [
-            _solution(anton: _topLeft, otto: _middle, bianka: _bottomRight3By3),
+            _solution(anton: _topLeft, otto: middle, bianka: bottomRight3By3),
           ]);
         },
       );
@@ -1100,7 +1100,7 @@ void main() {
 
         expect(result.status, SolverStatus.unique);
         expect(result.solutions, [
-          _solution(bianka: _topLeft, anton: _middle, otto: _bottomRight3By3),
+          _solution(bianka: _topLeft, anton: middle, otto: bottomRight3By3),
         ]);
       },
     );
@@ -1115,26 +1115,10 @@ void main() {
           result.solutions,
           everyElement(
             isIn([
-              _solution(
-                anton: _topLeft,
-                otto: _middle,
-                bianka: _bottomRight3By3,
-              ),
-              _solution(
-                anton: _topLeft,
-                otto: _bottomRight3By3,
-                bianka: _middle,
-              ),
-              _solution(
-                bianka: _topLeft,
-                otto: _middle,
-                anton: _bottomRight3By3,
-              ),
-              _solution(
-                bianka: _topLeft,
-                otto: _bottomRight3By3,
-                anton: _middle,
-              ),
+              _solution(anton: _topLeft, otto: middle, bianka: bottomRight3By3),
+              _solution(anton: _topLeft, otto: bottomRight3By3, bianka: middle),
+              _solution(bianka: _topLeft, otto: middle, anton: bottomRight3By3),
+              _solution(bianka: _topLeft, otto: bottomRight3By3, anton: middle),
             ]),
           ),
         );
@@ -1145,8 +1129,8 @@ void main() {
       final result = await _solve3By3Diagonal(antonClue: aloneClue());
 
       expect(result.solutions.toSet(), {
-        _solution(anton: _topLeft, otto: _middle, bianka: _bottomRight3By3),
-        _solution(anton: _topLeft, otto: _bottomRight3By3, bianka: _middle),
+        _solution(anton: _topLeft, otto: middle, bianka: bottomRight3By3),
+        _solution(anton: _topLeft, otto: bottomRight3By3, bianka: middle),
       });
     });
 
@@ -1164,8 +1148,8 @@ void main() {
       ]);
 
       final antonWithOtto = {
-        _solution(anton: _middle, otto: _bottomRight3By3, bianka: _topLeft),
-        _solution(anton: _bottomRight3By3, otto: _middle, bianka: _topLeft),
+        _solution(anton: middle, otto: bottomRight3By3, bianka: _topLeft),
+        _solution(anton: bottomRight3By3, otto: middle, bianka: _topLeft),
       };
 
       test('given Anton is alone with one person, then one other shares '
@@ -1191,8 +1175,8 @@ void main() {
         );
 
         expect(result.solutions.toSet(), {
-          _solution(anton: _topLeft, otto: _middle, bianka: _bottomRight3By3),
-          _solution(anton: _topLeft, otto: _bottomRight3By3, bianka: _middle),
+          _solution(anton: _topLeft, otto: middle, bianka: bottomRight3By3),
+          _solution(anton: _topLeft, otto: bottomRight3By3, bianka: middle),
         });
       });
 
@@ -1211,8 +1195,8 @@ void main() {
         );
 
         expect(result.solutions.toSet(), {
-          _solution(anton: _topLeft, otto: _middle, bianka: _bottomRight3By3),
-          _solution(anton: _topLeft, otto: _bottomRight3By3, bianka: _middle),
+          _solution(anton: _topLeft, otto: middle, bianka: bottomRight3By3),
+          _solution(anton: _topLeft, otto: bottomRight3By3, bianka: middle),
         });
       });
     });
@@ -1237,8 +1221,8 @@ void main() {
         );
 
         expect(result.solutions.toSet(), {
-          _solution(anton: _middle, otto: _bottomRight3By3, bianka: _topLeft),
-          _solution(anton: _bottomRight3By3, otto: _middle, bianka: _topLeft),
+          _solution(anton: middle, otto: bottomRight3By3, bianka: _topLeft),
+          _solution(anton: bottomRight3By3, otto: middle, bianka: _topLeft),
         });
       },
     );
@@ -1426,7 +1410,7 @@ void main() {
           'Anton.',
         );
         expect(result.solutions, [
-          _solution(anton: _middle, bianka: _topLeft, otto: _bottomRight3By3),
+          _solution(anton: middle, bianka: _topLeft, otto: bottomRight3By3),
         ]);
       });
 
@@ -1658,7 +1642,7 @@ void main() {
           _topLeft: ObjectType.flower,
           const CellPosition(column: 3, row: 0): ObjectType.craftingTable,
           const CellPosition(column: 5, row: 0): ObjectType.rail,
-          _middle: ObjectType.flower,
+          middle: ObjectType.flower,
           const CellPosition(column: 1, row: 2): ObjectType.rail,
         };
         final lineCharacters = [

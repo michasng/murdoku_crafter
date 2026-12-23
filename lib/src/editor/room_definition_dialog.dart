@@ -4,15 +4,6 @@ import '../domain/index.dart';
 import '../map/index.dart';
 import 'room_definition_settings.dart';
 
-const _swatchSizePixels = 48.0;
-const _optionWidthPixels = 96.0;
-const _optionLabelMaxLines = 2;
-const _optionHeightPixels = 80.0;
-const _pickerHeightPixels = 200.0;
-const _selectedBorderWidthPixels = 3.0;
-const _fieldSpacingPixels = 16.0;
-const _swatchSpacingPixels = 8.0;
-
 class RoomDefinitionDialog extends StatefulWidget {
   const RoomDefinitionDialog({
     super.key,
@@ -76,78 +67,82 @@ class _RoomDefinitionDialogState extends State<RoomDefinitionDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    scrollable: true,
-    title: Text(_isEditing ? 'Raum bearbeiten' : 'Neuer Raum'),
-    content: Form(
-      key: _formKey,
-      child: Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .start,
-        spacing: _fieldSpacingPixels,
-        children: [
-          TextFormField(
-            controller: _nameController,
-            // Avoid opening the on-screen keyboard on mobile devices without a physical keyboard.
-            autofocus: false,
-            decoration: const InputDecoration(labelText: 'Name'),
-            validator: (name) => (name ?? '').trim().isEmpty
-                ? 'Bitte einen Namen eingeben'
-                : null,
-            onFieldSubmitted: (_) => _submit(),
-          ),
-          DropdownButtonFormField<GrammaticalGender>(
-            initialValue: _gender,
-            decoration: const InputDecoration(labelText: 'Artikel'),
-            items: [
-              for (final gender in GrammaticalGender.values)
-                DropdownMenuItem(
-                  value: gender,
-                  child: Text(gender.definiteArticle),
-                ),
-            ],
-            onChanged: (gender) => setState(() => _gender = gender ?? _gender),
-          ),
-          const Text('Textur'),
-          SizedBox(
-            width: double.maxFinite,
-            height: _pickerHeightPixels,
-            child: GridView.extent(
-              maxCrossAxisExtent: _optionWidthPixels,
-              mainAxisExtent: _optionHeightPixels,
-              mainAxisSpacing: _swatchSpacingPixels,
-              crossAxisSpacing: _swatchSpacingPixels,
-              children: [
-                for (final texture in _textures)
-                  _buildTextureOption(context, texture),
+  Widget build(BuildContext context) {
+    const swatchSpacingPixels = 8.0;
+    return AlertDialog(
+      scrollable: true,
+      title: Text(_isEditing ? 'Raum bearbeiten' : 'Neuer Raum'),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: .min,
+          crossAxisAlignment: .start,
+          spacing: 16,
+          children: [
+            TextFormField(
+              controller: _nameController,
+              // Avoid opening the on-screen keyboard on mobile devices without a physical keyboard.
+              autofocus: false,
+              decoration: const InputDecoration(labelText: 'Name'),
+              validator: (name) => (name ?? '').trim().isEmpty
+                  ? 'Bitte einen Namen eingeben'
+                  : null,
+              onFieldSubmitted: (_) => _submit(),
+            ),
+            DropdownButtonFormField<GrammaticalGender>(
+              initialValue: _gender,
+              decoration: const InputDecoration(labelText: 'Artikel'),
+              items: [
+                for (final gender in GrammaticalGender.values)
+                  DropdownMenuItem(
+                    value: gender,
+                    child: Text(gender.definiteArticle),
+                  ),
               ],
+              onChanged: (gender) =>
+                  setState(() => _gender = gender ?? _gender),
             ),
-          ),
-        ],
-      ),
-    ),
-    actions: [
-      if (widget.onDelete != null)
-        Tooltip(
-          message: widget.deleteBlockReason ?? '',
-          child: TextButton(
-            onPressed: widget.deleteBlockReason == null ? _delete : null,
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
+            const Text('Textur'),
+            SizedBox(
+              width: double.maxFinite,
+              height: 200,
+              child: GridView.extent(
+                maxCrossAxisExtent: 96,
+                mainAxisExtent: 80,
+                mainAxisSpacing: swatchSpacingPixels,
+                crossAxisSpacing: swatchSpacingPixels,
+                children: [
+                  for (final texture in _textures)
+                    _buildTextureOption(context, texture),
+                ],
+              ),
             ),
-            child: const Text('Löschen'),
-          ),
+          ],
         ),
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Abbrechen'),
       ),
-      FilledButton(
-        onPressed: _submit,
-        child: Text(_isEditing ? 'Speichern' : 'Erstellen'),
-      ),
-    ],
-  );
+      actions: [
+        if (widget.onDelete != null)
+          Tooltip(
+            message: widget.deleteBlockReason ?? '',
+            child: TextButton(
+              onPressed: widget.deleteBlockReason == null ? _delete : null,
+              style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error,
+              ),
+              child: const Text('Löschen'),
+            ),
+          ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Abbrechen'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: Text(_isEditing ? 'Speichern' : 'Erstellen'),
+        ),
+      ],
+    );
+  }
 
   Widget _buildTextureOption(BuildContext context, RoomTexture texture) {
     final isSelected = texture == _currentTexture;
@@ -163,17 +158,14 @@ class _RoomDefinitionDialogState extends State<RoomDefinitionDialog> {
                 color: isSelected
                     ? Theme.of(context).colorScheme.primary
                     : Colors.transparent,
-                width: _selectedBorderWidthPixels,
+                width: 3,
               ),
             ),
-            child: RoomTextureSwatch(
-              texture: texture,
-              sizePixels: _swatchSizePixels,
-            ),
+            child: RoomTextureSwatch(texture: texture, sizePixels: 48),
           ),
           Text(
             texture.displayName,
-            maxLines: _optionLabelMaxLines,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.labelSmall,

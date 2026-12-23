@@ -6,16 +6,6 @@ import '../internal/tile_leading.dart';
 import '../map/index.dart';
 import 'solution_preview_colors.dart';
 
-const _diagnosticIconSizePixels = 18.0;
-const _trailingSpacingPixels = 4.0;
-const _pillMinWidthPixels = 28.0;
-const _pillHeightPixels = 24.0;
-const _pillRadiusPixels = 12.0;
-const _pillHorizontalPaddingPixels = 8.0;
-const _pillContentSpacingPixels = 4.0;
-const _murdererIconSizePixels = 14.0;
-const _positiveContainerOpacity = 0.16;
-
 class CharacterListTile extends StatelessWidget {
   const CharacterListTile({
     super.key,
@@ -52,12 +42,13 @@ class CharacterListTile extends StatelessWidget {
   final bool redundant;
 
   Widget? _buildDiagnosticIndicator(BuildContext context) {
+    const diagnosticIconSizePixels = 18.0;
     if (conflicting) {
       return Tooltip(
         message: 'Widerspruch',
         child: Icon(
           Icons.error_outline,
-          size: _diagnosticIconSizePixels,
+          size: diagnosticIconSizePixels,
           color: Theme.of(context).colorScheme.error,
         ),
       );
@@ -67,7 +58,7 @@ class CharacterListTile extends StatelessWidget {
         message: 'Redundant',
         child: Icon(
           Icons.info_outline,
-          size: _diagnosticIconSizePixels,
+          size: diagnosticIconSizePixels,
           color: SolutionPreviewColors.redundant,
         ),
       );
@@ -79,7 +70,7 @@ class CharacterListTile extends StatelessWidget {
     final indicator = _buildDiagnosticIndicator(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: _trailingSpacingPixels,
+      spacing: 4,
       children: [
         ?indicator,
         if (candidateCount case final count?)
@@ -148,9 +139,7 @@ class _CandidateCountPill extends StatelessWidget {
     if (count == 1) {
       return (
         Color.alphaBlend(
-          SolutionPreviewColors.positive.withValues(
-            alpha: _positiveContainerOpacity,
-          ),
+          SolutionPreviewColors.positive.withValues(alpha: 0.16),
           colorScheme.surface,
         ),
         SolutionPreviewColors.positive,
@@ -164,28 +153,23 @@ class _CandidateCountPill extends StatelessWidget {
     final theme = Theme.of(context);
     final (background, foreground) = _colors(theme.colorScheme);
     return Container(
-      constraints: const BoxConstraints(
-        minWidth: _pillMinWidthPixels,
-        minHeight: _pillHeightPixels,
-      ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: _pillHorizontalPaddingPixels,
-      ),
+      constraints: const BoxConstraints(minWidth: 28, minHeight: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(_pillRadiusPixels),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
-        spacing: _pillContentSpacingPixels,
+        spacing: 4,
         children: [
           if (murderer)
             Tooltip(
               message: 'Mörder',
               child: Icon(
                 Icons.gavel_rounded,
-                size: _murdererIconSizePixels,
+                size: 14,
                 color: foreground,
                 semanticLabel: 'Mörder',
               ),

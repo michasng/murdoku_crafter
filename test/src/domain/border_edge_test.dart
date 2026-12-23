@@ -1,13 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 
-const _bedroom = RoomDefinition(
-  id: 1,
-  name: 'Schlafzimmer',
-  texture: RoomTexture('bretter_eiche'),
-);
-const _hall = RoomDefinition(id: 2, name: 'Flur', texture: RoomTexture('sand'));
-
 final _puzzle = Puzzle(
   id: 'id',
   name: 'Villa',
@@ -21,7 +14,14 @@ final _puzzle = Puzzle(
     Cell.empty,
     Cell.empty,
   ],
-  roomDefinitions: const [_bedroom, _hall],
+  roomDefinitions: const [
+    RoomDefinition(
+      id: 1,
+      name: 'Schlafzimmer',
+      texture: RoomTexture('bretter_eiche'),
+    ),
+    RoomDefinition(id: 2, name: 'Flur', texture: RoomTexture('sand')),
+  ],
   characters: const [],
   status: PuzzleStatus.unchecked,
 );

@@ -7,8 +7,6 @@ import 'play_session_controller.dart';
 import 'play_tool_panel.dart';
 import 'submission_board.dart';
 
-const _submitButtonPaddingPixels = 8.0;
-
 class PlayScreen extends StatefulWidget {
   const PlayScreen({super.key, required this.controller});
 
@@ -42,7 +40,7 @@ class _PlayScreenState extends State<PlayScreen> {
       ),
       actions: [
         Padding(
-          padding: const EdgeInsets.only(right: _submitButtonPaddingPixels),
+          padding: const EdgeInsets.only(right: 8),
           child: ListenableBuilder(
             listenable: widget.controller,
             builder: (context, _) => FilledButton(

@@ -5,8 +5,6 @@ import 'package:flutter/services.dart';
 
 import '../domain/index.dart';
 
-const _bytesPerPixel = 4;
-
 // Vertical spritesheets hold one frame per square; static textures are a single square.
 Future<Map<RoomTexture, List<ui.Image>>> loadRoomTextureImages(
   List<RoomTexture> textures, {
@@ -56,7 +54,8 @@ Future<List<ui.Image>> _loadTextureFrames(
     byteData.offsetInBytes,
     byteData.lengthInBytes,
   );
-  final frameByteLength = frameSizePixels * frameSizePixels * _bytesPerPixel;
+  const bytesPerPixel = 4;
+  final frameByteLength = frameSizePixels * frameSizePixels * bytesPerPixel;
   return Future.wait([
     for (var row = 0; row < frameCount; row++)
       _decodeFramePixels(

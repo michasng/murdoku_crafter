@@ -1,10 +1,6 @@
 import '../../domain/index.dart';
 import '../../editor/condition_strategy/index.dart';
 
-const _modeToggleId = 'mode';
-const _countOptionId = 'count';
-const _personsOptionId = 'persons';
-
 final class AloneWithConditionStrategy implements ConditionStrategy {
   const AloneWithConditionStrategy({
     required this.label,
@@ -15,6 +11,10 @@ final class AloneWithConditionStrategy implements ConditionStrategy {
     required this.countFlags,
     required this.personsFlags,
   });
+
+  static const _modeToggleId = 'mode';
+  static const _countOptionId = 'count';
+  static const _personsOptionId = 'persons';
 
   @override
   final String label;

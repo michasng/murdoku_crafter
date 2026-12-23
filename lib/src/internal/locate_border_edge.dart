@@ -2,9 +2,6 @@ import 'dart:ui';
 
 import '../domain/index.dart';
 
-const _placementHitZoneHalfWidthCellFraction = 0.35;
-const _eraserHitZoneHalfWidthCellFraction = 0.15;
-
 // The hit zone narrows for occupied-only lookups so that taps on border
 // objects do not steal adjacent cell interiors.
 BorderEdge? locateBorderEdge(
@@ -17,10 +14,12 @@ BorderEdge? locateBorderEdge(
   final columnCoordinate = localPosition.dx / cellSizePixels;
   final rowCoordinate = localPosition.dy / cellSizePixels;
 
+  const placementHitZoneHalfWidth = 0.35;
+  const eraserHitZoneHalfWidth = 0.15;
   BorderEdge? nearestEdge;
   var nearestDistance = onlyOccupied
-      ? _eraserHitZoneHalfWidthCellFraction
-      : _placementHitZoneHalfWidthCellFraction;
+      ? eraserHitZoneHalfWidth
+      : placementHitZoneHalfWidth;
 
   void consider(BorderEdge edge, double distance) {
     if (distance > nearestDistance) return;

@@ -6,8 +6,6 @@ import 'clue_chip_selection.dart';
 import 'clue_dialog_frame.dart';
 import 'clue_dropdown.dart';
 
-const _fieldSpacingPixels = 16.0;
-
 class ConditionForm extends StatefulWidget {
   const ConditionForm({
     super.key,
@@ -316,7 +314,7 @@ class _ConditionFormState extends State<ConditionForm> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: _fieldSpacingPixels,
+          spacing: 16.0,
           children: [
             ClueDropdown<ConditionStrategy>(
               label: 'Bedingung',

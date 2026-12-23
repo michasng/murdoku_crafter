@@ -1,12 +1,10 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-const _defaultColor = ui.Color(0xFF336699);
-
 Future<Uint8List> createPngBytes(
   int width,
   int height, {
-  ui.Color color = _defaultColor,
+  ui.Color color = const ui.Color(0xFF336699),
 }) async {
   final recorder = ui.PictureRecorder();
   ui.Canvas(recorder).drawRect(

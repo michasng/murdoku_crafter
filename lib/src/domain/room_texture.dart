@@ -1,8 +1,5 @@
 import '../assets/index.dart';
 
-const _defaultFrameDuration = Duration(milliseconds: 100);
-const _frameDurationByFileName = {'magma': Duration(milliseconds: 400)};
-
 class RoomTexture {
   const RoomTexture(this.fileName);
 
@@ -14,8 +11,10 @@ class RoomTexture {
 
   String get displayName => formatAssetName(fileName);
 
-  Duration get frameDuration =>
-      _frameDurationByFileName[fileName] ?? _defaultFrameDuration;
+  Duration get frameDuration => switch (fileName) {
+    'magma' => const Duration(milliseconds: 400),
+    _ => const Duration(milliseconds: 100),
+  };
 
   @override
   bool operator ==(Object other) =>

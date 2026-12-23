@@ -3,15 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import '../map/index.dart';
 
-const _skinHeightPixels = 64.0;
-const _optionWidthPixels = 96.0;
-const _optionHeightPixels = 112.0;
-const _optionLabelMaxLines = 2;
-const _pickerHeightPixels = 240.0;
-const _selectedBorderWidthPixels = 3.0;
-const _fieldSpacingPixels = 16.0;
-const _optionSpacingPixels = 8.0;
-
 class EditCharacterDialog extends StatefulWidget {
   const EditCharacterDialog({
     super.key,
@@ -86,68 +77,71 @@ class _EditCharacterDialogState extends State<EditCharacterDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    scrollable: true,
-    title: Text('Person "${widget.character.initial}" bearbeiten'),
-    content: Form(
-      key: _formKey,
-      child: Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .start,
-        spacing: _fieldSpacingPixels,
-        children: [
-          TextFormField(
-            controller: _nameController,
-            // Avoid opening the on-screen keyboard on mobile devices without a physical keyboard.
-            autofocus: false,
-            decoration: const InputDecoration(labelText: 'Name'),
-            validator: _validateName,
-            onFieldSubmitted: (_) => _save(),
-          ),
-          SegmentedButton<Gender>(
-            segments: [
-              for (final gender in Gender.values)
-                ButtonSegment(value: gender, label: Text(gender.germanNoun)),
-            ],
-            selected: {_gender},
-            onSelectionChanged: (genders) =>
-                setState(() => _gender = genders.first),
-          ),
-          const Text('Skin'),
-          SizedBox(
-            width: double.maxFinite,
-            height: _pickerHeightPixels,
-            child: GridView.extent(
-              maxCrossAxisExtent: _optionWidthPixels,
-              mainAxisExtent: _optionHeightPixels,
-              mainAxisSpacing: _optionSpacingPixels,
-              crossAxisSpacing: _optionSpacingPixels,
-              children: [for (final skin in _skins) _buildSkinOption(skin)],
+  Widget build(BuildContext context) {
+    const optionSpacingPixels = 8.0;
+    return AlertDialog(
+      scrollable: true,
+      title: Text('Person "${widget.character.initial}" bearbeiten'),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: .min,
+          crossAxisAlignment: .start,
+          spacing: 16,
+          children: [
+            TextFormField(
+              controller: _nameController,
+              // Avoid opening the on-screen keyboard on mobile devices without a physical keyboard.
+              autofocus: false,
+              decoration: const InputDecoration(labelText: 'Name'),
+              validator: _validateName,
+              onFieldSubmitted: (_) => _save(),
             ),
-          ),
-        ],
-      ),
-    ),
-    actions: [
-      if (widget.onDelete != null)
-        Tooltip(
-          message: widget.deleteBlockReason ?? '',
-          child: TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
+            SegmentedButton<Gender>(
+              segments: [
+                for (final gender in Gender.values)
+                  ButtonSegment(value: gender, label: Text(gender.germanNoun)),
+              ],
+              selected: {_gender},
+              onSelectionChanged: (genders) =>
+                  setState(() => _gender = genders.first),
             ),
-            onPressed: widget.deleteBlockReason == null ? _delete : null,
-            child: const Text('Löschen'),
-          ),
+            const Text('Skin'),
+            SizedBox(
+              width: double.maxFinite,
+              height: 240,
+              child: GridView.extent(
+                maxCrossAxisExtent: 96,
+                mainAxisExtent: 112,
+                mainAxisSpacing: optionSpacingPixels,
+                crossAxisSpacing: optionSpacingPixels,
+                children: [for (final skin in _skins) _buildSkinOption(skin)],
+              ),
+            ),
+          ],
         ),
-      TextButton(onPressed: _randomize, child: const Text('Würfeln')),
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Abbrechen'),
       ),
-      FilledButton(onPressed: _save, child: const Text('Speichern')),
-    ],
-  );
+      actions: [
+        if (widget.onDelete != null)
+          Tooltip(
+            message: widget.deleteBlockReason ?? '',
+            child: TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error,
+              ),
+              onPressed: widget.deleteBlockReason == null ? _delete : null,
+              child: const Text('Löschen'),
+            ),
+          ),
+        TextButton(onPressed: _randomize, child: const Text('Würfeln')),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Abbrechen'),
+        ),
+        FilledButton(onPressed: _save, child: const Text('Speichern')),
+      ],
+    );
+  }
 
   Widget _buildSkinOption(Skin skin) => InkWell(
     key: ValueKey(skin),
@@ -158,22 +152,17 @@ class _EditCharacterDialogState extends State<EditCharacterDialog> {
           color: skin == _skin
               ? Theme.of(context).colorScheme.primary
               : Colors.transparent,
-          width: _selectedBorderWidthPixels,
+          width: 3,
         ),
       ),
       child: Column(
         children: [
           Expanded(
-            child: Center(
-              child: SkinFullPicture(
-                skin: skin,
-                heightPixels: _skinHeightPixels,
-              ),
-            ),
+            child: Center(child: SkinFullPicture(skin: skin, heightPixels: 64)),
           ),
           Text(
             skin.displayName,
-            maxLines: _optionLabelMaxLines,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.labelSmall,

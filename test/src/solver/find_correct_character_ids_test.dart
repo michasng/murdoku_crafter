@@ -4,12 +4,12 @@ import 'package:murdoku_crafter/src/solver/index.dart';
 
 import 'build_test_puzzle.dart';
 
-const _topLeft = CellPosition(column: 0, row: 0);
-const _middle = CellPosition(column: 1, row: 1);
-const _bottomRight = CellPosition(column: 2, row: 2);
-
 void main() {
   group('findCorrectCharacterIds', () {
+    const topLeft = CellPosition(column: 0, row: 0);
+    const middle = CellPosition(column: 1, row: 1);
+    const bottomRight = CellPosition(column: 2, row: 2);
+
     Puzzle puzzleOf(List<Character> characters) => buildTestPuzzle(
       roomRows: ['aab', 'aab', 'ccc'],
       characters: characters,
@@ -19,9 +19,9 @@ void main() {
       final puzzle = puzzleOf([anton(inRowClue(1)), bianka(), otto]);
 
       final correct = findCorrectCharacterIds(puzzle, {
-        antonId: _middle,
-        biankaId: _bottomRight,
-        ottoId: _topLeft,
+        antonId: middle,
+        biankaId: bottomRight,
+        ottoId: topLeft,
       });
 
       expect(correct, {antonId, biankaId, ottoId});
@@ -31,9 +31,9 @@ void main() {
       final puzzle = puzzleOf([anton(inRowClue(0)), bianka(), otto]);
 
       final correct = findCorrectCharacterIds(puzzle, {
-        antonId: _middle,
-        biankaId: _bottomRight,
-        ottoId: _topLeft,
+        antonId: middle,
+        biankaId: bottomRight,
+        ottoId: topLeft,
       });
 
       expect(correct, {biankaId, ottoId});
@@ -43,7 +43,7 @@ void main() {
         'are incorrect', () {
       final puzzle = buildTestPuzzle(
         roomRows: ['aab', 'aab', 'ccc'],
-        objects: {_middle: ObjectType.flower, _bottomRight: ObjectType.flower},
+        objects: {middle: ObjectType.flower, bottomRight: ObjectType.flower},
         characters: [
           anton(onObjectClue(ObjectType.flower, isUnique: true)),
           bianka(),
@@ -52,9 +52,9 @@ void main() {
       );
 
       final correct = findCorrectCharacterIds(puzzle, {
-        antonId: _middle,
-        biankaId: _bottomRight,
-        ottoId: _topLeft,
+        antonId: middle,
+        biankaId: bottomRight,
+        ottoId: topLeft,
       });
 
       expect(correct, {ottoId});
@@ -64,9 +64,9 @@ void main() {
       final puzzle = puzzleOf([anton(), bianka(), otto]);
 
       final correct = findCorrectCharacterIds(puzzle, {
-        antonId: _middle,
+        antonId: middle,
         biankaId: const CellPosition(column: 2, row: 1),
-        ottoId: _topLeft,
+        ottoId: topLeft,
       });
 
       expect(correct, {ottoId});
@@ -138,16 +138,16 @@ void main() {
         final puzzle = puzzleOf([anton(inRowClue(1)), bianka(), otto]).copyWith(
           status: PuzzleStatus.valid,
           solution: () => const Solution({
-            antonId: _middle,
-            biankaId: _bottomRight,
-            ottoId: _topLeft,
+            antonId: middle,
+            biankaId: bottomRight,
+            ottoId: topLeft,
           }),
         );
 
         final correct = findCorrectCharacterIds(puzzle, {
-          antonId: _middle,
-          biankaId: _bottomRight,
-          ottoId: _topLeft,
+          antonId: middle,
+          biankaId: bottomRight,
+          ottoId: topLeft,
         });
 
         expect(correct, {antonId, biankaId, ottoId});
@@ -158,16 +158,16 @@ void main() {
         final puzzle = puzzleOf([anton(inRowClue(1)), bianka(), otto]).copyWith(
           status: PuzzleStatus.valid,
           solution: () => const Solution({
-            antonId: _middle,
-            biankaId: _bottomRight,
-            ottoId: _topLeft,
+            antonId: middle,
+            biankaId: bottomRight,
+            ottoId: topLeft,
           }),
         );
 
         final correct = findCorrectCharacterIds(puzzle, {
-          antonId: _bottomRight,
-          biankaId: _middle,
-          ottoId: _topLeft,
+          antonId: bottomRight,
+          biankaId: middle,
+          ottoId: topLeft,
         });
 
         expect(correct, {ottoId});
@@ -184,16 +184,16 @@ void main() {
             ]).copyWith(
               status: PuzzleStatus.valid,
               solution: () => const Solution({
-                antonId: _middle,
-                biankaId: _topLeft,
-                ottoId: _bottomRight,
+                antonId: middle,
+                biankaId: topLeft,
+                ottoId: bottomRight,
               }),
             );
 
         final correct = findCorrectCharacterIds(puzzle, {
-          antonId: _middle,
-          biankaId: _bottomRight,
-          ottoId: _topLeft,
+          antonId: middle,
+          biankaId: bottomRight,
+          ottoId: topLeft,
         });
 
         expect(correct, {antonId});
@@ -203,15 +203,15 @@ void main() {
         final puzzle = puzzleOf([anton(inRowClue(1)), bianka(), otto]).copyWith(
           status: PuzzleStatus.valid,
           solution: () => const Solution({
-            antonId: _middle,
-            biankaId: _bottomRight,
-            ottoId: _topLeft,
+            antonId: middle,
+            biankaId: bottomRight,
+            ottoId: topLeft,
           }),
         );
 
         final correct = findCorrectCharacterIds(puzzle, {
-          antonId: _middle,
-          ottoId: _topLeft,
+          antonId: middle,
+          ottoId: topLeft,
         });
 
         expect(correct, {antonId, ottoId});

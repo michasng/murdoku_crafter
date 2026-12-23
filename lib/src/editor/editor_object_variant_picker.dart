@@ -3,12 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import '../map/index.dart';
 
-const _thumbnailSizePixels = 32.0;
-const _thumbnailPaddingPixels = 4.0;
-const _thumbnailSpacingPixels = 4.0;
-const _selectedBorderWidthPixels = 2.0;
-const _pickerHorizontalPaddingPixels = 16.0;
-
 class EditorObjectVariantPicker extends StatelessWidget {
   const EditorObjectVariantPicker({
     super.key,
@@ -30,35 +24,38 @@ class EditorObjectVariantPicker extends StatelessWidget {
       key: ValueKey('variant-${variant.id}'),
       onTap: () => onVariantSelected(variant),
       child: Container(
-        padding: const EdgeInsets.all(_thumbnailPaddingPixels),
+        padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           border: Border.all(
-            width: _selectedBorderWidthPixels,
+            width: 2,
             color: isSelected ? colorScheme.primary : Colors.transparent,
           ),
         ),
         child: ObjectPicture(
           objectType: objectType,
           variant: variant,
-          sizePixels: _thumbnailSizePixels,
+          sizePixels: 32,
         ),
       ),
     );
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(
-      horizontal: _pickerHorizontalPaddingPixels,
-      vertical: _thumbnailSpacingPixels,
-    ),
-    child: Wrap(
-      spacing: _thumbnailSpacingPixels,
-      runSpacing: _thumbnailSpacingPixels,
-      children: [
-        for (final variant in objectType.variants)
-          _buildThumbnail(context, variant),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    const thumbnailSpacingPixels = 4.0;
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: thumbnailSpacingPixels,
+      ),
+      child: Wrap(
+        spacing: thumbnailSpacingPixels,
+        runSpacing: thumbnailSpacingPixels,
+        children: [
+          for (final variant in objectType.variants)
+            _buildThumbnail(context, variant),
+        ],
+      ),
+    );
+  }
 }

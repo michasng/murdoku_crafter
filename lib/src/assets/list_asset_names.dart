@@ -1,18 +1,17 @@
 import 'asset_path_source.dart';
 
-const _pngExtension = '.png';
-
 Future<List<String>> listAssetNames(
   AssetPathSource source,
   String folder,
 ) async {
+  const pngExtension = '.png';
   final prefix = '$folder/';
   final names = [
     for (final path in await source.listAssetPaths())
       if (path.startsWith(prefix) &&
-          path.endsWith(_pngExtension) &&
+          path.endsWith(pngExtension) &&
           !path.substring(prefix.length).contains('/'))
-        path.substring(prefix.length, path.length - _pngExtension.length),
+        path.substring(prefix.length, path.length - pngExtension.length),
   ]..sort();
   return names;
 }

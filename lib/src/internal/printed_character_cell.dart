@@ -5,11 +5,6 @@ import '../map/index.dart';
 import '../theme/index.dart';
 import 'clue_text.dart';
 
-const _skinSizePoints = 48.0;
-const _nameFontSizePoints = 20.0;
-const _gapPoints = 2.0;
-const _paddingPoints = 4.0;
-
 class PrintedCharacterCell extends StatelessWidget {
   const PrintedCharacterCell({
     super.key,
@@ -26,18 +21,18 @@ class PrintedCharacterCell extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final color = Theme.of(context).colorScheme.onSurface;
     return Padding(
-      padding: const EdgeInsets.all(_paddingPoints),
+      padding: const EdgeInsets.all(4.0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        spacing: _gapPoints,
+        spacing: 2.0,
         children: [
-          SkinPicture(skin: character.skin, sizePixels: _skinSizePoints),
+          SkinPicture(skin: character.skin, sizePixels: 48.0),
           Text(
             formatCharacterName(character),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: pixelFontFamily,
-              fontSize: _nameFontSizePoints,
+              fontSize: 20.0,
               fontWeight: FontWeight.normal,
               height: pixelFontLineHeight,
               color: color,

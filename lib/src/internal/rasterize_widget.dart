@@ -4,9 +4,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-// Bounds the frames spent waiting for asynchronously loading pictures.
-const _maximumExtraFrameCount = 5;
-
 // Extra frames are drawn while the widget can still schedule builds, so that
 // asynchronously loaded pictures appear in the image.
 Future<ui.Image> rasterizeWidget({
@@ -49,7 +46,9 @@ Future<ui.Image> rasterizeWidget({
 
   try {
     drawFrame();
-    for (var frame = 0; frame < _maximumExtraFrameCount; frame++) {
+    // Bounds the frames spent waiting for asynchronously loading pictures.
+    const maximumExtraFrameCount = 5;
+    for (var frame = 0; frame < maximumExtraFrameCount; frame++) {
       await Future<void>.delayed(Duration.zero);
       if (!isBuildScheduled) break;
       drawFrame();

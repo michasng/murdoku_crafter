@@ -1,8 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-const _padding = EdgeInsets.symmetric(horizontal: 10, vertical: 2);
-const _cornerRadiusPixels = 999.0;
-
 class StatusBadge extends StatelessWidget {
   const StatusBadge({
     super.key,
@@ -23,10 +20,10 @@ class StatusBadge extends StatelessWidget {
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(_cornerRadiusPixels),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Padding(
-        padding: _padding,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
         child: Text(
           label,
           style: Theme.of(context).textTheme.labelMedium

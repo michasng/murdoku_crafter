@@ -4,8 +4,6 @@ import '../domain/index.dart';
 import '../internal/room_texture_image.dart';
 import 'room_texture_scope.dart';
 
-const _cornerRadiusPixels = 4.0;
-
 class RoomTextureSwatch extends StatelessWidget {
   const RoomTextureSwatch({
     super.key,
@@ -21,7 +19,7 @@ class RoomTextureSwatch extends StatelessWidget {
   Widget build(BuildContext context) {
     final image = roomTextureImage(RoomTextureScope.imagesOf(context), texture);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(_cornerRadiusPixels),
+      borderRadius: BorderRadius.circular(4),
       child: SizedBox.square(
         dimension: sizePixels,
         child: image == null

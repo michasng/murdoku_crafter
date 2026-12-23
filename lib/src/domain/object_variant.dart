@@ -1,12 +1,10 @@
 import 'cell_offset.dart';
 
-const _singleCellFootprint = [CellOffset.zero];
-
 final class ObjectVariant {
   // Stable, since the ID is serialized in saved puzzles.
   const ObjectVariant(
     this.id, {
-    this.footprint = _singleCellFootprint,
+    this.footprint = const [CellOffset.zero],
     this.partTextureNames = const [],
   });
 

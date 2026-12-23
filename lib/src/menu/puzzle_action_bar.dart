@@ -3,8 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'menu_item_label.dart';
 import 'puzzle_action.dart';
 
-const _spacingPixels = 8.0;
-
 class PuzzleActionBar extends StatelessWidget {
   const PuzzleActionBar({
     super.key,
@@ -26,7 +24,7 @@ class PuzzleActionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Wrap(
-      spacing: _spacingPixels,
+      spacing: 8,
       crossAxisAlignment: .center,
       children: [
         FilledButton.icon(

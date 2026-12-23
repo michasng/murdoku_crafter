@@ -11,8 +11,6 @@ import 'view_transform_scope.dart';
 
 const defaultWheelZoomStep = 1.2;
 
-const _wheelNotchScrollDelta = 100.0;
-
 // By default single-pointer input stays with the child; enabling
 // single-pointer pan lets primary drags pan instead. A second pointer cancels
 // child taps and long presses.
@@ -122,6 +120,7 @@ class _TransformableViewState extends State<TransformableView> {
   );
 
   void _handlePointerSignal(PointerSignalEvent event) {
+    const wheelNotchScrollDelta = 100.0;
     switch (event) {
       case PointerScrollEvent(
         kind: PointerDeviceKind.trackpad,
@@ -136,7 +135,7 @@ class _TransformableViewState extends State<TransformableView> {
         _zoomAt(
           pow(
             widget.wheelZoomStep,
-            -scrollDelta.dy / _wheelNotchScrollDelta,
+            -scrollDelta.dy / wheelNotchScrollDelta,
           ).toDouble(),
           localPosition,
         );

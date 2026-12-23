@@ -6,13 +6,11 @@ import 'describe_person_condition.dart';
 import 'read_tracking_options.dart';
 import 'solver_context.dart';
 
-const _difficultyWeight = 2;
-
 final class UniqueRule implements DeductionRule {
   const UniqueRule();
 
   @override
-  int get difficultyWeight => _difficultyWeight;
+  int get difficultyWeight => 2;
 
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) => [

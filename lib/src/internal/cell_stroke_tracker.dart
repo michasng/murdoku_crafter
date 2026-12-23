@@ -5,8 +5,6 @@ import 'package:flutter/foundation.dart';
 import '../domain/index.dart';
 import 'locate_cell.dart';
 
-const _samplesPerCell = 4;
-
 final class CellStrokeTracker {
   CellPosition? _lastPointedCell;
   Offset? _lastGridPosition;
@@ -39,7 +37,8 @@ final class CellStrokeTracker {
     final start = _lastGridPosition ?? gridPosition;
     _lastGridPosition = gridPosition;
     final movement = gridPosition - start;
-    final sampleCount = (movement.distance / cellSizePixels * _samplesPerCell)
+    const samplesPerCell = 4;
+    final sampleCount = (movement.distance / cellSizePixels * samplesPerCell)
         .ceil();
     for (var sample = 1; sample <= sampleCount; sample++) {
       _pointCellAt(

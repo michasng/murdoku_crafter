@@ -6,12 +6,6 @@ import '../theme/index.dart';
 import 'print_horizontal_margins.dart';
 import 'puzzle_sheet.dart';
 
-const _spacingPoints = 10.0;
-const _headingFontSizePoints = 44.0;
-const _puzzleTitleFontSizePoints = 30.0;
-const _columnCount = 2;
-const _rowCount = 2;
-
 typedef SolutionSheetEntry = ({int ordinal, Puzzle puzzle});
 
 class SolutionSheet extends StatelessWidget {
@@ -21,6 +15,10 @@ class SolutionSheet extends StatelessWidget {
     this.first = false,
     this.horizontalMargins = PrintHorizontalMargins.defaultMargins,
   }) : assert(entries.length > 0 && entries.length <= maximumEntryCount);
+
+  static const _columnCount = 2;
+
+  static const _rowCount = 2;
 
   static const maximumEntryCount = _columnCount * _rowCount;
 
@@ -39,14 +37,14 @@ class SolutionSheet extends StatelessWidget {
       child: Padding(
         padding: horizontalMargins.toEdgeInsets(),
         child: Column(
-          spacing: _spacingPoints,
+          spacing: 10,
           children: [
             if (first)
               Text(
                 'Lösungen',
                 style: TextStyle(
                   fontFamily: pixelFontFamily,
-                  fontSize: _headingFontSizePoints,
+                  fontSize: 44,
                   fontWeight: FontWeight.normal,
                   height: pixelFontLineHeight,
                   color: theme.colorScheme.onSurface,
@@ -55,7 +53,7 @@ class SolutionSheet extends StatelessWidget {
             for (var row = 0; row < _rowCount; row++)
               Expanded(
                 child: Row(
-                  spacing: _spacingPoints,
+                  spacing: 10,
                   children: [
                     for (var column = 0; column < _columnCount; column++)
                       Expanded(child: _slot(row * _columnCount + column)),
@@ -90,13 +88,13 @@ class _Solution extends StatelessWidget {
       color: theme.colorScheme.onSurface,
     );
     return Column(
-      spacing: _spacingPoints,
+      spacing: 10,
       children: [
         Text(
           '${entry.ordinal}. ${puzzle.name}',
           style: TextStyle(
             fontFamily: pixelFontFamily,
-            fontSize: _puzzleTitleFontSizePoints,
+            fontSize: 30,
             fontWeight: FontWeight.normal,
             height: pixelFontLineHeight,
             color: theme.colorScheme.onSurface,

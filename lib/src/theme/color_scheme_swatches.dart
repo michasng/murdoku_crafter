@@ -2,10 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_color_scheme.dart';
 
-const _swatchSizePixels = 24.0;
-const _swatchSpacingPixels = 8.0;
-const _swatchBorderOpacity = 0.2;
-
 class ColorSchemeSwatches extends StatelessWidget {
   const ColorSchemeSwatches({super.key, required this.colorScheme});
 
@@ -14,7 +10,7 @@ class ColorSchemeSwatches extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: .min,
-    spacing: _swatchSpacingPixels,
+    spacing: 8,
     children: [
       _Swatch(color: colorScheme.primary),
       _Swatch(color: colorScheme.secondary),
@@ -29,17 +25,18 @@ class _Swatch extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: _swatchSizePixels,
-    height: _swatchSizePixels,
-    decoration: BoxDecoration(
-      color: color,
-      shape: BoxShape.circle,
-      border: Border.all(
-        color: Theme.of(
-          context,
-        ).colorScheme.onSurface.withValues(alpha: _swatchBorderOpacity),
+  Widget build(BuildContext context) {
+    const swatchSizePixels = 24.0;
+    return Container(
+      width: swatchSizePixels,
+      height: swatchSizePixels,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.2),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -2,8 +2,6 @@ import 'border_edge_orientation.dart';
 import 'cell_position.dart';
 import 'puzzle.dart';
 
-const _halfCell = 0.5;
-
 final class BorderEdge {
   const BorderEdge.horizontal({
     required int columnIndex,
@@ -52,12 +50,12 @@ final class BorderEdge {
 
   ({double column, double row}) get midpoint => switch (orientation) {
     BorderEdgeOrientation.horizontal => (
-      column: column + _halfCell,
+      column: column + 0.5,
       row: row.toDouble(),
     ),
     BorderEdgeOrientation.vertical => (
       column: column.toDouble(),
-      row: row + _halfCell,
+      row: row + 0.5,
     ),
   };
 

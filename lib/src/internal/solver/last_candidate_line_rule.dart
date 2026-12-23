@@ -5,8 +5,6 @@ import 'exclusion_collector.dart';
 import 'line_axis.dart';
 import 'solver_context.dart';
 
-const _difficultyWeight = 3;
-
 // Pigeonhole: if characters and candidate lines are equally many, each line
 // needs one.
 final class LastCandidateLineRule implements DeductionRule {
@@ -15,7 +13,7 @@ final class LastCandidateLineRule implements DeductionRule {
   final LineAxis axis;
 
   @override
-  int get difficultyWeight => _difficultyWeight;
+  int get difficultyWeight => 3;
 
   @override
   List<Deduction> deduce(SolverContext context, CharacterOptions options) {

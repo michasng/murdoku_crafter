@@ -27,8 +27,6 @@ enum IronSwordHand {
   final double cellYFraction;
 }
 
-const _cellCenterFraction = 0.5;
-
 class IronSwordSwingPicture extends StatelessWidget {
   const IronSwordSwingPicture({
     super.key,
@@ -46,8 +44,8 @@ class IronSwordSwingPicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pivotOffset = Offset(
-      (hand.cellXFraction - _cellCenterFraction) * sizePixels,
-      (hand.cellYFraction - _cellCenterFraction) * sizePixels,
+      (hand.cellXFraction - 0.5) * sizePixels,
+      (hand.cellYFraction - 0.5) * sizePixels,
     );
     // The container is twice the sword's size so its center — the pivot
     // the blade swings around — sits at the pommel in the sword's

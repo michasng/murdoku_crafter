@@ -10,26 +10,7 @@ import 'print_horizontal_margins.dart';
 import 'print_page_view.dart';
 import 'puzzle_sheet.dart';
 
-const _pageSize = Size(PuzzleSheet.widthPoints, PuzzleSheet.heightPoints);
-const _maxDialogWidthPixels = 760.0;
-const _maxDialogHeightPixels = 920.0;
-const _narrowBreakpointPixels = 600.0;
-const _narrowInsetPaddingPixels = 12.0;
-const _wideInsetPaddingPixels = 24.0;
-const _dialogPaddingPixels = 16.0;
-const _sectionSpacingPixels = 12.0;
-const _actionSpacingPixels = 8.0;
-const _previewPaddingPixels = 12.0;
-const _previewCornerRadiusPixels = 12.0;
-const _sheetElevationPixels = 2.0;
-const _sliderWidthPixels = 112.0;
-const _sliderGroupSpacingPixels = 12.0;
-const _sliderLabelSpacingPixels = 4.0;
-const _tenthsPerCentimeter = 10;
-const _sketchMapMarginHint = 'Skizzenkarten nutzen immer den Standardrand';
-
-double _roundToTenth(double centimeters) =>
-    (centimeters * _tenthsPerCentimeter).round() / _tenthsPerCentimeter;
+double _roundToTenth(double centimeters) => (centimeters * 10).round() / 10;
 
 String _formatCentimeters(double centimeters) =>
     '${centimeters.toStringAsFixed(1).replaceAll('.', ',')} cm';
@@ -44,6 +25,8 @@ class PrintPreviewDialog extends StatefulWidget {
 }
 
 class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
+  static const _previewPaddingPixels = 12.0;
+
   final _transformController = ViewTransformController();
   var _horizontalMargins = PrintHorizontalMargins.defaultMargins;
   late List<PrintPage> _pages = _assemblePages();
@@ -88,17 +71,18 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
       max(0, slotSize.width - _previewPaddingPixels * 2),
       max(0, slotSize.height - _previewPaddingPixels * 2),
     );
-    return applyBoxFit(BoxFit.contain, _pageSize, available).destination;
+    return applyBoxFit(
+      BoxFit.contain,
+      const Size(PuzzleSheet.widthPoints, PuzzleSheet.heightPoints),
+      available,
+    ).destination;
   }
 
   @override
   Widget build(BuildContext context) {
+    const previewCornerRadius = 12.0;
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final insetPadding = EdgeInsets.all(
-      screenWidth < _narrowBreakpointPixels
-          ? _narrowInsetPaddingPixels
-          : _wideInsetPaddingPixels,
-    );
+    final insetPadding = EdgeInsets.all(screenWidth < 600 ? 12 : 24);
     final theme = Theme.of(context);
     final page = _pages[_pageIndex];
     final firstFrames = AnimatedRoomTextureScope.firstFramesOf(context);
@@ -107,29 +91,28 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
       insetPadding: insetPadding,
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: _maxDialogWidthPixels,
-          maxHeight: _maxDialogHeightPixels,
-        ),
+        constraints: const BoxConstraints(maxWidth: 760, maxHeight: 920),
         child: Padding(
-          padding: const EdgeInsets.all(_dialogPaddingPixels),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: _sectionSpacingPixels,
+            spacing: 12,
             children: [
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: _sectionSpacingPixels,
-                runSpacing: _actionSpacingPixels,
+                spacing: 12,
+                runSpacing: 8,
                 children: [
                   Text('Druckvorschau', style: theme.textTheme.headlineSmall),
                   Tooltip(
-                    message: page.adjustableMargins ? '' : _sketchMapMarginHint,
+                    message: page.adjustableMargins
+                        ? ''
+                        : 'Skizzenkarten nutzen immer den Standardrand',
                     child: Wrap(
                       crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: _sliderGroupSpacingPixels,
-                      runSpacing: _actionSpacingPixels,
+                      spacing: 12,
+                      runSpacing: 8,
                       children: [
                         _MarginSlider(
                           label: 'Links',
@@ -162,14 +145,10 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: theme.colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(
-                      _previewCornerRadiusPixels,
-                    ),
+                    borderRadius: BorderRadius.circular(previewCornerRadius),
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      _previewCornerRadiusPixels,
-                    ),
+                    borderRadius: BorderRadius.circular(previewCornerRadius),
                     child: TransformableView(
                       controller: _transformController,
                       singlePointerPan: true,
@@ -183,7 +162,7 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
                               page: page,
                               activeTheme: theme,
                               roomTextures: firstFrames,
-                              elevation: _sheetElevationPixels,
+                              elevation: 2,
                             ),
                           ),
                         ),
@@ -194,7 +173,7 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                spacing: _actionSpacingPixels,
+                spacing: 8,
                 children: [
                   IconButton(
                     tooltip: 'Vorherige Seite',
@@ -215,7 +194,7 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
-                spacing: _actionSpacingPixels,
+                spacing: 8,
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
@@ -258,11 +237,11 @@ class _MarginSlider extends StatelessWidget {
     );
     return Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: _sliderLabelSpacingPixels,
+      spacing: 4,
       children: [
         Text('$label: ${_formatCentimeters(centimeters)}', style: labelStyle),
         SizedBox(
-          width: _sliderWidthPixels,
+          width: 112,
           child: Semantics(
             label: label,
             child: Slider(

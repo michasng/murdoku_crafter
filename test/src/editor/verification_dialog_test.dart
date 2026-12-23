@@ -13,12 +13,9 @@ import '../domain/name_source_fake.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../solver/puzzle_solver_stub.dart';
 
-const _narrowWidthPixels = 400.0;
-const _topLeft = CellPosition(column: 0, row: 0);
-const _secondCell = CellPosition(column: 1, row: 1);
-
 void main() {
   group('VerificationDialog', () {
+    const topLeft = CellPosition(column: 0, row: 0);
     late PuzzleSolverStub solver;
     late PuzzleEditorController controller;
 
@@ -74,7 +71,7 @@ void main() {
           solver.progressCallbacks.single?.call(
             SolverProgress(
               phase: SolverPhase.searching,
-              positionsByCharacterId: {character.id: _topLeft},
+              positionsByCharacterId: {character.id: topLeft},
             ),
           );
           await tester.pump();
@@ -82,7 +79,7 @@ void main() {
           expect(find.text('Suche nach Lösungen…'), findsOneWidget);
           expect(find.textContaining('Personen platziert'), findsNothing);
           final mapView = tester.widget<MapView>(find.byType(MapView));
-          expect(mapView.placements, {_topLeft: character});
+          expect(mapView.placements, {topLeft: character});
 
           pendingResult.complete(null);
           await tester.pump();
@@ -95,6 +92,7 @@ void main() {
         'shows the solution-path phase, placed-person counter, and updated '
         'live placements',
         (tester) async {
+          const secondCell = CellPosition(column: 1, row: 1);
           final pendingResult = solver.pendingResult = Completer();
           final [first, second, ..._] = controller.puzzle.characters;
           unawaited(controller.verifyPuzzle());
@@ -104,8 +102,8 @@ void main() {
             SolverProgress(
               phase: SolverPhase.buildingSolutionPath,
               positionsByCharacterId: {
-                first.id: _topLeft,
-                second.id: _secondCell,
+                first.id: topLeft,
+                second.id: secondCell,
               },
               placedPersonCount: 2,
               totalPersonCount: controller.puzzle.characters.length,
@@ -121,7 +119,7 @@ void main() {
             findsOneWidget,
           );
           final mapView = tester.widget<MapView>(find.byType(MapView));
-          expect(mapView.placements, {_topLeft: first, _secondCell: second});
+          expect(mapView.placements, {topLeft: first, secondCell: second});
 
           pendingResult.complete(null);
           await tester.pump();
@@ -133,10 +131,7 @@ void main() {
       testWidgets('fits the dialog content without overflow', (tester) async {
         final pendingResult = solver.pendingResult = Completer();
         unawaited(controller.verifyPuzzle());
-        await showDialogWidget(
-          tester,
-          size: const Size(_narrowWidthPixels, 900),
-        );
+        await showDialogWidget(tester, size: const Size(400, 900));
 
         expect(tester.takeException(), isNull);
 

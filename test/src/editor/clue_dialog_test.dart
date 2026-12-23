@@ -5,38 +5,11 @@ import 'package:murdoku_crafter/src/editor/index.dart';
 
 import 'fake_condition_strategy.dart';
 
-const _anton = Character(
-  id: 0,
-  name: 'Anton',
-  gender: Gender.man,
-  skin: Skin.defaultSkin,
-  isVictim: false,
-);
-const _bianka = Character(
-  id: 1,
-  name: 'Bianka',
-  gender: Gender.woman,
-  skin: Skin.defaultSkin,
-  isVictim: false,
-);
-const _otto = Character(
-  id: 2,
-  name: 'Otto',
-  gender: Gender.man,
-  skin: Skin.defaultSkin,
-  isVictim: true,
-);
 const _kitchen = RoomDefinition(
   id: 1,
   name: 'Küche',
   gender: GrammaticalGender.feminine,
   texture: RoomTexture('steinziegel'),
-);
-const _hall = RoomDefinition(
-  id: 2,
-  name: 'Flur',
-  gender: GrammaticalGender.masculine,
-  texture: RoomTexture('bretter_eiche'),
 );
 final _kitchenRoom = Room(
   id: 1,
@@ -47,7 +20,12 @@ final _kitchenRoom = Room(
 );
 final _hallRoom = Room(
   id: 2,
-  definition: _hall,
+  definition: const RoomDefinition(
+    id: 2,
+    name: 'Flur',
+    gender: GrammaticalGender.masculine,
+    texture: RoomTexture('bretter_eiche'),
+  ),
   cells: const {},
   label: 'Flur',
   labelCells: const [],
@@ -55,6 +33,27 @@ final _hallRoom = Room(
 
 void main() {
   group('ClueDialog', () {
+    const anton = Character(
+      id: 0,
+      name: 'Anton',
+      gender: Gender.man,
+      skin: Skin.defaultSkin,
+      isVictim: false,
+    );
+    const bianka = Character(
+      id: 1,
+      name: 'Bianka',
+      gender: Gender.woman,
+      skin: Skin.defaultSkin,
+      isVictim: false,
+    );
+    const otto = Character(
+      id: 2,
+      name: 'Otto',
+      gender: Gender.man,
+      skin: Skin.defaultSkin,
+      isVictim: true,
+    );
     late Future<EditedClue?> editedClue;
 
     Future<void> openDialog(
@@ -76,14 +75,14 @@ void main() {
                 context: context,
                 builder: (context) => ClueDialog(
                   character: Character(
-                    id: _anton.id,
-                    name: _anton.name,
-                    gender: _anton.gender,
-                    skin: _anton.skin,
+                    id: anton.id,
+                    name: anton.name,
+                    gender: anton.gender,
+                    skin: anton.skin,
                     isVictim: false,
                     clue: clue,
                   ),
-                  characters: const [_anton, _bianka, _otto],
+                  characters: const [anton, bianka, otto],
                   columnCount: 5,
                   rowCount: 4,
                   rooms: rooms ?? [_kitchenRoom, _hallRoom],
@@ -859,14 +858,14 @@ void main() {
                     context: context,
                     builder: (context) => ClueDialog(
                       character: Character(
-                        id: _anton.id,
-                        name: _anton.name,
-                        gender: _anton.gender,
-                        skin: _anton.skin,
+                        id: anton.id,
+                        name: anton.name,
+                        gender: anton.gender,
+                        skin: anton.skin,
                         isVictim: false,
                         clue: Clue([condition]),
                       ),
-                      characters: const [_anton, _bianka, _otto],
+                      characters: const [anton, bianka, otto],
                       columnCount: 5,
                       rowCount: 4,
                       rooms: [_kitchenRoom, _hallRoom],
@@ -908,8 +907,8 @@ void main() {
                 onPressed: () => editedClue = showDialog<EditedClue>(
                   context: context,
                   builder: (context) => ClueDialog(
-                    character: _anton,
-                    characters: const [_anton, _bianka, _otto],
+                    character: anton,
+                    characters: const [anton, bianka, otto],
                     columnCount: 5,
                     rowCount: 4,
                     rooms: [_kitchenRoom, _hallRoom],
@@ -989,8 +988,8 @@ void main() {
               onPressed: () => editedClue = showDialog<EditedClue>(
                 context: context,
                 builder: (context) => ClueDialog(
-                  character: _anton,
-                  characters: const [_anton, _bianka, _otto],
+                  character: anton,
+                  characters: const [anton, bianka, otto],
                   columnCount: 5,
                   rowCount: 4,
                   rooms: [_kitchenRoom, _hallRoom],
@@ -1161,9 +1160,8 @@ void main() {
           final tiles = tester
               .widgetList<ListTile>(find.byType(ListTile))
               .toList();
-          final colorScheme = Theme.of(
-            tester.element(find.byType(ClueDialog)),
-          ).colorScheme;
+          final colorScheme = Theme.of(tester.element(find.byType(ClueDialog)))
+              .colorScheme;
 
           expect(tiles[0].tileColor, isNull);
           expect(tiles[1].tileColor, colorScheme.errorContainer);
@@ -1172,31 +1170,27 @@ void main() {
         },
       );
 
-      testWidgets(
-        'given a redundant condition index, then only that row shows '
-        'Redundant with a tinted background',
-        (tester) async {
-          await openDialog(
-            tester,
-            strategies: const [],
-            clue: const Clue([firstCondition, secondCondition]),
-            redundantConditionIndices: const {0},
-          );
+      testWidgets('given a redundant condition index, then only that row shows '
+          'Redundant with a tinted background', (tester) async {
+        await openDialog(
+          tester,
+          strategies: const [],
+          clue: const Clue([firstCondition, secondCondition]),
+          redundantConditionIndices: const {0},
+        );
 
-          final tiles = tester
-              .widgetList<ListTile>(find.byType(ListTile))
-              .toList();
-          final colorScheme = Theme.of(
-            tester.element(find.byType(ClueDialog)),
-          ).colorScheme;
+        final tiles = tester
+            .widgetList<ListTile>(find.byType(ListTile))
+            .toList();
+        final colorScheme = Theme.of(tester.element(find.byType(ClueDialog)))
+            .colorScheme;
 
-          expect(tiles[0].tileColor, isNotNull);
-          expect(tiles[0].tileColor, isNot(colorScheme.errorContainer));
-          expect(tiles[1].tileColor, isNull);
-          expect(find.text('Redundant'), findsOneWidget);
-          expect(find.text('Widerspruch'), findsNothing);
-        },
-      );
+        expect(tiles[0].tileColor, isNotNull);
+        expect(tiles[0].tileColor, isNot(colorScheme.errorContainer));
+        expect(tiles[1].tileColor, isNull);
+        expect(find.text('Redundant'), findsOneWidget);
+        expect(find.text('Widerspruch'), findsNothing);
+      });
 
       testWidgets(
         'when an unaffected earlier condition is removed, then the diagnostic '
