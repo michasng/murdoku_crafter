@@ -8,14 +8,14 @@ class ChooseDestinationDialog extends StatelessWidget {
     super.key,
     required this.title,
     required this.groups,
-    this.includeUngrouped = false,
+    this.ungroupedIncluded = false,
   });
 
   final String title;
 
   final List<PuzzleGroup> groups;
 
-  final bool includeUngrouped;
+  final bool ungroupedIncluded;
 
   @override
   Widget build(BuildContext context) => AlertDialog(
@@ -26,7 +26,7 @@ class ChooseDestinationDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: .min,
           children: [
-            if (includeUngrouped)
+            if (ungroupedIncluded)
               ListTile(
                 leading: const Icon(Icons.folder_off_outlined),
                 title: const Text('Ohne Gruppe'),

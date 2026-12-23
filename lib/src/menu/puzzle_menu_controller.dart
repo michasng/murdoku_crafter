@@ -205,13 +205,7 @@ final class PuzzleMenuController extends ChangeNotifier {
         targetGroup.copyWith(puzzleIds: [...targetGroup.puzzleIds, ...copiedIds]),
       );
     } else {
-      final copiedSet = copiedIds.toSet();
-      await repository.saveTopLevelOrder([
-        for (final entry in _topLevelOrder)
-          if (entry is! PuzzleOrderEntry || !copiedSet.contains(entry.id))
-            entry,
-        for (final id in copiedIds) PuzzleOrderEntry(id),
-      ]);
+      await _appendToTopLevelOrder(copiedIds);
     }
     _selectedPuzzleIds = _selectedPuzzleIds.difference({
       for (final source in sources) source.id,
@@ -267,14 +261,19 @@ final class PuzzleMenuController extends ChangeNotifier {
         ),
       );
     }
-    await repository.saveTopLevelOrder([
-      for (final entry in _topLevelOrder)
-        if (entry is! PuzzleOrderEntry || !ungroupedSet.contains(entry.id))
-          entry,
-      for (final id in orderedIds) PuzzleOrderEntry(id),
-    ]);
+    await _appendToTopLevelOrder(orderedIds);
     _selectedPuzzleIds = _selectedPuzzleIds.difference(ungroupedSet);
     await loadPuzzles();
+  }
+
+  Future<void> _appendToTopLevelOrder(List<String> puzzleIds) {
+    final appendedSet = puzzleIds.toSet();
+    return repository.saveTopLevelOrder([
+      for (final entry in _topLevelOrder)
+        if (entry is! PuzzleOrderEntry || !appendedSet.contains(entry.id))
+          entry,
+      for (final id in puzzleIds) PuzzleOrderEntry(id),
+    ]);
   }
 
   Future<void> moveTopLevelItem({

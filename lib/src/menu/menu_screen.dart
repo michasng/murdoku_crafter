@@ -163,43 +163,55 @@ class _MenuScreenState extends State<MenuScreen> {
     }
   }
 
-  Future<void> _copyPuzzles(Iterable<String> puzzleIds) async {
-    final ids = puzzleIds.toList();
-    if (ids.isEmpty) return;
-    final destination = await showDialog<PuzzleDestination>(
-      context: context,
-      builder: (context) => ChooseDestinationDialog(
-        title: 'Wohin kopieren?',
-        groups: widget.controller.groups,
-        includeUngrouped: true,
-      ),
+  Future<void> _copyPuzzles(Iterable<String> puzzleIds) => _transferPuzzles(
+    puzzleIds,
+    dialogTitle: 'Wohin kopieren?',
+    groups: widget.controller.groups,
+    ungroupedIncluded: true,
+    transfer: widget.controller.copyPuzzles,
+    pastParticiple: 'kopiert',
+  );
+
+  Future<void> _movePuzzles(Iterable<String> puzzleIds) {
+    if (!widget.controller.movable) return Future.value();
+    return _transferPuzzles(
+      puzzleIds,
+      dialogTitle: 'Wohin verschieben?',
+      groups: widget.controller.moveTargetGroups,
+      ungroupedIncluded: widget.controller.activeGroupId != null,
+      transfer: widget.controller.movePuzzles,
+      pastParticiple: 'verschoben',
     );
-    if (destination == null) return;
-    await widget.controller.copyPuzzles(ids, destination);
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('${ids.length} Rätsel kopiert')));
   }
 
-  Future<void> _movePuzzles(Iterable<String> puzzleIds) async {
-    if (!widget.controller.movable) return;
+  Future<void> _transferPuzzles(
+    Iterable<String> puzzleIds, {
+    required String dialogTitle,
+    required List<PuzzleGroup> groups,
+    required bool ungroupedIncluded,
+    required Future<void> Function(
+      Iterable<String> puzzleIds,
+      PuzzleDestination destination,
+    )
+    transfer,
+    required String pastParticiple,
+  }) async {
     final ids = puzzleIds.toList();
     if (ids.isEmpty) return;
     final destination = await showDialog<PuzzleDestination>(
       context: context,
       builder: (context) => ChooseDestinationDialog(
-        title: 'Wohin verschieben?',
-        groups: widget.controller.moveTargetGroups,
-        includeUngrouped: widget.controller.activeGroupId != null,
+        title: dialogTitle,
+        groups: groups,
+        ungroupedIncluded: ungroupedIncluded,
       ),
     );
     if (destination == null) return;
-    await widget.controller.movePuzzles(ids, destination);
+    await transfer(ids, destination);
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('${ids.length} Rätsel verschoben')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${ids.length} Rätsel $pastParticiple')),
+    );
   }
 
   Future<void> _runPuzzleAction(Puzzle puzzle, PuzzleAction action) =>

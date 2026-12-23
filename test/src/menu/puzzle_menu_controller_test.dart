@@ -794,17 +794,22 @@ void main() {
         expect(controller.isSelected('p1'), isFalse);
       });
 
-      test('movable is false at top level without groups and true once a group '
-          'exists or inside a group', () async {
+      test('movable is true at top level when groups exist', () {
         expect(controller.movable, isTrue);
+      });
 
+      test('movable is true inside the only group', () async {
         await controller.deleteGroup('g2');
         controller.enterGroup('g1');
-        expect(controller.movable, isTrue);
 
+        expect(controller.movable, isTrue);
+      });
+
+      test('movable is false at top level when no groups exist', () async {
         await controller.movePuzzles(['p2'], const UngroupedDestination());
-        controller.exitGroup();
         await controller.deleteGroup('g1');
+        await controller.deleteGroup('g2');
+
         expect(controller.movable, isFalse);
       });
 
