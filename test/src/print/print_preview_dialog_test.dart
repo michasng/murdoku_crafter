@@ -24,13 +24,16 @@ void main() {
   group('PrintPreviewDialog', () {
     Future<void> openDialog(
       WidgetTester tester, {
-      required List<Puzzle> puzzles,
+      List<Puzzle>? puzzles,
+      PrintPreviewDialog? dialog,
       ThemeData? theme,
       Map<AreaTexture, List<ui.Image>>? textureFrames,
       Map<Skin, ui.Image> skinImages = const {},
       Size surfaceSize = const Size(1280, 900),
       void Function(PrintHorizontalMargins? result)? onResult,
     }) async {
+      final previewDialog =
+          dialog ?? PrintPreviewDialog.puzzles(puzzles: puzzles ?? const []);
       tester.view.physicalSize = surfaceSize;
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
@@ -42,7 +45,7 @@ void main() {
             onPressed: () async {
               final result = await showDialog<PrintHorizontalMargins>(
                 context: context,
-                builder: (_) => PrintPreviewDialog.puzzles(puzzles: puzzles),
+                builder: (_) => previewDialog,
               );
               onResult?.call(result);
             },
@@ -386,55 +389,36 @@ void main() {
           PrintHorizontalMargins? dialogResult;
           final receivedMargins = <PrintHorizontalMargins>[];
 
-          tester.view.physicalSize = const Size(1280, 900);
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(tester.view.reset);
-
-          await tester.pumpWidget(
-            MaterialApp(
-              theme: buildTheme(AppColorScheme.dustyRoseCream),
-              home: Builder(
-                builder: (context) => FilledButton(
-                  onPressed: () async {
-                    dialogResult = await showDialog<PrintHorizontalMargins>(
-                      context: context,
-                      builder: (_) => PrintPreviewDialog(
-                        title: 'Hilfe',
-                        buildPages: (margins) {
-                          receivedMargins.add(margins);
-                          return [
-                            (
-                              sheet: const SizedBox(
-                                width: PuzzleSheet.widthPoints,
-                                height: PuzzleSheet.heightPoints,
-                                child: Text('Hilfeseite 1'),
-                              ),
-                              colorScheme: null,
-                              adjustableMargins: true,
-                            ),
-                            (
-                              sheet: const SizedBox(
-                                width: PuzzleSheet.widthPoints,
-                                height: PuzzleSheet.heightPoints,
-                                child: Text('Hilfeseite 2'),
-                              ),
-                              colorScheme: null,
-                              adjustableMargins: true,
-                            ),
-                          ];
-                        },
-                      ),
-                    );
-                  },
-                  child: const Text('Open'),
-                ),
-              ),
+          await openDialog(
+            tester,
+            dialog: PrintPreviewDialog(
+              title: 'Hilfe',
+              buildPages: (margins) {
+                receivedMargins.add(margins);
+                return [
+                  (
+                    sheet: const SizedBox(
+                      width: PuzzleSheet.widthPoints,
+                      height: PuzzleSheet.heightPoints,
+                      child: Text('Hilfeseite 1'),
+                    ),
+                    colorScheme: null,
+                    adjustableMargins: true,
+                  ),
+                  (
+                    sheet: const SizedBox(
+                      width: PuzzleSheet.widthPoints,
+                      height: PuzzleSheet.heightPoints,
+                      child: Text('Hilfeseite 2'),
+                    ),
+                    colorScheme: null,
+                    adjustableMargins: true,
+                  ),
+                ];
+              },
             ),
+            onResult: (result) => dialogResult = result,
           );
-
-          await tester.tap(find.text('Open'));
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 300));
 
           expect(find.text('Hilfe'), findsOneWidget);
           expect(find.text('Hilfeseite 1'), findsOneWidget);
@@ -466,40 +450,22 @@ void main() {
       testWidgets(
         'uses the default title and hides page navigation controls',
         (tester) async {
-          tester.view.physicalSize = const Size(1280, 900);
-          tester.view.devicePixelRatio = 1.0;
-          addTearDown(tester.view.reset);
-
-          await tester.pumpWidget(
-            MaterialApp(
-              theme: buildTheme(AppColorScheme.dustyRoseCream),
-              home: Builder(
-                builder: (context) => FilledButton(
-                  onPressed: () => showDialog<PrintHorizontalMargins>(
-                    context: context,
-                    builder: (_) => PrintPreviewDialog(
-                      buildPages: (_) => [
-                        (
-                          sheet: const SizedBox(
-                            width: PuzzleSheet.widthPoints,
-                            height: PuzzleSheet.heightPoints,
-                            child: Text('Einzelne Seite'),
-                          ),
-                          colorScheme: null,
-                          adjustableMargins: true,
-                        ),
-                      ],
-                    ),
+          await openDialog(
+            tester,
+            dialog: PrintPreviewDialog(
+              buildPages: (_) => [
+                (
+                  sheet: const SizedBox(
+                    width: PuzzleSheet.widthPoints,
+                    height: PuzzleSheet.heightPoints,
+                    child: Text('Einzelne Seite'),
                   ),
-                  child: const Text('Open'),
+                  colorScheme: null,
+                  adjustableMargins: true,
                 ),
-              ),
+              ],
             ),
           );
-
-          await tester.tap(find.text('Open'));
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 300));
 
           expect(find.text('Druckvorschau'), findsOneWidget);
           expect(find.text('Einzelne Seite'), findsOneWidget);
