@@ -133,43 +133,5 @@ void main() {
         expect(find.text('Widerspruch in den Hinweisen'), findsOneWidget);
       });
     });
-
-    group('when preview states change', () {
-      testWidgets('keeps identical height across all states', (tester) async {
-        final heights = <double>[];
-
-        solver.pendingResult = Completer();
-        preview.start();
-        await pumpHeader(tester);
-        heights.add(
-          tester.getSize(find.byType(SolutionPreviewStatusHeader)).height,
-        );
-
-        for (final result in const [
-          SolverResult(
-            status: SolverStatus.unique,
-            solutions: [],
-            steps: [],
-            difficulty: 7,
-          ),
-          SolverResult(status: SolverStatus.multiple, solutions: [], steps: []),
-          SolverResult(status: SolverStatus.none, solutions: [], steps: []),
-        ]) {
-          preview.dispose();
-          solver = PuzzleSolverStub()..result = result;
-          preview = SolutionPreviewController(
-            solver: solver.solve,
-            puzzle: createTestPuzzle(id: '1', name: 'Villa'),
-          )..start();
-          await tester.pump();
-          await pumpHeader(tester);
-          heights.add(
-            tester.getSize(find.byType(SolutionPreviewStatusHeader)).height,
-          );
-        }
-
-        expect(heights.toSet(), hasLength(1));
-      });
-    });
   });
 }

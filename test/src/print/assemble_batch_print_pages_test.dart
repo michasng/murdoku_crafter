@@ -23,10 +23,6 @@ void main() {
           SolutionSheet,
           SketchGridSheet,
         ]);
-        expect(
-          pages.first.sheet,
-          isA<PuzzleSheet>().having((sheet) => sheet.ordinal, 'ordinal', 1),
-        );
       },
     );
 

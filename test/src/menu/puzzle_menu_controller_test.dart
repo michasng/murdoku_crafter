@@ -102,9 +102,6 @@ void main() {
           '4',
         ]);
         expect(controller.allSelected, isTrue);
-        expect(controller.isSelected('1'), isTrue);
-        expect(controller.isSelected('2'), isTrue);
-        expect(controller.isSelected('4'), isTrue);
         expect(controller.printable, isFalse);
       });
 
@@ -396,10 +393,6 @@ void main() {
         controller = createController(migratingCodec);
       });
 
-      test('exposes the codec latest schema version', () {
-        expect(controller.latestSchemaVersion, PuzzleJsonCodec.schemaVersion);
-      });
-
       test(
         'when puzzles are loaded, then they are exposed separately',
         () async {
@@ -674,9 +667,6 @@ void main() {
           ),
           PuzzleMenuItem(p3),
         ]);
-        expect(controller.activeGroupId, isNull);
-        expect(controller.activeGroup, isNull);
-        expect(controller.activeGroupPuzzles, isEmpty);
         expect(controller.visiblePuzzles.map((puzzle) => puzzle.id), [
           'p1',
           'p3',

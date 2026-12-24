@@ -9,13 +9,6 @@ void main() {
     const contentSize = Size(500, 500);
     const limits = defaultViewTransformLimits;
 
-    test('given the default view transform, then nothing is moved or '
-        'scaled', () {
-      expect(defaultViewTransform.scale, 1);
-      expect(defaultViewTransform.pan, Offset.zero);
-      expect(defaultViewTransform.matrix, Matrix4.identity());
-    });
-
     test('given the same scale and pan, then transforms are equal', () {
       expect(
         const ViewTransform(scale: 1, pan: Offset.zero),

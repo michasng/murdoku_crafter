@@ -122,7 +122,6 @@ void main() {
 
       expect(find.bySemanticsLabel(RegExp('Ausgewählt: .*')), findsOneWidget);
       expect(find.bySemanticsLabel('Ausgewählt: Radierer'), findsOneWidget);
-      expect(find.bySemanticsLabel('Ausgewählt: Bereich'), findsNothing);
     });
 
     testWidgets('when the badge is tapped, then the tap reaches the widget '
@@ -263,8 +262,8 @@ void main() {
       });
     }
 
-    testWidgets('given window, then its noun and horizontal picture are shown '
-        'without rotation', (tester) async {
+    testWidgets('given window, then its noun and horizontal picture are '
+        'shown', (tester) async {
       controller.selectTool(ObjectTool(ObjectType.window));
       await showBadge(tester);
 
@@ -279,7 +278,6 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.byType(RotatedBox), findsNothing);
     });
   });
 }

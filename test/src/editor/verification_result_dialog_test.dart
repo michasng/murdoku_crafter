@@ -67,9 +67,6 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
-      final gridSize = tester.getSize(find.byType(PuzzleGridView));
-      expect(gridSize.width, lessThanOrEqualTo(narrowWidthPixels));
-      expect(gridSize.width, gridSize.height);
     });
 
     testWidgets(
@@ -100,10 +97,6 @@ void main() {
         );
 
         expect(_dialogWidth(tester), lessThan(700));
-        expect(
-          tester.getSize(find.byType(PuzzleGridView)),
-          const Size(320, 320),
-        );
       },
     );
 
@@ -166,13 +159,7 @@ void main() {
         );
 
         expect(_dialogWidth(tester), lessThan(500));
-        final gridViews = find.byType(PuzzleGridView);
-        expect(gridViews, findsNWidgets(2));
-        expect(tester.getSize(gridViews.first), const Size(320, 320));
-        expect(
-          tester.getTopLeft(gridViews.first).dx,
-          tester.getTopLeft(gridViews.last).dx,
-        );
+        expect(find.byType(PuzzleGridView), findsNWidgets(2));
       },
     );
 

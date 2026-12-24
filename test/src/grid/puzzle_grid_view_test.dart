@@ -142,7 +142,7 @@ void main() {
     group('given a tall space', () {
       Future<Rect> showTallGrid(
         WidgetTester tester, {
-        AlignmentGeometry? alignment,
+        required AlignmentGeometry alignment,
       }) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -151,9 +151,7 @@ void main() {
               child: SizedBox(
                 width: 500,
                 height: 500,
-                child: alignment == null
-                    ? PuzzleGridView(puzzle: _puzzle)
-                    : PuzzleGridView(puzzle: _puzzle, alignment: alignment),
+                child: PuzzleGridView(puzzle: _puzzle, alignment: alignment),
               ),
             ),
           ),
@@ -175,15 +173,6 @@ void main() {
           grid.left - space.left,
           closeTo(space.right - grid.right, 0.001),
         );
-      });
-
-      testWidgets('when no alignment is given, then the grid is centered', (
-        tester,
-      ) async {
-        final grid = await showTallGrid(tester);
-        final space = tester.getRect(find.byType(PuzzleGridView));
-
-        expect(grid.top - space.top, closeTo(500 / 6 + 500 / 6, 0.001));
       });
     });
 

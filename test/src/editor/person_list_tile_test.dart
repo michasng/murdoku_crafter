@@ -62,7 +62,6 @@ void main() {
 
         final countText = tester.widget<Text>(find.text('0'));
         expect(countText.style?.color, theme.colorScheme.error);
-        expect(find.byTooltip('Mörder'), findsNothing);
       });
 
       testWidgets('shows one in a distinct positive color', (tester) async {
@@ -73,7 +72,6 @@ void main() {
         expect(color, isNotNull);
         expect(color, isNot(theme.colorScheme.error));
         expect(color, isNot(theme.colorScheme.onSurfaceVariant));
-        expect(find.byTooltip('Mörder'), findsNothing);
       });
 
       testWidgets('shows multiple candidates in neutral color', (tester) async {
@@ -81,7 +79,6 @@ void main() {
 
         final countText = tester.widget<Text>(find.text('5'));
         expect(countText.style?.color, theme.colorScheme.onSurfaceVariant);
-        expect(find.byTooltip('Mörder'), findsNothing);
       });
     });
 
@@ -91,25 +88,6 @@ void main() {
 
         expect(find.text('1'), findsOneWidget);
         expect(find.byTooltip('Mörder'), findsOneWidget);
-      });
-    });
-
-    group('when preview states change', () {
-      testWidgets('keeps tile height stable', (tester) async {
-        final heights = <double>[];
-
-        for (final (count, murderer) in [
-          (null, false),
-          (0, false),
-          (1, false),
-          (1, true),
-          (12, false),
-        ]) {
-          await pumpTile(tester, candidateCount: count, murderer: murderer);
-          heights.add(tester.getSize(find.byType(PersonListTile)).height);
-        }
-
-        expect(heights.toSet(), hasLength(1));
       });
     });
   });

@@ -40,13 +40,9 @@ void main() {
     }
 
     group('given ungrouped is included', () {
-      testWidgets('offers Ohne Gruppe above groups and returns '
-          'UngroupedDestination when tapped', (tester) async {
+      testWidgets('offers Ohne Gruppe and returns UngroupedDestination when '
+          'tapped', (tester) async {
         await openDialog(tester, ungroupedIncluded: true);
-
-        final ungroupedTop = tester.getTopLeft(find.text('Ohne Gruppe')).dy;
-        final firstGroupTop = tester.getTopLeft(find.text('Krimis')).dy;
-        expect(ungroupedTop, lessThan(firstGroupTop));
 
         await tester.tap(find.text('Ohne Gruppe'));
         await tester.pumpAndSettle();

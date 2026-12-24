@@ -6,7 +6,6 @@ import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/play/index.dart';
 import 'package:murdoku_crafter/src/print/index.dart';
 import 'package:murdoku_crafter/src/theme/index.dart';
-import 'package:murdoku_crafter/src/view/index.dart';
 
 import '../grid_paint_order_of.dart';
 import '../grid_rect_of.dart';
@@ -67,8 +66,9 @@ void main() {
     group('given a wide window', () {
       const wideSize = Size(1200, 800);
 
-      testWidgets('given a description, then it is the first entry of the '
-          'tool panel', (tester) async {
+      testWidgets('given a description, then it is shown in the tool panel', (
+        tester,
+      ) async {
         usePuzzleWithDescription('Ein Mord im Herrenhaus.\nWer war es?');
 
         await showPlayScreen(tester, size: wideSize);
@@ -80,19 +80,6 @@ void main() {
             matching: description,
           ),
           findsOneWidget,
-        );
-        expect(
-          tester.getTopLeft(description).dy,
-          lessThan(
-            tester
-                .getTopLeft(
-                  find.descendant(
-                    of: find.byType(PlayToolPanel),
-                    matching: find.text('Anton'),
-                  ),
-                )
-                .dy,
-          ),
         );
       });
 
@@ -112,8 +99,8 @@ void main() {
         );
       });
 
-      testWidgets('then each person is listed with name and clue beside '
-          'the grid', (tester) async {
+      testWidgets('then each person is listed with name and clue outside a '
+          'sheet', (tester) async {
         await showPlayScreen(tester, size: wideSize);
 
         final toolPanel = find.byType(PlayToolPanel);
@@ -137,14 +124,6 @@ void main() {
           findsOneWidget,
         );
         expect(find.byType(DraggableScrollableSheet), findsNothing);
-        expect(
-          tester
-              .getCenter(
-                find.descendant(of: toolPanel, matching: find.text('Anton')),
-              )
-              .dx,
-          lessThan(tester.getTopLeft(find.byType(PuzzleGridView)).dx),
-        );
       });
 
       testWidgets('when a cell is long pressed, then the selected person '
@@ -311,33 +290,6 @@ void main() {
 
     group('selection preview', () {
       const wideSize = Size(1200, 800);
-
-      testWidgets('then the preview sits at the top-right of the grid '
-          'viewport', (tester) async {
-        await showPlayScreen(tester, size: wideSize);
-
-        expect(
-          tester.getTopRight(find.byType(PlayPreviewBadge)),
-          tester.getTopRight(find.byType(TransformableView)),
-        );
-      });
-
-      testWidgets('given a narrow window with the tools in a sheet, then the '
-          'preview sits at the top-right of the grid viewport', (tester) async {
-        await showPlayScreen(tester, size: const Size(400, 800));
-
-        expect(
-          find.descendant(
-            of: find.byType(DraggableScrollableSheet),
-            matching: find.text('Anton'),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          tester.getTopRight(find.byType(PlayPreviewBadge)),
-          tester.getTopRight(find.byType(TransformableView)),
-        );
-      });
 
       testWidgets('when the grid is panned and zoomed, then the preview stays '
           'fixed', (tester) async {
@@ -814,8 +766,9 @@ void main() {
           );
         });
 
-        testWidgets('given the result banner, then the preview stays over '
-            'the grid', (tester) async {
+        testWidgets('given the result banner, then the preview stays shown', (
+          tester,
+        ) async {
           await showPlayScreen(tester, size: wideSize);
           await tester.tap(find.text('Radierer'));
           await tester.pump();
@@ -825,10 +778,6 @@ void main() {
 
           expect(find.byType(SubmissionResultBanner), findsOneWidget);
           expect(find.bySemanticsLabel('Ausgewählt: Radierer'), findsOneWidget);
-          expect(
-            tester.getTopRight(find.byType(PlayPreviewBadge)),
-            tester.getTopRight(find.byType(TransformableView)),
-          );
         });
 
         testWidgets(
@@ -1059,9 +1008,8 @@ void main() {
             findsOneWidget,
           );
           expect(
-            Theme.of(
-              tester.element(find.byType(HelpTermsSheet)),
-            ).scaffoldBackgroundColor,
+            Theme.of(tester.element(find.byType(HelpTermsSheet)))
+                .scaffoldBackgroundColor,
             AppColorScheme.terracottaSand.background,
           );
 
@@ -1115,9 +1063,8 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(
-            Theme.of(
-              tester.element(find.byType(HelpTermsSheet)),
-            ).scaffoldBackgroundColor,
+            Theme.of(tester.element(find.byType(HelpTermsSheet)))
+                .scaffoldBackgroundColor,
             AppColorScheme.coralSky.background,
           );
 

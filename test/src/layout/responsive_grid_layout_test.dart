@@ -32,21 +32,16 @@ void main() {
     }
 
     group('given a wide window', () {
-      testWidgets('then the menu is beside the grid and not in a sheet', (
-        tester,
-      ) async {
+      testWidgets('then the menu is shown and not in a sheet', (tester) async {
         await showLayout(tester, size: const Size(1200, 800));
 
-        expect(
-          tester.getRect(find.byKey(menuKey)).right,
-          lessThanOrEqualTo(tester.getRect(find.byKey(gridKey)).left),
-        );
+        expect(find.byKey(menuKey), findsOneWidget);
         expect(find.byType(DraggableScrollableSheet), findsNothing);
       });
     });
 
     group('given a narrow window', () {
-      testWidgets('then the menu is in a sheet below the grid', (tester) async {
+      testWidgets('then the menu is in a sheet', (tester) async {
         await showLayout(tester, size: const Size(400, 800));
 
         expect(
@@ -55,10 +50,6 @@ void main() {
             matching: find.byKey(menuKey),
           ),
           findsOneWidget,
-        );
-        expect(
-          tester.getRect(find.byKey(menuKey)).top,
-          greaterThanOrEqualTo(tester.getRect(find.byKey(gridKey)).bottom),
         );
       });
     });

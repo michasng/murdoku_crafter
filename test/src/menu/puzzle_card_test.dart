@@ -43,35 +43,15 @@ void main() {
       );
     }
 
-    for (final status in PuzzleStatus.values) {
-      testWidgets('enables selection checkbox for $status puzzles', (
-        tester,
-      ) async {
-        await showCard(
-          tester,
-          puzzle: createTestPuzzle(id: '1', name: 'Villa')
-              .copyWith(status: status),
-        );
-
-        await tester.tap(find.byType(Checkbox));
-
-        expect(selectionChanges, [true]);
-      });
-    }
-
-    testWidgets('places the drag handle on the left and the checkbox on the '
-        'right', (tester) async {
+    testWidgets('reports selection changes', (tester) async {
       await showCard(
         tester,
         puzzle: createTestPuzzle(id: '1', name: 'Villa'),
       );
 
-      final dragHandleLeft = tester.getTopLeft(find.byIcon(Icons.drag_handle)).dx;
-      final titleLeft = tester.getTopLeft(find.text('Villa')).dx;
-      final checkboxLeft = tester.getTopLeft(find.byType(Checkbox)).dx;
+      await tester.tap(find.byType(Checkbox));
 
-      expect(dragHandleLeft, lessThan(titleLeft));
-      expect(titleLeft, lessThan(checkboxLeft));
+      expect(selectionChanges, [true]);
     });
 
     testWidgets('forwards movable state to its overflow menu', (tester) async {

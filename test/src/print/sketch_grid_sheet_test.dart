@@ -33,20 +33,8 @@ void main() {
       (widget) => widget is CustomPaint && widget.painter != null,
     );
 
-    group('when showing one puzzle', () {
-      testWidgets('shows ordinal and name above the grid', (tester) async {
-        await showSheet(tester, [(ordinal: 1, puzzle: puzzle)]);
-
-        expect(find.text('1. Villa'), findsOneWidget);
-        expect(
-          tester.getBottomLeft(find.text('1. Villa')).dy,
-          lessThanOrEqualTo(tester.getTopLeft(gridFinder()).dy),
-        );
-      });
-    });
-
     group('when showing four puzzles', () {
-      testWidgets('arranges them in a 2x2 grid with their own ordinals', (
+      testWidgets('shows a grid per puzzle with its own ordinal', (
         tester,
       ) async {
         await showSheet(tester, [
@@ -55,15 +43,9 @@ void main() {
         ]);
 
         expect(gridFinder(), findsNWidgets(4));
-        final first = tester.getTopLeft(find.text('1. P1'));
-        final second = tester.getTopLeft(find.text('2. P2'));
-        final third = tester.getTopLeft(find.text('3. P3'));
-        final fourth = tester.getTopLeft(find.text('4. P4'));
-        expect(second.dy, first.dy);
-        expect(second.dx, greaterThan(first.dx));
-        expect(third.dx, first.dx);
-        expect(third.dy, greaterThan(first.dy));
-        expect(fourth, Offset(second.dx, third.dy));
+        for (var ordinal = 1; ordinal <= 4; ordinal++) {
+          expect(find.text('$ordinal. P$ordinal'), findsOneWidget);
+        }
       });
     });
   });

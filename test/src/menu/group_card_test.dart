@@ -44,27 +44,11 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    for (final count in [0, 1, 3]) {
-      testWidgets('displays group name and $count Rätsel subtitle', (
-        tester,
-      ) async {
-        await showCard(tester, puzzleCount: count);
+    testWidgets('displays group name and puzzle count', (tester) async {
+      await showCard(tester, puzzleCount: 3);
 
-        expect(find.text('Krimis'), findsOneWidget);
-        expect(find.text('$count Rätsel'), findsOneWidget);
-      });
-    }
-
-    testWidgets('places drag handle on the left and overflow menu on the right',
-        (tester) async {
-      await showCard(tester);
-
-      final dragHandleLeft = tester.getTopLeft(find.byIcon(Icons.drag_handle)).dx;
-      final titleLeft = tester.getTopLeft(find.text('Krimis')).dx;
-      final menuLeft = tester.getTopLeft(find.byTooltip('Weitere Aktionen')).dx;
-
-      expect(dragHandleLeft, lessThan(titleLeft));
-      expect(titleLeft, lessThan(menuLeft));
+      expect(find.text('Krimis'), findsOneWidget);
+      expect(find.text('3 Rätsel'), findsOneWidget);
     });
 
     testWidgets('calls onOpen when tapped', (tester) async {

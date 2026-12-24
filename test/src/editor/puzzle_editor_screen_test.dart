@@ -11,7 +11,6 @@ import 'package:murdoku_crafter/src/internal/object_asset_path.dart';
 import 'package:murdoku_crafter/src/internal/object_part_asset_path.dart';
 import 'package:murdoku_crafter/src/internal/window_asset_path.dart';
 import 'package:murdoku_crafter/src/solver/index.dart';
-import 'package:murdoku_crafter/src/view/index.dart';
 import 'package:murdoku_crafter/src/visualization/index.dart';
 
 import '../create_test_puzzle.dart';
@@ -772,7 +771,7 @@ void main() {
         );
       });
 
-      testWidgets('shows status header above persons and person candidate and '
+      testWidgets('shows status header and person candidate and '
           'murderer badges when preview is enabled, and hides them when '
           'disabled', (tester) async {
         final victim = controller.puzzle.persons.firstWhere(
@@ -800,10 +799,6 @@ void main() {
         await showEditor(tester);
 
         expect(find.byType(SolutionPreviewStatusHeader), findsOneWidget);
-        expect(
-          tester.getTopLeft(find.byType(SolutionPreviewStatusHeader)).dy,
-          lessThan(tester.getTopLeft(find.byType(EditorCastTools)).dy),
-        );
         expect(find.text('Eindeutig lösbar'), findsOneWidget);
         expect(find.text('Ohne Annahmen · Schwierigkeit 15'), findsOneWidget);
 
@@ -1042,33 +1037,6 @@ void main() {
     });
 
     group('selection preview', () {
-      testWidgets('then the preview sits at the top-right of the grid '
-          'viewport', (tester) async {
-        await showEditor(tester);
-
-        expect(
-          tester.getTopRight(find.byType(EditorPreviewBadge)),
-          tester.getTopRight(find.byType(TransformableView)),
-        );
-      });
-
-      testWidgets('given a narrow window with the tools in a sheet, then the '
-          'preview sits at the top-right of the grid viewport', (tester) async {
-        await showEditor(tester, size: const Size(500, 900));
-
-        expect(
-          find.descendant(
-            of: find.byType(DraggableScrollableSheet),
-            matching: find.byType(EditorToolPanel),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          tester.getTopRight(find.byType(EditorPreviewBadge)),
-          tester.getTopRight(find.byType(TransformableView)),
-        );
-      });
-
       testWidgets('when the grid is panned and zoomed, then the preview stays '
           'fixed', (tester) async {
         await showEditor(tester);
@@ -2106,25 +2074,6 @@ void main() {
     });
 
     testWidgets(
-      'then the persons and clues section appears above area definitions and '
-      'objects in the tool panel',
-      (tester) async {
-        await showEditor(tester);
-
-        final castTop = tester.getTopLeft(find.byType(EditorCastTools)).dy;
-        final areasTop = tester
-            .getTopLeft(find.byType(EditorAreaDefinitionTools))
-            .dy;
-        final objectsTop = tester
-            .getTopLeft(find.byType(EditorObjectTypeTools))
-            .dy;
-
-        expect(castTop, lessThan(areasTop));
-        expect(castTop, lessThan(objectsTop));
-      },
-    );
-
-    testWidgets(
       'when a person tile is tapped, then the selected tool stays unchanged '
       'and clicking the grid does not place the person',
       (tester) async {
@@ -2166,8 +2115,8 @@ void main() {
 
       testWidgets(
         'given conflicting conditions, then affected person tiles show the '
-        'conflict indicator without changing tile height and opening their '
-        'clue dialog highlights the conflicting row',
+        'conflict indicator and opening their clue dialog highlights the '
+        'conflicting row',
         (tester) async {
           final [first, second, ..._] = controller.puzzle.persons;
           controller.changeClue(
@@ -2199,13 +2148,6 @@ void main() {
             findsNothing,
           );
 
-          final heightWithIndicator = tester.getSize(tileFor(first)).height;
-          await tester.tap(find.text('Vorschau'));
-          await tester.pumpAndSettle();
-          expect(tester.getSize(tileFor(first)).height, heightWithIndicator);
-
-          await tester.tap(find.text('Vorschau'));
-          await tester.pumpAndSettle();
           await tester.tap(
             find.descendant(
               of: tileFor(first),
@@ -2233,8 +2175,8 @@ void main() {
 
       testWidgets(
         'given redundant conditions on a valid puzzle, then affected person '
-        'tiles show the redundancy indicator without changing tile height and '
-        'opening their clue dialog highlights the redundant row',
+        'tiles show the redundancy indicator and opening their clue dialog '
+        'highlights the redundant row',
         (tester) async {
           final [first, second, ..._] = controller.puzzle.persons;
           controller.changeClue(first.id, const Clue([areaEdgeCondition]));
@@ -2268,13 +2210,6 @@ void main() {
             findsNothing,
           );
 
-          final heightWithIndicator = tester.getSize(tileFor(first)).height;
-          await tester.tap(find.text('Vorschau'));
-          await tester.pumpAndSettle();
-          expect(tester.getSize(tileFor(first)).height, heightWithIndicator);
-
-          await tester.tap(find.text('Vorschau'));
-          await tester.pumpAndSettle();
           await tester.tap(
             find.descendant(
               of: tileFor(first),

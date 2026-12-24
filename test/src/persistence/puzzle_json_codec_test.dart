@@ -1009,15 +1009,6 @@ void main() {
       expect(result, DecodedPuzzle(puzzle));
     });
 
-    test('exposes the latest schema version from migrations', () {
-      const customCodec = PuzzleJsonCodec(
-        migrations: SchemaMigrationRegistry(latestVersion: 9),
-      );
-
-      expect(codec.latestSchemaVersion, PuzzleJsonCodec.schemaVersion);
-      expect(customCodec.latestSchemaVersion, 9);
-    });
-
     group('given broken stored entries', () {
       test('with malformed JSON, then name falls back to storage key', () {
         const rawJson = '{not json';

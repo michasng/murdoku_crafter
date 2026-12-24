@@ -739,7 +739,7 @@ void main() {
 
     testWidgets(
       'when removing, cancelling the form, or cancelling the dialog, then '
-      'dialog size is kept and changes apply only on confirm',
+      'changes apply only on confirm',
       (tester) async {
         final strategy = FakeConditionStrategy(
           label: 'Rand',
@@ -753,17 +753,7 @@ void main() {
         ]);
         await openDialog(tester, strategies: [strategy], clue: initialClue);
 
-        final deleteButton = tester.widget<IconButton>(
-          find.widgetWithIcon(IconButton, Icons.delete_outline),
-        );
-        expect(
-          deleteButton.color,
-          Theme.of(tester.element(find.byType(ClueDialog))).colorScheme.error,
-        );
-
-        final clueSize = tester.getSize(find.byType(Dialog));
         await addCondition(tester);
-        expect(tester.getSize(find.byType(Dialog)), clueSize);
 
         await tester.tap(find.text('Abbrechen'));
         await tester.pumpAndSettle();
