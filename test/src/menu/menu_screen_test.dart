@@ -1671,7 +1671,7 @@ void main() {
       );
 
       testWidgets(
-        'when help is opened inside a group and cancelled, then the dialog '
+        'when help is opened inside a group and canceled, then the dialog '
         'closes without printing',
         (tester) async {
           await repository.saveGroup(
