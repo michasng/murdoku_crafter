@@ -25,7 +25,7 @@ void main() {
         });
         expect(grid.markers, {
           const CellPosition(column: 0, row: 0): HelpGridMarker.personA,
-          const CellPosition(column: 1, row: 0): HelpGridMarker.blocked,
+          const CellPosition(column: 1, row: 0): HelpGridMarker.exclusion,
           const CellPosition(column: 2, row: 0): HelpGridMarker.check,
           const CellPosition(column: 0, row: 1): HelpGridMarker.personB,
           const CellPosition(column: 1, row: 1): HelpGridMarker.dot,

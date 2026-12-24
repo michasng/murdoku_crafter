@@ -352,7 +352,7 @@ class _HelpGridPainter extends CustomPainter {
 
   static const _greenAreaColor = Color(0xFFC2D49E);
   static const _gridLineColor = Color(0xFF8A8A8A);
-  static const _blockedCrossColor = Color(0xFF8A8A8A);
+  static const _exclusionMarkColor = Color(0xFF8A8A8A);
   static const _positiveMarkerColor = Color(0xFF4F8A3B);
   static const _objectMarkerColor = Color(0xFFF4C522);
 
@@ -408,8 +408,8 @@ class _HelpGridPainter extends CustomPainter {
           _paintPersonLabel(canvas, rect, cellSize, 'a');
         case HelpGridMarker.personB:
           _paintPersonLabel(canvas, rect, cellSize, 'b');
-        case HelpGridMarker.blocked:
-          _paintBlockedCross(canvas, rect, cellSize);
+        case HelpGridMarker.exclusion:
+          _paintExclusionMark(canvas, rect, cellSize);
         case HelpGridMarker.check:
           _paintCheckmark(canvas, rect, cellSize);
         case HelpGridMarker.dot:
@@ -458,10 +458,10 @@ class _HelpGridPainter extends CustomPainter {
     painter.paint(canvas, offset);
   }
 
-  void _paintBlockedCross(Canvas canvas, Rect rect, double cellSize) {
+  void _paintExclusionMark(Canvas canvas, Rect rect, double cellSize) {
     final inset = cellSize * 0.28;
     final paint = Paint()
-      ..color = _blockedCrossColor
+      ..color = _exclusionMarkColor
       ..strokeWidth = cellSize * 0.1
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(

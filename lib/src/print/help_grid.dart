@@ -4,7 +4,7 @@ import '../domain/index.dart';
 
 enum HelpGridArea { white, green }
 
-enum HelpGridMarker { personA, personB, blocked, check, dot, object }
+enum HelpGridMarker { personA, personB, exclusion, check, dot, object }
 
 final class HelpGrid {
   const HelpGrid._({
@@ -85,7 +85,7 @@ final class HelpGrid {
     ' ' => null,
     'a' => HelpGridMarker.personA,
     'b' => HelpGridMarker.personB,
-    'x' => HelpGridMarker.blocked,
+    'x' => HelpGridMarker.exclusion,
     'v' => HelpGridMarker.check,
     'o' => HelpGridMarker.dot,
     'O' => HelpGridMarker.object,
