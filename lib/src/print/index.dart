@@ -1,4 +1,7 @@
 export 'assemble_batch_print_pages.dart';
+export 'assemble_help_pages.dart';
+export 'help_grid.dart';
+export 'help_terms_sheet.dart';
 export 'print_horizontal_margins.dart';
 export 'print_page_view.dart';
 export 'print_preview_dialog.dart';
