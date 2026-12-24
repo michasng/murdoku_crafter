@@ -52,6 +52,7 @@ class PuzzleGridView extends StatelessWidget {
     this.buildPlacedPersonUnderlay,
     this.buildPlacedPersonOverlay,
     this.alignment = Alignment.center,
+    this.symmetric = true,
   });
 
   static const _numberBandCount = 1;
@@ -101,6 +102,9 @@ class PuzzleGridView extends StatelessWidget {
 
   final AlignmentGeometry alignment;
 
+  // Reserves empty space right of and below the map to match the number bands.
+  final bool symmetric;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
@@ -109,6 +113,7 @@ class PuzzleGridView extends StatelessWidget {
         available,
         columnCount: puzzle.columnCount,
         rowCount: puzzle.rowCount,
+        symmetric: symmetric,
       );
       final colorScheme = Theme.of(context).colorScheme;
       final placementsByRow = placements.entries.sorted(
@@ -204,8 +209,11 @@ class PuzzleGridView extends StatelessWidget {
             available,
             columnCount: puzzle.columnCount,
             rowCount: puzzle.rowCount,
+            symmetric: symmetric,
           ),
           child: Stack(
+            // Windows on the outer edges may overhang an asymmetric view.
+            clipBehavior: Clip.none,
             children: [
               Positioned(
                 left: cellSize,

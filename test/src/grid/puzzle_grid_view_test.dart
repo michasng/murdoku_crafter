@@ -143,6 +143,7 @@ void main() {
       Future<Rect> showTallGrid(
         WidgetTester tester, {
         required AlignmentGeometry alignment,
+        bool symmetric = true,
       }) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -151,7 +152,11 @@ void main() {
               child: SizedBox(
                 width: 500,
                 height: 500,
-                child: PuzzleGridView(puzzle: _puzzle, alignment: alignment),
+                child: PuzzleGridView(
+                  puzzle: _puzzle,
+                  alignment: alignment,
+                  symmetric: symmetric,
+                ),
               ),
             ),
           ),
@@ -173,6 +178,18 @@ void main() {
           grid.left - space.left,
           closeTo(space.right - grid.right, 0.001),
         );
+      });
+
+      testWidgets('when asymmetric and aligned bottom-right, then the grid '
+          'touches the bottom and right', (tester) async {
+        final grid = await showTallGrid(
+          tester,
+          alignment: Alignment.bottomRight,
+          symmetric: false,
+        );
+        final space = tester.getRect(find.byType(PuzzleGridView));
+
+        expect(grid.bottomRight, space.bottomRight);
       });
     });
 

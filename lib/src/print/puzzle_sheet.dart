@@ -90,6 +90,7 @@ class PuzzleSheet extends StatelessWidget {
                               ? PuzzleGridView(
                                   puzzle: puzzle,
                                   alignment: Alignment.bottomCenter,
+                                  symmetric: false,
                                 )
                               : Align(
                                   alignment: Alignment.bottomCenter,
@@ -104,10 +105,12 @@ class PuzzleSheet extends StatelessWidget {
                                           aspectRatio: gridViewAspectRatio(
                                             columnCount: puzzle.columnCount,
                                             rowCount: puzzle.rowCount,
+                                            symmetric: false,
                                           ),
                                           child: PuzzleGridView(
                                             puzzle: puzzle,
                                             alignment: Alignment.bottomRight,
+                                            symmetric: false,
                                           ),
                                         ),
                                       ),
