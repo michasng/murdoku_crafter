@@ -8,6 +8,10 @@ class PuzzlePrinterSpy implements PuzzlePrinter {
 
   final printedHorizontalMargins = <PrintHorizontalMargins>[];
 
+  final printedPages = <List<PrintPage>>[];
+
+  final printedDocumentNames = <String>[];
+
   PrintProgress? batchProgress;
 
   Completer<void>? dialog;
@@ -23,6 +27,23 @@ class PuzzlePrinterSpy implements PuzzlePrinter {
   }) async {
     printedBatches.add(puzzles);
     printedHorizontalMargins.add(horizontalMargins);
+    await _finishPrint(onProgress);
+  }
+
+  @override
+  Future<void> printPages(
+    List<PrintPage> pages, {
+    required String documentName,
+    required void Function(PrintProgress progress) onProgress,
+  }) async {
+    printedPages.add(pages);
+    printedDocumentNames.add(documentName);
+    await _finishPrint(onProgress);
+  }
+
+  Future<void> _finishPrint(
+    void Function(PrintProgress progress) onProgress,
+  ) async {
     final progress = batchProgress;
     if (progress != null) onProgress(progress);
     await dialog?.future;

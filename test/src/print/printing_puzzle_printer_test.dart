@@ -84,5 +84,69 @@ void main() {
         },
       );
     });
+
+    group('given custom print pages', () {
+      testWidgets(
+        'renders the pages with the given document name and reports progress',
+        (tester) async {
+          String? presentedName;
+          Uint8List? presentedBytes;
+          final progress = <PrintProgress>[];
+
+          await tester.runAsync(() async {
+            final pngBytes = await createPngBytes(2, 2);
+            final assetPaths = _allObjectAssetPaths();
+            final bundle = MemoryAssetBundleFake({
+              'AssetManifest.bin': encodeAssetManifest(assetPaths),
+              for (final path in assetPaths) path: pngBytes,
+            });
+            final printer = PrintingPuzzlePrinter(
+              textureFrames: const {},
+              skinImages: const {},
+              activeTheme: () => buildTheme(AppColorScheme.sageOat),
+              assetBundle: bundle,
+              presentPdf: (bytes, name) async {
+                presentedBytes = bytes;
+                presentedName = name;
+              },
+            );
+            final pages = <PrintPage>[
+              (
+                sheet: const SizedBox(
+                  width: PuzzleSheet.widthPoints,
+                  height: PuzzleSheet.heightPoints,
+                  child: ColoredBox(color: Colors.white),
+                ),
+                colorScheme: null,
+                adjustableMargins: true,
+              ),
+              (
+                sheet: const SizedBox(
+                  width: PuzzleSheet.widthPoints,
+                  height: PuzzleSheet.heightPoints,
+                  child: ColoredBox(color: Colors.white),
+                ),
+                colorScheme: null,
+                adjustableMargins: true,
+              ),
+            ];
+
+            await printer.printPages(
+              pages,
+              documentName: 'Hilfe',
+              onProgress: progress.add,
+            );
+          });
+
+          expect(presentedName, 'Hilfe');
+          expect(presentedBytes, isNotEmpty);
+          expect(progress, [
+            (page: 0, pageCount: 2),
+            (page: 1, pageCount: 2),
+            (page: 2, pageCount: 2),
+          ]);
+        },
+      );
+    });
   });
 }
