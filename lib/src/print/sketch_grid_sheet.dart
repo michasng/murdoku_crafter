@@ -61,7 +61,7 @@ class _SketchGridEntryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    spacing: 12,
+    spacing: 16,
     children: [
       Text(
         '${entry.ordinal}. ${entry.puzzle.name}',
@@ -74,13 +74,27 @@ class _SketchGridEntryView extends StatelessWidget {
           height: pixelFontLineHeight,
         ),
       ),
-      Expanded(
-        child: Center(
-          child: AspectRatio(
-            aspectRatio: entry.puzzle.columnCount / entry.puzzle.rowCount,
-            child: CustomPaint(painter: _SketchGridPainter(entry.puzzle)),
-          ),
+      Center(
+        child: AspectRatio(
+          aspectRatio: entry.puzzle.columnCount / entry.puzzle.rowCount,
+          child: CustomPaint(painter: _SketchGridPainter(entry.puzzle)),
         ),
+      ),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        spacing: 16,
+        children: [
+          Text('Mörder(in):'),
+          Expanded(
+            child: Container(
+              decoration: const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: Colors.grey, width: 1),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     ],
   );
