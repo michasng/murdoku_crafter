@@ -107,7 +107,7 @@ class PuzzleSheet extends StatelessWidget {
                                           ),
                                           child: PuzzleGridView(
                                             puzzle: puzzle,
-                                            alignment: Alignment.topLeft,
+                                            alignment: Alignment.bottomRight,
                                           ),
                                         ),
                                       ),
