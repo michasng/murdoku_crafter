@@ -98,6 +98,7 @@ class PuzzleSheet extends StatelessWidget {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
+                                      _Legend(legend: legend),
                                       Expanded(
                                         child: AspectRatio(
                                           aspectRatio: gridViewAspectRatio(
@@ -110,7 +111,6 @@ class PuzzleSheet extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      _Legend(legend: legend),
                                     ],
                                   ),
                                 ),
