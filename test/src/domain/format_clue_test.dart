@@ -349,14 +349,16 @@ void main() {
       );
     });
 
-    test('given wall and corner conditions, then they read as in the spec', () {
+    test('given area edge and area corner conditions, then they read as in the spec', () {
       expect(
-        format(_clue(const AtWallCondition(isUnique: true, isNegated: true))),
+        format(
+          _clue(const AtAreaEdgeCondition(isUnique: true, isNegated: true)),
+        ),
         'Er war die einzige Person nicht an einer Wand.',
       );
       expect(
         format(
-          _clue(const InCornerCondition(isUnique: false, isNegated: false)),
+          _clue(const InAreaCornerCondition(isUnique: false, isNegated: false)),
         ),
         'Er war in einer Ecke.',
       );

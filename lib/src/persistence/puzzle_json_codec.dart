@@ -281,8 +281,8 @@ final class PuzzleJsonCodec {
     )) {
       throw FormatException('Edge object edge $edge is out of bounds');
     }
-    if (!edge.isWallOn(puzzle)) {
-      throw FormatException('Edge object edge $edge is not a wall');
+    if (!edge.isAreaEdgeOn(puzzle)) {
+      throw FormatException('Edge object edge $edge is not an area edge');
     }
     return (edge, objectType);
   }

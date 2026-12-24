@@ -654,7 +654,7 @@ class MapView extends StatelessWidget {
           );
   }
 
-  // Only windows are edge objects, drawn centered on the wall line.
+  // Only windows are edge objects, drawn centered on the area edge line.
   Widget _buildEdgeObjectPositioned(
     CellEdge edge,
     double cellSize, {

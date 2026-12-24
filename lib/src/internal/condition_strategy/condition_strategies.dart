@@ -1,8 +1,8 @@
 import '../../editor/condition_strategy/index.dart';
 import 'alone_with_condition_strategy.dart';
-import 'at_wall_condition_strategy.dart';
+import 'at_area_edge_condition_strategy.dart';
 import 'direction_condition_strategy.dart';
-import 'in_corner_condition_strategy.dart';
+import 'in_area_corner_condition_strategy.dart';
 import 'in_room_condition_strategy.dart';
 import 'line_condition_strategy.dart';
 import 'with_objects_condition_strategy.dart';
@@ -58,11 +58,11 @@ const List<ConditionStrategy> conditionStrategies = [
     objectLabel: 'Objekt',
     flags: ConditionFlags(canBeUnique: true, canBeNegated: false),
   ),
-  AtWallConditionStrategy(
+  AtAreaEdgeConditionStrategy(
     label: 'An einer Wand',
     flags: ConditionFlags(canBeUnique: true, canBeNegated: true),
   ),
-  InCornerConditionStrategy(
+  InAreaCornerConditionStrategy(
     label: 'In einer Ecke',
     flags: ConditionFlags(canBeUnique: true, canBeNegated: true),
   ),

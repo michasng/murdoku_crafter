@@ -32,7 +32,7 @@ void main() {
     CellEdge? locate(Offset localPosition) =>
         locateCellEdge(localPosition, puzzle: _puzzle, cellSizePixels: 100);
 
-    test('given a point near an inner vertical wall, then that edge is '
+    test('given a point near an inner vertical area edge, then that edge is '
         'found', () {
       expect(
         locate(const Offset(90, 50)),
@@ -40,16 +40,19 @@ void main() {
       );
     });
 
-    test('given a point near a horizontal wall next to an empty cell, then '
-        'that edge is found', () {
-      expect(
-        locate(const Offset(250, 90)),
-        const CellEdge.horizontal(columnIndex: 2, nextRowIndex: 1),
-      );
-    });
+    test(
+      'given a point near a horizontal area edge next to an empty cell, then '
+      'that edge is found',
+      () {
+        expect(
+          locate(const Offset(250, 90)),
+          const CellEdge.horizontal(columnIndex: 2, nextRowIndex: 1),
+        );
+      },
+    );
 
-    test('given a point just outside an outer wall on any side, then that '
-        'outer wall edge is found', () {
+    test('given a point just outside an outer area edge on any side, then that '
+        'outer area edge is found', () {
       expect(
         locate(const Offset(50, -15)),
         const CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0),
@@ -68,7 +71,7 @@ void main() {
       );
     });
 
-    test('given a point near a corner of two walls, then the closer wall is '
+    test('given a point near a corner of two area edges, then the closer area edge is '
         'found', () {
       expect(
         locate(const Offset(10, 20)),
@@ -80,7 +83,7 @@ void main() {
       );
     });
 
-    test('given a point at the center of a cell away from walls, then no edge '
+    test('given a point at the center of a cell away from area edges, then no edge '
         'is found', () {
       expect(locate(const Offset(50, 50)), isNull);
     });
@@ -139,7 +142,7 @@ void main() {
         expect(locateOccupied(const Offset(50, -25)), isNull);
       });
 
-      test('when hovering directly on a wall without an edge object, then no '
+      test('when hovering directly on an area edge without an edge object, then no '
           'edge is found', () {
         expect(locateOccupied(const Offset(0, 50)), isNull);
         expect(locateOccupied(const Offset(100, 150)), isNull);

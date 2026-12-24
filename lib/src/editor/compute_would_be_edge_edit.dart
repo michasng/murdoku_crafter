@@ -9,7 +9,7 @@ Map<CellEdge, ObjectType>? computeWouldBeEdgeEdit(
   ObjectTool(:final objectType) when objectType.isEdgeObject =>
     puzzle.edgeObjects[edge] == objectType
         ? _removeEdgeObject(puzzle.edgeObjects, edge)
-        : edge.isWallOn(puzzle)
+        : edge.isAreaEdgeOn(puzzle)
         ? {...puzzle.edgeObjects, edge: objectType}
         : null,
   EraserTool() =>

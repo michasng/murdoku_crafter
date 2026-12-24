@@ -113,7 +113,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPaintingRoom(
   if (objectInstancePositions(puzzle, position).length > 1) return const {};
   final roomId = _roomIdForPainting(puzzle, position, roomDefinitionId);
   final paintedCell = Cell(roomDefinitionId: roomDefinitionId, roomId: roomId);
-  if (_wouldRemoveWallWithEdgeObject(puzzle, position, paintedCell)) {
+  if (_wouldRemoveAreaEdgeWithEdgeObject(puzzle, position, paintedCell)) {
     return const {};
   }
   return {
@@ -221,13 +221,13 @@ Map<CellPosition, Cell> _wouldBeCellsAfterErasing(
     };
   }
   if (cell.isEmpty) return const {};
-  if (_wouldRemoveWallWithEdgeObject(puzzle, position, Cell.empty)) {
+  if (_wouldRemoveAreaEdgeWithEdgeObject(puzzle, position, Cell.empty)) {
     return const {};
   }
   return {position: Cell.empty};
 }
 
-bool _wouldRemoveWallWithEdgeObject(
+bool _wouldRemoveAreaEdgeWithEdgeObject(
   Puzzle puzzle,
   CellPosition position,
   Cell candidateCell,
@@ -239,7 +239,9 @@ bool _wouldRemoveWallWithEdgeObject(
   ];
   if (occupiedTouchingEdges.isEmpty) return false;
   final candidatePuzzle = puzzle.withCellAt(position, candidateCell);
-  return occupiedTouchingEdges.any((edge) => !edge.isWallOn(candidatePuzzle));
+  return occupiedTouchingEdges.any(
+    (edge) => !edge.isAreaEdgeOn(candidatePuzzle),
+  );
 }
 
 Cell _cellWithoutObject(Cell cell) => cell.copyWith(

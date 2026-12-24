@@ -170,8 +170,8 @@ void main() {
           skin: Skin.defaultSkin,
           isVictim: false,
           clue: Clue([
-            AtWallCondition(isUnique: true, isNegated: false),
-            InCornerCondition(isUnique: false, isNegated: true),
+            AtAreaEdgeCondition(isUnique: true, isNegated: false),
+            InAreaCornerCondition(isUnique: false, isNegated: true),
             InFrontOfCondition(
               objectTypes: const {ObjectType.window},
               isUnique: true,

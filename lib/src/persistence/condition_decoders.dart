@@ -13,8 +13,8 @@ final Map<String, ConditionDecoder> conditionDecoders = {
   ColumnWithCondition.typeKey: ColumnWithCondition.fromJson,
   AloneWithCondition.typeKey: AloneWithCondition.fromJson,
   AloneWithCountCondition.typeKey: AloneWithCountCondition.fromJson,
-  AtWallCondition.typeKey: AtWallCondition.fromJson,
-  InCornerCondition.typeKey: InCornerCondition.fromJson,
+  AtAreaEdgeCondition.typeKey: AtAreaEdgeCondition.fromJson,
+  InAreaCornerCondition.typeKey: InAreaCornerCondition.fromJson,
   InFrontOfCondition.typeKey: InFrontOfCondition.fromJson,
   WithObjectsCondition.typeKey: WithObjectsCondition.fromJson,
 };

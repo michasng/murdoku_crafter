@@ -350,7 +350,7 @@ final class PuzzleEditorController extends ChangeNotifier {
   CursorPreview cursorPreviewAt(CellPosition position) =>
       computeCursorPreview(_puzzle, _selectedTool, position);
 
-  // Edge objects only go on valid walls; a different one already there is replaced.
+  // Edge objects only go on valid area edges; a different one already there is replaced.
   void applySelectedToolAtEdge(CellEdge edge) {
     final wouldBeEdgeObjects = computeWouldBeEdgeEdit(
       _puzzle,

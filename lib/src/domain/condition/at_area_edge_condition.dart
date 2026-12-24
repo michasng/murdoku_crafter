@@ -7,20 +7,23 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-final class AtWallCondition extends Condition {
-  const AtWallCondition({required super.isUnique, required super.isNegated});
+final class AtAreaEdgeCondition extends Condition {
+  const AtAreaEdgeCondition({
+    required super.isUnique,
+    required super.isNegated,
+  });
 
   // Stable, because saved puzzles store this key.
   static const typeKey = 'atWall';
 
-  factory AtWallCondition.fromJson(Map<String, Object?> json) {
+  factory AtAreaEdgeCondition.fromJson(Map<String, Object?> json) {
     if (json case {
       'isUnique': final bool isUnique,
       'isNegated': final bool isNegated,
     }) {
-      return AtWallCondition(isUnique: isUnique, isNegated: isNegated);
+      return AtAreaEdgeCondition(isUnique: isUnique, isNegated: isNegated);
     }
-    throw const FormatException('Not an at-wall condition');
+    throw const FormatException('Not an at-area-edge condition');
   }
 
   @override
@@ -32,7 +35,7 @@ final class AtWallCondition extends Condition {
     required CellPosition cell,
     required MapFacts mapFacts,
     required CharacterOptions options,
-  }) => Truth.of(mapFacts.wallSidesAt(cell).isNotEmpty);
+  }) => Truth.of(mapFacts.areaEdgeSidesAt(cell).isNotEmpty);
 
   @override
   List<TextSegment> describe({
@@ -57,10 +60,10 @@ final class AtWallCondition extends Condition {
 
   @override
   bool operator ==(Object other) =>
-      other is AtWallCondition &&
+      other is AtAreaEdgeCondition &&
       other.isUnique == isUnique &&
       other.isNegated == isNegated;
 
   @override
-  int get hashCode => Object.hash(AtWallCondition, isUnique, isNegated);
+  int get hashCode => Object.hash(AtAreaEdgeCondition, isUnique, isNegated);
 }

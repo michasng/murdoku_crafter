@@ -100,22 +100,22 @@ final class MapFacts {
     );
   }
 
-  Set<CardinalDirection> wallSidesAt(CellPosition position) => {
+  Set<CardinalDirection> areaEdgeSidesAt(CellPosition position) => {
     for (final direction in CardinalDirection.values)
       if (!areInSameRoom(position, _neighborOf(position, direction)) ||
           !_roomIndexByCell.containsKey(_neighborOf(position, direction)))
         direction,
   };
 
-  bool isCorner(CellPosition position) {
-    final sides = wallSidesAt(position);
-    final hasVerticalWall =
+  bool isAreaCorner(CellPosition position) {
+    final sides = areaEdgeSidesAt(position);
+    final hasVerticalAreaEdge =
         sides.contains(CardinalDirection.north) ||
         sides.contains(CardinalDirection.south);
-    final hasHorizontalWall =
+    final hasHorizontalAreaEdge =
         sides.contains(CardinalDirection.west) ||
         sides.contains(CardinalDirection.east);
-    return hasVerticalWall && hasHorizontalWall;
+    return hasVerticalAreaEdge && hasHorizontalAreaEdge;
   }
 
   CellPosition _neighborOf(

@@ -92,16 +92,16 @@ void main() {
       });
     });
 
-    group('when checking wall status', () {
+    group('when checking area edge status', () {
       test('given an inner edge between two different rooms, then it is a '
-          'wall', () {
+          'area edge', () {
         const edge = CellEdge.vertical(nextColumnIndex: 2, rowIndex: 0);
 
-        expect(edge.isWallOn(_puzzle), isTrue);
+        expect(edge.isAreaEdgeOn(_puzzle), isTrue);
       });
 
       test(
-        'given an inner edge inside the same room, then it is not a wall',
+        'given an inner edge inside the same room, then it is not an area edge',
         () {
           const verticalSameRoom = CellEdge.vertical(
             nextColumnIndex: 1,
@@ -112,34 +112,34 @@ void main() {
             nextRowIndex: 1,
           );
 
-          expect(verticalSameRoom.isWallOn(_puzzle), isFalse);
-          expect(horizontalSameRoom.isWallOn(_puzzle), isFalse);
+          expect(verticalSameRoom.isAreaEdgeOn(_puzzle), isFalse);
+          expect(horizontalSameRoom.isAreaEdgeOn(_puzzle), isFalse);
         },
       );
 
       test('given an outer edge bordering a room and the map edge, then it is '
-          'a wall', () {
+          'an area edge', () {
         const northOuter = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
         const eastOuter = CellEdge.vertical(nextColumnIndex: 3, rowIndex: 0);
 
-        expect(northOuter.isWallOn(_puzzle), isTrue);
-        expect(eastOuter.isWallOn(_puzzle), isTrue);
+        expect(northOuter.isAreaEdgeOn(_puzzle), isTrue);
+        expect(eastOuter.isAreaEdgeOn(_puzzle), isTrue);
       });
 
       test('given an edge between a room and an empty cell, then it is a '
-          'wall', () {
+          'area edge', () {
         const horizontalEdge = CellEdge.horizontal(
           columnIndex: 1,
           nextRowIndex: 1,
         );
         const verticalEdge = CellEdge.vertical(nextColumnIndex: 1, rowIndex: 1);
 
-        expect(horizontalEdge.isWallOn(_puzzle), isTrue);
-        expect(verticalEdge.isWallOn(_puzzle), isTrue);
+        expect(horizontalEdge.isAreaEdgeOn(_puzzle), isTrue);
+        expect(verticalEdge.isAreaEdgeOn(_puzzle), isTrue);
       });
 
       test('given an edge with no room on either side, then it is not a '
-          'wall', () {
+          'area edge', () {
         const betweenEmptyCells = CellEdge.vertical(
           nextColumnIndex: 2,
           rowIndex: 1,
@@ -149,11 +149,11 @@ void main() {
           nextRowIndex: 2,
         );
 
-        expect(betweenEmptyCells.isWallOn(_puzzle), isFalse);
-        expect(emptyToOutside.isWallOn(_puzzle), isFalse);
+        expect(betweenEmptyCells.isAreaEdgeOn(_puzzle), isFalse);
+        expect(emptyToOutside.isAreaEdgeOn(_puzzle), isFalse);
       });
 
-      test('given an out-of-bounds edge, then it is not a wall', () {
+      test('given an out-of-bounds edge, then it is not an area edge', () {
         const outOfBoundsHorizontal = CellEdge.horizontal(
           columnIndex: 3,
           nextRowIndex: 0,
@@ -163,8 +163,8 @@ void main() {
           rowIndex: 2,
         );
 
-        expect(outOfBoundsHorizontal.isWallOn(_puzzle), isFalse);
-        expect(outOfBoundsVertical.isWallOn(_puzzle), isFalse);
+        expect(outOfBoundsHorizontal.isAreaEdgeOn(_puzzle), isFalse);
+        expect(outOfBoundsVertical.isAreaEdgeOn(_puzzle), isFalse);
       });
     });
 

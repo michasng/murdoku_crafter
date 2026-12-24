@@ -7,20 +7,23 @@ import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
-final class InCornerCondition extends Condition {
-  const InCornerCondition({required super.isUnique, required super.isNegated});
+final class InAreaCornerCondition extends Condition {
+  const InAreaCornerCondition({
+    required super.isUnique,
+    required super.isNegated,
+  });
 
   // Stable, because saved puzzles store this key.
   static const typeKey = 'inCorner';
 
-  factory InCornerCondition.fromJson(Map<String, Object?> json) {
+  factory InAreaCornerCondition.fromJson(Map<String, Object?> json) {
     if (json case {
       'isUnique': final bool isUnique,
       'isNegated': final bool isNegated,
     }) {
-      return InCornerCondition(isUnique: isUnique, isNegated: isNegated);
+      return InAreaCornerCondition(isUnique: isUnique, isNegated: isNegated);
     }
-    throw const FormatException('Not an in-corner condition');
+    throw const FormatException('Not an in-area-corner condition');
   }
 
   @override
@@ -32,7 +35,7 @@ final class InCornerCondition extends Condition {
     required CellPosition cell,
     required MapFacts mapFacts,
     required CharacterOptions options,
-  }) => Truth.of(mapFacts.isCorner(cell));
+  }) => Truth.of(mapFacts.isAreaCorner(cell));
 
   @override
   List<TextSegment> describe({
@@ -57,10 +60,10 @@ final class InCornerCondition extends Condition {
 
   @override
   bool operator ==(Object other) =>
-      other is InCornerCondition &&
+      other is InAreaCornerCondition &&
       other.isUnique == isUnique &&
       other.isNegated == isNegated;
 
   @override
-  int get hashCode => Object.hash(InCornerCondition, isUnique, isNegated);
+  int get hashCode => Object.hash(InAreaCornerCondition, isUnique, isNegated);
 }

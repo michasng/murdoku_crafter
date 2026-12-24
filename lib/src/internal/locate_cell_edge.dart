@@ -25,7 +25,7 @@ CellEdge? locateCellEdge(
     if (distance > nearestDistance) return;
     if (onlyOccupied) {
       if (!puzzle.edgeObjects.containsKey(edge)) return;
-    } else if (!edge.isWallOn(puzzle)) {
+    } else if (!edge.isAreaEdgeOn(puzzle)) {
       return;
     }
     if (nearestEdge == null || distance < nearestDistance) {

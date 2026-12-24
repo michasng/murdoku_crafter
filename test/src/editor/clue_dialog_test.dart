@@ -138,8 +138,8 @@ void main() {
       (tester) async {
         final strategy = FakeConditionStrategy(
           label: 'Alpha',
-          acceptsCondition: (condition) => condition is AtWallCondition,
-          buildCondition: (state, context) => AtWallCondition(
+          acceptsCondition: (condition) => condition is AtAreaEdgeCondition,
+          buildCondition: (state, context) => AtAreaEdgeCondition(
             isUnique: state.isUnique,
             isNegated: state.isNegated,
           ),
@@ -162,8 +162,8 @@ void main() {
         expect(
           (await editedClue)?.clue,
           const Clue([
-            AtWallCondition(isUnique: false, isNegated: false),
-            AtWallCondition(isUnique: false, isNegated: false),
+            AtAreaEdgeCondition(isUnique: false, isNegated: false),
+            AtAreaEdgeCondition(isUnique: false, isNegated: false),
           ]),
         );
       },
@@ -175,18 +175,18 @@ void main() {
       (tester) async {
         final alpha = FakeConditionStrategy(
           label: 'Alpha',
-          acceptsCondition: (condition) => condition is AtWallCondition,
+          acceptsCondition: (condition) => condition is AtAreaEdgeCondition,
           readCondition: (_) => const ConditionFormState(),
-          buildCondition: (state, context) => AtWallCondition(
+          buildCondition: (state, context) => AtAreaEdgeCondition(
             isUnique: state.isUnique,
             isNegated: state.isNegated,
           ),
         );
         final beta = FakeConditionStrategy(
           label: 'Beta',
-          acceptsCondition: (condition) => condition is InCornerCondition,
+          acceptsCondition: (condition) => condition is InAreaCornerCondition,
           readCondition: (_) => const ConditionFormState(),
-          buildCondition: (state, context) => InCornerCondition(
+          buildCondition: (state, context) => InAreaCornerCondition(
             isUnique: state.isUnique,
             isNegated: state.isNegated,
           ),
@@ -195,8 +195,8 @@ void main() {
           tester,
           strategies: [alpha, beta],
           clue: const Clue([
-            AtWallCondition(isUnique: false, isNegated: false),
-            InCornerCondition(isUnique: false, isNegated: false),
+            AtAreaEdgeCondition(isUnique: false, isNegated: false),
+            InAreaCornerCondition(isUnique: false, isNegated: false),
           ]),
         );
 
@@ -743,13 +743,13 @@ void main() {
       (tester) async {
         final strategy = FakeConditionStrategy(
           label: 'Wand',
-          acceptsCondition: (condition) => condition is AtWallCondition,
+          acceptsCondition: (condition) => condition is AtAreaEdgeCondition,
           readCondition: (_) => const ConditionFormState(),
           buildCondition: (_, _) =>
-              const AtWallCondition(isUnique: false, isNegated: false),
+              const AtAreaEdgeCondition(isUnique: false, isNegated: false),
         );
         const initialClue = Clue([
-          AtWallCondition(isUnique: false, isNegated: false),
+          AtAreaEdgeCondition(isUnique: false, isNegated: false),
         ]);
         await openDialog(tester, strategies: [strategy], clue: initialClue);
 
@@ -842,8 +842,8 @@ void main() {
             objectType: ObjectType.craftingTable,
             isUnique: false,
           ),
-          const AtWallCondition(isUnique: true, isNegated: true),
-          const InCornerCondition(isUnique: false, isNegated: true),
+          const AtAreaEdgeCondition(isUnique: true, isNegated: true),
+          const InAreaCornerCondition(isUnique: false, isNegated: true),
         ];
 
         for (final condition in conditions) {
@@ -1140,8 +1140,11 @@ void main() {
     );
 
     group('condition diagnostics', () {
-      const firstCondition = AtWallCondition(isUnique: false, isNegated: false);
-      const secondCondition = InCornerCondition(
+      const firstCondition = AtAreaEdgeCondition(
+        isUnique: false,
+        isNegated: false,
+      );
+      const secondCondition = InAreaCornerCondition(
         isUnique: false,
         isNegated: false,
       );

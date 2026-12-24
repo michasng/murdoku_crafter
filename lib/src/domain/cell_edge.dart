@@ -64,7 +64,7 @@ final class CellEdge {
       if (_isInPuzzle(candidate, puzzle)) candidate,
   ];
 
-  bool isWallOn(Puzzle puzzle) {
+  bool isAreaEdgeOn(Puzzle puzzle) {
     if (!isWithinBounds(
       columnCount: puzzle.columnCount,
       rowCount: puzzle.rowCount,

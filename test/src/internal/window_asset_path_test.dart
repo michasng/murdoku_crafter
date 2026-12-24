@@ -8,25 +8,31 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('windowAssetPath', () {
-    test('given any wall orientation, then its texture is bundled', () async {
-      for (final orientation in CellEdgeOrientation.values) {
-        await rootBundle.load(windowAssetPath(orientation));
-      }
-    });
+    test(
+      'given any area edge orientation, then its texture is bundled',
+      () async {
+        for (final orientation in CellEdgeOrientation.values) {
+          await rootBundle.load(windowAssetPath(orientation));
+        }
+      },
+    );
 
-    test('given a horizontal wall, then the catalog texture is used', () {
+    test('given a horizontal area edge, then the catalog texture is used', () {
       expect(
         windowAssetPath(CellEdgeOrientation.horizontal),
         objectAssetPath(ObjectType.window.defaultVariant),
       );
     });
 
-    test('given a vertical wall, then another texture than for a horizontal '
-        'wall is used', () {
-      expect(
-        windowAssetPath(CellEdgeOrientation.vertical),
-        isNot(windowAssetPath(CellEdgeOrientation.horizontal)),
-      );
-    });
+    test(
+      'given a vertical area edge, then another texture than for a horizontal '
+      'area edge is used',
+      () {
+        expect(
+          windowAssetPath(CellEdgeOrientation.vertical),
+          isNot(windowAssetPath(CellEdgeOrientation.horizontal)),
+        );
+      },
+    );
   });
 }

@@ -41,57 +41,63 @@ void main() {
       });
     });
 
-    group('given edge objects on inner and outer walls', () {
-      // Inner vertical wall between (0, 0) and (1, 0)
-      const innerWall = CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
-      // Outer northern wall on (0, 0)
-      const outerWall = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+    group('given edge objects on inner and outer area edges', () {
+      // Inner vertical area edge between (0, 0) and (1, 0)
+      const innerAreaEdge = CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
+      // Outer northern area edge on (0, 0)
+      const outerAreaEdge = CellEdge.horizontal(
+        columnIndex: 0,
+        nextRowIndex: 0,
+      );
       final facts = mapFactsWithEdgeObjects({
-        innerWall: ObjectType.window,
-        outerWall: ObjectType.window,
+        innerAreaEdge: ObjectType.window,
+        outerAreaEdge: ObjectType.window,
       });
       final innerFacts = mapFactsWithEdgeObjects({
-        innerWall: ObjectType.window,
+        innerAreaEdge: ObjectType.window,
       });
       final outerFacts = mapFactsWithEdgeObjects({
-        outerWall: ObjectType.window,
+        outerAreaEdge: ObjectType.window,
       });
 
-      test('given a single edge object on an inner wall, then both touching '
-          'cells hold and other cells fail', () {
-        final condition = InFrontOfCondition(
-          objectTypes: const {ObjectType.window},
-          isUnique: false,
-          isNegated: false,
-        );
+      test(
+        'given a single edge object on an inner area edge, then both touching '
+        'cells hold and other cells fail',
+        () {
+          final condition = InFrontOfCondition(
+            objectTypes: const {ObjectType.window},
+            isUnique: false,
+            isNegated: false,
+          );
 
-        expect(
-          evaluate(
-            condition,
-            cell: const CellPosition(column: 0, row: 0),
-            mapFacts: innerFacts,
-          ),
-          Truth.yes,
-        );
-        expect(
-          evaluate(
-            condition,
-            cell: const CellPosition(column: 1, row: 0),
-            mapFacts: innerFacts,
-          ),
-          Truth.yes,
-        );
-        expect(
-          evaluate(
-            condition,
-            cell: const CellPosition(column: 0, row: 1),
-            mapFacts: innerFacts,
-          ),
-          Truth.no,
-        );
-      });
+          expect(
+            evaluate(
+              condition,
+              cell: const CellPosition(column: 0, row: 0),
+              mapFacts: innerFacts,
+            ),
+            Truth.yes,
+          );
+          expect(
+            evaluate(
+              condition,
+              cell: const CellPosition(column: 1, row: 0),
+              mapFacts: innerFacts,
+            ),
+            Truth.yes,
+          );
+          expect(
+            evaluate(
+              condition,
+              cell: const CellPosition(column: 0, row: 1),
+              mapFacts: innerFacts,
+            ),
+            Truth.no,
+          );
+        },
+      );
 
-      test('given a single edge object on an outer wall, then only the '
+      test('given a single edge object on an outer area edge, then only the '
           'single touching cell holds', () {
         final condition = InFrontOfCondition(
           objectTypes: const {ObjectType.window},

@@ -1,8 +1,8 @@
 import '../../domain/index.dart';
 import '../../editor/condition_strategy/index.dart';
 
-final class InCornerConditionStrategy implements ConditionStrategy {
-  const InCornerConditionStrategy({required this.label, required this.flags});
+final class AtAreaEdgeConditionStrategy implements ConditionStrategy {
+  const AtAreaEdgeConditionStrategy({required this.label, required this.flags});
 
   @override
   final String label;
@@ -22,18 +22,16 @@ final class InCornerConditionStrategy implements ConditionStrategy {
   ConditionFlags flagsFor(ConditionFormState state) => flags;
 
   @override
-  bool accepts(Condition condition) => condition is InCornerCondition;
+  bool accepts(Condition condition) => condition is AtAreaEdgeCondition;
 
   @override
   ConditionFormState readFrom(Condition condition) => switch (condition) {
-    InCornerCondition(:final isUnique, :final isNegated) => ConditionFormState(
-      isUnique: isUnique,
-      isNegated: isNegated,
-    ),
+    AtAreaEdgeCondition(:final isUnique, :final isNegated) =>
+      ConditionFormState(isUnique: isUnique, isNegated: isNegated),
     _ => const ConditionFormState(),
   };
 
   @override
   Condition? build(ConditionFormState state, ConditionFormContext context) =>
-      InCornerCondition(isUnique: state.isUnique, isNegated: state.isNegated);
+      AtAreaEdgeCondition(isUnique: state.isUnique, isNegated: state.isNegated);
 }

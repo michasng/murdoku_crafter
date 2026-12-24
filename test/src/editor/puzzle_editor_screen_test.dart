@@ -1873,9 +1873,12 @@ void main() {
 
       testWidgets(
         'then the window appears in the palette, hovering near '
-        'an outer wall from outside shows a preview, and clicking places it',
+        'an outer area edge from outside shows a preview, and clicking places it',
         (tester) async {
-          const topWall = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+          const topAreaEdge = CellEdge.horizontal(
+            columnIndex: 0,
+            nextRowIndex: 0,
+          );
           await showEditor(tester);
 
           final windowTile = _objectTile(ObjectType.window);
@@ -1894,7 +1897,7 @@ void main() {
           expect(find.byIcon(Icons.rotate_left_rounded), findsNothing);
           expect(find.byIcon(Icons.rotate_right_rounded), findsNothing);
 
-          final outsideTopWall = pointOnMap(
+          final outsideTopAreaEdge = pointOnMap(
             tester,
             columnOffset: 0.5,
             rowOffset: -0.15,
@@ -1904,7 +1907,7 @@ void main() {
           );
           await hover.addPointer(location: Offset.zero);
           addTearDown(hover.removePointer);
-          await hover.moveTo(outsideTopWall);
+          await hover.moveTo(outsideTopAreaEdge);
           await tester.pumpAndSettle();
 
           expect(
@@ -1920,58 +1923,64 @@ void main() {
             findsOneWidget,
           );
 
-          await tester.tapAt(outsideTopWall);
+          await tester.tapAt(outsideTopAreaEdge);
           await tester.pumpAndSettle();
 
-          expect(controller.puzzle.edgeObjects, {topWall: ObjectType.window});
+          expect(controller.puzzle.edgeObjects, {
+            topAreaEdge: ObjectType.window,
+          });
         },
       );
 
-      testWidgets('when dragging across multiple walls with an edge object '
-          'tool, then only the initially clicked wall gets the edge object', (
-        tester,
-      ) async {
-        const firstTopWall = CellEdge.horizontal(
-          columnIndex: 0,
-          nextRowIndex: 0,
-        );
-        await showEditor(tester);
-        await tester.tap(_objectTile(ObjectType.window));
-        await tester.pumpAndSettle();
+      testWidgets(
+        'when dragging across multiple area edges with an edge object '
+        'tool, then only the initially clicked area edge gets the edge object',
+        (tester) async {
+          const firstTopAreaEdge = CellEdge.horizontal(
+            columnIndex: 0,
+            nextRowIndex: 0,
+          );
+          await showEditor(tester);
+          await tester.tap(_objectTile(ObjectType.window));
+          await tester.pumpAndSettle();
 
-        final gesture = await tester.startGesture(
-          pointOnMap(tester, columnOffset: 0.5, rowOffset: 0.05),
-        );
-        await gesture.moveTo(
-          pointOnMap(tester, columnOffset: 1.5, rowOffset: 0.05),
-        );
-        await gesture.moveTo(
-          pointOnMap(tester, columnOffset: 2.5, rowOffset: 0.05),
-        );
-        await gesture.up();
-        await tester.pumpAndSettle();
+          final gesture = await tester.startGesture(
+            pointOnMap(tester, columnOffset: 0.5, rowOffset: 0.05),
+          );
+          await gesture.moveTo(
+            pointOnMap(tester, columnOffset: 1.5, rowOffset: 0.05),
+          );
+          await gesture.moveTo(
+            pointOnMap(tester, columnOffset: 2.5, rowOffset: 0.05),
+          );
+          await gesture.up();
+          await tester.pumpAndSettle();
 
-        expect(controller.puzzle.edgeObjects, {
-          firstTopWall: ObjectType.window,
-        });
-      });
+          expect(controller.puzzle.edgeObjects, {
+            firstTopAreaEdge: ObjectType.window,
+          });
+        },
+      );
 
       testWidgets('when the eraser hovers and clicks an edge object edge, '
           'then it previews and erases only that edge object while leaving '
           'adjacent cell contents intact', (tester) async {
-        const topWall = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+        const topAreaEdge = CellEdge.horizontal(
+          columnIndex: 0,
+          nextRowIndex: 0,
+        );
         controller
           ..selectTool(ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(topLeft)
           ..selectTool(ObjectTool(ObjectType.window))
-          ..applySelectedToolAtEdge(topWall);
+          ..applySelectedToolAtEdge(topAreaEdge);
         final topLeftBefore = controller.puzzle.cellAt(topLeft);
 
         await showEditor(tester);
         await tester.tap(find.widgetWithText(ListTile, 'Radierer'));
         await tester.pumpAndSettle();
 
-        final onTopWall = pointOnMap(
+        final onTopAreaEdge = pointOnMap(
           tester,
           columnOffset: 0.5,
           rowOffset: 0.05,
@@ -1979,7 +1988,7 @@ void main() {
         final hover = await tester.createGesture(kind: PointerDeviceKind.mouse);
         await hover.addPointer(location: Offset.zero);
         addTearDown(hover.removePointer);
-        await hover.moveTo(onTopWall);
+        await hover.moveTo(onTopAreaEdge);
         await tester.pumpAndSettle();
 
         final mapWindowFinder = find.descendant(
@@ -1998,7 +2007,7 @@ void main() {
           findsOneWidget,
         );
 
-        await tester.tapAt(onTopWall);
+        await tester.tapAt(onTopAreaEdge);
         await tester.pumpAndSettle();
 
         expect(controller.puzzle.edgeObjects, isEmpty);
@@ -2008,12 +2017,15 @@ void main() {
       testWidgets('when the eraser hovers and clicks a cell interior next to a '
           'edge object, then cell layers erase until the room erase is '
           'blocked by the edge object', (tester) async {
-        const topWall = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+        const topAreaEdge = CellEdge.horizontal(
+          columnIndex: 0,
+          nextRowIndex: 0,
+        );
         controller
           ..selectTool(ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(topLeft)
           ..selectTool(ObjectTool(ObjectType.window))
-          ..applySelectedToolAtEdge(topWall);
+          ..applySelectedToolAtEdge(topAreaEdge);
 
         await showEditor(tester);
         await tester.tap(find.widgetWithText(ListTile, 'Radierer'));
@@ -2039,39 +2051,49 @@ void main() {
         await tester.tapAt(cellCenter);
         await tester.pumpAndSettle();
         expect(controller.puzzle.cellAt(topLeft).roomDefinitionId, 0);
-        expect(controller.puzzle.edgeObjects, {topWall: ObjectType.window});
+        expect(controller.puzzle.edgeObjects, {topAreaEdge: ObjectType.window});
       });
 
-      testWidgets('when painting a room would join two rooms across a wall '
-          'with an edge object, then no preview is shown and clicking does '
-          'nothing', (tester) async {
-        const innerWall = CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
-        controller
-          ..createRoomDefinition(name: 'Flur', texture: RoomTexture('sand'))
-          ..applySelectedToolAt(topLeft)
-          ..selectTool(ObjectTool(ObjectType.window))
-          ..applySelectedToolAtEdge(innerWall)
-          ..selectTool(const RoomTool(0));
+      testWidgets(
+        'when painting a room would join two rooms across an area edge '
+        'with an edge object, then no preview is shown and clicking does '
+        'nothing',
+        (tester) async {
+          const innerAreaEdge = CellEdge.vertical(
+            nextColumnIndex: 1,
+            rowIndex: 0,
+          );
+          controller
+            ..createRoomDefinition(name: 'Flur', texture: RoomTexture('sand'))
+            ..applySelectedToolAt(topLeft)
+            ..selectTool(ObjectTool(ObjectType.window))
+            ..applySelectedToolAtEdge(innerAreaEdge)
+            ..selectTool(const RoomTool(0));
 
-        await showEditor(tester);
+          await showEditor(tester);
 
-        final cellCenter = centerOf(tester, topLeft);
-        final hover = await tester.createGesture(kind: PointerDeviceKind.mouse);
-        await hover.addPointer(location: Offset.zero);
-        addTearDown(hover.removePointer);
-        await hover.moveTo(cellCenter);
-        await tester.pumpAndSettle();
+          final cellCenter = centerOf(tester, topLeft);
+          final hover = await tester.createGesture(
+            kind: PointerDeviceKind.mouse,
+          );
+          await hover.addPointer(location: Offset.zero);
+          addTearDown(hover.removePointer);
+          await hover.moveTo(cellCenter);
+          await tester.pumpAndSettle();
 
-        expect(
-          tester.widget<MapView>(find.byType(MapView)).cursorPreview,
-          CursorPreview.none,
-        );
+          expect(
+            tester.widget<MapView>(find.byType(MapView)).cursorPreview,
+            CursorPreview.none,
+          );
 
-        await tester.tapAt(cellCenter);
-        await tester.pumpAndSettle();
-        expect(controller.puzzle.cellAt(topLeft).roomDefinitionId, 1);
-        expect(controller.puzzle.edgeObjects, {innerWall: ObjectType.window});
-      });
+          await tester.tapAt(cellCenter);
+          await tester.pumpAndSettle();
+          expect(controller.puzzle.cellAt(topLeft).roomDefinitionId, 1);
+          expect(controller.puzzle.edgeObjects, {
+            innerAreaEdge: ObjectType.window,
+          });
+        },
+      );
     });
 
     testWidgets(
@@ -2119,8 +2141,11 @@ void main() {
     );
 
     group('condition diagnostics', () {
-      const wallCondition = AtWallCondition(isUnique: false, isNegated: false);
-      const cornerCondition = InCornerCondition(
+      const areaEdgeCondition = AtAreaEdgeCondition(
+        isUnique: false,
+        isNegated: false,
+      );
+      const areaCornerCondition = InAreaCornerCondition(
         isUnique: false,
         isNegated: false,
       );
@@ -2138,7 +2163,7 @@ void main() {
           final [first, second, ..._] = controller.puzzle.characters;
           controller.changeClue(
             first.id,
-            const Clue([wallCondition, cornerCondition]),
+            const Clue([areaEdgeCondition, areaCornerCondition]),
           );
           solver.result = SolverResult(
             status: SolverStatus.none,
@@ -2203,7 +2228,7 @@ void main() {
         'opening their clue dialog highlights the redundant row',
         (tester) async {
           final [first, second, ..._] = controller.puzzle.characters;
-          controller.changeClue(first.id, const Clue([wallCondition]));
+          controller.changeClue(first.id, const Clue([areaEdgeCondition]));
           solver.result = SolverResult(
             status: SolverStatus.unique,
             solutions: [

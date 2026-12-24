@@ -56,72 +56,84 @@ void main() {
     group('given a single room', () {
       final facts = MapFacts(_puzzleFromRows(['BB', 'BB']));
 
-      test('a corner cell has walls only on the map edge', () {
-        expect(facts.wallSidesAt(_at(0, 0)), {
+      test('a corner cell has area edges only on the map edge', () {
+        expect(facts.areaEdgeSidesAt(_at(0, 0)), {
           CardinalDirection.north,
           CardinalDirection.west,
         });
       });
 
-      test('a cell with a neighbor on every side has no walls', () {
+      test('a cell with a neighbor on every side has no area edges', () {
         final inner = MapFacts(_puzzleFromRows(['BBB', 'BBB', 'BBB']));
 
-        expect(inner.wallSidesAt(_at(1, 1)), isEmpty);
+        expect(inner.areaEdgeSidesAt(_at(1, 1)), isEmpty);
       });
     });
 
-    group('given a corner check', () {
-      test('walls on two perpendicular sides make a corner', () {
+    group('given a area corner check', () {
+      test('area edges on two perpendicular sides make an area corner', () {
         final facts = MapFacts(_puzzleFromRows(['BB', 'BB']));
 
-        expect(facts.isCorner(_at(0, 0)), isTrue);
+        expect(facts.isAreaCorner(_at(0, 0)), isTrue);
       });
 
-      test('walls on three sides make a corner', () {
+      test('area edges on three sides make an area corner', () {
         final facts = MapFacts(_puzzleFromRows(['BB']));
 
-        expect(facts.isCorner(_at(0, 0)), isTrue);
+        expect(facts.isAreaCorner(_at(0, 0)), isTrue);
       });
 
-      test('walls on two opposite sides do not make a corner', () {
+      test('area edges on two opposite sides do not make an area corner', () {
         final facts = MapFacts(_puzzleFromRows(['B', 'B', 'B']));
 
-        expect(facts.isCorner(_at(0, 1)), isFalse);
+        expect(facts.isAreaCorner(_at(0, 1)), isFalse);
       });
 
-      test('a wall on a single side does not make a corner', () {
+      test('an area edge on a single side does not make an area corner', () {
         final facts = MapFacts(_puzzleFromRows(['BBB', 'BBB']));
 
-        expect(facts.isCorner(_at(1, 0)), isFalse);
+        expect(facts.isAreaCorner(_at(1, 0)), isFalse);
       });
     });
 
     group('given two rooms side by side', () {
       final facts = MapFacts(_puzzleFromRows(['BK']));
 
-      test('the side facing the other room is a wall', () {
-        expect(facts.wallSidesAt(_at(0, 0)), contains(CardinalDirection.east));
-        expect(facts.wallSidesAt(_at(1, 0)), contains(CardinalDirection.west));
+      test('the side facing the other room is an area edge', () {
+        expect(
+          facts.areaEdgeSidesAt(_at(0, 0)),
+          contains(CardinalDirection.east),
+        );
+        expect(
+          facts.areaEdgeSidesAt(_at(1, 0)),
+          contains(CardinalDirection.west),
+        );
       });
     });
 
     group('given an irregular map', () {
       final facts = MapFacts(_puzzleFromRows(['BB.', 'BKB', '.BB']));
 
-      test('a side facing an empty cell is a wall', () {
-        expect(facts.wallSidesAt(_at(1, 0)), {
+      test('a side facing an empty cell is an area edge', () {
+        expect(facts.areaEdgeSidesAt(_at(1, 0)), {
           CardinalDirection.north,
           CardinalDirection.east,
           CardinalDirection.south,
         });
       });
 
-      test('a lone room cell inside another room is walled on every side', () {
-        expect(facts.wallSidesAt(_at(1, 1)), CardinalDirection.values.toSet());
-      });
+      test(
+        'a lone room cell inside another room has area edges on every side',
+        () {
+          expect(
+            facts.areaEdgeSidesAt(_at(1, 1)),
+            CardinalDirection.values.toSet(),
+          );
+        },
+      );
 
       test('a cell of the same room keeps open sides toward its room', () {
-        expect(facts.wallSidesAt(_at(0, 1)), {
+        expect(facts.areaEdgeSidesAt(_at(0, 1)), {
           CardinalDirection.west,
           CardinalDirection.east,
           CardinalDirection.south,
@@ -264,7 +276,7 @@ void main() {
     });
 
     group('given edge objects', () {
-      test('given an edge object on an inner wall, when checking cells, '
+      test('given an edge object on an inner area edge, when checking cells, '
           'then both adjacent cells are in front of it', () {
         final facts = MapFacts(
           _puzzleFromRows(
@@ -282,7 +294,7 @@ void main() {
         expect(facts.isInFrontOfObject(_at(0, 1), ObjectType.window), isFalse);
       });
 
-      test('given an edge object on an outer wall, when checking cells, '
+      test('given an edge object on an outer area edge, when checking cells, '
           'then only the single touching cell is in front of it', () {
         final facts = MapFacts(
           _puzzleFromRows(
@@ -303,7 +315,7 @@ void main() {
       });
     });
 
-    group('given edge objects on inner and outer walls', () {
+    group('given edge objects on inner and outer area edges', () {
       const innerWindow = CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
       const outerWindow = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
       const owner = Character(
@@ -439,21 +451,21 @@ void main() {
         );
       });
 
-      test('walls holding a window still count as walls and corners', () {
-        expect(facts.wallSidesAt(_at(0, 0)), {
+      test('area edges holding a window still count as area edges and area corners', () {
+        expect(facts.areaEdgeSidesAt(_at(0, 0)), {
           CardinalDirection.north,
           CardinalDirection.west,
           CardinalDirection.east,
         });
-        expect(facts.wallSidesAt(_at(1, 0)), {
+        expect(facts.areaEdgeSidesAt(_at(1, 0)), {
           CardinalDirection.north,
           CardinalDirection.west,
           CardinalDirection.east,
         });
-        expect(facts.isCorner(_at(0, 0)), isTrue);
-        expect(facts.isCorner(_at(1, 0)), isTrue);
+        expect(facts.isAreaCorner(_at(0, 0)), isTrue);
+        expect(facts.isAreaCorner(_at(1, 0)), isTrue);
         expect(
-          const AtWallCondition(isUnique: false, isNegated: false).evaluate(
+          const AtAreaEdgeCondition(isUnique: false, isNegated: false).evaluate(
             owner: owner,
             cell: _at(0, 0),
             mapFacts: facts,
@@ -462,7 +474,10 @@ void main() {
           Truth.yes,
         );
         expect(
-          const InCornerCondition(isUnique: false, isNegated: false).evaluate(
+          const InAreaCornerCondition(
+            isUnique: false,
+            isNegated: false,
+          ).evaluate(
             owner: owner,
             cell: _at(0, 0),
             mapFacts: facts,

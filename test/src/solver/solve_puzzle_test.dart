@@ -206,13 +206,13 @@ void main() {
       });
     });
 
-    group('given Anton is at a wall on the 3x3 map', () {
-      final wallCells = {_topLeft, bottomRight3By3};
+    group('given Anton is at an area edge on the 3x3 map', () {
+      final areaEdgeCells = {_topLeft, bottomRight3By3};
 
       test('then he is not in the middle', () async {
         final result = await _solve3By3Diagonal(
           antonClue: const Clue([
-            AtWallCondition(isUnique: false, isNegated: false),
+            AtAreaEdgeCondition(isUnique: false, isNegated: false),
           ]),
         );
 
@@ -221,14 +221,14 @@ void main() {
           result.solutions.map(
             (solution) => solution.positionsByCharacterId[antonId],
           ),
-          everyElement(isIn(wallCells)),
+          everyElement(isIn(areaEdgeCells)),
         );
       });
 
       test('negated, then he is in the middle', () async {
         final result = await _solve3By3Diagonal(
           antonClue: const Clue([
-            AtWallCondition(isUnique: false, isNegated: true),
+            AtAreaEdgeCondition(isUnique: false, isNegated: true),
           ]),
         );
 
@@ -241,10 +241,10 @@ void main() {
         );
       });
 
-      test('as the only person, then nobody else is at a wall', () async {
+      test('as the only person, then nobody else is at an area edge', () async {
         final result = await _solve3By3Diagonal(
           antonClue: const Clue([
-            AtWallCondition(isUnique: true, isNegated: false),
+            AtAreaEdgeCondition(isUnique: true, isNegated: false),
           ]),
         );
 
@@ -252,11 +252,11 @@ void main() {
       });
 
       test(
-        'negated as the only person, then everybody else is at a wall',
+        'negated as the only person, then everybody else is at an area edge',
         () async {
           final result = await _solve3By3Diagonal(
             antonClue: const Clue([
-              AtWallCondition(isUnique: true, isNegated: true),
+              AtAreaEdgeCondition(isUnique: true, isNegated: true),
             ]),
           );
 
@@ -271,11 +271,11 @@ void main() {
       );
     });
 
-    group('given Anton is in a corner on the 3x3 map', () {
+    group('given Anton is in an area corner on the 3x3 map', () {
       test('then he is not in the middle', () async {
         final result = await _solve3By3Diagonal(
           antonClue: const Clue([
-            InCornerCondition(isUnique: false, isNegated: false),
+            InAreaCornerCondition(isUnique: false, isNegated: false),
           ]),
         );
 
@@ -291,7 +291,7 @@ void main() {
       test('negated, then he is in the middle', () async {
         final result = await _solve3By3Diagonal(
           antonClue: const Clue([
-            InCornerCondition(isUnique: false, isNegated: true),
+            InAreaCornerCondition(isUnique: false, isNegated: true),
           ]),
         );
 
@@ -304,15 +304,18 @@ void main() {
         );
       });
 
-      test('as the only person, then nobody else is in a corner', () async {
-        final result = await _solve3By3Diagonal(
-          antonClue: const Clue([
-            InCornerCondition(isUnique: true, isNegated: false),
-          ]),
-        );
+      test(
+        'as the only person, then nobody else is in an area corner',
+        () async {
+          final result = await _solve3By3Diagonal(
+            antonClue: const Clue([
+              InAreaCornerCondition(isUnique: true, isNegated: false),
+            ]),
+          );
 
-        expect(result.status, SolverStatus.none);
-      });
+          expect(result.status, SolverStatus.none);
+        },
+      );
     });
 
     test('given Anton is in row 2, then he is placed in it', () async {
@@ -549,7 +552,7 @@ void main() {
           solution.positionsByCharacterId[antonId],
       ];
 
-      test('combined, then he is in that corner only', () async {
+      test('combined, then he is in that area corner only', () async {
         final positions = await antonPositions(
           objectDirectionClue({
             CardinalDirection.north,
