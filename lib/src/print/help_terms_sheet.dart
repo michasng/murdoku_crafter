@@ -152,19 +152,6 @@ final List<List<_HelpTermEntry>> _helpTermRows = [
     (
       flex: 1,
       term: (
-        title: 'zwei Zeilen nördlich von (a)',
-        definition: null,
-        grid: HelpGrid.parse(
-          areas: const ['001', '001', '011'],
-          markers: const ['ooo', '   ', '  a'],
-        ),
-      ),
-    ),
-  ],
-  [
-    (
-      flex: 1,
-      term: (
         title: 'zweite Zeile',
         definition: null,
         grid: HelpGrid.parse(
@@ -181,6 +168,19 @@ final List<List<_HelpTermEntry>> _helpTermRows = [
         grid: HelpGrid.parse(
           areas: const ['0011', '0011', '0111', '0111'],
           markers: const ['o   ', 'o   ', 'o   ', 'o   '],
+        ),
+      ),
+    ),
+  ],
+  [
+    (
+      flex: 1,
+      term: (
+        title: 'Rand',
+        definition: 'Jedes Feld an der Umrandung eines Bereichs.',
+        grid: HelpGrid.parse(
+          areas: const ['0001', '0001', '0001'],
+          markers: const ['oooo', 'o oo', 'oooo'],
         ),
       ),
     ),
