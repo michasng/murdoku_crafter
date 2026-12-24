@@ -2,7 +2,7 @@
 
 ## Context
 
-Multi-cell objects (starting with beds) span multiple adjacent cells within one room. The editor and clues treat the parts as one object, whereas serialization and per-cell map rendering naturally operate cell by cell.
+Multi-cell objects (starting with beds) span multiple adjacent cells within one area. The editor and clues treat the parts as one object, whereas serialization and per-cell grid rendering naturally operate cell by cell.
 
 ## Decision
 
@@ -12,6 +12,6 @@ Multi-cell objects (starting with beds) span multiple adjacent cells within one 
 
 ## Consequences
 
-- Existing cell-indexed structures (`Puzzle.cells`, map rendering, JSON codec) stay flat and backwards-compatible with existing v3 puzzles.
+- Existing cell-indexed structures (`Puzzle.cells`, grid rendering, JSON codec) stay flat and backwards-compatible with existing v3 puzzles.
 - Whole-object behavior (editor edits, cursor previews, `Beside` and `Direction` clue evaluation) derives partner cells through a shared footprint lookup rather than iterating a separate entity list.
 - Because completeness is enforced by the editor rather than the JSON schema, consumers must tolerate missing partner cells in hand-edited or broken files.
