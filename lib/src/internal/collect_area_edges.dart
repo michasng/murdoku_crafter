@@ -2,7 +2,7 @@ import 'dart:ui';
 
 import '../domain/index.dart';
 
-Set<(Offset, Offset)> collectRoomBorderEdges(Puzzle puzzle, List<Room> rooms) {
+Set<(Offset, Offset)> collectAreaEdges(Puzzle puzzle, List<Room> rooms) {
   final roomByCell = {
     for (final room in rooms)
       for (final cell in room.cells) cell: room,

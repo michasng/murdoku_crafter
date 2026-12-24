@@ -1,1 +1,0 @@
-enum BorderEdgeOrientation { horizontal, vertical }

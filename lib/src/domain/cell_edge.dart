@@ -1,69 +1,61 @@
-import 'border_edge_orientation.dart';
+import 'cell_edge_orientation.dart';
 import 'cell_position.dart';
 import 'puzzle.dart';
 
-final class BorderEdge {
-  const BorderEdge.horizontal({
+final class CellEdge {
+  const CellEdge.horizontal({
     required int columnIndex,
     required int nextRowIndex,
-  }) : orientation = BorderEdgeOrientation.horizontal,
+  }) : orientation = CellEdgeOrientation.horizontal,
        column = columnIndex,
        row = nextRowIndex;
 
-  const BorderEdge.vertical({
-    required int nextColumnIndex,
-    required int rowIndex,
-  }) : orientation = BorderEdgeOrientation.vertical,
-       column = nextColumnIndex,
-       row = rowIndex;
+  const CellEdge.vertical({required int nextColumnIndex, required int rowIndex})
+    : orientation = CellEdgeOrientation.vertical,
+      column = nextColumnIndex,
+      row = rowIndex;
 
-  static List<BorderEdge> surrounding(CellPosition position) => [
-    BorderEdge.horizontal(
+  static List<CellEdge> surrounding(CellPosition position) => [
+    CellEdge.horizontal(
       columnIndex: position.column,
       nextRowIndex: position.row,
     ),
-    BorderEdge.horizontal(
+    CellEdge.horizontal(
       columnIndex: position.column,
       nextRowIndex: position.row + 1,
     ),
-    BorderEdge.vertical(
-      nextColumnIndex: position.column,
-      rowIndex: position.row,
-    ),
-    BorderEdge.vertical(
+    CellEdge.vertical(nextColumnIndex: position.column, rowIndex: position.row),
+    CellEdge.vertical(
       nextColumnIndex: position.column + 1,
       rowIndex: position.row,
     ),
   ];
 
-  final BorderEdgeOrientation orientation;
+  final CellEdgeOrientation orientation;
 
   final int column;
 
   final int row;
 
   int? get alignedColumn =>
-      orientation == BorderEdgeOrientation.horizontal ? column : null;
+      orientation == CellEdgeOrientation.horizontal ? column : null;
 
   int? get alignedRow =>
-      orientation == BorderEdgeOrientation.vertical ? row : null;
+      orientation == CellEdgeOrientation.vertical ? row : null;
 
   ({double column, double row}) get midpoint => switch (orientation) {
-    BorderEdgeOrientation.horizontal => (
+    CellEdgeOrientation.horizontal => (
       column: column + 0.5,
       row: row.toDouble(),
     ),
-    BorderEdgeOrientation.vertical => (
-      column: column.toDouble(),
-      row: row + 0.5,
-    ),
+    CellEdgeOrientation.vertical => (column: column.toDouble(), row: row + 0.5),
   };
 
   bool isWithinBounds({required int columnCount, required int rowCount}) =>
       switch (orientation) {
-        BorderEdgeOrientation.horizontal =>
+        CellEdgeOrientation.horizontal =>
           column >= 0 && column < columnCount && row >= 0 && row <= rowCount,
-        BorderEdgeOrientation.vertical =>
+        CellEdgeOrientation.vertical =>
           column >= 0 && column <= columnCount && row >= 0 && row < rowCount,
       };
 
@@ -87,11 +79,11 @@ final class BorderEdge {
   }
 
   (CellPosition, CellPosition) get _adjacentPair => switch (orientation) {
-    BorderEdgeOrientation.horizontal => (
+    CellEdgeOrientation.horizontal => (
       CellPosition(column: column, row: row - 1),
       CellPosition(column: column, row: row),
     ),
-    BorderEdgeOrientation.vertical => (
+    CellEdgeOrientation.vertical => (
       CellPosition(column: column - 1, row: row),
       CellPosition(column: column, row: row),
     ),
@@ -115,7 +107,7 @@ final class BorderEdge {
 
   @override
   bool operator ==(Object other) =>
-      other is BorderEdge &&
+      other is CellEdge &&
       other.orientation == orientation &&
       other.column == column &&
       other.row == row;
@@ -125,9 +117,9 @@ final class BorderEdge {
 
   @override
   String toString() => switch (orientation) {
-    BorderEdgeOrientation.horizontal =>
-      'BorderEdge.horizontal(columnIndex: $column, nextRowIndex: $row)',
-    BorderEdgeOrientation.vertical =>
-      'BorderEdge.vertical(nextColumnIndex: $column, rowIndex: $row)',
+    CellEdgeOrientation.horizontal =>
+      'CellEdge.horizontal(columnIndex: $column, nextRowIndex: $row)',
+    CellEdgeOrientation.vertical =>
+      'CellEdge.vertical(nextColumnIndex: $column, rowIndex: $row)',
   };
 }

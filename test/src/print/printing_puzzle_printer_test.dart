@@ -21,7 +21,7 @@ Set<String> _allObjectAssetPaths() => {
       else
         objectAssetPath(variant),
   ],
-  for (final orientation in BorderEdgeOrientation.values)
+  for (final orientation in CellEdgeOrientation.values)
     windowAssetPath(orientation),
 };
 

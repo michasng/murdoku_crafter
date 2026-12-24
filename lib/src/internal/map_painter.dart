@@ -4,7 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
-import 'collect_room_border_edges.dart';
+import 'collect_area_edges.dart';
 import 'room_texture_image.dart';
 
 class MapPainter extends CustomPainter {
@@ -35,7 +35,7 @@ class MapPainter extends CustomPainter {
     final cellSize = size.width / puzzle.columnCount;
     _paintTextures(canvas, cellSize);
     _paintGridLines(canvas, cellSize);
-    _paintRoomBorders(canvas, cellSize);
+    _paintAreaEdges(canvas, cellSize);
   }
 
   void _paintTextures(Canvas canvas, double cellSize) {
@@ -80,12 +80,12 @@ class MapPainter extends CustomPainter {
     }
   }
 
-  void _paintRoomBorders(Canvas canvas, double cellSize) {
+  void _paintAreaEdges(Canvas canvas, double cellSize) {
     final paint = Paint()
       ..color = lineColor
       ..strokeWidth = cellSize * 0.08
       ..strokeCap = StrokeCap.square;
-    for (final (start, end) in collectRoomBorderEdges(puzzle, rooms)) {
+    for (final (start, end) in collectAreaEdges(puzzle, rooms)) {
       canvas.drawLine(start * cellSize, end * cellSize, paint);
     }
   }

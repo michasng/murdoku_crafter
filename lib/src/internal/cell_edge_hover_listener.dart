@@ -2,16 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import 'hover_position_listener.dart';
-import 'locate_border_edge.dart';
 import 'locate_cell.dart';
+import 'locate_cell_edge.dart';
 
-class BorderEdgeHoverListener extends StatefulWidget {
-  const BorderEdgeHoverListener({
+class CellEdgeHoverListener extends StatefulWidget {
+  const CellEdgeHoverListener({
     super.key,
     required this.puzzle,
     required this.cellSizePixels,
     required this.gridOriginOffset,
-    required this.onHoveredBorderEdge,
+    required this.onHoveredCellEdge,
     this.onlyOccupied = false,
     this.onHoveredCell,
   });
@@ -22,19 +22,18 @@ class BorderEdgeHoverListener extends StatefulWidget {
 
   final Offset gridOriginOffset;
 
-  final ValueChanged<BorderEdge?> onHoveredBorderEdge;
+  final ValueChanged<CellEdge?> onHoveredCellEdge;
 
   final bool onlyOccupied;
 
   final ValueChanged<CellPosition?>? onHoveredCell;
 
   @override
-  State<BorderEdgeHoverListener> createState() =>
-      _BorderEdgeHoverListenerState();
+  State<CellEdgeHoverListener> createState() => _CellEdgeHoverListenerState();
 }
 
-class _BorderEdgeHoverListenerState extends State<BorderEdgeHoverListener> {
-  BorderEdge? _reportedEdge;
+class _CellEdgeHoverListenerState extends State<CellEdgeHoverListener> {
+  CellEdge? _reportedEdge;
   CellPosition? _reportedCell;
 
   void _handleHoverPositionChanged(Offset? localPosition) {
@@ -43,7 +42,7 @@ class _BorderEdgeHoverListenerState extends State<BorderEdgeHoverListener> {
       return;
     }
     final gridPosition = localPosition - widget.gridOriginOffset;
-    final edge = locateBorderEdge(
+    final edge = locateCellEdge(
       gridPosition,
       puzzle: widget.puzzle,
       cellSizePixels: widget.cellSizePixels,
@@ -64,10 +63,10 @@ class _BorderEdgeHoverListenerState extends State<BorderEdgeHoverListener> {
     _report(edge: null, cell: cell);
   }
 
-  void _report({required BorderEdge? edge, required CellPosition? cell}) {
+  void _report({required CellEdge? edge, required CellPosition? cell}) {
     if (edge != _reportedEdge) {
       _reportedEdge = edge;
-      widget.onHoveredBorderEdge(edge);
+      widget.onHoveredCellEdge(edge);
     }
     if (cell != _reportedCell) {
       _reportedCell = cell;

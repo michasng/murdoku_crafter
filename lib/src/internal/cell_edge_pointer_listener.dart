@@ -2,16 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import 'cell_stroke_tracker.dart';
-import 'locate_border_edge.dart';
+import 'locate_cell_edge.dart';
 import 'primary_pointer_listener.dart';
 
-class BorderEdgePointerListener extends StatefulWidget {
-  const BorderEdgePointerListener({
+class CellEdgePointerListener extends StatefulWidget {
+  const CellEdgePointerListener({
     super.key,
     required this.puzzle,
     required this.cellSizePixels,
     required this.gridOriginOffset,
-    required this.onBorderEdgePointed,
+    required this.onCellEdgePointed,
     this.onlyOccupied = false,
     this.onCellPointed,
     this.onCellStrokeEnd,
@@ -24,7 +24,7 @@ class BorderEdgePointerListener extends StatefulWidget {
 
   final Offset gridOriginOffset;
 
-  final ValueChanged<BorderEdge> onBorderEdgePointed;
+  final ValueChanged<CellEdge> onCellEdgePointed;
 
   final bool onlyOccupied;
 
@@ -35,24 +35,24 @@ class BorderEdgePointerListener extends StatefulWidget {
   final bool allowsCellDrag;
 
   @override
-  State<BorderEdgePointerListener> createState() =>
-      _BorderEdgePointerListenerState();
+  State<CellEdgePointerListener> createState() =>
+      _CellEdgePointerListenerState();
 }
 
-class _BorderEdgePointerListenerState extends State<BorderEdgePointerListener> {
+class _CellEdgePointerListenerState extends State<CellEdgePointerListener> {
   final _strokeTracker = CellStrokeTracker();
   var _isCellStroke = false;
 
   void _startStroke(Offset localPosition) {
     final gridPosition = localPosition - widget.gridOriginOffset;
-    final edge = locateBorderEdge(
+    final edge = locateCellEdge(
       gridPosition,
       puzzle: widget.puzzle,
       cellSizePixels: widget.cellSizePixels,
       onlyOccupied: widget.onlyOccupied,
     );
     if (edge != null) {
-      widget.onBorderEdgePointed(edge);
+      widget.onCellEdgePointed(edge);
       return;
     }
     final onCellPointed = widget.onCellPointed;

@@ -667,16 +667,16 @@ void main() {
 
     test('given a puzzle with horizontal and vertical edge objects, when '
         'encoded and decoded, then they round-trip with canonical fields', () {
-      final withBorders = puzzle.copyWith(
+      final withEdgeObjects = puzzle.copyWith(
         edgeObjects: {
-          const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
+          const CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
               ObjectType.window,
-          const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
+          const CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
               ObjectType.window,
         },
       );
 
-      final encoded = codec.encode(withBorders);
+      final encoded = codec.encode(withEdgeObjects);
       final decodedMap = _decodeJsonObject(encoded);
       expect(decodedMap, containsPair('schemaVersion', 5));
       expect(
@@ -696,7 +696,7 @@ void main() {
           },
         ]),
       );
-      expect(codec.decode(encoded), withBorders);
+      expect(codec.decode(encoded), withEdgeObjects);
     });
 
     test('given edge objects with unexpected extra fields, when decoded, '
@@ -716,7 +716,7 @@ void main() {
       final decoded = codec.decode(jsonEncode(decodedMap));
 
       expect(decoded.edgeObjects, {
-        const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
+        const CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
             ObjectType.window,
       });
     });

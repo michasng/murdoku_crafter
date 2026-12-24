@@ -4,8 +4,8 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
-import '../internal/border_edge_hover_listener.dart';
-import '../internal/border_edge_pointer_listener.dart';
+import '../internal/cell_edge_hover_listener.dart';
+import '../internal/cell_edge_pointer_listener.dart';
 import '../internal/cell_gesture_detector.dart';
 import '../internal/cell_hover_listener.dart';
 import '../internal/cell_pointer_listener.dart';
@@ -42,12 +42,12 @@ class MapView extends StatelessWidget {
     this.onCellPointed,
     this.onCellStrokeEnd,
     this.allowsPointedDrag = true,
-    this.onBorderEdgePointed,
-    this.onlyOccupiedBorderEdges = false,
+    this.onCellEdgePointed,
+    this.onlyOccupiedCellEdges = false,
     this.onCellTapped,
     this.onCellHeld,
     this.onHoveredCell,
-    this.onHoveredBorderEdge,
+    this.onHoveredCellEdge,
     this.decoratePlacedCharacter,
     this.buildPlacedCharacterUnderlay,
     this.buildPlacedCharacterOverlay,
@@ -80,10 +80,10 @@ class MapView extends StatelessWidget {
 
   final bool allowsPointedDrag;
 
-  final ValueChanged<BorderEdge>? onBorderEdgePointed;
+  final ValueChanged<CellEdge>? onCellEdgePointed;
 
   // Hover and hit-testing use the narrow eraser zone only on edges that already hold an edge object.
-  final bool onlyOccupiedBorderEdges;
+  final bool onlyOccupiedCellEdges;
 
   final ValueChanged<CellPosition>? onCellTapped;
 
@@ -91,7 +91,7 @@ class MapView extends StatelessWidget {
 
   final ValueChanged<CellPosition?>? onHoveredCell;
 
-  final ValueChanged<BorderEdge?>? onHoveredBorderEdge;
+  final ValueChanged<CellEdge?>? onHoveredCellEdge;
 
   final DecoratePlacedCharacter? decoratePlacedCharacter;
 
@@ -226,7 +226,7 @@ class MapView extends StatelessWidget {
               ),
               for (final MapEntry(key: edge, value: objectType)
                   in puzzle.edgeObjects.entries)
-                if (cursorPreview.borderEdges[edge]?.erased != objectType)
+                if (cursorPreview.cellEdges[edge]?.erased != objectType)
                   _buildEdgeObjectPositioned(edge, cellSize),
               for (final position in puzzle.positions)
                 if (puzzle.cellAt(position) case final cell)
@@ -360,7 +360,7 @@ class MapView extends StatelessWidget {
                 ),
               ...buildPlacedCharacterLayer(buildPlacedCharacterOverlay),
               for (final MapEntry(key: edge, value: edgePreview)
-                  in cursorPreview.borderEdges.entries)
+                  in cursorPreview.cellEdges.entries)
                 if ((edgePreview.placed ?? edgePreview.erased) != null)
                   _buildEdgeObjectPositioned(
                     edge,
@@ -408,15 +408,15 @@ class MapView extends StatelessWidget {
               // layers' elements — and with them the recognizers of a running
               // tap or hold and the hover listener's press bookkeeping — are
               // destroyed and recreated.
-              if (onBorderEdgePointed case final onBorderEdgePointed?)
+              if (onCellEdgePointed case final onCellEdgePointed?)
                 Positioned.fill(
-                  key: const ValueKey('pointed border edges layer'),
-                  child: BorderEdgePointerListener(
+                  key: const ValueKey('pointed cell edges layer'),
+                  child: CellEdgePointerListener(
                     puzzle: puzzle,
                     cellSizePixels: cellSize,
                     gridOriginOffset: Offset(cellSize, cellSize),
-                    onBorderEdgePointed: onBorderEdgePointed,
-                    onlyOccupied: onlyOccupiedBorderEdges,
+                    onCellEdgePointed: onCellEdgePointed,
+                    onlyOccupied: onlyOccupiedCellEdges,
                     onCellPointed: onCellPointed,
                     onCellStrokeEnd: onCellStrokeEnd,
                     allowsCellDrag: allowsPointedDrag,
@@ -453,15 +453,15 @@ class MapView extends StatelessWidget {
                     onCellHeld: onCellHeld,
                   ),
                 ),
-              if (onHoveredBorderEdge case final onHoveredBorderEdge?)
+              if (onHoveredCellEdge case final onHoveredCellEdge?)
                 Positioned.fill(
-                  key: const ValueKey('hovered border edge layer'),
-                  child: BorderEdgeHoverListener(
+                  key: const ValueKey('hovered cell edge layer'),
+                  child: CellEdgeHoverListener(
                     puzzle: puzzle,
                     cellSizePixels: cellSize,
                     gridOriginOffset: Offset(cellSize, cellSize),
-                    onHoveredBorderEdge: onHoveredBorderEdge,
-                    onlyOccupied: onlyOccupiedBorderEdges,
+                    onHoveredCellEdge: onHoveredCellEdge,
+                    onlyOccupied: onlyOccupiedCellEdges,
                     onHoveredCell: onHoveredCell,
                   ),
                 )
@@ -656,7 +656,7 @@ class MapView extends StatelessWidget {
 
   // Only windows are edge objects, drawn centered on the wall line.
   Widget _buildEdgeObjectPositioned(
-    BorderEdge edge,
+    CellEdge edge,
     double cellSize, {
     double? opacity,
   }) {
@@ -668,14 +668,14 @@ class MapView extends StatelessWidget {
         ? window
         : Opacity(opacity: opacity, child: window);
     return switch (edge.orientation) {
-      BorderEdgeOrientation.horizontal => Positioned(
+      CellEdgeOrientation.horizontal => Positioned(
         left: cellSize * (edge.column + _numberBandCount),
         top: cellSize * (edge.row + _numberBandCount) - window.heightPixels / 2,
         width: window.widthPixels,
         height: window.heightPixels,
         child: picture,
       ),
-      BorderEdgeOrientation.vertical => Positioned(
+      CellEdgeOrientation.vertical => Positioned(
         left:
             cellSize * (edge.column + _numberBandCount) -
             window.widthPixels / 2,

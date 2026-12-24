@@ -334,7 +334,7 @@ void main() {
           tester,
           shown: puzzle.copyWith(
             edgeObjects: {
-              const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 1):
+              const CellEdge.horizontal(columnIndex: 0, nextRowIndex: 1):
                   ObjectType.window,
             },
           ),

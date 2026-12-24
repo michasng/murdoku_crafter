@@ -7,7 +7,7 @@ void main() {
     test('given a horizontal wall, then it is a cell long and an eighth of a '
         'cell thick', () {
       const picture = WindowPicture(
-        orientation: BorderEdgeOrientation.horizontal,
+        orientation: CellEdgeOrientation.horizontal,
         cellSizePixels: 80,
       );
 
@@ -18,7 +18,7 @@ void main() {
     test('given a vertical wall, then it is an eighth of a cell wide and a '
         'cell tall', () {
       const picture = WindowPicture(
-        orientation: BorderEdgeOrientation.vertical,
+        orientation: CellEdgeOrientation.vertical,
         cellSizePixels: 80,
       );
 

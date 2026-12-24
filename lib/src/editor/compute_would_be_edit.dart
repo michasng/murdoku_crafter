@@ -234,7 +234,7 @@ bool _wouldRemoveWallWithEdgeObject(
 ) {
   if (puzzle.edgeObjects.isEmpty) return false;
   final occupiedTouchingEdges = [
-    for (final edge in BorderEdge.surrounding(position))
+    for (final edge in CellEdge.surrounding(position))
       if (puzzle.edgeObjects.containsKey(edge)) edge,
   ];
   if (occupiedTouchingEdges.isEmpty) return false;

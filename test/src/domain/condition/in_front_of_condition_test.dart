@@ -10,7 +10,7 @@ void main() {
     final characters = [owner, woman, otto];
 
     MapFacts mapFactsWithEdgeObjects(
-      Map<BorderEdge, ObjectType> edgeObjects, {
+      Map<CellEdge, ObjectType> edgeObjects, {
       List<String> roomRows = const ['ab', 'ab'],
     }) {
       final base = buildTestPuzzle(roomRows: roomRows, characters: characters);
@@ -43,9 +43,9 @@ void main() {
 
     group('given edge objects on inner and outer walls', () {
       // Inner vertical wall between (0, 0) and (1, 0)
-      const innerWall = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
+      const innerWall = CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
       // Outer northern wall on (0, 0)
-      const outerWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+      const outerWall = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
       final facts = mapFactsWithEdgeObjects({
         innerWall: ObjectType.window,
         outerWall: ObjectType.window,

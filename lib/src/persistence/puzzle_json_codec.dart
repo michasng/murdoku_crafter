@@ -210,16 +210,16 @@ final class PuzzleJsonCodec {
   }
 
   Map<String, Object?> _encodeEdgeObject(
-    BorderEdge edge,
+    CellEdge edge,
     ObjectType objectType,
   ) => switch (edge.orientation) {
-    BorderEdgeOrientation.horizontal => {
+    CellEdgeOrientation.horizontal => {
       'orientation': edge.orientation.name,
       'columnIndex': edge.column,
       'nextRowIndex': edge.row,
       'objectType': objectType.name,
     },
-    BorderEdgeOrientation.vertical => {
+    CellEdgeOrientation.vertical => {
       'orientation': edge.orientation.name,
       'nextColumnIndex': edge.column,
       'rowIndex': edge.row,
@@ -227,11 +227,11 @@ final class PuzzleJsonCodec {
     },
   };
 
-  Map<BorderEdge, ObjectType> _decodeEdgeObjects(Object? json, Puzzle puzzle) {
+  Map<CellEdge, ObjectType> _decodeEdgeObjects(Object? json, Puzzle puzzle) {
     if (json is! List<Object?>) {
       throw const FormatException('Not an edgeObjects list');
     }
-    final result = <BorderEdge, ObjectType>{};
+    final result = <CellEdge, ObjectType>{};
     for (final entry in json) {
       final (edge, objectType) = _decodeEdgeObject(entry, puzzle);
       if (result.containsKey(edge)) {
@@ -242,8 +242,8 @@ final class PuzzleJsonCodec {
     return result;
   }
 
-  (BorderEdge, ObjectType) _decodeEdgeObject(Object? json, Puzzle puzzle) {
-    final BorderEdge edge;
+  (CellEdge, ObjectType) _decodeEdgeObject(Object? json, Puzzle puzzle) {
+    final CellEdge edge;
     final String rawObjectType;
     switch (json) {
       case {
@@ -252,7 +252,7 @@ final class PuzzleJsonCodec {
         'nextRowIndex': final int nextRowIndex,
         'objectType': final String objectType,
       }:
-        edge = BorderEdge.horizontal(
+        edge = CellEdge.horizontal(
           columnIndex: columnIndex,
           nextRowIndex: nextRowIndex,
         );
@@ -263,7 +263,7 @@ final class PuzzleJsonCodec {
         'rowIndex': final int rowIndex,
         'objectType': final String objectType,
       }:
-        edge = BorderEdge.vertical(
+        edge = CellEdge.vertical(
           nextColumnIndex: nextColumnIndex,
           rowIndex: rowIndex,
         );

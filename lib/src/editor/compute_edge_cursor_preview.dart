@@ -1,19 +1,19 @@
 import '../domain/index.dart';
 import '../map/index.dart';
-import 'compute_would_be_border_edit.dart';
+import 'compute_would_be_edge_edit.dart';
 import 'tool/index.dart';
 
-CursorPreview computeBorderCursorPreview(
+CursorPreview computeEdgeCursorPreview(
   Puzzle puzzle,
   EditorTool tool,
-  BorderEdge edge,
+  CellEdge edge,
 ) {
-  final wouldBeEdgeObjects = computeWouldBeBorderEdit(puzzle, tool, edge);
+  final wouldBeEdgeObjects = computeWouldBeEdgeEdit(puzzle, tool, edge);
   if (wouldBeEdgeObjects == null) return CursorPreview.none;
   return CursorPreview(
     const {},
-    borderEdges: {
-      edge: BorderEdgeCursorPreview(
+    cellEdges: {
+      edge: CellEdgeCursorPreview(
         placed: wouldBeEdgeObjects[edge],
         erased: puzzle.edgeObjects[edge],
       ),

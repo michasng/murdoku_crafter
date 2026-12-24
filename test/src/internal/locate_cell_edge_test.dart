@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
-import 'package:murdoku_crafter/src/internal/locate_border_edge.dart';
+import 'package:murdoku_crafter/src/internal/locate_cell_edge.dart';
 
 final _puzzle = Puzzle(
   id: 'id',
@@ -28,15 +28,15 @@ final _puzzle = Puzzle(
 );
 
 void main() {
-  group('locateBorderEdge', () {
-    BorderEdge? locate(Offset localPosition) =>
-        locateBorderEdge(localPosition, puzzle: _puzzle, cellSizePixels: 100);
+  group('locateCellEdge', () {
+    CellEdge? locate(Offset localPosition) =>
+        locateCellEdge(localPosition, puzzle: _puzzle, cellSizePixels: 100);
 
     test('given a point near an inner vertical wall, then that edge is '
         'found', () {
       expect(
         locate(const Offset(90, 50)),
-        const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0),
+        const CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0),
       );
     });
 
@@ -44,7 +44,7 @@ void main() {
         'that edge is found', () {
       expect(
         locate(const Offset(250, 90)),
-        const BorderEdge.horizontal(columnIndex: 2, nextRowIndex: 1),
+        const CellEdge.horizontal(columnIndex: 2, nextRowIndex: 1),
       );
     });
 
@@ -52,19 +52,19 @@ void main() {
         'outer wall edge is found', () {
       expect(
         locate(const Offset(50, -15)),
-        const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0),
+        const CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0),
       );
       expect(
         locate(const Offset(-15, 50)),
-        const BorderEdge.vertical(nextColumnIndex: 0, rowIndex: 0),
+        const CellEdge.vertical(nextColumnIndex: 0, rowIndex: 0),
       );
       expect(
         locate(const Offset(315, 50)),
-        const BorderEdge.vertical(nextColumnIndex: 3, rowIndex: 0),
+        const CellEdge.vertical(nextColumnIndex: 3, rowIndex: 0),
       );
       expect(
         locate(const Offset(50, 215)),
-        const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 2),
+        const CellEdge.horizontal(columnIndex: 0, nextRowIndex: 2),
       );
     });
 
@@ -72,11 +72,11 @@ void main() {
         'found', () {
       expect(
         locate(const Offset(10, 20)),
-        const BorderEdge.vertical(nextColumnIndex: 0, rowIndex: 0),
+        const CellEdge.vertical(nextColumnIndex: 0, rowIndex: 0),
       );
       expect(
         locate(const Offset(20, 10)),
-        const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0),
+        const CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0),
       );
     });
 
@@ -101,12 +101,12 @@ void main() {
       expect(locate(const Offset(-50, 50)), isNull);
     });
 
-    group('given only occupied border edges are targeted', () {
-      const innerWindowEdge = BorderEdge.vertical(
+    group('given only occupied cell edges are targeted', () {
+      const innerWindowEdge = CellEdge.vertical(
         nextColumnIndex: 1,
         rowIndex: 0,
       );
-      const outerWindowEdge = BorderEdge.horizontal(
+      const outerWindowEdge = CellEdge.horizontal(
         columnIndex: 0,
         nextRowIndex: 0,
       );
@@ -117,7 +117,7 @@ void main() {
         },
       );
 
-      BorderEdge? locateOccupied(Offset localPosition) => locateBorderEdge(
+      CellEdge? locateOccupied(Offset localPosition) => locateCellEdge(
         localPosition,
         puzzle: puzzleWithEdgeObjects,
         cellSizePixels: 100,

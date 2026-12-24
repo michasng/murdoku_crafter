@@ -15,7 +15,7 @@ Future<void> preloadPictures({AssetBundle? bundle}) async {
         else
           objectAssetPath(variant),
     ],
-    for (final orientation in BorderEdgeOrientation.values)
+    for (final orientation in CellEdgeOrientation.values)
       windowAssetPath(orientation),
   };
   for (final assetPath in objectAssetPaths) {

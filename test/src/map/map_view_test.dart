@@ -21,10 +21,10 @@ const _bedroom = RoomDefinition(
 );
 
 final _horizontalWindowFinder = find.image(
-  AssetImage(windowAssetPath(BorderEdgeOrientation.horizontal)),
+  AssetImage(windowAssetPath(CellEdgeOrientation.horizontal)),
 );
 final _verticalWindowFinder = find.image(
-  AssetImage(windowAssetPath(BorderEdgeOrientation.vertical)),
+  AssetImage(windowAssetPath(CellEdgeOrientation.vertical)),
 );
 
 final _poppyVariant = ObjectType.flower.otherVariants.first;
@@ -1331,9 +1331,9 @@ void main() {
           'rotated', (tester) async {
         final puzzle = _puzzle.copyWith(
           edgeObjects: {
-            const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
+            const CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
                 ObjectType.window,
-            const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
+            const CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
                 ObjectType.window,
           },
         );
@@ -1392,7 +1392,7 @@ void main() {
         final puzzle = _puzzle.copyWith(
           cells: cells,
           edgeObjects: {
-            const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
+            const CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
                 ObjectType.window,
           },
         );
@@ -1446,12 +1446,12 @@ void main() {
         expect(flowerIndex, greaterThan(windowIndex));
       });
 
-      testWidgets('given horizontal and vertical border edge placement cursor '
+      testWidgets('given horizontal and vertical cell edge placement cursor '
           'previews, then both are shown at half opacity without rotation', (
         tester,
       ) async {
-        const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
-        const innerWall = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
+        const topWall = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+        const innerWall = CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
 
         await tester.pumpWidget(
           MaterialApp(
@@ -1462,11 +1462,11 @@ void main() {
                 puzzle: _puzzle,
                 cursorPreview: CursorPreview(
                   const {},
-                  borderEdges: {
-                    topWall: const BorderEdgeCursorPreview(
+                  cellEdges: {
+                    topWall: const CellEdgeCursorPreview(
                       placed: ObjectType.window,
                     ),
-                    innerWall: const BorderEdgeCursorPreview(
+                    innerWall: const CellEdgeCursorPreview(
                       placed: ObjectType.window,
                     ),
                   },
@@ -1490,10 +1490,10 @@ void main() {
         expect(find.byType(RotatedBox), findsNothing);
       });
 
-      testWidgets('given a border edge replacement cursor preview, then the '
+      testWidgets('given a cell edge replacement cursor preview, then the '
           'solid existing edge object is suppressed and the new one is '
           'shown at half opacity', (tester) async {
-        const wall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+        const wall = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
         final puzzle = _puzzle.copyWith(edgeObjects: {wall: ObjectType.window});
 
         await tester.pumpWidget(
@@ -1505,8 +1505,8 @@ void main() {
                 puzzle: puzzle,
                 cursorPreview: CursorPreview(
                   const {},
-                  borderEdges: {
-                    wall: const BorderEdgeCursorPreview(
+                  cellEdges: {
+                    wall: const CellEdgeCursorPreview(
                       placed: ObjectType.window,
                       erased: ObjectType.window,
                     ),
@@ -1529,10 +1529,10 @@ void main() {
         );
       });
 
-      testWidgets('given border edges can be pointed at, when clicking just '
+      testWidgets('given cell edges can be pointed at, when clicking just '
           'outside an outer wall and dragging across an inner wall, then only '
           'the initially clicked edge is reported', (tester) async {
-        final pointedEdges = <BorderEdge>[];
+        final pointedEdges = <CellEdge>[];
         await tester.pumpWidget(
           MaterialApp(
             home: Align(
@@ -1542,7 +1542,7 @@ void main() {
                 height: 400,
                 child: MapView(
                   puzzle: _puzzle,
-                  onBorderEdgePointed: pointedEdges.add,
+                  onCellEdgePointed: pointedEdges.add,
                 ),
               ),
             ),
@@ -1564,15 +1564,15 @@ void main() {
         await gesture.up();
 
         expect(pointedEdges, [
-          const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0),
+          const CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0),
         ]);
       });
 
-      testWidgets('given border edges can be hovered, then hovering near an '
+      testWidgets('given cell edges can be hovered, then hovering near an '
           'outer wall from outside reports it and hovering away reports null', (
         tester,
       ) async {
-        final hoveredEdges = <BorderEdge?>[];
+        final hoveredEdges = <CellEdge?>[];
         await tester.pumpWidget(
           MaterialApp(
             home: Align(
@@ -1582,7 +1582,7 @@ void main() {
                 height: 400,
                 child: MapView(
                   puzzle: _puzzle,
-                  onHoveredBorderEdge: hoveredEdges.add,
+                  onHoveredCellEdge: hoveredEdges.add,
                 ),
               ),
             ),
@@ -1605,15 +1605,15 @@ void main() {
         await tester.pump();
 
         expect(hoveredEdges, [
-          const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0),
+          const CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0),
           null,
         ]);
       });
 
-      testWidgets('given a border edge erase cursor preview, then the solid '
+      testWidgets('given a cell edge erase cursor preview, then the solid '
           'edge object is suppressed and drawn at half opacity without '
           'disturbing adjacent cell objects', (tester) async {
-        const wall = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
+        const wall = CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
         final cells = [..._puzzle.cells];
         cells[0] = const Cell(
           roomDefinitionId: 1,
@@ -1634,8 +1634,8 @@ void main() {
                 puzzle: puzzle,
                 cursorPreview: CursorPreview(
                   const {},
-                  borderEdges: {
-                    wall: const BorderEdgeCursorPreview(
+                  cellEdges: {
+                    wall: const CellEdgeCursorPreview(
                       erased: ObjectType.window,
                     ),
                   },
@@ -1662,19 +1662,19 @@ void main() {
         );
       });
 
-      testWidgets('given occupied border edges and cells can both be targeted, '
+      testWidgets('given occupied cell edges and cells can both be targeted, '
           'then hovering and clicking within the narrow edge zone targets the '
           'edge object while cell interiors target cells', (tester) async {
-        const innerWindowEdge = BorderEdge.vertical(
+        const innerWindowEdge = CellEdge.vertical(
           nextColumnIndex: 1,
           rowIndex: 0,
         );
         final puzzle = _puzzle.copyWith(
           edgeObjects: {innerWindowEdge: ObjectType.window},
         );
-        final hoveredEdges = <BorderEdge?>[];
+        final hoveredEdges = <CellEdge?>[];
         final hoveredCells = <CellPosition?>[];
-        final pointedEdges = <BorderEdge>[];
+        final pointedEdges = <CellEdge>[];
         final pointedCells = <CellPosition>[];
 
         await tester.pumpWidget(
@@ -1686,10 +1686,10 @@ void main() {
                 height: 400,
                 child: MapView(
                   puzzle: puzzle,
-                  onlyOccupiedBorderEdges: true,
-                  onBorderEdgePointed: pointedEdges.add,
+                  onlyOccupiedCellEdges: true,
+                  onCellEdgePointed: pointedEdges.add,
                   onCellPointed: pointedCells.add,
-                  onHoveredBorderEdge: hoveredEdges.add,
+                  onHoveredCellEdge: hoveredEdges.add,
                   onHoveredCell: hoveredCells.add,
                 ),
               ),
@@ -1729,7 +1729,7 @@ void main() {
         expect(pointedCells, isEmpty);
 
         // Click in cell interior and drag to neighboring cell: cells are
-        // reported, not border edges.
+        // reported, not cell edges.
         final cellDrag = await tester.startGesture(
           mapTopLeft + const Offset(50, 50),
         );

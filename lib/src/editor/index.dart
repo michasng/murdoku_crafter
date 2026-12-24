@@ -1,8 +1,8 @@
 export 'character_list_tile.dart';
 export 'clue_dialog.dart';
-export 'compute_border_cursor_preview.dart';
 export 'compute_cursor_preview.dart';
-export 'compute_would_be_border_edit.dart';
+export 'compute_edge_cursor_preview.dart';
+export 'compute_would_be_edge_edit.dart';
 export 'compute_would_be_edit.dart';
 export 'condition_strategy/index.dart';
 export 'edit_character_dialog.dart';

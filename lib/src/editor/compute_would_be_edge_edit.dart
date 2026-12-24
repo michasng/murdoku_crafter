@@ -1,10 +1,10 @@
 import '../domain/index.dart';
 import 'tool/index.dart';
 
-Map<BorderEdge, ObjectType>? computeWouldBeBorderEdit(
+Map<CellEdge, ObjectType>? computeWouldBeEdgeEdit(
   Puzzle puzzle,
   EditorTool tool,
-  BorderEdge edge,
+  CellEdge edge,
 ) => switch (tool) {
   ObjectTool(:final objectType) when objectType.isEdgeObject =>
     puzzle.edgeObjects[edge] == objectType
@@ -19,9 +19,9 @@ Map<BorderEdge, ObjectType>? computeWouldBeBorderEdit(
   _ => null,
 };
 
-Map<BorderEdge, ObjectType> _removeEdgeObject(
-  Map<BorderEdge, ObjectType> edgeObjects,
-  BorderEdge edge,
+Map<CellEdge, ObjectType> _removeEdgeObject(
+  Map<CellEdge, ObjectType> edgeObjects,
+  CellEdge edge,
 ) => {
   for (final entry in edgeObjects.entries)
     if (entry.key != edge) entry.key: entry.value,

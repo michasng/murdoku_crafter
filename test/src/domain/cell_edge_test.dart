@@ -27,11 +27,11 @@ final _puzzle = Puzzle(
 );
 
 void main() {
-  group('BorderEdge', () {
+  group('CellEdge', () {
     group('when querying touching cells', () {
       test('given a horizontal inner edge, then it touches the cells north and '
           'south of it', () {
-        const edge = BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 1);
+        const edge = CellEdge.horizontal(columnIndex: 1, nextRowIndex: 1);
 
         expect(
           edge.touchingCells(_puzzle),
@@ -44,7 +44,7 @@ void main() {
 
       test('given a horizontal northern outer edge, then it touches only the '
           'top cell', () {
-        const edge = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+        const edge = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
 
         expect(edge.touchingCells(_puzzle), [
           const CellPosition(column: 0, row: 0),
@@ -53,7 +53,7 @@ void main() {
 
       test('given a horizontal southern outer edge, then it touches only the '
           'bottom cell', () {
-        const edge = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 2);
+        const edge = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 2);
 
         expect(edge.touchingCells(_puzzle), [
           const CellPosition(column: 0, row: 1),
@@ -62,7 +62,7 @@ void main() {
 
       test('given a vertical inner edge, then it touches the cells west and '
           'east of it', () {
-        const edge = BorderEdge.vertical(nextColumnIndex: 2, rowIndex: 0);
+        const edge = CellEdge.vertical(nextColumnIndex: 2, rowIndex: 0);
 
         expect(
           edge.touchingCells(_puzzle),
@@ -75,7 +75,7 @@ void main() {
 
       test('given a vertical western outer edge, then it touches only the '
           'leftmost cell', () {
-        const edge = BorderEdge.vertical(nextColumnIndex: 0, rowIndex: 1);
+        const edge = CellEdge.vertical(nextColumnIndex: 0, rowIndex: 1);
 
         expect(edge.touchingCells(_puzzle), [
           const CellPosition(column: 0, row: 1),
@@ -84,7 +84,7 @@ void main() {
 
       test('given a vertical eastern outer edge, then it touches only the '
           'rightmost cell', () {
-        const edge = BorderEdge.vertical(nextColumnIndex: 3, rowIndex: 0);
+        const edge = CellEdge.vertical(nextColumnIndex: 3, rowIndex: 0);
 
         expect(edge.touchingCells(_puzzle), [
           const CellPosition(column: 2, row: 0),
@@ -95,7 +95,7 @@ void main() {
     group('when checking wall status', () {
       test('given an inner edge between two different rooms, then it is a '
           'wall', () {
-        const edge = BorderEdge.vertical(nextColumnIndex: 2, rowIndex: 0);
+        const edge = CellEdge.vertical(nextColumnIndex: 2, rowIndex: 0);
 
         expect(edge.isWallOn(_puzzle), isTrue);
       });
@@ -103,11 +103,11 @@ void main() {
       test(
         'given an inner edge inside the same room, then it is not a wall',
         () {
-          const verticalSameRoom = BorderEdge.vertical(
+          const verticalSameRoom = CellEdge.vertical(
             nextColumnIndex: 1,
             rowIndex: 0,
           );
-          const horizontalSameRoom = BorderEdge.horizontal(
+          const horizontalSameRoom = CellEdge.horizontal(
             columnIndex: 0,
             nextRowIndex: 1,
           );
@@ -119,11 +119,8 @@ void main() {
 
       test('given an outer edge bordering a room and the map edge, then it is '
           'a wall', () {
-        const northOuter = BorderEdge.horizontal(
-          columnIndex: 0,
-          nextRowIndex: 0,
-        );
-        const eastOuter = BorderEdge.vertical(nextColumnIndex: 3, rowIndex: 0);
+        const northOuter = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+        const eastOuter = CellEdge.vertical(nextColumnIndex: 3, rowIndex: 0);
 
         expect(northOuter.isWallOn(_puzzle), isTrue);
         expect(eastOuter.isWallOn(_puzzle), isTrue);
@@ -131,14 +128,11 @@ void main() {
 
       test('given an edge between a room and an empty cell, then it is a '
           'wall', () {
-        const horizontalEdge = BorderEdge.horizontal(
+        const horizontalEdge = CellEdge.horizontal(
           columnIndex: 1,
           nextRowIndex: 1,
         );
-        const verticalEdge = BorderEdge.vertical(
-          nextColumnIndex: 1,
-          rowIndex: 1,
-        );
+        const verticalEdge = CellEdge.vertical(nextColumnIndex: 1, rowIndex: 1);
 
         expect(horizontalEdge.isWallOn(_puzzle), isTrue);
         expect(verticalEdge.isWallOn(_puzzle), isTrue);
@@ -146,11 +140,11 @@ void main() {
 
       test('given an edge with no room on either side, then it is not a '
           'wall', () {
-        const betweenEmptyCells = BorderEdge.vertical(
+        const betweenEmptyCells = CellEdge.vertical(
           nextColumnIndex: 2,
           rowIndex: 1,
         );
-        const emptyToOutside = BorderEdge.horizontal(
+        const emptyToOutside = CellEdge.horizontal(
           columnIndex: 1,
           nextRowIndex: 2,
         );
@@ -160,11 +154,11 @@ void main() {
       });
 
       test('given an out-of-bounds edge, then it is not a wall', () {
-        const outOfBoundsHorizontal = BorderEdge.horizontal(
+        const outOfBoundsHorizontal = CellEdge.horizontal(
           columnIndex: 3,
           nextRowIndex: 0,
         );
-        const outOfBoundsVertical = BorderEdge.vertical(
+        const outOfBoundsVertical = CellEdge.vertical(
           nextColumnIndex: 0,
           rowIndex: 2,
         );
@@ -176,14 +170,14 @@ void main() {
 
     group('when querying axis alignment', () {
       test('given a horizontal edge, then it belongs only to its column', () {
-        const edge = BorderEdge.horizontal(columnIndex: 2, nextRowIndex: 1);
+        const edge = CellEdge.horizontal(columnIndex: 2, nextRowIndex: 1);
 
         expect(edge.alignedColumn, 2);
         expect(edge.alignedRow, isNull);
       });
 
       test('given a vertical edge, then it belongs only to its row', () {
-        const edge = BorderEdge.vertical(nextColumnIndex: 2, rowIndex: 1);
+        const edge = CellEdge.vertical(nextColumnIndex: 2, rowIndex: 1);
 
         expect(edge.alignedRow, 1);
         expect(edge.alignedColumn, isNull);
@@ -193,14 +187,14 @@ void main() {
     group('when querying midpoint', () {
       test('given a horizontal edge, then its midpoint lies at the center of '
           'the column on the row boundary', () {
-        const edge = BorderEdge.horizontal(columnIndex: 2, nextRowIndex: 1);
+        const edge = CellEdge.horizontal(columnIndex: 2, nextRowIndex: 1);
 
         expect(edge.midpoint, (column: 2.5, row: 1.0));
       });
 
       test('given a vertical edge, then its midpoint lies on the column '
           'boundary at the center of the row', () {
-        const edge = BorderEdge.vertical(nextColumnIndex: 2, rowIndex: 1);
+        const edge = CellEdge.vertical(nextColumnIndex: 2, rowIndex: 1);
 
         expect(edge.midpoint, (column: 2.0, row: 1.5));
       });
@@ -210,12 +204,12 @@ void main() {
       test('given a cell position, then it returns its north, south, west, '
           'and east edges', () {
         expect(
-          BorderEdge.surrounding(const CellPosition(column: 2, row: 1)),
+          CellEdge.surrounding(const CellPosition(column: 2, row: 1)),
           unorderedEquals(const [
-            BorderEdge.horizontal(columnIndex: 2, nextRowIndex: 1),
-            BorderEdge.horizontal(columnIndex: 2, nextRowIndex: 2),
-            BorderEdge.vertical(nextColumnIndex: 2, rowIndex: 1),
-            BorderEdge.vertical(nextColumnIndex: 3, rowIndex: 1),
+            CellEdge.horizontal(columnIndex: 2, nextRowIndex: 1),
+            CellEdge.horizontal(columnIndex: 2, nextRowIndex: 2),
+            CellEdge.vertical(nextColumnIndex: 2, rowIndex: 1),
+            CellEdge.vertical(nextColumnIndex: 3, rowIndex: 1),
           ]),
         );
       });
@@ -223,9 +217,9 @@ void main() {
 
     test('given edges with the same orientation and coordinates, then they '
         'are equal and have the same hash code', () {
-      const first = BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 2);
-      const second = BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 2);
-      const verticalSameCoords = BorderEdge.vertical(
+      const first = CellEdge.horizontal(columnIndex: 1, nextRowIndex: 2);
+      const second = CellEdge.horizontal(columnIndex: 1, nextRowIndex: 2);
+      const verticalSameCoords = CellEdge.vertical(
         nextColumnIndex: 1,
         rowIndex: 2,
       );

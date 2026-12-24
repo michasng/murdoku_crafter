@@ -7,9 +7,9 @@ import '../domain/index.dart';
 import '../map/index.dart';
 import '../persistence/index.dart';
 import '../solver/index.dart';
-import 'compute_border_cursor_preview.dart';
 import 'compute_cursor_preview.dart';
-import 'compute_would_be_border_edit.dart';
+import 'compute_edge_cursor_preview.dart';
+import 'compute_would_be_edge_edit.dart';
 import 'compute_would_be_edit.dart';
 import 'normalize_room_ids.dart';
 import 'solution_preview_controller.dart';
@@ -351,8 +351,8 @@ final class PuzzleEditorController extends ChangeNotifier {
       computeCursorPreview(_puzzle, _selectedTool, position);
 
   // Edge objects only go on valid walls; a different one already there is replaced.
-  void applySelectedToolAtEdge(BorderEdge edge) {
-    final wouldBeEdgeObjects = computeWouldBeBorderEdit(
+  void applySelectedToolAtEdge(CellEdge edge) {
+    final wouldBeEdgeObjects = computeWouldBeEdgeEdit(
       _puzzle,
       _selectedTool,
       edge,
@@ -361,8 +361,8 @@ final class PuzzleEditorController extends ChangeNotifier {
     _applyEdit(_puzzle.copyWith(edgeObjects: wouldBeEdgeObjects));
   }
 
-  CursorPreview cursorPreviewAtEdge(BorderEdge edge) =>
-      computeBorderCursorPreview(_puzzle, _selectedTool, edge);
+  CursorPreview cursorPreviewAtEdge(CellEdge edge) =>
+      computeEdgeCursorPreview(_puzzle, _selectedTool, edge);
 
   Iterable<(CellPosition, Cell)> get _positionedCells =>
       _puzzle.positions.map((position) => (position, _puzzle.cellAt(position)));

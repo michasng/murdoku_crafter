@@ -1,8 +1,8 @@
-export 'border_edge.dart';
-export 'border_edge_orientation.dart';
 export 'cardinal_direction.dart';
 export 'cell.dart';
 export 'cell_corner.dart';
+export 'cell_edge.dart';
+export 'cell_edge_orientation.dart';
 export 'cell_offset.dart';
 export 'cell_position.dart';
 export 'character.dart';

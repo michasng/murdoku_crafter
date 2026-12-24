@@ -36,13 +36,13 @@ class PuzzleEditorScreen extends StatefulWidget {
 class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
   final _viewTransformController = ViewTransformController();
   CellPosition? _hoveredCell;
-  BorderEdge? _hoveredBorderEdge;
+  CellEdge? _hoveredCellEdge;
   CardinalDirection _objectOrientation = ObjectType.defaultOrientation;
 
   void _hoverCell(CellPosition? cell) => setState(() => _hoveredCell = cell);
 
-  void _hoverBorderEdge(BorderEdge? edge) =>
-      setState(() => _hoveredBorderEdge = edge);
+  void _hoverCellEdge(CellEdge? edge) =>
+      setState(() => _hoveredCellEdge = edge);
 
   void _rotateSelectedObject(
     CardinalDirection Function(CardinalDirection) rotate,
@@ -177,7 +177,7 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
       );
 
   CursorPreview _cursorPreview() =>
-      switch ((controller.selectedTool, _hoveredBorderEdge, _hoveredCell)) {
+      switch ((controller.selectedTool, _hoveredCellEdge, _hoveredCell)) {
         (ObjectTool(:final objectType), final hoveredEdge?, _)
             when objectType.isEdgeObject =>
           controller.cursorPreviewAtEdge(hoveredEdge),
@@ -202,7 +202,7 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
 
   bool get _isEraserTool => controller.selectedTool is EraserTool;
 
-  bool get _targetsBorderEdges => _isEdgeObjectTool || _isEraserTool;
+  bool get _targetsCellEdges => _isEdgeObjectTool || _isEraserTool;
 
   @override
   Widget build(BuildContext context) {
@@ -271,13 +271,13 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
                               ? null
                               : controller.endToolStroke,
                           allowsPointedDrag: !_isMultiCellObjectTool,
-                          onBorderEdgePointed: _targetsBorderEdges
+                          onCellEdgePointed: _targetsCellEdges
                               ? controller.applySelectedToolAtEdge
                               : null,
-                          onlyOccupiedBorderEdges: _isEraserTool,
+                          onlyOccupiedCellEdges: _isEraserTool,
                           onHoveredCell: _isEdgeObjectTool ? null : _hoverCell,
-                          onHoveredBorderEdge: _targetsBorderEdges
-                              ? _hoverBorderEdge
+                          onHoveredCellEdge: _targetsCellEdges
+                              ? _hoverCellEdge
                               : null,
                         ),
                       ),

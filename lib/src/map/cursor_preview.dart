@@ -1,19 +1,19 @@
 import 'package:collection/collection.dart';
 
 import '../domain/index.dart';
-import 'border_edge_cursor_preview.dart';
 import 'cell_cursor_preview.dart';
+import 'cell_edge_cursor_preview.dart';
 
 final class CursorPreview {
-  const CursorPreview(this.cells, {this.borderEdges = const {}});
+  const CursorPreview(this.cells, {this.cellEdges = const {}});
 
   static const none = CursorPreview({});
 
   final Map<CellPosition, CellCursorPreview> cells;
 
-  final Map<BorderEdge, BorderEdgeCursorPreview> borderEdges;
+  final Map<CellEdge, CellEdgeCursorPreview> cellEdges;
 
-  bool get isEmpty => cells.isEmpty && borderEdges.isEmpty;
+  bool get isEmpty => cells.isEmpty && cellEdges.isEmpty;
 
   @override
   bool operator ==(Object other) =>
@@ -22,14 +22,14 @@ final class CursorPreview {
         other.cells,
         cells,
       ) &&
-      const MapEquality<BorderEdge, BorderEdgeCursorPreview>().equals(
-        other.borderEdges,
-        borderEdges,
+      const MapEquality<CellEdge, CellEdgeCursorPreview>().equals(
+        other.cellEdges,
+        cellEdges,
       );
 
   @override
   int get hashCode => Object.hash(
     const MapEquality<CellPosition, CellCursorPreview>().hash(cells),
-    const MapEquality<BorderEdge, BorderEdgeCursorPreview>().hash(borderEdges),
+    const MapEquality<CellEdge, CellEdgeCursorPreview>().hash(cellEdges),
   );
 }

@@ -39,9 +39,7 @@ String _bedPartAsset(int partIndex) => objectPartAssetPath(
   partIndex,
 );
 
-final _horizontalWindowAsset = windowAssetPath(
-  BorderEdgeOrientation.horizontal,
-);
+final _horizontalWindowAsset = windowAssetPath(CellEdgeOrientation.horizontal);
 
 void main() {
   group('PuzzleEditorScreen', () {
@@ -1877,10 +1875,7 @@ void main() {
         'then the window appears in the palette, hovering near '
         'an outer wall from outside shows a preview, and clicking places it',
         (tester) async {
-          const topWall = BorderEdge.horizontal(
-            columnIndex: 0,
-            nextRowIndex: 0,
-          );
+          const topWall = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
           await showEditor(tester);
 
           final windowTile = _objectTile(ObjectType.window);
@@ -1936,7 +1931,7 @@ void main() {
           'tool, then only the initially clicked wall gets the edge object', (
         tester,
       ) async {
-        const firstTopWall = BorderEdge.horizontal(
+        const firstTopWall = CellEdge.horizontal(
           columnIndex: 0,
           nextRowIndex: 0,
         );
@@ -1964,7 +1959,7 @@ void main() {
       testWidgets('when the eraser hovers and clicks an edge object edge, '
           'then it previews and erases only that edge object while leaving '
           'adjacent cell contents intact', (tester) async {
-        const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+        const topWall = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
         controller
           ..selectTool(ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(topLeft)
@@ -2013,7 +2008,7 @@ void main() {
       testWidgets('when the eraser hovers and clicks a cell interior next to a '
           'edge object, then cell layers erase until the room erase is '
           'blocked by the edge object', (tester) async {
-        const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+        const topWall = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
         controller
           ..selectTool(ObjectTool(ObjectType.flower))
           ..applySelectedToolAt(topLeft)
@@ -2050,7 +2045,7 @@ void main() {
       testWidgets('when painting a room would join two rooms across a wall '
           'with an edge object, then no preview is shown and clicking does '
           'nothing', (tester) async {
-        const innerWall = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
+        const innerWall = CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
         controller
           ..createRoomDefinition(name: 'Flur', texture: RoomTexture('sand'))
           ..applySelectedToolAt(topLeft)

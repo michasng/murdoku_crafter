@@ -1,13 +1,13 @@
 import 'dart:ui';
 
 import '../domain/index.dart';
-import '../internal/collect_room_border_edges.dart';
+import '../internal/collect_area_edges.dart';
 
 class SketchMapLayout {
   const SketchMapLayout({
     required this.roomCells,
     required this.nonOccupiableCells,
-    required this.roomBorderEdges,
+    required this.areaEdges,
     required this.occupiableObjectBounds,
     required this.edgeObjectEdges,
   });
@@ -20,7 +20,7 @@ class SketchMapLayout {
         for (final position in puzzle.positions)
           if (_isNonOccupiable(puzzle.cellAt(position).objectType)) position,
       ],
-      roomBorderEdges: collectRoomBorderEdges(puzzle, rooms),
+      areaEdges: collectAreaEdges(puzzle, rooms),
       occupiableObjectBounds: _collectOccupiableObjectBounds(puzzle),
       edgeObjectEdges: [
         for (final MapEntry(key: edge, value: objectType)
@@ -34,11 +34,11 @@ class SketchMapLayout {
 
   final List<CellPosition> nonOccupiableCells;
 
-  final Set<(Offset, Offset)> roomBorderEdges;
+  final Set<(Offset, Offset)> areaEdges;
 
   final List<Rect> occupiableObjectBounds;
 
-  final List<BorderEdge> edgeObjectEdges;
+  final List<CellEdge> edgeObjectEdges;
 
   static bool _isNonOccupiable(ObjectType? objectType) =>
       objectType != null && !objectType.isOccupiable;

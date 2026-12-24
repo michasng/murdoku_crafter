@@ -9,14 +9,14 @@ void main() {
 
   group('windowAssetPath', () {
     test('given any wall orientation, then its texture is bundled', () async {
-      for (final orientation in BorderEdgeOrientation.values) {
+      for (final orientation in CellEdgeOrientation.values) {
         await rootBundle.load(windowAssetPath(orientation));
       }
     });
 
     test('given a horizontal wall, then the catalog texture is used', () {
       expect(
-        windowAssetPath(BorderEdgeOrientation.horizontal),
+        windowAssetPath(CellEdgeOrientation.horizontal),
         objectAssetPath(ObjectType.window.defaultVariant),
       );
     });
@@ -24,8 +24,8 @@ void main() {
     test('given a vertical wall, then another texture than for a horizontal '
         'wall is used', () {
       expect(
-        windowAssetPath(BorderEdgeOrientation.vertical),
-        isNot(windowAssetPath(BorderEdgeOrientation.horizontal)),
+        windowAssetPath(CellEdgeOrientation.vertical),
+        isNot(windowAssetPath(CellEdgeOrientation.horizontal)),
       );
     });
   });

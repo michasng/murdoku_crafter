@@ -1,7 +1,7 @@
 import '../domain/index.dart';
 
-final class BorderEdgeCursorPreview {
-  const BorderEdgeCursorPreview({this.placed, this.erased});
+final class CellEdgeCursorPreview {
+  const CellEdgeCursorPreview({this.placed, this.erased});
 
   final ObjectType? placed;
 
@@ -11,7 +11,7 @@ final class BorderEdgeCursorPreview {
 
   @override
   bool operator ==(Object other) =>
-      other is BorderEdgeCursorPreview &&
+      other is CellEdgeCursorPreview &&
       other.placed == placed &&
       other.erased == erased;
 

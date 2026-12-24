@@ -2004,8 +2004,8 @@ void main() {
     });
 
     group('when an edge object is selected', () {
-      const outerWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
-      const innerEdge = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
+      const outerWall = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
+      const innerEdge = CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
 
       setUp(() => controller.selectTool(ObjectTool(ObjectType.window)));
 
@@ -2015,10 +2015,8 @@ void main() {
           controller.cursorPreviewAtEdge(outerWall),
           CursorPreview(
             const {},
-            borderEdges: {
-              outerWall: const BorderEdgeCursorPreview(
-                placed: ObjectType.window,
-              ),
+            cellEdges: {
+              outerWall: const CellEdgeCursorPreview(placed: ObjectType.window),
             },
           ),
         );
@@ -2049,10 +2047,8 @@ void main() {
           controller.cursorPreviewAtEdge(outerWall),
           CursorPreview(
             const {},
-            borderEdges: {
-              outerWall: const BorderEdgeCursorPreview(
-                erased: ObjectType.window,
-              ),
+            cellEdges: {
+              outerWall: const CellEdgeCursorPreview(erased: ObjectType.window),
             },
           ),
         );
@@ -2099,11 +2095,11 @@ void main() {
     });
 
     group('given placed edge objects', () {
-      const outerWindowEdge = BorderEdge.horizontal(
+      const outerWindowEdge = CellEdge.horizontal(
         columnIndex: 0,
         nextRowIndex: 0,
       );
-      const innerWindowEdge = BorderEdge.vertical(
+      const innerWindowEdge = CellEdge.vertical(
         nextColumnIndex: 1,
         rowIndex: 0,
       );
@@ -2127,8 +2123,8 @@ void main() {
           controller.cursorPreviewAtEdge(innerWindowEdge),
           CursorPreview(
             const {},
-            borderEdges: {
-              innerWindowEdge: const BorderEdgeCursorPreview(
+            cellEdges: {
+              innerWindowEdge: const CellEdgeCursorPreview(
                 erased: ObjectType.window,
               ),
             },
@@ -2138,7 +2134,7 @@ void main() {
 
       test('when the eraser hovers an edge without an edge object, then '
           'nothing is previewed and clicking is a no-op', () {
-        const emptyWall = BorderEdge.vertical(nextColumnIndex: 0, rowIndex: 0);
+        const emptyWall = CellEdge.vertical(nextColumnIndex: 0, rowIndex: 0);
         controller.selectTool(const EraserTool());
         final before = controller.puzzle;
 

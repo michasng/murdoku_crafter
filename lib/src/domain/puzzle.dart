@@ -1,8 +1,8 @@
 import 'package:collection/collection.dart';
 
 import '../theme/app_color_scheme.dart';
-import 'border_edge.dart';
 import 'cell.dart';
+import 'cell_edge.dart';
 import 'cell_position.dart';
 import 'character.dart';
 import 'object_type.dart';
@@ -49,7 +49,7 @@ final class Puzzle {
 
   final PuzzleStatus status;
 
-  final Map<BorderEdge, ObjectType> edgeObjects;
+  final Map<CellEdge, ObjectType> edgeObjects;
 
   final Solution? solution;
 
@@ -125,7 +125,7 @@ final class Puzzle {
     List<RoomDefinition>? roomDefinitions,
     List<Character>? characters,
     PuzzleStatus? status,
-    Map<BorderEdge, ObjectType>? edgeObjects,
+    Map<CellEdge, ObjectType>? edgeObjects,
     Solution? Function()? solution,
     int? Function()? difficulty,
   }) => Puzzle(
@@ -160,7 +160,7 @@ final class Puzzle {
       ) &&
       const ListEquality<Character>().equals(other.characters, characters) &&
       other.status == status &&
-      const MapEquality<BorderEdge, ObjectType>().equals(
+      const MapEquality<CellEdge, ObjectType>().equals(
         other.edgeObjects,
         edgeObjects,
       ) &&
@@ -179,7 +179,7 @@ final class Puzzle {
     Object.hashAll(roomDefinitions),
     Object.hashAll(characters),
     status,
-    const MapEquality<BorderEdge, ObjectType>().hash(edgeObjects),
+    const MapEquality<CellEdge, ObjectType>().hash(edgeObjects),
     solution,
     difficulty,
   );

@@ -101,7 +101,7 @@ final class DirectionCondition extends Condition {
         final cellCenterColumn = cell.column + 0.5;
         final cellCenterRow = cell.row + 0.5;
         return Truth.of(
-          mapFacts.borderEdgesOfObject(referencedObjectType).any((edge) {
+          mapFacts.cellEdgesOfObject(referencedObjectType).any((edge) {
             final midpoint = edge.midpoint;
             return directions.every(
               (direction) => switch (direction) {

@@ -15,7 +15,7 @@ const _kitchen = RoomDefinition(
 Puzzle _puzzleFromRows(
   List<String> rows, {
   Map<CellPosition, Cell> cellOverrides = const {},
-  Map<BorderEdge, ObjectType> edgeObjects = const {},
+  Map<CellEdge, ObjectType> edgeObjects = const {},
 }) => Puzzle(
   id: 'id',
   name: 'Villa',
@@ -270,7 +270,7 @@ void main() {
           _puzzleFromRows(
             ['BKK', 'BKK'],
             edgeObjects: {
-              const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
+              const CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
                   ObjectType.window,
             },
           ),
@@ -288,9 +288,9 @@ void main() {
           _puzzleFromRows(
             ['BB', 'BB'],
             edgeObjects: {
-              const BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 0):
+              const CellEdge.horizontal(columnIndex: 1, nextRowIndex: 0):
                   ObjectType.window,
-              const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 2):
+              const CellEdge.horizontal(columnIndex: 0, nextRowIndex: 2):
                   ObjectType.window,
             },
           ),
@@ -304,11 +304,8 @@ void main() {
     });
 
     group('given edge objects on inner and outer walls', () {
-      const innerWindow = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
-      const outerWindow = BorderEdge.horizontal(
-        columnIndex: 0,
-        nextRowIndex: 0,
-      );
+      const innerWindow = CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
+      const outerWindow = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
       const owner = Character(
         id: 0,
         name: 'Anton',
@@ -338,12 +335,12 @@ void main() {
         ),
       );
 
-      test('borderEdgesOfObject returns only edges of that type', () {
+      test('cellEdgesOfObject returns only edges of that type', () {
         expect(
-          facts.borderEdgesOfObject(ObjectType.window),
+          facts.cellEdgesOfObject(ObjectType.window),
           unorderedEquals([innerWindow, outerWindow]),
         );
-        expect(facts.borderEdgesOfObject(ObjectType.flower), isEmpty);
+        expect(facts.cellEdgesOfObject(ObjectType.flower), isEmpty);
       });
 
       test('an inner edge object counts for both adjacent rooms', () {
@@ -389,7 +386,7 @@ void main() {
           _puzzleFromRows(
             ['BK', 'BK'],
             edgeObjects: {
-              const BorderEdge.vertical(nextColumnIndex: 0, rowIndex: 0):
+              const CellEdge.vertical(nextColumnIndex: 0, rowIndex: 0):
                   ObjectType.window,
             },
           ),
@@ -418,7 +415,7 @@ void main() {
           _puzzleFromRows(
             ['BB', 'KK'],
             edgeObjects: {
-              const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
+              const CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
                   ObjectType.window,
             },
           ),

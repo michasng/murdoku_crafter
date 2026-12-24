@@ -31,7 +31,7 @@ class ObjectPicture extends StatelessWidget {
         dimension: sizePixels,
         child: Center(
           child: WindowPicture(
-            orientation: BorderEdgeOrientation.horizontal,
+            orientation: CellEdgeOrientation.horizontal,
             cellSizePixels: sizePixels,
           ),
         ),

@@ -2,9 +2,9 @@ import 'dart:ui';
 
 import '../domain/index.dart';
 
-// The hit zone narrows for occupied-only lookups so that taps on border
+// The hit zone narrows for occupied-only lookups so that taps on edge
 // objects do not steal adjacent cell interiors.
-BorderEdge? locateBorderEdge(
+CellEdge? locateCellEdge(
   Offset localPosition, {
   required Puzzle puzzle,
   required double cellSizePixels,
@@ -16,12 +16,12 @@ BorderEdge? locateBorderEdge(
 
   const placementHitZoneHalfWidth = 0.35;
   const eraserHitZoneHalfWidth = 0.15;
-  BorderEdge? nearestEdge;
+  CellEdge? nearestEdge;
   var nearestDistance = onlyOccupied
       ? eraserHitZoneHalfWidth
       : placementHitZoneHalfWidth;
 
-  void consider(BorderEdge edge, double distance) {
+  void consider(CellEdge edge, double distance) {
     if (distance > nearestDistance) return;
     if (onlyOccupied) {
       if (!puzzle.edgeObjects.containsKey(edge)) return;
@@ -43,7 +43,7 @@ BorderEdge? locateBorderEdge(
       puzzle.rowCount,
     )) {
       consider(
-        BorderEdge.horizontal(
+        CellEdge.horizontal(
           columnIndex: columnIndex,
           nextRowIndex: nextRowIndex,
         ),
@@ -58,10 +58,7 @@ BorderEdge? locateBorderEdge(
       puzzle.columnCount,
     )) {
       consider(
-        BorderEdge.vertical(
-          nextColumnIndex: nextColumnIndex,
-          rowIndex: rowIndex,
-        ),
+        CellEdge.vertical(nextColumnIndex: nextColumnIndex, rowIndex: rowIndex),
         (columnCoordinate - nextColumnIndex).abs(),
       );
     }

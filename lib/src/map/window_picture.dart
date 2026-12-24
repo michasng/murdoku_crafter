@@ -10,18 +10,18 @@ class WindowPicture extends StatelessWidget {
     required this.cellSizePixels,
   });
 
-  final BorderEdgeOrientation orientation;
+  final CellEdgeOrientation orientation;
 
   final double cellSizePixels;
 
   double get widthPixels => switch (orientation) {
-    BorderEdgeOrientation.horizontal => cellSizePixels,
-    BorderEdgeOrientation.vertical => _thicknessPixels,
+    CellEdgeOrientation.horizontal => cellSizePixels,
+    CellEdgeOrientation.vertical => _thicknessPixels,
   };
 
   double get heightPixels => switch (orientation) {
-    BorderEdgeOrientation.horizontal => _thicknessPixels,
-    BorderEdgeOrientation.vertical => cellSizePixels,
+    CellEdgeOrientation.horizontal => _thicknessPixels,
+    CellEdgeOrientation.vertical => cellSizePixels,
   };
 
   double get _thicknessPixels => cellSizePixels / 8;

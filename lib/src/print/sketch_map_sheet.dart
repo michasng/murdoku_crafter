@@ -100,7 +100,7 @@ class _SketchMapPainter extends CustomPainter {
     final cellSize = size.width / puzzle.columnCount;
     _paintNonOccupiableCells(canvas, cellSize);
     _paintGridLines(canvas, cellSize);
-    _paintRoomBorders(canvas, cellSize);
+    _paintAreaEdges(canvas, cellSize);
     _paintOccupiableObjects(canvas, cellSize);
     _paintWindows(canvas, cellSize);
   }
@@ -119,12 +119,12 @@ class _SketchMapPainter extends CustomPainter {
     }
   }
 
-  void _paintRoomBorders(Canvas canvas, double cellSize) {
+  void _paintAreaEdges(Canvas canvas, double cellSize) {
     final paint = Paint()
       ..color = Colors.black
       ..strokeWidth = cellSize * 0.08
       ..strokeCap = StrokeCap.square;
-    for (final (start, end) in layout.roomBorderEdges) {
+    for (final (start, end) in layout.areaEdges) {
       canvas.drawLine(start * cellSize, end * cellSize, paint);
     }
   }
@@ -149,7 +149,7 @@ class _SketchMapPainter extends CustomPainter {
     final outline = _objectOutlinePaint(cellSize);
     for (final edge in layout.edgeObjectEdges) {
       final midpoint = edge.midpoint;
-      final isHorizontal = edge.orientation == BorderEdgeOrientation.horizontal;
+      final isHorizontal = edge.orientation == CellEdgeOrientation.horizontal;
       final windowRect = Rect.fromCenter(
         center: Offset(midpoint.column, midpoint.row) * cellSize,
         width: (isHorizontal ? longSide : shortSide) * cellSize,

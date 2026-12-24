@@ -313,7 +313,7 @@ void main() {
     });
 
     group('given the clue references an edge object', () {
-      Truth evaluateBorderDirection({
+      Truth evaluateEdgeDirection({
         required MapFacts facts,
         required CellPosition cell,
         required ObjectType objectType,
@@ -340,14 +340,14 @@ void main() {
         final facts = MapFacts(
           base.copyWith(
             edgeObjects: {
-              const BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 2):
+              const CellEdge.horizontal(columnIndex: 1, nextRowIndex: 2):
                   ObjectType.window,
             },
           ),
         );
 
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 1),
             objectType: ObjectType.window,
@@ -356,7 +356,7 @@ void main() {
           Truth.yes,
         );
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 1),
             objectType: ObjectType.window,
@@ -365,7 +365,7 @@ void main() {
           Truth.no,
         );
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 1),
             objectType: ObjectType.window,
@@ -374,7 +374,7 @@ void main() {
           Truth.no,
         );
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 2),
             objectType: ObjectType.window,
@@ -383,7 +383,7 @@ void main() {
           Truth.yes,
         );
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 2, row: 1),
             objectType: ObjectType.window,
@@ -392,7 +392,7 @@ void main() {
           Truth.yes,
         );
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 0, row: 2),
             objectType: ObjectType.window,
@@ -401,7 +401,7 @@ void main() {
           Truth.yes,
         );
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 1),
             objectType: ObjectType.window,
@@ -421,14 +421,14 @@ void main() {
         final facts = MapFacts(
           base.copyWith(
             edgeObjects: {
-              const BorderEdge.vertical(nextColumnIndex: 2, rowIndex: 1):
+              const CellEdge.vertical(nextColumnIndex: 2, rowIndex: 1):
                   ObjectType.window,
             },
           ),
         );
 
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 1),
             objectType: ObjectType.window,
@@ -437,7 +437,7 @@ void main() {
           Truth.yes,
         );
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 1),
             objectType: ObjectType.window,
@@ -446,7 +446,7 @@ void main() {
           Truth.no,
         );
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 2, row: 1),
             objectType: ObjectType.window,
@@ -455,7 +455,7 @@ void main() {
           Truth.yes,
         );
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 0),
             objectType: ObjectType.window,
@@ -464,7 +464,7 @@ void main() {
           Truth.yes,
         );
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 2, row: 2),
             objectType: ObjectType.window,
@@ -483,7 +483,7 @@ void main() {
         final facts = MapFacts(
           base.copyWith(
             edgeObjects: {
-              const BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 0):
+              const CellEdge.horizontal(columnIndex: 1, nextRowIndex: 0):
                   ObjectType.window,
             },
           ),
@@ -491,14 +491,14 @@ void main() {
         final verticalFacts = MapFacts(
           base.copyWith(
             edgeObjects: {
-              const BorderEdge.vertical(nextColumnIndex: 0, rowIndex: 1):
+              const CellEdge.vertical(nextColumnIndex: 0, rowIndex: 1):
                   ObjectType.window,
             },
           ),
         );
 
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 0),
             objectType: ObjectType.window,
@@ -507,7 +507,7 @@ void main() {
           Truth.yes,
         );
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 0),
             objectType: ObjectType.window,
@@ -516,7 +516,7 @@ void main() {
           Truth.no,
         );
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 2, row: 0),
             objectType: ObjectType.window,
@@ -525,7 +525,7 @@ void main() {
           Truth.yes,
         );
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: verticalFacts,
             cell: const CellPosition(column: 0, row: 1),
             objectType: ObjectType.window,
@@ -534,7 +534,7 @@ void main() {
           Truth.yes,
         );
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: verticalFacts,
             cell: const CellPosition(column: 0, row: 1),
             objectType: ObjectType.window,
@@ -543,7 +543,7 @@ void main() {
           Truth.no,
         );
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: verticalFacts,
             cell: const CellPosition(column: 0, row: 0),
             objectType: ObjectType.window,
@@ -562,16 +562,16 @@ void main() {
         final facts = MapFacts(
           base.copyWith(
             edgeObjects: {
-              const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
+              const CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
                   ObjectType.window,
-              const BorderEdge.horizontal(columnIndex: 2, nextRowIndex: 3):
+              const CellEdge.horizontal(columnIndex: 2, nextRowIndex: 3):
                   ObjectType.window,
             },
           ),
         );
 
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 1),
             objectType: ObjectType.window,
@@ -580,7 +580,7 @@ void main() {
           Truth.yes,
         );
         expect(
-          evaluateBorderDirection(
+          evaluateEdgeDirection(
             facts: facts,
             cell: const CellPosition(column: 1, row: 1),
             objectType: ObjectType.window,

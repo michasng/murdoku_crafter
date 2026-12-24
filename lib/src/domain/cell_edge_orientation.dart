@@ -1,0 +1,1 @@
+enum CellEdgeOrientation { horizontal, vertical }

@@ -63,7 +63,7 @@ void main() {
         final layout = SketchMapLayout.fromPuzzle(twoRooms);
 
         expect(
-          layout.roomBorderEdges,
+          layout.areaEdges,
           containsAll([
             (Offset.zero, const Offset(0, 1)),
             (const Offset(4, 3), const Offset(4, 4)),
@@ -181,13 +181,10 @@ void main() {
 
     group('given edge objects', () {
       test('collects horizontal and vertical edge object edges', () {
-        const horizontal = BorderEdge.horizontal(
-          columnIndex: 1,
-          nextRowIndex: 2,
-        );
-        const vertical = BorderEdge.vertical(nextColumnIndex: 2, rowIndex: 1);
-        const ignored = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 1);
-        final withBorders = puzzle.copyWith(
+        const horizontal = CellEdge.horizontal(columnIndex: 1, nextRowIndex: 2);
+        const vertical = CellEdge.vertical(nextColumnIndex: 2, rowIndex: 1);
+        const ignored = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 1);
+        final withEdgeObjects = puzzle.copyWith(
           edgeObjects: {
             horizontal: ObjectType.window,
             vertical: ObjectType.window,
@@ -195,7 +192,7 @@ void main() {
           },
         );
 
-        final layout = SketchMapLayout.fromPuzzle(withBorders);
+        final layout = SketchMapLayout.fromPuzzle(withEdgeObjects);
 
         expect(layout.edgeObjectEdges, [horizontal, vertical]);
       });

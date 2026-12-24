@@ -1,6 +1,6 @@
-import 'border_edge.dart';
 import 'cardinal_direction.dart';
 import 'cell.dart';
+import 'cell_edge.dart';
 import 'cell_position.dart';
 import 'compute_rooms.dart';
 import 'object_instance_positions.dart';
@@ -37,7 +37,7 @@ final class MapFacts {
       if (puzzle.cellAt(position).objectType == objectType) position,
   ];
 
-  List<BorderEdge> borderEdgesOfObject(ObjectType objectType) => [
+  List<CellEdge> cellEdgesOfObject(ObjectType objectType) => [
     for (final entry in puzzle.edgeObjects.entries)
       if (entry.value == objectType) entry.key,
   ];
@@ -60,12 +60,12 @@ final class MapFacts {
   }
 
   bool isInFrontOfObject(CellPosition position, ObjectType objectType) =>
-      BorderEdge.surrounding(position)
+      CellEdge.surrounding(position)
           .any((edge) => puzzle.edgeObjects[edge] == objectType);
 
   bool rowContainsObject(CellPosition position, ObjectType objectType) {
     if (objectType.isEdgeObject) {
-      return borderEdgesOfObject(objectType)
+      return cellEdgesOfObject(objectType)
           .any((edge) => edge.alignedRow == position.row);
     }
     return puzzle.positions.any(
@@ -77,7 +77,7 @@ final class MapFacts {
 
   bool columnContainsObject(CellPosition position, ObjectType objectType) {
     if (objectType.isEdgeObject) {
-      return borderEdgesOfObject(objectType)
+      return cellEdgesOfObject(objectType)
           .any((edge) => edge.alignedColumn == position.column);
     }
     return puzzle.positions.any(
@@ -92,7 +92,7 @@ final class MapFacts {
     if (roomIndex == null) return false;
     final cellsInRoom = roomCells[roomIndex];
     if (objectType.isEdgeObject) {
-      return borderEdgesOfObject(objectType)
+      return cellEdgesOfObject(objectType)
           .any((edge) => edge.touchingCells(puzzle).any(cellsInRoom.contains));
     }
     return cellsInRoom.any(

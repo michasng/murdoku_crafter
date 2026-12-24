@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
-import 'package:murdoku_crafter/src/internal/collect_room_border_edges.dart';
+import 'package:murdoku_crafter/src/internal/collect_area_edges.dart';
 
 Puzzle _rowPuzzle(List<int?> roomDefinitionIds) => Puzzle(
   id: 'id',
@@ -19,11 +19,11 @@ Puzzle _rowPuzzle(List<int?> roomDefinitionIds) => Puzzle(
 );
 
 void main() {
-  group('collectRoomBorderEdges', () {
-    test('given one room, then only the map edge is a border', () {
+  group('collectAreaEdges', () {
+    test('given one room, then only the map edge is an area edge', () {
       final puzzle = _rowPuzzle([1, 1]);
 
-      final edges = collectRoomBorderEdges(puzzle, computeRooms(puzzle));
+      final edges = collectAreaEdges(puzzle, computeRooms(puzzle));
 
       expect(edges, {
         (const Offset(0, 0), const Offset(1, 0)),
@@ -35,11 +35,11 @@ void main() {
       });
     });
 
-    test('given two rooms with the same texture, then a border separates '
+    test('given two rooms with the same texture, then an area edge separates '
         'them', () {
       final puzzle = _rowPuzzle([1, 2]);
 
-      final edges = collectRoomBorderEdges(puzzle, computeRooms(puzzle));
+      final edges = collectAreaEdges(puzzle, computeRooms(puzzle));
 
       expect(edges, contains((const Offset(1, 0), const Offset(1, 1))));
     });
@@ -47,7 +47,7 @@ void main() {
     test('given an empty cell, then the map edge runs around it', () {
       final puzzle = _rowPuzzle([1, null]);
 
-      final edges = collectRoomBorderEdges(puzzle, computeRooms(puzzle));
+      final edges = collectAreaEdges(puzzle, computeRooms(puzzle));
 
       expect(edges, contains((const Offset(1, 0), const Offset(1, 1))));
       expect(edges, isNot(contains((const Offset(1, 0), const Offset(2, 0)))));
