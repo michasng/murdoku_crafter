@@ -4,11 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/play/index.dart';
+import 'package:murdoku_crafter/src/print/index.dart';
+import 'package:murdoku_crafter/src/theme/index.dart';
 import 'package:murdoku_crafter/src/view/index.dart';
 
 import '../grid_paint_order_of.dart';
 import '../grid_rect_of.dart';
 import '../pan_and_zoom_grid.dart';
+import '../print/puzzle_printer_spy.dart';
 import '../solver/build_test_puzzle.dart';
 import 'solved_test_puzzle.dart';
 
@@ -21,8 +24,12 @@ void main() {
   group('PlayScreen', () {
     const topLeft = CellPosition(column: 0, row: 0);
     late PlaySessionController controller;
+    late PuzzlePrinterSpy printer;
 
-    setUp(() => controller = PlaySessionController(puzzle: _puzzle));
+    setUp(() {
+      controller = PlaySessionController(puzzle: _puzzle);
+      printer = PuzzlePrinterSpy();
+    });
 
     void usePuzzleWithDescription(String description) =>
         controller = PlaySessionController(
@@ -32,13 +39,17 @@ void main() {
     Future<void> showPlayScreen(
       WidgetTester tester, {
       required Size size,
+      ThemeData? globalTheme,
     }) async {
       tester.view
         ..physicalSize = size
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MaterialApp(home: PlayScreen(controller: controller)),
+        MaterialApp(
+          theme: globalTheme,
+          home: PlayScreen(controller: controller, printer: printer),
+        ),
       );
       await tester.pumpAndSettle();
     }
@@ -872,7 +883,8 @@ void main() {
                 builder: (context) => TextButton(
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (context) => PlayScreen(controller: controller),
+                      builder: (context) =>
+                          PlayScreen(controller: controller, printer: printer),
                     ),
                   ),
                   child: const Text('Spielen'),
@@ -1008,6 +1020,136 @@ void main() {
           expect(find.bySemanticsLabel('Falsch'), findsNothing);
         });
       });
+    });
+
+    group('given help', () {
+      const wideSize = Size(1200, 800);
+
+      testWidgets(
+        'given a puzzle with a color scheme, when help is opened and printed, '
+        'then it uses the puzzle color scheme and prints as Hilfe',
+        (tester) async {
+          controller = PlaySessionController(
+            puzzle: _puzzle.copyWith(
+              colorScheme: () => AppColorScheme.terracottaSand,
+            ),
+          );
+          await showPlayScreen(
+            tester,
+            size: wideSize,
+            globalTheme: buildTheme(AppColorScheme.coralSky),
+          );
+
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.byTooltip('Hilfe'),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final dialog = find.byType(PrintPreviewDialog);
+          expect(dialog, findsOneWidget);
+          expect(
+            find.descendant(of: dialog, matching: find.text('Hilfe')),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(of: dialog, matching: find.text('Begriffe')),
+            findsOneWidget,
+          );
+          expect(
+            Theme.of(
+              tester.element(find.byType(HelpTermsSheet)),
+            ).scaffoldBackgroundColor,
+            AppColorScheme.terracottaSand.background,
+          );
+
+          tester
+              .widget<Slider>(
+                find.descendant(
+                  of: find.ancestor(
+                    of: find.textContaining('Rechts:'),
+                    matching: find.byType(Row),
+                  ),
+                  matching: find.byType(Slider),
+                ),
+              )
+              .onChanged
+              ?.call(2.0);
+          await tester.pump();
+          await tester.tap(find.text('Drucken'));
+          await tester.pumpAndSettle();
+
+          expect(find.byType(PrintPreviewDialog), findsNothing);
+          expect(printer.printedDocumentNames, ['Hilfe']);
+          final [page] = printer.printedPages.single;
+          expect(page.colorScheme, AppColorScheme.terracottaSand);
+          expect(
+            page.sheet,
+            isA<HelpTermsSheet>().having(
+              (sheet) => sheet.horizontalMargins,
+              'horizontalMargins',
+              const PrintHorizontalMargins(rightCentimeters: 2.0),
+            ),
+          );
+        },
+      );
+
+      testWidgets(
+        'given a puzzle without a color scheme, when help is opened and '
+        'printed, then it falls back to the global color scheme',
+        (tester) async {
+          await showPlayScreen(
+            tester,
+            size: wideSize,
+            globalTheme: buildTheme(AppColorScheme.coralSky),
+          );
+
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.byTooltip('Hilfe'),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(
+            Theme.of(
+              tester.element(find.byType(HelpTermsSheet)),
+            ).scaffoldBackgroundColor,
+            AppColorScheme.coralSky.background,
+          );
+
+          await tester.tap(find.text('Drucken'));
+          await tester.pumpAndSettle();
+
+          expect(printer.printedDocumentNames, ['Hilfe']);
+          final [page] = printer.printedPages.single;
+          expect(page.colorScheme, isNull);
+        },
+      );
+
+      testWidgets(
+        'given a failing printer, when help is printed, then a failure '
+        'message shows',
+        (tester) async {
+          printer.failure = StateError('no printer');
+          await showPlayScreen(tester, size: wideSize);
+
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.byTooltip('Hilfe'),
+            ),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Drucken'));
+          await tester.pumpAndSettle();
+
+          expect(find.text('Drucken fehlgeschlagen'), findsOneWidget);
+        },
+      );
     });
   });
 }

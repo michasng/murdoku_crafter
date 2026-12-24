@@ -19,6 +19,7 @@ class GroupMenuView extends StatelessWidget {
     this.updateController,
     required this.onCreatePuzzle,
     required this.onUploadPuzzle,
+    required this.onShowHelp,
     required this.onPrintSelected,
     required this.onCopySelected,
     required this.onMoveSelected,
@@ -36,6 +37,8 @@ class GroupMenuView extends StatelessWidget {
   final VoidCallback onCreatePuzzle;
 
   final VoidCallback onUploadPuzzle;
+
+  final VoidCallback onShowHelp;
 
   final VoidCallback onPrintSelected;
 
@@ -66,6 +69,7 @@ class GroupMenuView extends StatelessWidget {
       updateController: updateController,
       onUploadPuzzle: onUploadPuzzle,
       onCreatePuzzle: onCreatePuzzle,
+      onShowHelp: onShowHelp,
       body: puzzles.isEmpty
           ? const Center(child: Text('Noch keine Rätsel in dieser Gruppe'))
           : CustomScrollView(

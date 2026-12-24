@@ -1603,6 +1603,132 @@ void main() {
         },
       );
     });
+
+    group('given help', () {
+      testWidgets(
+        'when help is opened from the top-level menu and printed, then the '
+        'help preview uses the global color scheme and prints as Hilfe',
+        (tester) async {
+          await showMenu(
+            tester,
+            globalTheme: buildTheme(AppColorScheme.coralSky),
+          );
+
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.byTooltip('Hilfe'),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final dialog = find.byType(PrintPreviewDialog);
+          expect(dialog, findsOneWidget);
+          expect(
+            find.descendant(of: dialog, matching: find.text('Hilfe')),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(of: dialog, matching: find.text('Begriffe')),
+            findsOneWidget,
+          );
+          expect(
+            Theme.of(
+              tester.element(find.byType(HelpTermsSheet)),
+            ).scaffoldBackgroundColor,
+            AppColorScheme.coralSky.background,
+          );
+
+          tester
+              .widget<Slider>(
+                find.descendant(
+                  of: find.ancestor(
+                    of: find.textContaining('Links:'),
+                    matching: find.byType(Row),
+                  ),
+                  matching: find.byType(Slider),
+                ),
+              )
+              .onChanged
+              ?.call(2.5);
+          await tester.pump();
+          await tester.tap(find.text('Drucken'));
+          await tester.pumpAndSettle();
+
+          expect(find.byType(PrintPreviewDialog), findsNothing);
+          expect(printer.printedDocumentNames, ['Hilfe']);
+          final [page] = printer.printedPages.single;
+          expect(page.colorScheme, isNull);
+          expect(
+            page.sheet,
+            isA<HelpTermsSheet>().having(
+              (sheet) => sheet.horizontalMargins,
+              'horizontalMargins',
+              const PrintHorizontalMargins(leftCentimeters: 2.5),
+            ),
+          );
+        },
+      );
+
+      testWidgets(
+        'when help is opened inside a group and cancelled, then the dialog '
+        'closes without printing',
+        (tester) async {
+          await repository.saveGroup(
+            const PuzzleGroup(id: 'g1', name: 'Leicht'),
+          );
+          await showMenu(tester);
+          await tester.tap(find.widgetWithText(GroupCard, 'Leicht'));
+          await tester.pumpAndSettle();
+
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.byTooltip('Hilfe'),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final dialog = find.byType(PrintPreviewDialog);
+          expect(dialog, findsOneWidget);
+          expect(
+            find.descendant(of: dialog, matching: find.text('Hilfe')),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(of: dialog, matching: find.text('Begriffe')),
+            findsOneWidget,
+          );
+
+          await tester.tap(find.text('Abbrechen'));
+          await tester.pumpAndSettle();
+
+          expect(find.byType(PrintPreviewDialog), findsNothing);
+          expect(printer.printedPages, isEmpty);
+        },
+      );
+
+      testWidgets(
+        'given a failing printer, when help is printed, then a failure '
+        'message shows',
+        (tester) async {
+          printer.failure = StateError('no printer');
+          await showMenu(tester);
+
+          await tester.tap(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.byTooltip('Hilfe'),
+            ),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Drucken'));
+          await tester.pumpAndSettle();
+
+          expect(find.text('Drucken fehlgeschlagen'), findsOneWidget);
+        },
+      );
+    });
   });
 }
 

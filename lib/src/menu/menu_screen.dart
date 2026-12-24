@@ -135,13 +135,19 @@ class _MenuScreenState extends State<MenuScreen> {
           data: _themeFor(playController.puzzle),
           child: child ?? const SizedBox.shrink(),
         ),
-        child: PlayScreen(controller: playController),
+        child: PlayScreen(
+          controller: playController,
+          printer: widget.controller.printer,
+        ),
       ),
     );
     await Navigator.of(context).push(playRoute);
     await playRoute.completed;
     playController.dispose();
   }
+
+  Future<void> _showHelp() =>
+      showHelpDialog(context, printer: widget.controller.printer);
 
   Future<void> _printSelected() async {
     if (!widget.controller.printable) return;
@@ -287,6 +293,7 @@ class _MenuScreenState extends State<MenuScreen> {
         onCreateGroup: _createGroup,
         onCreatePuzzle: _createPuzzle,
         onUploadPuzzle: _uploadPuzzle,
+        onShowHelp: _showHelp,
         onPrintSelected: _printSelected,
         onCopySelected: () =>
             _copyPuzzles(widget.controller.selectedPuzzleIds),
@@ -303,6 +310,7 @@ class _MenuScreenState extends State<MenuScreen> {
         updateController: widget.updateController,
         onCreatePuzzle: _createPuzzle,
         onUploadPuzzle: _uploadPuzzle,
+        onShowHelp: _showHelp,
         onPrintSelected: _printSelected,
         onCopySelected: () =>
             _copyPuzzles(widget.controller.selectedPuzzleIds),

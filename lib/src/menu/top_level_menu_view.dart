@@ -23,6 +23,7 @@ class TopLevelMenuView extends StatelessWidget {
     required this.onCreateGroup,
     required this.onCreatePuzzle,
     required this.onUploadPuzzle,
+    required this.onShowHelp,
     required this.onPrintSelected,
     required this.onCopySelected,
     required this.onMoveSelected,
@@ -42,6 +43,8 @@ class TopLevelMenuView extends StatelessWidget {
   final VoidCallback onCreatePuzzle;
 
   final VoidCallback onUploadPuzzle;
+
+  final VoidCallback onShowHelp;
 
   final VoidCallback onPrintSelected;
 
@@ -84,6 +87,7 @@ class TopLevelMenuView extends StatelessWidget {
       updateController: updateController,
       onUploadPuzzle: onUploadPuzzle,
       onCreatePuzzle: onCreatePuzzle,
+      onShowHelp: onShowHelp,
       body: items.isEmpty && unreadablePuzzles.isEmpty
           ? const Center(child: Text('Noch keine Rätsel'))
           : CustomScrollView(

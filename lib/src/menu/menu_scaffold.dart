@@ -15,6 +15,7 @@ class MenuScaffold extends StatelessWidget {
     this.updateController,
     required this.onUploadPuzzle,
     required this.onCreatePuzzle,
+    required this.onShowHelp,
     required this.body,
   });
 
@@ -34,6 +35,8 @@ class MenuScaffold extends StatelessWidget {
 
   final VoidCallback onCreatePuzzle;
 
+  final VoidCallback onShowHelp;
+
   final Widget body;
 
   @override
@@ -50,6 +53,11 @@ class MenuScaffold extends StatelessWidget {
           icon: const Icon(Icons.upload),
         ),
         ColorSchemePickerButton(controller: themeController),
+        IconButton(
+          onPressed: onShowHelp,
+          tooltip: 'Hilfe',
+          icon: const Icon(Icons.help_outline),
+        ),
       ],
     ),
     body: Column(
