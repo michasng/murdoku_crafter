@@ -288,8 +288,10 @@ class _MenuScreenState extends State<MenuScreen> {
         onCreatePuzzle: _createPuzzle,
         onUploadPuzzle: _uploadPuzzle,
         onPrintSelected: _printSelected,
-        onCopySelected: () => _copyPuzzles(widget.controller.selectedPuzzleIds),
-        onMoveSelected: () => _movePuzzles(widget.controller.selectedPuzzleIds),
+        onCopySelected: () =>
+            _copyPuzzles(widget.controller.selectedPuzzleIds),
+        onMoveSelected: () =>
+            _movePuzzles(widget.controller.selectedPuzzleIds),
         onGroupAction: _runGroupAction,
         onPuzzleAction: _runPuzzleAction,
         onUnreadablePuzzleAction: _runUnreadablePuzzleAction,
@@ -302,8 +304,10 @@ class _MenuScreenState extends State<MenuScreen> {
         onCreatePuzzle: _createPuzzle,
         onUploadPuzzle: _uploadPuzzle,
         onPrintSelected: _printSelected,
-        onCopySelected: () => _copyPuzzles(widget.controller.selectedPuzzleIds),
-        onMoveSelected: () => _movePuzzles(widget.controller.selectedPuzzleIds),
+        onCopySelected: () =>
+            _copyPuzzles(widget.controller.selectedPuzzleIds),
+        onMoveSelected: () =>
+            _movePuzzles(widget.controller.selectedPuzzleIds),
         onPuzzleAction: _runPuzzleAction,
       ),
     },

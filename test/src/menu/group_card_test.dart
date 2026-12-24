@@ -55,23 +55,17 @@ void main() {
       });
     }
 
-    testWidgets(
-      'places drag handle on the left and overflow menu on the right',
-      (tester) async {
-        await showCard(tester);
+    testWidgets('places drag handle on the left and overflow menu on the right',
+        (tester) async {
+      await showCard(tester);
 
-        final dragHandleLeft = tester
-            .getTopLeft(find.byIcon(Icons.drag_handle))
-            .dx;
-        final titleLeft = tester.getTopLeft(find.text('Krimis')).dx;
-        final menuLeft = tester
-            .getTopLeft(find.byTooltip('Weitere Aktionen'))
-            .dx;
+      final dragHandleLeft = tester.getTopLeft(find.byIcon(Icons.drag_handle)).dx;
+      final titleLeft = tester.getTopLeft(find.text('Krimis')).dx;
+      final menuLeft = tester.getTopLeft(find.byTooltip('Weitere Aktionen')).dx;
 
-        expect(dragHandleLeft, lessThan(titleLeft));
-        expect(titleLeft, lessThan(menuLeft));
-      },
-    );
+      expect(dragHandleLeft, lessThan(titleLeft));
+      expect(titleLeft, lessThan(menuLeft));
+    });
 
     testWidgets('calls onOpen when tapped', (tester) async {
       await showCard(tester);
