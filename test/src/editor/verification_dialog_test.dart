@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/editor/index.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/solver/index.dart';
 
 import '../create_test_puzzle.dart';
@@ -78,7 +78,9 @@ void main() {
 
           expect(find.text('Suche nach Lösungen…'), findsOneWidget);
           expect(find.textContaining('Personen platziert'), findsNothing);
-          final mapView = tester.widget<MapView>(find.byType(MapView));
+          final mapView = tester.widget<PuzzleGridView>(
+            find.byType(PuzzleGridView),
+          );
           expect(mapView.placements, {topLeft: character});
 
           pendingResult.complete(null);
@@ -118,7 +120,9 @@ void main() {
             ),
             findsOneWidget,
           );
-          final mapView = tester.widget<MapView>(find.byType(MapView));
+          final mapView = tester.widget<PuzzleGridView>(
+            find.byType(PuzzleGridView),
+          );
           expect(mapView.placements, {topLeft: first, secondCell: second});
 
           pendingResult.complete(null);

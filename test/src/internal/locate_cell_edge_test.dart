@@ -99,7 +99,7 @@ void main() {
       expect(locate(const Offset(250, 200)), isNull);
     });
 
-    test('given a point far outside the map, then no edge is found', () {
+    test('given a point far outside the grid, then no edge is found', () {
       expect(locate(const Offset(50, -50)), isNull);
       expect(locate(const Offset(-50, 50)), isNull);
     });

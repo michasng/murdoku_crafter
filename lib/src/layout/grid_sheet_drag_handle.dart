@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-class MapSheetDragHandle extends StatelessWidget {
-  const MapSheetDragHandle({super.key});
+class GridSheetDragHandle extends StatelessWidget {
+  const GridSheetDragHandle({super.key});
 
   @override
   Widget build(BuildContext context) {

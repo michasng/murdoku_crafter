@@ -2,14 +2,14 @@ import '../../domain/cell_position.dart';
 import '../../domain/character.dart';
 import '../../domain/character_options.dart';
 import '../../domain/condition/truth.dart';
-import '../../domain/map_facts.dart';
+import '../../domain/grid_facts.dart';
 import 'candidate_cells.dart';
 import 'truth_of_cells.dart';
 
 Truth evaluateInRoomOf(
   CellPosition cell,
   Character character,
-  MapFacts mapFacts,
+  GridFacts mapFacts,
   CharacterOptions options,
 ) => truthOfCells(
   candidateCells(options, character.id, cell),

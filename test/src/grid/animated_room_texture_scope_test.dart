@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 
 Future<ui.Image> _createImage() async {
   final recorder = ui.PictureRecorder();

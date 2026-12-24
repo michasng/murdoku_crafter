@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
-import '../map/index.dart';
+import '../grid/index.dart';
 import '../theme/index.dart';
 import 'print_horizontal_margins.dart';
 import 'puzzle_sheet.dart';
@@ -107,7 +107,7 @@ class _Solution extends StatelessWidget {
             style: textStyle,
           ),
         Expanded(
-          child: MapView(
+          child: PuzzleGridView(
             puzzle: puzzle,
             placements: {
               for (final character in puzzle.characters)

@@ -4,7 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/index.dart';
-import '../map/index.dart';
+import '../grid/index.dart';
 import '../persistence/index.dart';
 import '../solver/index.dart';
 import 'compute_cursor_preview.dart';

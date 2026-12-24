@@ -68,12 +68,12 @@ List<int?> _assignRoomIds(
         (column, row - 1),
         (column, row + 1),
       ]) {
-        final onMap =
+        final onGrid =
             neighborColumn >= 0 &&
             neighborColumn < columnCount &&
             neighborRow >= 0 &&
             neighborRow < rowCount;
-        if (!onMap) continue;
+        if (!onGrid) continue;
         final neighbor = neighborRow * columnCount + neighborColumn;
         if (roomIdByIndex[neighbor] != null ||
             cells[neighbor]['roomDefinitionId'] != definitionId) {

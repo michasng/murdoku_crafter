@@ -2,7 +2,7 @@ import '../../internal/decode_enum.dart';
 import '../grammatical_gender.dart';
 import '../room.dart';
 
-// Independent of the map, so a reference can be described without it.
+// Independent of the grid, so a reference can be described without it.
 final class RoomReference {
   const RoomReference({
     required this.id,

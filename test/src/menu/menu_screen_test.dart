@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/app/index.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/editor/index.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/menu/index.dart';
 import 'package:murdoku_crafter/src/persistence/index.dart';
 import 'package:murdoku_crafter/src/play/index.dart';
@@ -233,21 +233,22 @@ void main() {
         expect(printSelectedButton(tester).onPressed, isNull);
       });
 
-      testWidgets('when select all is toggled, then all puzzles are '
-          'selected and print is disabled while an invalid puzzle is selected', (
-        tester,
-      ) async {
-        await showMenu(tester);
+      testWidgets(
+        'when select all is toggled, then all puzzles are '
+        'selected and print is disabled while an invalid puzzle is selected',
+        (tester) async {
+          await showMenu(tester);
 
-        await tester.tap(find.byTooltip('Alle auswählen'));
-        await tester.pump();
+          await tester.tap(find.byTooltip('Alle auswählen'));
+          await tester.pump();
 
-        expect(
-          tester.widgetList<Checkbox>(puzzleCheckboxes()).map((b) => b.value),
-          [true, true, true],
-        );
-        expect(printSelectedButton(tester).onPressed, isNull);
-      });
+          expect(
+            tester.widgetList<Checkbox>(puzzleCheckboxes()).map((b) => b.value),
+            [true, true, true],
+          );
+          expect(printSelectedButton(tester).onPressed, isNull);
+        },
+      );
 
       testWidgets('when print selected is pressed and cancelled, then the '
           'preview closes without printing', (tester) async {
@@ -554,7 +555,7 @@ void main() {
       });
 
       Finder findPlacedSkins() => find.descendant(
-        of: find.byType(MapView),
+        of: find.byType(PuzzleGridView),
         matching: find.byType(StandingSkinPicture),
       );
 
@@ -570,7 +571,7 @@ void main() {
         await tester.longPressAt(
           tester.getCenter(
             find.descendant(
-              of: find.byType(MapView),
+              of: find.byType(PuzzleGridView),
               matching: find.byType(CustomPaint),
             ),
           ),
@@ -1105,18 +1106,13 @@ void main() {
       testWidgets('shows an empty state when the group has no puzzles', (
         tester,
       ) async {
-        await repository.saveGroup(
-          const PuzzleGroup(id: 'g1', name: 'Leer'),
-        );
+        await repository.saveGroup(const PuzzleGroup(id: 'g1', name: 'Leer'));
         await showMenu(tester);
 
         await tester.tap(find.widgetWithText(GroupCard, 'Leer'));
         await tester.pumpAndSettle();
 
-        expect(
-          find.text('Noch keine Rätsel in dieser Gruppe'),
-          findsOneWidget,
-        );
+        expect(find.text('Noch keine Rätsel in dieser Gruppe'), findsOneWidget);
       });
 
       testWidgets('reorders puzzles inside the group via drag handle', (
@@ -1125,11 +1121,7 @@ void main() {
         await repository.savePuzzle(createTestPuzzle(id: '2', name: 'Schloss'));
         await repository.savePuzzle(createTestPuzzle(id: '3', name: 'Burg'));
         await repository.saveGroup(
-          const PuzzleGroup(
-            id: 'g1',
-            name: 'Favoriten',
-            puzzleIds: ['2', '3'],
-          ),
+          const PuzzleGroup(id: 'g1', name: 'Favoriten', puzzleIds: ['2', '3']),
         );
         await showMenu(tester);
         await tester.tap(find.widgetWithText(GroupCard, 'Favoriten'));
@@ -1215,9 +1207,7 @@ void main() {
       testWidgets('copies a grouped puzzle into the same group via dialog', (
         tester,
       ) async {
-        await repository.savePuzzle(
-          createTestPuzzle(id: '2', name: 'Schloss'),
-        );
+        await repository.savePuzzle(createTestPuzzle(id: '2', name: 'Schloss'));
         await repository.saveGroup(
           const PuzzleGroup(id: 'g1', name: 'Favoriten', puzzleIds: ['2']),
         );
@@ -1452,11 +1442,7 @@ void main() {
           );
           await repository.savePuzzle(createTestPuzzle(id: '3', name: 'Burg'));
           await repository.saveGroup(
-            const PuzzleGroup(
-              id: 'g1',
-              name: 'Leicht',
-              puzzleIds: ['2', '3'],
-            ),
+            const PuzzleGroup(id: 'g1', name: 'Leicht', puzzleIds: ['2', '3']),
           );
           await showMenu(tester);
           await tester.tap(find.widgetWithText(GroupCard, 'Leicht'));
@@ -1476,14 +1462,8 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(repository.groupsById['g1']?.puzzleIds, ['2', '3']);
-          expect(
-            repository.puzzlesById['uploaded-id']?.name,
-            'Schloss',
-          );
-          expect(
-            repository.puzzlesById['generated-id-2']?.name,
-            'Burg',
-          );
+          expect(repository.puzzlesById['uploaded-id']?.name, 'Schloss');
+          expect(repository.puzzlesById['generated-id-2']?.name, 'Burg');
           expect(find.text('2 Rätsel kopiert'), findsOneWidget);
         },
       );
@@ -1526,11 +1506,7 @@ void main() {
           );
           await repository.savePuzzle(createTestPuzzle(id: '3', name: 'Burg'));
           await repository.saveGroup(
-            const PuzzleGroup(
-              id: 'g1',
-              name: 'Leicht',
-              puzzleIds: ['2', '3'],
-            ),
+            const PuzzleGroup(id: 'g1', name: 'Leicht', puzzleIds: ['2', '3']),
           );
           await showMenu(tester);
           await tester.tap(find.widgetWithText(GroupCard, 'Leicht'));
@@ -1566,11 +1542,7 @@ void main() {
           );
           await repository.savePuzzle(createTestPuzzle(id: '3', name: 'Burg'));
           await repository.saveGroup(
-            const PuzzleGroup(
-              id: 'g1',
-              name: 'Leicht',
-              puzzleIds: ['2', '3'],
-            ),
+            const PuzzleGroup(id: 'g1', name: 'Leicht', puzzleIds: ['2', '3']),
           );
           await repository.saveGroup(
             const PuzzleGroup(id: 'g2', name: 'Schwer'),
@@ -1615,11 +1587,7 @@ void main() {
             ).copyWith(status: PuzzleStatus.invalid),
           );
           await repository.saveGroup(
-            const PuzzleGroup(
-              id: 'g1',
-              name: 'Mix',
-              puzzleIds: ['2', '3'],
-            ),
+            const PuzzleGroup(id: 'g1', name: 'Mix', puzzleIds: ['2', '3']),
           );
           await showMenu(tester);
           await tester.tap(find.widgetWithText(GroupCard, 'Mix'));

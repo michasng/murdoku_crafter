@@ -7,9 +7,9 @@ import 'package:pdf/widgets.dart' as pdf;
 import 'package:printing/printing.dart';
 
 import '../domain/index.dart';
+import '../grid/index.dart';
 import '../internal/preload_pictures.dart';
 import '../internal/rasterize_widget.dart';
-import '../map/index.dart';
 import 'assemble_batch_print_pages.dart';
 import 'print_horizontal_margins.dart';
 import 'print_page_view.dart';

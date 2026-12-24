@@ -20,7 +20,7 @@ Puzzle _rowPuzzle(List<int?> roomDefinitionIds) => Puzzle(
 
 void main() {
   group('collectAreaEdges', () {
-    test('given one room, then only the map edge is an area edge', () {
+    test('given one room, then only the grid edge is an area edge', () {
       final puzzle = _rowPuzzle([1, 1]);
 
       final edges = collectAreaEdges(puzzle, computeRooms(puzzle));
@@ -44,7 +44,7 @@ void main() {
       expect(edges, contains((const Offset(1, 0), const Offset(1, 1))));
     });
 
-    test('given an empty cell, then the map edge runs around it', () {
+    test('given an empty cell, then the grid edge runs around it', () {
       final puzzle = _rowPuzzle([1, null]);
 
       final edges = collectAreaEdges(puzzle, computeRooms(puzzle));

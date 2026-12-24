@@ -30,7 +30,7 @@ void main() {
       status: PuzzleStatus.unchecked,
     );
 
-    // A 5 by 5 map of plain room cells around the victim.
+    // A 5 by 5 grid of plain room cells around the victim.
     final plainPuzzle = puzzleOf([
       for (var row = 0; row < 5; row++)
         [for (var column = 0; column < 5; column++) room],
@@ -46,14 +46,14 @@ void main() {
       victimCell: victim,
     );
 
-    test("given a victim on a plain map, then the victim's cell is always "
+    test("given a victim on a plain grid, then the victim's cell is always "
         'splashed', () {
       for (var seed = 0; seed < 100; seed++) {
         expect(splashOf(seed), contains(victimCell));
       }
     });
 
-    test('given a plain map, then the victim plus the picked adjacent cells '
+    test('given a plain grid, then the victim plus the picked adjacent cells '
         'are splashed', () {
       for (var seed = 0; seed < 100; seed++) {
         final splashedCells = splashOf(seed);
@@ -112,7 +112,7 @@ void main() {
       }
     });
 
-    test("given a victim at the map's corner, then only cells inside the map "
+    test("given a victim at the grid's corner, then only cells inside the grid "
         'are splashed', () {
       const cornerCell = CellPosition(column: 0, row: 0);
 

@@ -22,7 +22,7 @@ Cell _createCell({
 );
 
 void main() {
-  group('SketchMapLayout', () {
+  group('SketchGridLayout', () {
     final puzzle = createTestPuzzle(id: '1', name: 'Villa');
 
     group('given cells inside and outside rooms', () {
@@ -32,7 +32,7 @@ void main() {
           const Cell(),
         );
 
-        final layout = SketchMapLayout.fromPuzzle(withGap);
+        final layout = SketchGridLayout.fromPuzzle(withGap);
 
         expect(layout.roomCells, hasLength(15));
         expect(
@@ -43,7 +43,7 @@ void main() {
     });
 
     group('given two rooms', () {
-      test('includes outer map boundaries and edges between rooms', () {
+      test('includes outer grid boundaries and edges between rooms', () {
         final twoRooms = puzzle
             .copyWith(
               roomDefinitions: [
@@ -60,7 +60,7 @@ void main() {
               const Cell(roomDefinitionId: 1, roomId: 1),
             );
 
-        final layout = SketchMapLayout.fromPuzzle(twoRooms);
+        final layout = SketchGridLayout.fromPuzzle(twoRooms);
 
         expect(
           layout.areaEdges,
@@ -105,7 +105,7 @@ void main() {
               _createCell(type: ObjectType.flower),
             );
 
-        final layout = SketchMapLayout.fromPuzzle(withObjects);
+        final layout = SketchGridLayout.fromPuzzle(withObjects);
 
         expect(layout.nonOccupiableCells, [
           const CellPosition(column: 1, row: 1),
@@ -127,7 +127,7 @@ void main() {
               _createCell(type: ObjectType.barrel),
             );
 
-        final layout = SketchMapLayout.fromPuzzle(withFlower);
+        final layout = SketchGridLayout.fromPuzzle(withFlower);
 
         expect(layout.occupiableObjectBounds, [
           const Rect.fromLTRB(2, 0, 3, 1),
@@ -172,7 +172,7 @@ void main() {
                 ),
               );
 
-          final layout = SketchMapLayout.fromPuzzle(withBed);
+          final layout = SketchGridLayout.fromPuzzle(withBed);
 
           expect(layout.occupiableObjectBounds, [bedCase.expected]);
         });
@@ -192,7 +192,7 @@ void main() {
           },
         );
 
-        final layout = SketchMapLayout.fromPuzzle(withEdgeObjects);
+        final layout = SketchGridLayout.fromPuzzle(withEdgeObjects);
 
         expect(layout.edgeObjectEdges, [horizontal, vertical]);
       });

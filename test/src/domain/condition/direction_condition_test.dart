@@ -5,7 +5,7 @@ import '../../solver/build_test_puzzle.dart';
 
 void main() {
   group('DirectionCondition', () {
-    final mapFacts = MapFacts(
+    final mapFacts = GridFacts(
       buildTestPuzzle(
         roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'aaaaa', 'aaaaa'],
         characters: [anton(), bianka(), carla(), dora(), otto],
@@ -127,7 +127,7 @@ void main() {
       );
 
       Truth evaluateBedDirection({
-        required MapFacts facts,
+        required GridFacts facts,
         required CellPosition cell,
         required Set<CardinalDirection> directions,
       }) =>
@@ -146,12 +146,12 @@ void main() {
           'direction of that same bed', () {
         const verticalHead = CellPosition(column: 1, row: 1);
         const verticalFoot = CellPosition(column: 1, row: 2);
-        final verticalFacts = MapFacts(
+        final verticalFacts = GridFacts(
           puzzleWithCells({verticalHead: bedPart(0), verticalFoot: bedPart(1)}),
         );
         const horizontalHead = CellPosition(column: 1, row: 1);
         const horizontalFoot = CellPosition(column: 2, row: 1);
-        final horizontalFacts = MapFacts(
+        final horizontalFacts = GridFacts(
           puzzleWithCells({
             horizontalHead: bedPart(0, orientation: CardinalDirection.east),
             horizontalFoot: bedPart(1, orientation: CardinalDirection.east),
@@ -198,7 +198,7 @@ void main() {
         const firstFoot = CellPosition(column: 0, row: 1);
         const secondHead = CellPosition(column: 2, row: 2);
         const secondFoot = CellPosition(column: 2, row: 3);
-        final facts = MapFacts(
+        final facts = GridFacts(
           puzzleWithCells({
             firstHead: bedPart(0),
             firstFoot: bedPart(1),
@@ -229,7 +229,7 @@ void main() {
           'the direction', () {
         const head = CellPosition(column: 1, row: 1);
         const foot = CellPosition(column: 1, row: 2);
-        final facts = MapFacts(
+        final facts = GridFacts(
           puzzleWithCells({head: bedPart(0), foot: bedPart(1)}),
         );
 
@@ -263,10 +263,10 @@ void main() {
         'given an incomplete bed, then evaluation completes without error',
         () {
           const brokenHead = CellPosition(column: 1, row: 1);
-          final missingPartner = MapFacts(
+          final missingPartner = GridFacts(
             puzzleWithCells({brokenHead: bedPart(0)}),
           );
-          final missingMetadata = MapFacts(
+          final missingMetadata = GridFacts(
             puzzleWithCells({
               brokenHead: const Cell(
                 roomDefinitionId: 0,
@@ -314,7 +314,7 @@ void main() {
 
     group('given the clue references an edge object', () {
       Truth evaluateEdgeDirection({
-        required MapFacts facts,
+        required GridFacts facts,
         required CellPosition cell,
         required ObjectType objectType,
         required Set<CardinalDirection> directions,
@@ -337,7 +337,7 @@ void main() {
           roomRows: ['aaa', 'aaa', 'bbb', 'bbb'],
           characters: [anton(), otto],
         );
-        final facts = MapFacts(
+        final facts = GridFacts(
           base.copyWith(
             edgeObjects: {
               const CellEdge.horizontal(columnIndex: 1, nextRowIndex: 2):
@@ -418,7 +418,7 @@ void main() {
           roomRows: ['aabb', 'aabb', 'aabb'],
           characters: [anton(), otto],
         );
-        final facts = MapFacts(
+        final facts = GridFacts(
           base.copyWith(
             edgeObjects: {
               const CellEdge.vertical(nextColumnIndex: 2, rowIndex: 1):
@@ -474,13 +474,13 @@ void main() {
         );
       });
 
-      test('given outer edge objects, then cells inside the map are strictly '
+      test('given outer edge objects, then cells inside the grid are strictly '
           'in the inward direction from them', () {
         final base = buildTestPuzzle(
           roomRows: ['aaa', 'aaa', 'aaa'],
           characters: [anton(), otto],
         );
-        final facts = MapFacts(
+        final facts = GridFacts(
           base.copyWith(
             edgeObjects: {
               const CellEdge.horizontal(columnIndex: 1, nextRowIndex: 0):
@@ -488,7 +488,7 @@ void main() {
             },
           ),
         );
-        final verticalFacts = MapFacts(
+        final verticalFacts = GridFacts(
           base.copyWith(
             edgeObjects: {
               const CellEdge.vertical(nextColumnIndex: 0, rowIndex: 1):
@@ -559,7 +559,7 @@ void main() {
           roomRows: ['aaa', 'aaa', 'aaa'],
           characters: [anton(), otto],
         );
-        final facts = MapFacts(
+        final facts = GridFacts(
           base.copyWith(
             edgeObjects: {
               const CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0):

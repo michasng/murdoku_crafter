@@ -4,7 +4,7 @@ import '../domain/index.dart';
 import '../theme/index.dart';
 import 'print_horizontal_margins.dart';
 import 'puzzle_sheet.dart';
-import 'sketch_map_sheet.dart';
+import 'sketch_grid_sheet.dart';
 import 'solution_sheet.dart';
 
 // A null colorScheme prints in the global color scheme.
@@ -24,7 +24,7 @@ List<PrintPage> assembleBatchPrintPages(
       (ordinal: index + 1, puzzle: puzzle),
   ];
   final solutionChunks = _chunked(entries, SolutionSheet.maximumEntryCount);
-  final sketchChunks = _chunked(entries, SketchMapSheet.maximumEntryCount);
+  final sketchChunks = _chunked(entries, SketchGridSheet.maximumEntryCount);
   return [
     for (final entry in entries)
       (
@@ -48,7 +48,7 @@ List<PrintPage> assembleBatchPrintPages(
       ),
     for (final chunk in sketchChunks)
       (
-        sheet: SketchMapSheet(entries: chunk),
+        sheet: SketchGridSheet(entries: chunk),
         colorScheme: null,
         adjustableMargins: false,
       ),

@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/editor/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/internal/object_asset_path.dart';
 import 'package:murdoku_crafter/src/internal/object_part_asset_path.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
 
 import '../create_test_puzzle.dart';
 import '../create_test_skin_picker.dart';

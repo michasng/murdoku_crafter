@@ -1,7 +1,7 @@
 import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
-import '../map_facts.dart';
+import '../grid_facts.dart';
 import '../room.dart';
 import 'text_segment.dart';
 import 'truth.dart';
@@ -24,7 +24,7 @@ abstract class Condition {
   Truth evaluate({
     required Character owner,
     required CellPosition cell,
-    required MapFacts mapFacts,
+    required GridFacts mapFacts,
     required CharacterOptions options,
   }) {
     final truth = evaluateAffirmative(
@@ -39,7 +39,7 @@ abstract class Condition {
   Truth evaluateAffirmative({
     required Character owner,
     required CellPosition cell,
-    required MapFacts mapFacts,
+    required GridFacts mapFacts,
     required CharacterOptions options,
   });
 

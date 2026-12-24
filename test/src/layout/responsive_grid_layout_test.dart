@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/layout/index.dart';
 
 void main() {
-  group('ResponsiveMapLayout', () {
-    const mapKey = Key('map');
+  group('ResponsiveGridLayout', () {
+    const gridKey = Key('grid');
     const menuKey = Key('menu');
 
     Future<void> showLayout(WidgetTester tester, {required Size size}) async {
@@ -15,8 +15,8 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: ResponsiveMapLayout(
-              map: const SizedBox.expand(key: mapKey),
+            body: ResponsiveGridLayout(
+              grid: const SizedBox.expand(key: gridKey),
               menuBuilder: (context, scrollController, header) => ListView(
                 controller: scrollController,
                 children: [
@@ -32,21 +32,21 @@ void main() {
     }
 
     group('given a wide window', () {
-      testWidgets('then the menu is beside the map and not in a sheet', (
+      testWidgets('then the menu is beside the grid and not in a sheet', (
         tester,
       ) async {
         await showLayout(tester, size: const Size(1200, 800));
 
         expect(
           tester.getRect(find.byKey(menuKey)).right,
-          lessThanOrEqualTo(tester.getRect(find.byKey(mapKey)).left),
+          lessThanOrEqualTo(tester.getRect(find.byKey(gridKey)).left),
         );
         expect(find.byType(DraggableScrollableSheet), findsNothing);
       });
     });
 
     group('given a narrow window', () {
-      testWidgets('then the menu is in a sheet below the map', (tester) async {
+      testWidgets('then the menu is in a sheet below the grid', (tester) async {
         await showLayout(tester, size: const Size(400, 800));
 
         expect(
@@ -58,7 +58,7 @@ void main() {
         );
         expect(
           tester.getRect(find.byKey(menuKey)).top,
-          greaterThanOrEqualTo(tester.getRect(find.byKey(mapKey)).bottom),
+          greaterThanOrEqualTo(tester.getRect(find.byKey(gridKey)).bottom),
         );
       });
     });

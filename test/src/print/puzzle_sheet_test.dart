@@ -2,8 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/internal/character_grid.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
 import 'package:murdoku_crafter/src/print/index.dart';
 import 'package:murdoku_crafter/src/theme/index.dart';
 
@@ -107,18 +107,20 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('shows the numbered puzzle name and an empty map', (
+    testWidgets('shows the numbered puzzle name and an empty grid', (
       tester,
     ) async {
       await showSheet(tester);
 
-      final map = tester.widget<MapView>(find.byType(MapView));
+      final gridView = tester.widget<PuzzleGridView>(
+        find.byType(PuzzleGridView),
+      );
       expect(find.text('1. Villa'), findsOneWidget);
-      expect(map.puzzle, puzzle);
-      expect(map.placements, isEmpty);
-      expect(map.candidateMarks, isEmpty);
-      expect(map.exclusionMarks, isEmpty);
-      expect(map.blockedCells, isEmpty);
+      expect(gridView.puzzle, puzzle);
+      expect(gridView.placements, isEmpty);
+      expect(gridView.candidateMarks, isEmpty);
+      expect(gridView.exclusionMarks, isEmpty);
+      expect(gridView.blockedCells, isEmpty);
     });
 
     testWidgets('given a blank description, then it is not shown', (
@@ -344,24 +346,24 @@ void main() {
         expect(find.text('Nicht besetzbar'), findsNothing);
       });
 
-      testWidgets('given no objects, centers the map across the width', (
+      testWidgets('given no objects, centers the grid across the width', (
         tester,
       ) async {
         await showSheet(tester);
 
         expect(
-          tester.getCenter(find.byType(MapView)).dx,
+          tester.getCenter(find.byType(PuzzleGridView)).dx,
           closeTo(PuzzleSheet.widthPoints / 2, 0.5),
         );
       });
 
-      testWidgets('given objects, puts the map left of the legend', (
+      testWidgets('given objects, puts the grid left of the legend', (
         tester,
       ) async {
         await showSheet(tester, shown: withCells({0: cell(ObjectType.flower)}));
 
         expect(
-          tester.getTopRight(find.byType(MapView)).dx,
+          tester.getTopRight(find.byType(PuzzleGridView)).dx,
           lessThanOrEqualTo(tester.getTopLeft(find.text('Besetzbar')).dx),
         );
       });
@@ -447,9 +449,9 @@ void main() {
 
       testWidgets(
         'shrinks the legend to its natural width so fewer variant columns '
-        'give the map more width',
+        'give the grid more width',
         (tester) async {
-          final widths = <({double card, double map})>[];
+          final widths = <({double card, double grid})>[];
           for (final count in [1, 2, 3]) {
             await showSheet(
               tester,
@@ -460,14 +462,14 @@ void main() {
             );
             widths.add((
               card: tester.getRect(cardFor('Besetzbar')).width,
-              map: tester.getRect(find.byType(MapView)).width,
+              grid: tester.getRect(find.byType(PuzzleGridView)).width,
             ));
           }
 
           expect(widths[1].card - widths[0].card, closeTo(28.0, 0.5));
           expect(widths[2].card - widths[1].card, closeTo(28.0, 0.5));
-          expect(widths[0].map - widths[1].map, closeTo(28.0, 0.5));
-          expect(widths[1].map - widths[2].map, closeTo(28.0, 0.5));
+          expect(widths[0].grid - widths[1].grid, closeTo(28.0, 0.5));
+          expect(widths[1].grid - widths[2].grid, closeTo(28.0, 0.5));
         },
       );
 
@@ -633,7 +635,7 @@ void main() {
     });
 
     testWidgets('given extremely long names, then the characters leave at '
-        'least half of the remaining space for the map and stay centered', (
+        'least half of the remaining space for the grid and stay centered', (
       tester,
     ) async {
       await showCharacters(
@@ -652,15 +654,15 @@ void main() {
         ),
       );
 
-      final grid = tester.getRect(find.byType(CharacterGrid));
-      final map = tester.getRect(find.byType(MapView));
+      final personGrid = tester.getRect(find.byType(CharacterGrid));
+      final gridView = tester.getRect(find.byType(PuzzleGridView));
       expect(tester.takeException(), isNull);
-      expect(grid.height, lessThanOrEqualTo(map.height + 0.5));
-      expect(grid.center.dx, closeTo(PuzzleSheet.widthPoints / 2, 0.5));
+      expect(personGrid.height, lessThanOrEqualTo(gridView.height + 0.5));
+      expect(personGrid.center.dx, closeTo(PuzzleSheet.widthPoints / 2, 0.5));
     });
 
     testWidgets('given many characters, then title and description keep the '
-        'same size as with few characters and fewer characters give the map '
+        'same size as with few characters and fewer characters give the grid '
         'more height', (tester) async {
       const description = 'Ein geheimnisvoller Fall in der Villa.';
       final base = puzzle.copyWith(description: description);
@@ -671,7 +673,7 @@ void main() {
       );
       final titleFew = tester.getRect(find.text('1. Villa'));
       final descriptionFew = tester.getRect(find.text(description));
-      final mapFew = tester.getRect(find.byType(MapView));
+      final mapFew = tester.getRect(find.byType(PuzzleGridView));
 
       await showCharacters(
         tester,
@@ -690,7 +692,7 @@ void main() {
       );
       final titleMany = tester.getRect(find.text('1. Villa'));
       final descriptionMany = tester.getRect(find.text(description));
-      final mapMany = tester.getRect(find.byType(MapView));
+      final mapMany = tester.getRect(find.byType(PuzzleGridView));
 
       expect(titleMany.height, titleFew.height);
       expect(descriptionMany.height, descriptionFew.height);

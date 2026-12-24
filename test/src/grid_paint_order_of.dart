@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 
 int mapPaintOrderOf(WidgetTester tester, Finder finder) {
   final target = tester.renderObject(finder);
@@ -16,9 +16,11 @@ int mapPaintOrderOf(WidgetTester tester, Finder finder) {
     object.visitChildren(visit);
   }
 
-  visit(tester.renderObject(find.byType(MapView)));
+  visit(tester.renderObject(find.byType(PuzzleGridView)));
   return switch (found) {
     final result? => result,
-    null => throw StateError('Target render object was not found in MapView.'),
+    null => throw StateError(
+      'Target render object was not found in PuzzleGridView.',
+    ),
   };
 }

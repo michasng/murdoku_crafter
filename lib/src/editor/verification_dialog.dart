@@ -2,7 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
-import '../map/index.dart';
+import '../grid/index.dart';
 import '../solver/index.dart';
 import '../visualization/index.dart';
 import 'puzzle_editor_controller.dart';
@@ -93,13 +93,13 @@ class _VerificationDialogState extends State<VerificationDialog> {
         phase == SolverPhase.buildingSolutionPath &&
         placedPersonCount != null &&
         totalPersonCount != null;
-    const previewMapSizePixels = 320.0;
+    const previewGridSizePixels = 320.0;
     const spacingPixels = 16.0;
     return AlertDialog(
       title: const Text('Rätsel wird geprüft'),
       content: SingleChildScrollView(
         child: SizedBox(
-          width: previewMapSizePixels,
+          width: previewGridSizePixels,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,8 +131,8 @@ class _VerificationDialogState extends State<VerificationDialog> {
                 ],
               ),
               SizedBox.square(
-                dimension: previewMapSizePixels,
-                child: MapView(
+                dimension: previewGridSizePixels,
+                child: PuzzleGridView(
                   puzzle: puzzle,
                   placements: _placementsFor(puzzle, progress),
                 ),

@@ -3,9 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/internal/object_asset_path.dart';
 import 'package:murdoku_crafter/src/internal/object_part_asset_path.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
 
 RgbaPixels _solidPixels(
   int red,

@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/editor/index.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/solver/index.dart';
 
 import '../create_test_puzzle.dart';
@@ -67,14 +67,14 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
-      final mapSize = tester.getSize(find.byType(MapView));
+      final mapSize = tester.getSize(find.byType(PuzzleGridView));
       expect(mapSize.width, lessThanOrEqualTo(narrowWidthPixels));
       expect(mapSize.width, mapSize.height);
     });
 
     testWidgets(
       'given a wide window with one solution, when shown, then the dialog '
-      'sizes to the solution map instead of stretching full width',
+      'sizes to the solution grid instead of stretching full width',
       (tester) async {
         tester.view
           ..physicalSize = const Size(wideWidthPixels, 900)
@@ -100,13 +100,16 @@ void main() {
         );
 
         expect(_dialogWidth(tester), lessThan(700));
-        expect(tester.getSize(find.byType(MapView)), const Size(320, 320));
+        expect(
+          tester.getSize(find.byType(PuzzleGridView)),
+          const Size(320, 320),
+        );
       },
     );
 
     testWidgets(
       'given a wide window with two solutions, when shown, then the dialog '
-      'sizes to both wrapped solution maps instead of stretching full width',
+      'sizes to both wrapped solution grids instead of stretching full width',
       (tester) async {
         tester.view
           ..physicalSize = const Size(wideWidthPixels, 900)
@@ -163,12 +166,12 @@ void main() {
         );
 
         expect(_dialogWidth(tester), lessThan(500));
-        final maps = find.byType(MapView);
-        expect(maps, findsNWidgets(2));
-        expect(tester.getSize(maps.first), const Size(320, 320));
+        final gridViews = find.byType(PuzzleGridView);
+        expect(gridViews, findsNWidgets(2));
+        expect(tester.getSize(gridViews.first), const Size(320, 320));
         expect(
-          tester.getTopLeft(maps.first).dx,
-          tester.getTopLeft(maps.last).dx,
+          tester.getTopLeft(gridViews.first).dx,
+          tester.getTopLeft(gridViews.last).dx,
         );
       },
     );

@@ -4,8 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import '../grid/index.dart';
 import '../layout/index.dart';
-import '../map/index.dart';
 import '../theme/index.dart';
 import '../view/index.dart';
 import '../visualization/index.dart';
@@ -243,8 +243,8 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
                 ),
               ],
             ),
-            body: ResponsiveMapLayout(
-              map: Padding(
+            body: ResponsiveGridLayout(
+              grid: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Stack(
                   children: [
@@ -257,7 +257,7 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
                           columnCount: controller.puzzle.columnCount,
                           rowCount: controller.puzzle.rowCount,
                         ),
-                        child: MapView(
+                        child: PuzzleGridView(
                           puzzle: controller.puzzle,
                           placements: controller.solutionPreview.placements,
                           blockedCells: controller.solutionPreview.blockedCells,

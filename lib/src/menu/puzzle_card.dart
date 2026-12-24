@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import '../grid/index.dart';
 import '../internal/tile_leading.dart';
-import '../map/index.dart';
 import 'card_layout.dart';
 import 'menu_card_drag_handle.dart';
 import 'puzzle_action.dart';
@@ -60,7 +60,7 @@ class PuzzleCard extends StatelessWidget {
       leading: SizedBox.square(
         dimension: tileLeadingSizePixels,
         child: IgnorePointer(
-          child: ExcludeSemantics(child: MapView(puzzle: puzzle)),
+          child: ExcludeSemantics(child: PuzzleGridView(puzzle: puzzle)),
         ),
       ),
       title: Text(puzzle.name, style: puzzleCardTitleTextStyle),

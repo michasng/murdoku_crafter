@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'map_sheet_drag_handle.dart';
+import 'grid_sheet_drag_handle.dart';
 import 'responsive_menu_builder.dart';
 
-class ResponsiveMapLayout extends StatelessWidget {
-  const ResponsiveMapLayout({
+class ResponsiveGridLayout extends StatelessWidget {
+  const ResponsiveGridLayout({
     super.key,
-    required this.map,
+    required this.grid,
     required this.menuBuilder,
   });
 
@@ -14,7 +14,7 @@ class ResponsiveMapLayout extends StatelessWidget {
 
   static const _sheetInitialSizeFraction = 0.35;
 
-  final Widget map;
+  final Widget grid;
 
   final ResponsiveMenuBuilder menuBuilder;
 
@@ -44,7 +44,7 @@ class ResponsiveMapLayout extends StatelessWidget {
           child: menuBuilder(
             context,
             scrollController,
-            const MapSheetDragHandle(),
+            const GridSheetDragHandle(),
           ),
         ),
       );
@@ -53,15 +53,15 @@ class ResponsiveMapLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const minimumMapWidthPixels = 200.0;
+    const minimumGridWidthPixels = 200.0;
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth >= _menuWidthPixels + minimumMapWidthPixels) {
+        if (constraints.maxWidth >= _menuWidthPixels + minimumGridWidthPixels) {
           return Row(
             crossAxisAlignment: .stretch,
             children: [
               _buildSideColumn(context),
-              Expanded(child: map),
+              Expanded(child: grid),
             ],
           );
         }
@@ -72,7 +72,7 @@ class ResponsiveMapLayout extends StatelessWidget {
               top: 0,
               right: 0,
               height: constraints.maxHeight * (1 - _sheetInitialSizeFraction),
-              child: map,
+              child: grid,
             ),
             _buildBottomSheet(),
           ],

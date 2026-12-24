@@ -2,13 +2,13 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/play/index.dart';
 import 'package:murdoku_crafter/src/view/index.dart';
 
-import '../map_paint_order_of.dart';
-import '../map_rect_of.dart';
-import '../pan_and_zoom_map.dart';
+import '../grid_paint_order_of.dart';
+import '../grid_rect_of.dart';
+import '../pan_and_zoom_grid.dart';
 import '../solver/build_test_puzzle.dart';
 import 'solved_test_puzzle.dart';
 
@@ -102,7 +102,7 @@ void main() {
       });
 
       testWidgets('then each character is listed with name and clue beside '
-          'the map', (tester) async {
+          'the grid', (tester) async {
         await showPlayScreen(tester, size: wideSize);
 
         final toolPanel = find.byType(PlayToolPanel);
@@ -132,7 +132,7 @@ void main() {
                 find.descendant(of: toolPanel, matching: find.text('Anton')),
               )
               .dx,
-          lessThan(tester.getTopLeft(find.byType(MapView)).dx),
+          lessThan(tester.getTopLeft(find.byType(PuzzleGridView)).dx),
         );
       });
 
@@ -210,7 +210,7 @@ void main() {
         expect(controller.placements, {topLeft: anton(inRowClue(1))});
       });
 
-      testWidgets('when the map is panned, then taps hit the shifted cell', (
+      testWidgets('when the grid is panned, then taps hit the shifted cell', (
         tester,
       ) async {
         await showPlayScreen(tester, size: wideSize);
@@ -301,7 +301,7 @@ void main() {
     group('selection preview', () {
       const wideSize = Size(1200, 800);
 
-      testWidgets('then the preview sits at the top-right of the map '
+      testWidgets('then the preview sits at the top-right of the grid '
           'viewport', (tester) async {
         await showPlayScreen(tester, size: wideSize);
 
@@ -312,7 +312,7 @@ void main() {
       });
 
       testWidgets('given a narrow window with the tools in a sheet, then the '
-          'preview sits at the top-right of the map viewport', (tester) async {
+          'preview sits at the top-right of the grid viewport', (tester) async {
         await showPlayScreen(tester, size: const Size(400, 800));
 
         expect(
@@ -328,11 +328,11 @@ void main() {
         );
       });
 
-      testWidgets('when the map is panned and zoomed, then the preview stays '
+      testWidgets('when the grid is panned and zoomed, then the preview stays '
           'fixed', (tester) async {
         await showPlayScreen(tester, size: wideSize);
 
-        await panAndZoomMap(tester, find.byType(PlayPreviewBadge));
+        await panAndZoomGrid(tester, find.byType(PlayPreviewBadge));
       });
     });
 
@@ -527,7 +527,7 @@ void main() {
 
         testWidgets(
           'when the ironSword hits, then the screen splashes over the '
-          'map and hide the banner until they have faded',
+          'grid and hide the banner until they have faded',
           (tester) async {
             await showPlayScreen(tester, size: wideSize);
             await submit(tester);
@@ -718,7 +718,7 @@ void main() {
 
           final mapRect = mapRectOf(tester);
           final cellSizePixels = mapRect.width / solvedTestPuzzle.columnCount;
-          // Otto stands mid-map, so the victim's cell plus the picked
+          // Otto stands mid-grid, so the victim's cell plus the picked
           // adjacent cells are always splashed, whatever the seed.
           expect(
             find.byType(BloodSplashPicture),
@@ -737,12 +737,12 @@ void main() {
             ),
             findsOneWidget,
           );
-          // The blood is map furniture: it is painted beneath the
+          // The blood is grid furniture: it is painted beneath the
           // character tokens, never over them.
           final mapWidgetOrder = tester
               .widgetList(
                 find.descendant(
-                  of: find.byType(MapView),
+                  of: find.byType(PuzzleGridView),
                   matching: find.byWidgetPredicate(
                     (widget) =>
                         widget is BloodSplashPicture ||
@@ -764,7 +764,7 @@ void main() {
           expect(find.byType(BloodSplashPicture), findsWidgets);
         });
 
-        testWidgets('when the player starts over, then the map is clean of '
+        testWidgets('when the player starts over, then the grid is clean of '
             'blood', (tester) async {
           await showPlayScreen(tester, size: wideSize);
           await submit(tester);
@@ -777,7 +777,7 @@ void main() {
           expect(find.byType(BloodSplashPicture), findsNothing);
         });
 
-        testWidgets('when the map is panned, then the result banner stays '
+        testWidgets('when the grid is panned, then the result banner stays '
             'fixed', (tester) async {
           await showPlayScreen(tester, size: wideSize);
           await submit(tester);
@@ -787,7 +787,7 @@ void main() {
           );
 
           final gesture = await tester.startGesture(
-            tester.getCenter(find.byType(MapView)),
+            tester.getCenter(find.byType(PuzzleGridView)),
             kind: PointerDeviceKind.mouse,
             buttons: kSecondaryButton,
           );
@@ -802,7 +802,7 @@ void main() {
         });
 
         testWidgets('given the result banner, then the preview stays over '
-            'the map', (tester) async {
+            'the grid', (tester) async {
           await showPlayScreen(tester, size: wideSize);
           await tester.tap(find.text('Radierer'));
           await tester.pump();
@@ -839,7 +839,7 @@ void main() {
             final roomNameOrder = mapPaintOrderOf(
               tester,
               find.descendant(
-                of: find.byType(MapView),
+                of: find.byType(PuzzleGridView),
                 matching: find.text('a'),
               ),
             );
@@ -961,7 +961,7 @@ void main() {
             final roomNameOrder = mapPaintOrderOf(
               tester,
               find.descendant(
-                of: find.byType(MapView),
+                of: find.byType(PuzzleGridView),
                 matching: find.text('a'),
               ),
             );

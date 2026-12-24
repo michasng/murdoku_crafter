@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/play/index.dart';
 
 import '../solver/build_test_puzzle.dart';
@@ -572,7 +572,7 @@ void main() {
           expect(controller.submissionResult?.isCorrect, isFalse);
         });
 
-        test('then the map cannot be changed', () {
+        test('then the grid cannot be changed', () {
           controller
             ..selectTool(const PlayEraserTool())
             ..tapCell(ottoSolvedCell);

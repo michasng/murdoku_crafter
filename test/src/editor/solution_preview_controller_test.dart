@@ -288,7 +288,7 @@ void main() {
     });
 
     group('when toggling persons and master preview', () {
-      test('hides only the toggled person from map overlays while keeping '
+      test('hides only the toggled person from grid overlays while keeping '
           'deduction options and result intact', () async {
         final [first, second, ..._] = puzzle.characters;
         solver.result = SolverResult(

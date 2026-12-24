@@ -2,7 +2,7 @@ import '../../internal/condition/evaluate_in_room_of.dart';
 import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
-import '../map_facts.dart';
+import '../grid_facts.dart';
 import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
@@ -50,7 +50,7 @@ final class AloneWithCountCondition extends Condition {
   Truth evaluateAffirmative({
     required Character owner,
     required CellPosition cell,
-    required MapFacts mapFacts,
+    required GridFacts mapFacts,
     required CharacterOptions options,
   }) => Truth.countEquals([
     for (final other in mapFacts.puzzle.characters)

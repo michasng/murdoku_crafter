@@ -4,7 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/print/index.dart';
 import 'package:murdoku_crafter/src/theme/index.dart';
 
@@ -121,7 +121,7 @@ void main() {
         await tester.tap(find.byTooltip('Nächste Seite'));
         await tester.pump();
         expect(find.text('4 / 4'), findsOneWidget);
-        expect(find.byType(SketchMapSheet), findsOneWidget);
+        expect(find.byType(SketchGridSheet), findsOneWidget);
         expect(iconButtonByTooltip(tester, 'Nächste Seite').onPressed, isNull);
 
         await tester.tap(find.byTooltip('Vorherige Seite'));
@@ -349,7 +349,7 @@ void main() {
         },
       );
 
-      testWidgets('disables sliders with a tooltip on sketch map pages', (
+      testWidgets('disables sliders with a tooltip on sketch grid pages', (
         tester,
       ) async {
         await openDialog(
@@ -369,7 +369,7 @@ void main() {
         await tester.tap(find.byTooltip('Nächste Seite'));
         await tester.pump();
 
-        expect(find.byType(SketchMapSheet), findsOneWidget);
+        expect(find.byType(SketchGridSheet), findsOneWidget);
         expect(sliderByLabel(tester, 'Links').onChanged, isNull);
         expect(sliderByLabel(tester, 'Rechts').onChanged, isNull);
         expect(

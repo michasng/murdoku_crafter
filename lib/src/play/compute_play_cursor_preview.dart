@@ -1,5 +1,5 @@
 import '../domain/index.dart';
-import '../map/index.dart';
+import '../grid/index.dart';
 import 'tap/index.dart';
 import 'tool/index.dart';
 
@@ -25,10 +25,7 @@ CursorPreview computePlayCursorPreview({
   ),
 );
 
-CursorPreview _previewOf(
-  CellPosition position,
-  List<PlayTapEffect> effects,
-) {
+CursorPreview _previewOf(CellPosition position, List<PlayTapEffect> effects) {
   if (effects.isEmpty) return CursorPreview.none;
   final placed = <CursorPreviewVisual>{};
   final erased = <CursorPreviewVisual>{};

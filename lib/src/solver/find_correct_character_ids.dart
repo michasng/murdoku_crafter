@@ -14,7 +14,7 @@ Set<int> findCorrectCharacterIds(
           character.id,
     };
   }
-  final mapFacts = MapFacts(puzzle);
+  final mapFacts = GridFacts(puzzle);
   final options = <int, Set<CellPosition>>{
     for (final MapEntry(:key, :value) in positionsByCharacterId.entries)
       key: {value},

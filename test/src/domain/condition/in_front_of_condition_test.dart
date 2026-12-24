@@ -9,18 +9,18 @@ void main() {
     final woman = bianka();
     final characters = [owner, woman, otto];
 
-    MapFacts mapFactsWithEdgeObjects(
+    GridFacts mapFactsWithEdgeObjects(
       Map<CellEdge, ObjectType> edgeObjects, {
       List<String> roomRows = const ['ab', 'ab'],
     }) {
       final base = buildTestPuzzle(roomRows: roomRows, characters: characters);
-      return MapFacts(base.copyWith(edgeObjects: edgeObjects));
+      return GridFacts(base.copyWith(edgeObjects: edgeObjects));
     }
 
     Truth evaluate(
       InFrontOfCondition condition, {
       required CellPosition cell,
-      required MapFacts mapFacts,
+      required GridFacts mapFacts,
     }) => condition.evaluate(
       owner: owner,
       cell: cell,

@@ -3,8 +3,8 @@ import 'dart:ui';
 import '../domain/index.dart';
 import '../internal/collect_area_edges.dart';
 
-class SketchMapLayout {
-  const SketchMapLayout({
+class SketchGridLayout {
+  const SketchGridLayout({
     required this.roomCells,
     required this.nonOccupiableCells,
     required this.areaEdges,
@@ -12,9 +12,9 @@ class SketchMapLayout {
     required this.edgeObjectEdges,
   });
 
-  factory SketchMapLayout.fromPuzzle(Puzzle puzzle) {
+  factory SketchGridLayout.fromPuzzle(Puzzle puzzle) {
     final rooms = computeRooms(puzzle);
-    return SketchMapLayout(
+    return SketchGridLayout(
       roomCells: [for (final room in rooms) ...room.cells],
       nonOccupiableCells: [
         for (final position in puzzle.positions)

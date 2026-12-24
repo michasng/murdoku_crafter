@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import '../grid/index.dart';
 import '../internal/clue_text.dart';
 import '../internal/tile_leading.dart';
-import '../map/index.dart';
 import 'solution_preview_colors.dart';
 
 class CharacterListTile extends StatelessWidget {

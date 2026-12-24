@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../grid/index.dart';
 import '../internal/segments_text.dart';
 import '../layout/index.dart';
-import '../map/index.dart';
 import '../solver/index.dart';
 import 'solver_replay_controller.dart';
 
@@ -69,10 +69,10 @@ class SolverReplayScreen extends StatelessWidget {
     appBar: AppBar(title: const Text('Lösungsweg')),
     body: ListenableBuilder(
       listenable: controller,
-      builder: (context, _) => ResponsiveMapLayout(
-        map: Padding(
+      builder: (context, _) => ResponsiveGridLayout(
+        grid: Padding(
           padding: const EdgeInsets.all(16),
-          child: MapView(
+          child: PuzzleGridView(
             puzzle: controller.puzzle,
             placements: controller.placements,
             candidateMarks: controller.candidateMarks,

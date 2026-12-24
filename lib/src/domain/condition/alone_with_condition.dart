@@ -7,7 +7,7 @@ import '../../internal/condition/join_german_segments.dart';
 import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
-import '../map_facts.dart';
+import '../grid_facts.dart';
 import 'condition.dart';
 import 'person_reference.dart';
 import 'text_segment.dart';
@@ -52,7 +52,7 @@ final class AloneWithCondition extends Condition {
   Truth evaluateAffirmative({
     required Character owner,
     required CellPosition cell,
-    required MapFacts mapFacts,
+    required GridFacts mapFacts,
     required CharacterOptions options,
   }) {
     Truth inRoomOf(Character other) =>

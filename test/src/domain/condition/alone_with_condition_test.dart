@@ -5,7 +5,7 @@ import '../../solver/build_test_puzzle.dart';
 
 void main() {
   group('AloneWithCondition', () {
-    final mapFacts = MapFacts(
+    final mapFacts = GridFacts(
       buildTestPuzzle(
         roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
         characters: [anton(), bianka(), carla(), otto],

@@ -4,7 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
-import '../map/index.dart';
+import '../grid/index.dart';
 import '../solver/index.dart';
 import '../visualization/index.dart';
 import 'verification_report.dart';
@@ -18,7 +18,7 @@ class VerificationResultDialog extends StatelessWidget {
     required this.onSave,
   });
 
-  static const _solutionMapSizePixels = 320.0;
+  static const _solutionGridSizePixels = 320.0;
   static const _spacingPixels = 12.0;
 
   final Puzzle puzzle;
@@ -69,27 +69,27 @@ class VerificationResultDialog extends StatelessWidget {
   double? _fittedContentWidth(double maxWidth, int solutionCount) {
     if (solutionCount == 0) return null;
     final fullWidth =
-        solutionCount * _solutionMapSizePixels +
+        solutionCount * _solutionGridSizePixels +
         (solutionCount - 1) * _spacingPixels;
     if (!maxWidth.isFinite) return fullWidth;
     final columns =
         ((maxWidth + _spacingPixels) ~/
-                (_solutionMapSizePixels + _spacingPixels))
+                (_solutionGridSizePixels + _spacingPixels))
             .clamp(1, solutionCount);
     return min(
       maxWidth,
-      columns * _solutionMapSizePixels + (columns - 1) * _spacingPixels,
+      columns * _solutionGridSizePixels + (columns - 1) * _spacingPixels,
     );
   }
 
-  Widget _buildSolutionMap(Solution solution) => ConstrainedBox(
+  Widget _buildSolutionGrid(Solution solution) => ConstrainedBox(
     constraints: const BoxConstraints(
-      maxWidth: _solutionMapSizePixels,
-      maxHeight: _solutionMapSizePixels,
+      maxWidth: _solutionGridSizePixels,
+      maxHeight: _solutionGridSizePixels,
     ),
     child: AspectRatio(
       aspectRatio: 1,
-      child: MapView(
+      child: PuzzleGridView(
         puzzle: puzzle,
         placements: {
           for (final MapEntry(key: characterId, value: position)
@@ -150,7 +150,7 @@ class VerificationResultDialog extends StatelessWidget {
                     runSpacing: _spacingPixels,
                     children: [
                       for (final solution in solutions)
-                        _buildSolutionMap(solution),
+                        _buildSolutionGrid(solution),
                     ],
                   ),
                   if (uniqueSolution != null)

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/app/index.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/editor/index.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/menu/index.dart';
 import 'package:murdoku_crafter/src/persistence/index.dart';
 import 'package:murdoku_crafter/src/play/index.dart';
@@ -105,7 +105,7 @@ void main() {
       expect(find.text('Noch keine Rätsel'), findsNothing);
     });
 
-    testWidgets('when a puzzle is created, then its entry previews the map', (
+    testWidgets('when a puzzle is created, then its entry previews the grid', (
       tester,
     ) async {
       await tester.pumpWidget(startApp());
@@ -116,7 +116,7 @@ void main() {
       expect(
         find.descendant(
           of: find.widgetWithText(ListTile, 'Villa'),
-          matching: find.byType(MapView),
+          matching: find.byType(PuzzleGridView),
         ),
         findsOneWidget,
       );

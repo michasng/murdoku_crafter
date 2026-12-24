@@ -6,7 +6,7 @@ import '../character_options.dart';
 import '../condition/condition.dart';
 import '../condition/truth.dart';
 import '../condition/victim_condition.dart';
-import '../map_facts.dart';
+import '../grid_facts.dart';
 import '../room.dart';
 
 final class Clue {
@@ -33,7 +33,7 @@ final class Clue {
   Truth evaluate({
     required Character owner,
     required CellPosition cell,
-    required MapFacts mapFacts,
+    required GridFacts mapFacts,
     required CharacterOptions options,
   }) => Truth.all([
     for (final condition in conditions)

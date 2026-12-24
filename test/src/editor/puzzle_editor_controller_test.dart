@@ -4,7 +4,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/editor/index.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/solver/index.dart';
 import 'package:murdoku_crafter/src/theme/index.dart';
 
@@ -1110,7 +1110,7 @@ void main() {
         );
       });
 
-      test('when the second part would fall off the map, then placement is '
+      test('when the second part would fall off the grid, then placement is '
           'refused', () {
         const lastColumn = CellPosition(column: 3, row: 0);
         final before = controller.puzzle;
@@ -1455,7 +1455,7 @@ void main() {
       });
 
       test(
-        'when the foot would fall off the map, then placement is refused',
+        'when the foot would fall off the grid, then placement is refused',
         () {
           final before = controller.puzzle;
 
@@ -2226,7 +2226,7 @@ void main() {
       });
 
       test('when erasing a cell room would leave both sides of an area edge with a '
-          'edge object empty or outside the map, then it is blocked', () {
+          'edge object empty or outside the grid, then it is blocked', () {
         controller.selectTool(const EraserTool());
         final before = controller.puzzle;
 

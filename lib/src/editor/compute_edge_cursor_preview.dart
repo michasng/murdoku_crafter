@@ -1,5 +1,5 @@
 import '../domain/index.dart';
-import '../map/index.dart';
+import '../grid/index.dart';
 import 'compute_would_be_edge_edit.dart';
 import 'tool/index.dart';
 

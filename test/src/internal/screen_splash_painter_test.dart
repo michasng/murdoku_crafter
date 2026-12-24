@@ -28,7 +28,7 @@ void main() {
     }
 
     int splashPixelCountIn(Rect region) {
-      // The flat red of the splatter's pixels, matching the map art's blood
+      // The flat red of the splatter's pixels, matching the grid art's blood
       // fills: red, green, blue and alpha channel.
       const expectedSplashChannels = [0xB0, 0x3A, 0x3A, 0xFF];
       var count = 0;

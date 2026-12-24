@@ -14,14 +14,14 @@ void main() {
 
     test(
       'given one puzzle, then pages are numbered puzzle, solution, and sketch '
-      'map',
+      'grid',
       () {
         final pages = assembleBatchPrintPages(createPuzzles(1));
 
         expect(pages.map((page) => page.sheet.runtimeType), [
           PuzzleSheet,
           SolutionSheet,
-          SketchMapSheet,
+          SketchGridSheet,
         ]);
         expect(
           pages.first.sheet,
@@ -31,7 +31,7 @@ void main() {
     );
 
     test(
-      'given three puzzles, then pages are puzzles, solutions, sketch maps',
+      'given three puzzles, then pages are puzzles, solutions, sketch grids',
       () {
         final pages = assembleBatchPrintPages(createPuzzles(3));
 
@@ -40,7 +40,7 @@ void main() {
           PuzzleSheet,
           PuzzleSheet,
           SolutionSheet,
-          SketchMapSheet,
+          SketchGridSheet,
         ]);
       },
     );
@@ -72,12 +72,12 @@ void main() {
       );
     });
 
-    test('then sketch maps are chunked by four with ordinals', () {
+    test('then sketch grids are chunked by four with ordinals', () {
       final pages = assembleBatchPrintPages(createPuzzles(5));
 
       final sheets = pages
           .map((page) => page.sheet)
-          .whereType<SketchMapSheet>()
+          .whereType<SketchGridSheet>()
           .toList();
       expect(
         sheets.map((sheet) => sheet.entries.map((entry) => entry.ordinal)),
@@ -108,7 +108,7 @@ void main() {
     });
 
     test('given custom horizontal margins, then puzzle and solution pages use '
-        'them and sketch maps stay fixed', () {
+        'them and sketch grids stay fixed', () {
       const margins = PrintHorizontalMargins(
         leftCentimeters: 2.5,
         rightCentimeters: 0.5,

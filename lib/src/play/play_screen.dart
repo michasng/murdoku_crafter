@@ -25,7 +25,7 @@ class _PlayScreenState extends State<PlayScreen> {
     super.dispose();
   }
 
-  Widget _buildMap(BuildContext context) => SubmissionBoard(
+  Widget _buildGrid(BuildContext context) => SubmissionBoard(
     controller: widget.controller,
     viewTransformController: _viewTransformController,
     onLeave: () => Navigator.of(context).pop(),
@@ -53,8 +53,8 @@ class _PlayScreenState extends State<PlayScreen> {
         ),
       ],
     ),
-    body: ResponsiveMapLayout(
-      map: _buildMap(context),
+    body: ResponsiveGridLayout(
+      grid: _buildGrid(context),
       menuBuilder: (context, scrollController, header) => PlayToolPanel(
         controller: widget.controller,
         scrollController: scrollController,

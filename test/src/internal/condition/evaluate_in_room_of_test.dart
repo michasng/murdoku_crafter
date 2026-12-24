@@ -6,7 +6,7 @@ import '../../solver/build_test_puzzle.dart';
 
 void main() {
   group('evaluateInRoomOf', () {
-    final mapFacts = MapFacts(
+    final mapFacts = GridFacts(
       buildTestPuzzle(
         roomRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
         characters: [anton(), bianka(), otto],

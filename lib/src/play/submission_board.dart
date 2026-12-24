@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import '../grid/index.dart';
 import '../internal/verdict_marker.dart';
-import '../map/index.dart';
 import '../view/index.dart';
 import 'blood_splash_cells.dart';
 import 'iron_sword_swing.dart';
@@ -257,7 +257,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
                       columnCount: controller.puzzle.columnCount,
                       rowCount: controller.puzzle.rowCount,
                     ),
-                    child: MapView(
+                    child: PuzzleGridView(
                       puzzle: controller.puzzle,
                       placements: controller.placements,
                       candidateMarks: controller.candidateMarks,

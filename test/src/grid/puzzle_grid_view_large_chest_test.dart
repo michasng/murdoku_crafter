@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/internal/object_part_asset_path.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
 
 import '../multi_cell_variant_of.dart';
 
@@ -16,7 +16,7 @@ Cell _part(ObjectType type, int partIndex) => Cell(
 );
 
 void main() {
-  group('MapView large chests', () {
+  group('PuzzleGridView large chests', () {
     testWidgets('given large chests, then each part is drawn with '
         'nearest-neighbor scaling', (tester) async {
       const chestTypes = [ObjectType.chest, ObjectType.christmasChest];
@@ -47,7 +47,7 @@ void main() {
             child: SizedBox(
               width: 500,
               height: 300,
-              child: MapView(puzzle: puzzle),
+              child: PuzzleGridView(puzzle: puzzle),
             ),
           ),
         ),

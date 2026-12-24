@@ -6,7 +6,7 @@ import '../../internal/decode_enum.dart';
 import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
-import '../map_facts.dart';
+import '../grid_facts.dart';
 import '../object_type.dart';
 import 'condition.dart';
 import 'text_segment.dart';
@@ -49,7 +49,7 @@ final class WithObjectsCondition extends Condition {
   Truth evaluate({
     required Character owner,
     required CellPosition cell,
-    required MapFacts mapFacts,
+    required GridFacts mapFacts,
     required CharacterOptions options,
   }) {
     if (!isNegated) {
@@ -71,7 +71,7 @@ final class WithObjectsCondition extends Condition {
   Truth evaluateAffirmative({
     required Character owner,
     required CellPosition cell,
-    required MapFacts mapFacts,
+    required GridFacts mapFacts,
     required CharacterOptions options,
   }) => Truth.of(
     objectTypes.every(

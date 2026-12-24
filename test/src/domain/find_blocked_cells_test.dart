@@ -22,7 +22,7 @@ void main() {
       expect(findBlockedCells(_puzzle, {}), isEmpty);
     });
 
-    test('given a placed cell, then the other map cells of its row and column '
+    test('given a placed cell, then the other grid cells of its row and column '
         'are blocked', () {
       final blockedCells = findBlockedCells(_puzzle, {
         const CellPosition(column: 2, row: 1),

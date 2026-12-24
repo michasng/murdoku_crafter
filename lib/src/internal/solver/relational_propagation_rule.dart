@@ -200,11 +200,10 @@ final class RelationalPropagationRule implements DeductionRule {
     );
   }
 
-  Set<int> _possibleRoomIndices(MapFacts mapFacts, Set<CellPosition> cells) => {
-    for (final cell in cells) ?mapFacts.roomIndexOf(cell),
-  };
+  Set<int> _possibleRoomIndices(GridFacts mapFacts, Set<CellPosition> cells) =>
+      {for (final cell in cells) ?mapFacts.roomIndexOf(cell)};
 
-  int? _forcedRoomIndex(MapFacts mapFacts, Set<CellPosition> cells) {
+  int? _forcedRoomIndex(GridFacts mapFacts, Set<CellPosition> cells) {
     if (cells.isEmpty) return null;
     return _possibleRoomIndices(mapFacts, cells).singleOrNull;
   }

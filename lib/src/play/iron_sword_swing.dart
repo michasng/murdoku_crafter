@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import '../domain/index.dart';
-import '../map/index.dart';
+import '../grid/index.dart';
 
 const ironSwordWindupBackTurns = 0.25;
 

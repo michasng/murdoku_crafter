@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/assets/index.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 
 import '../assets/create_png_bytes.dart';
 import '../assets/deferred_asset_bundle_fake.dart';

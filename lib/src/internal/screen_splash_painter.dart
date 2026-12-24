@@ -7,7 +7,7 @@ final class ScreenSplashPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Flat fill, like the map art.
+    // Flat fill, like the grid art.
     final splashPaint = Paint()..color = const Color(0xFFB03A3A);
     canvas.drawPath(_blobPath(size), splashPaint);
     // Droplets span the whole screen, edges included, so the splash covers it

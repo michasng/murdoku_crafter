@@ -8,8 +8,8 @@ import 'object_type.dart';
 import 'puzzle.dart';
 import 'room.dart';
 
-final class MapFacts {
-  MapFacts(this.puzzle) : rooms = computeRooms(puzzle) {
+final class GridFacts {
+  GridFacts(this.puzzle) : rooms = computeRooms(puzzle) {
     roomCells = [for (final room in rooms) room.cells];
     _roomIndexByCell = {
       for (final (index, cells) in roomCells.indexed)

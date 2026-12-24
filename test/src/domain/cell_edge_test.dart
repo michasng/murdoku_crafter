@@ -117,7 +117,7 @@ void main() {
         },
       );
 
-      test('given an outer edge bordering a room and the map edge, then it is '
+      test('given an outer edge bordering a room and the grid edge, then it is '
           'an area edge', () {
         const northOuter = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
         const eastOuter = CellEdge.vertical(nextColumnIndex: 3, rowIndex: 0);

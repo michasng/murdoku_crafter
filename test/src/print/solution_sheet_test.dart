@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/print/index.dart';
 import 'package:murdoku_crafter/src/theme/index.dart';
 
@@ -113,14 +113,19 @@ void main() {
       ) async {
         await showSheet(tester, [(ordinal: 1, puzzle: man)]);
 
-        final map = tester.widget<MapView>(find.byType(MapView));
-        expect(map.placements.values.map((it) => it.name), ['Anna', 'Cora']);
+        final gridView = tester.widget<PuzzleGridView>(
+          find.byType(PuzzleGridView),
+        );
+        expect(gridView.placements.values.map((it) => it.name), [
+          'Anna',
+          'Cora',
+        ]);
         expect(
-          tester.getRect(find.byType(MapView)).bottom,
+          tester.getRect(find.byType(PuzzleGridView)).bottom,
           lessThanOrEqualTo(PuzzleSheet.heightPoints / 2),
         );
         expect(
-          tester.getRect(find.byType(MapView)).right,
+          tester.getRect(find.byType(PuzzleGridView)).right,
           lessThanOrEqualTo(PuzzleSheet.widthPoints / 2),
         );
         expect(tester.takeException(), isNull);
@@ -136,11 +141,11 @@ void main() {
           (ordinal: 4, puzzle: woman),
         ]);
 
-        final maps = find.byType(MapView);
-        expect(maps, findsNWidgets(4));
-        final first = tester.getRect(maps.at(0));
-        final second = tester.getRect(maps.at(1));
-        final third = tester.getRect(maps.at(2));
+        final gridViews = find.byType(PuzzleGridView);
+        expect(gridViews, findsNWidgets(4));
+        final first = tester.getRect(gridViews.at(0));
+        final second = tester.getRect(gridViews.at(1));
+        final third = tester.getRect(gridViews.at(2));
         expect(second.top, first.top);
         expect(second.left, greaterThanOrEqualTo(first.right));
         expect(third.left, first.left);

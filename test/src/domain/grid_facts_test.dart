@@ -52,11 +52,11 @@ Cell _bedPart(
 CellPosition _at(int column, int row) => CellPosition(column: column, row: row);
 
 void main() {
-  group('MapFacts', () {
+  group('GridFacts', () {
     group('given a single room', () {
-      final facts = MapFacts(_puzzleFromRows(['BB', 'BB']));
+      final facts = GridFacts(_puzzleFromRows(['BB', 'BB']));
 
-      test('a corner cell has area edges only on the map edge', () {
+      test('a corner cell has area edges only on the grid edge', () {
         expect(facts.areaEdgeSidesAt(_at(0, 0)), {
           CardinalDirection.north,
           CardinalDirection.west,
@@ -64,7 +64,7 @@ void main() {
       });
 
       test('a cell with a neighbor on every side has no area edges', () {
-        final inner = MapFacts(_puzzleFromRows(['BBB', 'BBB', 'BBB']));
+        final inner = GridFacts(_puzzleFromRows(['BBB', 'BBB', 'BBB']));
 
         expect(inner.areaEdgeSidesAt(_at(1, 1)), isEmpty);
       });
@@ -72,32 +72,32 @@ void main() {
 
     group('given a area corner check', () {
       test('area edges on two perpendicular sides make an area corner', () {
-        final facts = MapFacts(_puzzleFromRows(['BB', 'BB']));
+        final facts = GridFacts(_puzzleFromRows(['BB', 'BB']));
 
         expect(facts.isAreaCorner(_at(0, 0)), isTrue);
       });
 
       test('area edges on three sides make an area corner', () {
-        final facts = MapFacts(_puzzleFromRows(['BB']));
+        final facts = GridFacts(_puzzleFromRows(['BB']));
 
         expect(facts.isAreaCorner(_at(0, 0)), isTrue);
       });
 
       test('area edges on two opposite sides do not make an area corner', () {
-        final facts = MapFacts(_puzzleFromRows(['B', 'B', 'B']));
+        final facts = GridFacts(_puzzleFromRows(['B', 'B', 'B']));
 
         expect(facts.isAreaCorner(_at(0, 1)), isFalse);
       });
 
       test('an area edge on a single side does not make an area corner', () {
-        final facts = MapFacts(_puzzleFromRows(['BBB', 'BBB']));
+        final facts = GridFacts(_puzzleFromRows(['BBB', 'BBB']));
 
         expect(facts.isAreaCorner(_at(1, 0)), isFalse);
       });
     });
 
     group('given two rooms side by side', () {
-      final facts = MapFacts(_puzzleFromRows(['BK']));
+      final facts = GridFacts(_puzzleFromRows(['BK']));
 
       test('the side facing the other room is an area edge', () {
         expect(
@@ -111,8 +111,8 @@ void main() {
       });
     });
 
-    group('given an irregular map', () {
-      final facts = MapFacts(_puzzleFromRows(['BB.', 'BKB', '.BB']));
+    group('given an irregular grid', () {
+      final facts = GridFacts(_puzzleFromRows(['BB.', 'BKB', '.BB']));
 
       test('a side facing an empty cell is an area edge', () {
         expect(facts.areaEdgeSidesAt(_at(1, 0)), {
@@ -143,7 +143,7 @@ void main() {
 
     group('given a room with a bed', () {
       test('both halves of the bed are occupiable', () {
-        final facts = MapFacts(
+        final facts = GridFacts(
           _puzzleFromRows(
             ['BB', 'BB'],
             cellOverrides: {_at(0, 0): _bedPart(0), _at(0, 1): _bedPart(1)},
@@ -156,7 +156,7 @@ void main() {
       test(
         'standing on either half of the bed is not beside that same bed',
         () {
-          final facts = MapFacts(
+          final facts = GridFacts(
             _puzzleFromRows(
               ['BB', 'BB'],
               cellOverrides: {_at(0, 0): _bedPart(0), _at(0, 1): _bedPart(1)},
@@ -169,7 +169,7 @@ void main() {
       );
 
       test('standing off the bed beside either half is beside the bed', () {
-        final facts = MapFacts(
+        final facts = GridFacts(
           _puzzleFromRows(
             ['BBB', 'BBB'],
             cellOverrides: {_at(0, 0): _bedPart(0), _at(0, 1): _bedPart(1)},
@@ -183,7 +183,7 @@ void main() {
 
       test('standing on one bed is beside a different adjacent bed in the same '
           'room', () {
-        final sideBySide = MapFacts(
+        final sideBySide = GridFacts(
           _puzzleFromRows(
             ['BB', 'BB'],
             cellOverrides: {
@@ -194,7 +194,7 @@ void main() {
             },
           ),
         );
-        final endToEnd = MapFacts(
+        final endToEnd = GridFacts(
           _puzzleFromRows(
             ['B', 'B', 'B', 'B'],
             cellOverrides: {
@@ -217,7 +217,7 @@ void main() {
       test(
         'standing on a bed is not beside an adjacent bed in another room',
         () {
-          final facts = MapFacts(
+          final facts = GridFacts(
             _puzzleFromRows(
               ['BK', 'BK'],
               cellOverrides: {
@@ -235,13 +235,13 @@ void main() {
       );
 
       test('an incomplete bed is tolerated without error', () {
-        final missingPartner = MapFacts(
+        final missingPartner = GridFacts(
           _puzzleFromRows(
             ['BB', 'BB'],
             cellOverrides: {_at(0, 0): _bedPart(0)},
           ),
         );
-        final missingMetadata = MapFacts(
+        final missingMetadata = GridFacts(
           _puzzleFromRows(
             ['BB', 'BB'],
             cellOverrides: {
@@ -278,7 +278,7 @@ void main() {
     group('given edge objects', () {
       test('given an edge object on an inner area edge, when checking cells, '
           'then both adjacent cells are in front of it', () {
-        final facts = MapFacts(
+        final facts = GridFacts(
           _puzzleFromRows(
             ['BKK', 'BKK'],
             edgeObjects: {
@@ -296,7 +296,7 @@ void main() {
 
       test('given an edge object on an outer area edge, when checking cells, '
           'then only the single touching cell is in front of it', () {
-        final facts = MapFacts(
+        final facts = GridFacts(
           _puzzleFromRows(
             ['BB', 'BB'],
             edgeObjects: {
@@ -325,7 +325,7 @@ void main() {
         skin: Skin.defaultSkin,
         isVictim: false,
       );
-      final facts = MapFacts(
+      final facts = GridFacts(
         _puzzleFromRows(
           ['BK', 'BK'],
           edgeObjects: {
@@ -334,13 +334,13 @@ void main() {
           },
         ),
       );
-      final innerFacts = MapFacts(
+      final innerFacts = GridFacts(
         _puzzleFromRows(
           ['BK', 'BK'],
           edgeObjects: {innerWindow: ObjectType.window},
         ),
       );
-      final outerFacts = MapFacts(
+      final outerFacts = GridFacts(
         _puzzleFromRows(
           ['BK', 'BK'],
           edgeObjects: {outerWindow: ObjectType.window},
@@ -394,7 +394,7 @@ void main() {
       });
 
       test('a vertical edge object belongs to its row and to no column', () {
-        final lineFacts = MapFacts(
+        final lineFacts = GridFacts(
           _puzzleFromRows(
             ['BK', 'BK'],
             edgeObjects: {
@@ -423,7 +423,7 @@ void main() {
       });
 
       test('a horizontal edge object belongs to its column and to no row', () {
-        final lineFacts = MapFacts(
+        final lineFacts = GridFacts(
           _puzzleFromRows(
             ['BB', 'KK'],
             edgeObjects: {
@@ -491,7 +491,7 @@ void main() {
           'objects accurately', () {
         Truth evaluate(
           Condition condition,
-          MapFacts mapFacts,
+          GridFacts mapFacts,
           CellPosition cell,
         ) => condition.evaluate(
           owner: owner,

@@ -7,8 +7,8 @@ import '../domain/index.dart';
 import 'collect_area_edges.dart';
 import 'room_texture_image.dart';
 
-class MapPainter extends CustomPainter {
-  const MapPainter({
+class GridPainter extends CustomPainter {
+  const GridPainter({
     required this.puzzle,
     required this.rooms,
     required this.textureImages,
@@ -98,7 +98,7 @@ class MapPainter extends CustomPainter {
   );
 
   @override
-  bool shouldRepaint(MapPainter oldDelegate) =>
+  bool shouldRepaint(GridPainter oldDelegate) =>
       oldDelegate.puzzle != puzzle ||
       oldDelegate.textureImages != textureImages ||
       oldDelegate.fallbackFillColor != fallbackFillColor ||

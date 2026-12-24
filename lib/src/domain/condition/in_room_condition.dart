@@ -5,7 +5,7 @@ import '../../internal/condition/join_german_segments.dart';
 import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
-import '../map_facts.dart';
+import '../grid_facts.dart';
 import '../room.dart';
 import 'condition.dart';
 import 'room_reference.dart';
@@ -63,7 +63,7 @@ final class InRoomCondition extends Condition {
   Truth evaluateAffirmative({
     required Character owner,
     required CellPosition cell,
-    required MapFacts mapFacts,
+    required GridFacts mapFacts,
     required CharacterOptions options,
   }) =>
       Truth.of(referencedRoomIds.contains(mapFacts.puzzle.cellAt(cell).roomId));

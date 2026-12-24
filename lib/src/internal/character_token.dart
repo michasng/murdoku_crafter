@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
-import '../map/skin_picture.dart';
+import '../grid/skin_picture.dart';
 import 'character_badge.dart';
 
 class CharacterToken extends StatelessWidget {

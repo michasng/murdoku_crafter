@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/solver/index.dart';
 import 'package:murdoku_crafter/src/visualization/index.dart';
 
@@ -60,11 +60,11 @@ void main() {
       );
     }
 
-    MapView mapView(WidgetTester tester) =>
-        tester.widget<MapView>(find.byType(MapView));
+    PuzzleGridView mapView(WidgetTester tester) =>
+        tester.widget<PuzzleGridView>(find.byType(PuzzleGridView));
 
     testWidgets('when opened, then every step is listed and the first one '
-        'is shown on the map', (tester) async {
+        'is shown on the grid', (tester) async {
       await showReplay(tester);
 
       expect(
@@ -83,7 +83,7 @@ void main() {
       expect(find.text('Ergebnis: Keine Lösung'), findsOneWidget);
     });
 
-    testWidgets('when a step is selected, then the map shows the board after '
+    testWidgets('when a step is selected, then the grid shows the board after '
         'that step', (tester) async {
       await showReplay(tester);
 
@@ -116,7 +116,7 @@ void main() {
       expect(names, [firstCharacter.name]);
     });
 
-    testWidgets('when a step is selected, then the map highlights the cells '
+    testWidgets('when a step is selected, then the grid highlights the cells '
         'it ruled out', (tester) async {
       await showReplay(tester);
 

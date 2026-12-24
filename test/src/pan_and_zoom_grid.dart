@@ -1,9 +1,9 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'map_rect_of.dart';
+import 'grid_rect_of.dart';
 
-Future<void> panAndZoomMap(WidgetTester tester, Finder staysFixed) async {
+Future<void> panAndZoomGrid(WidgetTester tester, Finder staysFixed) async {
   const panByPixels = Offset(-100, 0);
   final fixedTopRight = tester.getTopRight(staysFixed);
   final rectBeforePan = mapRectOf(tester);

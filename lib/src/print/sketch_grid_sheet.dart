@@ -6,12 +6,12 @@ import '../domain/index.dart';
 import '../theme/index.dart';
 import 'print_horizontal_margins.dart';
 import 'puzzle_sheet.dart';
-import 'sketch_map_layout.dart';
+import 'sketch_grid_layout.dart';
 
-typedef SketchMapEntry = ({int ordinal, Puzzle puzzle});
+typedef SketchGridEntry = ({int ordinal, Puzzle puzzle});
 
-class SketchMapSheet extends StatelessWidget {
-  const SketchMapSheet({super.key, required this.entries})
+class SketchGridSheet extends StatelessWidget {
+  const SketchGridSheet({super.key, required this.entries})
     : assert(entries.length <= maximumEntryCount);
 
   static const _columnCount = 2;
@@ -20,7 +20,7 @@ class SketchMapSheet extends StatelessWidget {
 
   static const maximumEntryCount = _columnCount * _rowCount;
 
-  final List<SketchMapEntry> entries;
+  final List<SketchGridEntry> entries;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -50,14 +50,14 @@ class SketchMapSheet extends StatelessWidget {
   );
 
   Widget _slot(int index) => index < entries.length
-      ? _SketchMapEntryView(entry: entries[index])
+      ? _SketchGridEntryView(entry: entries[index])
       : const SizedBox.shrink();
 }
 
-class _SketchMapEntryView extends StatelessWidget {
-  const _SketchMapEntryView({required this.entry});
+class _SketchGridEntryView extends StatelessWidget {
+  const _SketchGridEntryView({required this.entry});
 
-  final SketchMapEntry entry;
+  final SketchGridEntry entry;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -78,7 +78,7 @@ class _SketchMapEntryView extends StatelessWidget {
         child: Center(
           child: AspectRatio(
             aspectRatio: entry.puzzle.columnCount / entry.puzzle.rowCount,
-            child: CustomPaint(painter: _SketchMapPainter(entry.puzzle)),
+            child: CustomPaint(painter: _SketchGridPainter(entry.puzzle)),
           ),
         ),
       ),
@@ -86,14 +86,15 @@ class _SketchMapEntryView extends StatelessWidget {
   );
 }
 
-class _SketchMapPainter extends CustomPainter {
-  _SketchMapPainter(this.puzzle) : layout = SketchMapLayout.fromPuzzle(puzzle);
+class _SketchGridPainter extends CustomPainter {
+  _SketchGridPainter(this.puzzle)
+    : layout = SketchGridLayout.fromPuzzle(puzzle);
 
   static const _blockedFillColor = Color(0xFFC8C8C8);
 
   final Puzzle puzzle;
 
-  final SketchMapLayout layout;
+  final SketchGridLayout layout;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -183,6 +184,6 @@ class _SketchMapPainter extends CustomPainter {
   );
 
   @override
-  bool shouldRepaint(_SketchMapPainter oldDelegate) =>
+  bool shouldRepaint(_SketchGridPainter oldDelegate) =>
       oldDelegate.puzzle != puzzle;
 }

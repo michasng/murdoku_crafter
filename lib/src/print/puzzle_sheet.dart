@@ -3,9 +3,9 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import '../grid/index.dart';
 import '../internal/character_grid.dart';
 import '../internal/collect_object_legend.dart';
-import '../map/index.dart';
 import '../theme/index.dart';
 import 'print_horizontal_margins.dart';
 
@@ -87,7 +87,7 @@ class PuzzleSheet extends StatelessWidget {
                         ),
                         Expanded(
                           child: legendEmpty
-                              ? MapView(
+                              ? PuzzleGridView(
                                   puzzle: puzzle,
                                   alignment: Alignment.bottomCenter,
                                 )
@@ -104,7 +104,7 @@ class PuzzleSheet extends StatelessWidget {
                                             columnCount: puzzle.columnCount,
                                             rowCount: puzzle.rowCount,
                                           ),
-                                          child: MapView(
+                                          child: PuzzleGridView(
                                             puzzle: puzzle,
                                             alignment: Alignment.topLeft,
                                           ),

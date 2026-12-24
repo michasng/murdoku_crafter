@@ -206,7 +206,7 @@ void main() {
       });
     });
 
-    group('given Anton is at an area edge on the 3x3 map', () {
+    group('given Anton is at an area edge on the 3x3 grid', () {
       final areaEdgeCells = {_topLeft, bottomRight3By3};
 
       test('then he is not in the middle', () async {
@@ -271,7 +271,7 @@ void main() {
       );
     });
 
-    group('given Anton is in an area corner on the 3x3 map', () {
+    group('given Anton is in an area corner on the 3x3 grid', () {
       test('then he is not in the middle', () async {
         final result = await _solve3By3Diagonal(
           antonClue: const Clue([
@@ -600,7 +600,7 @@ void main() {
         expect(result.status, SolverStatus.none);
       });
 
-      test('without any plant on the map, then it has no solution', () async {
+      test('without any plant on the grid, then it has no solution', () async {
         final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aa', 'aa'],
@@ -1572,7 +1572,7 @@ void main() {
         ]);
       });
 
-      test('given a full-size map with one room, then the victim rule finds '
+      test('given a full-size grid with one room, then the victim rule finds '
           'no solution without guessing', () async {
         final result = await _solve(
           buildTestPuzzle(
@@ -2083,7 +2083,7 @@ void main() {
     });
 
     test(
-      'given a full-size map without clues, then two solutions are found',
+      'given a full-size grid without clues, then two solutions are found',
       () async {
         final puzzle = buildTestPuzzle(
           roomRows: [
@@ -2280,7 +2280,7 @@ void main() {
       );
     });
 
-    group('given a bed on the map', () {
+    group('given a bed on the grid', () {
       Puzzle puzzleWithBed({
         required Map<CellPosition, Cell> cellOverrides,
         required List<Character> characters,

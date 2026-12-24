@@ -6,13 +6,13 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/internal/object_asset_path.dart';
 import 'package:murdoku_crafter/src/internal/object_part_asset_path.dart';
 import 'package:murdoku_crafter/src/internal/window_asset_path.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
 import 'package:murdoku_crafter/src/view/index.dart';
 
-import '../map_paint_order_of.dart';
+import '../grid_paint_order_of.dart';
 
 const _bedroom = RoomDefinition(
   id: 1,
@@ -80,24 +80,24 @@ Future<ui.Image> _createImage(int width, int height) {
 }
 
 void main() {
-  group('MapView', () {
+  group('PuzzleGridView', () {
     const firstCell = CellPosition(column: 0, row: 0);
     const secondRowThirdColumn = CellPosition(column: 2, row: 1);
 
-    Future<void> showMap(WidgetTester tester, {required Size size}) =>
+    Future<void> showGrid(WidgetTester tester, {required Size size}) =>
         tester.pumpWidget(
           MaterialApp(
             home: Center(
               child: SizedBox.fromSize(
                 size: size,
-                child: MapView(puzzle: _puzzle),
+                child: PuzzleGridView(puzzle: _puzzle),
               ),
             ),
           ),
         );
 
     testWidgets('then rows and columns are numbered from 1', (tester) async {
-      await showMap(tester, size: const Size(500, 300));
+      await showGrid(tester, size: const Size(500, 300));
 
       expect(find.text('1'), findsNWidgets(2));
       expect(find.text('2'), findsNWidgets(2));
@@ -106,7 +106,7 @@ void main() {
     });
 
     testWidgets('then every room is labelled', (tester) async {
-      await showMap(tester, size: const Size(500, 300));
+      await showGrid(tester, size: const Size(500, 300));
 
       expect(find.text('Schlafzimmer 1'), findsOneWidget);
       expect(find.text('Flur'), findsOneWidget);
@@ -114,11 +114,11 @@ void main() {
     });
 
     testWidgets('given a wide space, then cells stay square', (tester) async {
-      await showMap(tester, size: const Size(500, 300));
+      await showGrid(tester, size: const Size(500, 300));
 
       final mapSize = tester.getSize(
         find.descendant(
-          of: find.byType(MapView),
+          of: find.byType(PuzzleGridView),
           matching: find.byType(CustomPaint),
         ),
       );
@@ -126,21 +126,21 @@ void main() {
     });
 
     testWidgets('then the cells are centered in the view', (tester) async {
-      await showMap(tester, size: const Size(600, 400));
+      await showGrid(tester, size: const Size(600, 400));
 
-      final map = tester.getRect(
+      final grid = tester.getRect(
         find.descendant(
-          of: find.byType(MapView),
+          of: find.byType(PuzzleGridView),
           matching: find.byType(CustomPaint),
         ),
       );
-      final view = tester.getRect(find.byType(MapView));
-      expect(map.left - view.left, view.right - map.right);
-      expect(map.top - view.top, view.bottom - map.bottom);
+      final view = tester.getRect(find.byType(PuzzleGridView));
+      expect(grid.left - view.left, view.right - grid.right);
+      expect(grid.top - view.top, view.bottom - grid.bottom);
     });
 
     group('given a tall space', () {
-      Future<Rect> showTallMap(
+      Future<Rect> showTallGrid(
         WidgetTester tester, {
         AlignmentGeometry? alignment,
       }) async {
@@ -152,35 +152,38 @@ void main() {
                 width: 500,
                 height: 500,
                 child: alignment == null
-                    ? MapView(puzzle: _puzzle)
-                    : MapView(puzzle: _puzzle, alignment: alignment),
+                    ? PuzzleGridView(puzzle: _puzzle)
+                    : PuzzleGridView(puzzle: _puzzle, alignment: alignment),
               ),
             ),
           ),
         );
         final mapFinder = find.descendant(
-          of: find.byType(MapView),
+          of: find.byType(PuzzleGridView),
           matching: find.byType(CustomPaint),
         );
         return tester.getRect(mapFinder);
       }
 
-      testWidgets('when aligned top-center, then the map touches the top and '
+      testWidgets('when aligned top-center, then the grid touches the top and '
           'is horizontally centered', (tester) async {
-        final map = await showTallMap(tester, alignment: Alignment.topCenter);
-        final space = tester.getRect(find.byType(MapView));
+        final grid = await showTallGrid(tester, alignment: Alignment.topCenter);
+        final space = tester.getRect(find.byType(PuzzleGridView));
 
-        expect(map.top - space.top, closeTo(500 / 6, 0.001));
-        expect(map.left - space.left, closeTo(space.right - map.right, 0.001));
+        expect(grid.top - space.top, closeTo(500 / 6, 0.001));
+        expect(
+          grid.left - space.left,
+          closeTo(space.right - grid.right, 0.001),
+        );
       });
 
-      testWidgets('when no alignment is given, then the map is centered', (
+      testWidgets('when no alignment is given, then the grid is centered', (
         tester,
       ) async {
-        final map = await showTallMap(tester);
-        final space = tester.getRect(find.byType(MapView));
+        final grid = await showTallGrid(tester);
+        final space = tester.getRect(find.byType(PuzzleGridView));
 
-        expect(map.top - space.top, closeTo(500 / 6 + 500 / 6, 0.001));
+        expect(grid.top - space.top, closeTo(500 / 6 + 500 / 6, 0.001));
       });
     });
 
@@ -193,7 +196,7 @@ void main() {
         isVictim: false,
       );
 
-      Future<void> showFurnishedMap(WidgetTester tester) {
+      Future<void> showFurnishedGrid(WidgetTester tester) {
         final cells = [..._puzzle.cells];
         cells[0] = const Cell(
           roomDefinitionId: 1,
@@ -210,7 +213,7 @@ void main() {
             home: SizedBox(
               width: 500,
               height: 300,
-              child: MapView(
+              child: PuzzleGridView(
                 puzzle: _puzzle.copyWith(cells: cells),
                 placements: {firstCell: anton},
                 exclusionMarks: {
@@ -230,7 +233,7 @@ void main() {
             home: SizedBox(
               width: 500,
               height: 300,
-              child: MapView(
+              child: PuzzleGridView(
                 puzzle: _puzzle.copyWith(
                   cells: [
                     Cell(
@@ -255,7 +258,7 @@ void main() {
       });
 
       testWidgets('then each object is drawn', (tester) async {
-        await showFurnishedMap(tester);
+        await showFurnishedGrid(tester);
 
         final objectTypes = tester
             .widgetList<ObjectPicture>(find.byType(ObjectPicture))
@@ -269,19 +272,19 @@ void main() {
       testWidgets('then each placed character shows its initial', (
         tester,
       ) async {
-        await showFurnishedMap(tester);
+        await showFurnishedGrid(tester);
 
         expect(find.text('A'), findsOneWidget);
       });
 
       testWidgets('then each exclusion mark is shown', (tester) async {
-        await showFurnishedMap(tester);
+        await showFurnishedGrid(tester);
 
         expect(find.byType(ExclusionMark), findsNWidgets(2));
       });
     });
 
-    group('given placed persons standing on the map', () {
+    group('given placed persons standing on the grid', () {
       const anton = Character(
         id: 0,
         name: 'Anton',
@@ -310,7 +313,10 @@ void main() {
                 child: SizedBox(
                   width: 500,
                   height: 300,
-                  child: MapView(puzzle: _puzzle, placements: placements),
+                  child: PuzzleGridView(
+                    puzzle: _puzzle,
+                    placements: placements,
+                  ),
                 ),
               ),
             ),
@@ -365,7 +371,7 @@ void main() {
           home: SizedBox(
             width: 500,
             height: 300,
-            child: MapView(
+            child: PuzzleGridView(
               puzzle: _puzzle,
               placements: {firstCell: anton},
               decoratePlacedCharacter: (character, cellSizePixels, token) =>
@@ -413,7 +419,7 @@ void main() {
             home: SizedBox(
               width: 500,
               height: 300,
-              child: MapView(
+              child: PuzzleGridView(
                 puzzle: _puzzle.copyWith(characters: [anton, bianka]),
                 blockedCells: {blockedCell},
                 candidateMarks: {
@@ -435,7 +441,7 @@ void main() {
           tester,
           find
               .descendant(
-                of: find.byType(MapView),
+                of: find.byType(PuzzleGridView),
                 matching: find.byType(ColoredBox),
               )
               .first,
@@ -489,7 +495,7 @@ void main() {
             home: SizedBox(
               width: 500,
               height: 300,
-              child: MapView(
+              child: PuzzleGridView(
                 puzzle: _puzzle.copyWith(characters: [anton]),
                 exclusionMarks: {exclusionCell},
                 placements: {firstCell: anton},
@@ -562,7 +568,7 @@ void main() {
           home: SizedBox(
             width: 500,
             height: 300,
-            child: MapView(
+            child: PuzzleGridView(
               puzzle: _puzzle,
               candidateMarks: {firstCell: characters},
             ),
@@ -592,7 +598,7 @@ void main() {
       );
       final puzzle = _puzzle.copyWith(characters: [anton, bianka]);
 
-      Future<void> showMap(
+      Future<void> showGrid(
         WidgetTester tester, {
         Map<CellPosition, List<Character>> candidateMarks = const {},
         CursorPreview cursorPreview = CursorPreview.none,
@@ -603,7 +609,7 @@ void main() {
             child: SizedBox(
               width: 500,
               height: 300,
-              child: MapView(
+              child: PuzzleGridView(
                 puzzle: puzzle,
                 candidateMarks: candidateMarks,
                 cursorPreview: cursorPreview,
@@ -616,7 +622,7 @@ void main() {
       testWidgets('then the preview shows exactly where the note would land', (
         tester,
       ) async {
-        await showMap(
+        await showGrid(
           tester,
           cursorPreview: CursorPreview({
             secondRowThirdColumn: CellCursorPreview(
@@ -627,7 +633,7 @@ void main() {
         final previewTopLeft = tester.getTopLeft(find.text('B'));
         final previewSize = tester.getSize(find.text('B'));
 
-        await showMap(
+        await showGrid(
           tester,
           candidateMarks: {
             secondRowThirdColumn: [bianka],
@@ -640,7 +646,7 @@ void main() {
 
       testWidgets('given other persons\' solid marks beneath, then the '
           'preview takes the next slot', (tester) async {
-        await showMap(
+        await showGrid(
           tester,
           candidateMarks: {
             secondRowThirdColumn: [anton],
@@ -653,7 +659,7 @@ void main() {
         );
         final previewTopLeft = tester.getTopLeft(find.text('B'));
 
-        await showMap(
+        await showGrid(
           tester,
           candidateMarks: {
             secondRowThirdColumn: [anton, bianka],
@@ -692,7 +698,7 @@ void main() {
         status: PuzzleStatus.unchecked,
       );
 
-      Future<void> showMap(
+      Future<void> showGrid(
         WidgetTester tester, {
         required Puzzle puzzle,
         required CursorPreview cursorPreview,
@@ -703,7 +709,10 @@ void main() {
             child: SizedBox(
               width: 500,
               height: 300,
-              child: MapView(puzzle: puzzle, cursorPreview: cursorPreview),
+              child: PuzzleGridView(
+                puzzle: puzzle,
+                cursorPreview: cursorPreview,
+              ),
             ),
           ),
         ),
@@ -726,7 +735,7 @@ void main() {
 
       testWidgets('given a cactus at the hovered cell, then the erase '
           'preview shows its picture', (tester) async {
-        await showMap(
+        await showGrid(
           tester,
           puzzle: puzzleFromRows(['111', 'TT1', '111']),
           cursorPreview: CursorPreview({
@@ -745,7 +754,7 @@ void main() {
 
       testWidgets('given a place preview, then the preview shows the '
           'placed object\'s picture over the existing one', (tester) async {
-        await showMap(
+        await showGrid(
           tester,
           puzzle: puzzleFromRows(['111', 'TS1', '111']),
           cursorPreview: CursorPreview({
@@ -763,7 +772,7 @@ void main() {
 
       testWidgets('given a multi-cell place preview, then every previewed '
           'cell draws its placed visual at half opacity', (tester) async {
-        await showMap(
+        await showGrid(
           tester,
           puzzle: puzzleFromRows(['111', '111', '111']),
           cursorPreview: CursorPreview({
@@ -782,7 +791,7 @@ void main() {
         expect(opacities, [0.5, 0.5]);
         final mapRect = tester.getRect(
           find.descendant(
-            of: find.byType(MapView),
+            of: find.byType(PuzzleGridView),
             matching: find.byType(CustomPaint),
           ),
         );
@@ -812,7 +821,7 @@ void main() {
           'suppresses its solid visual and draws it at half opacity', (
         tester,
       ) async {
-        await showMap(
+        await showGrid(
           tester,
           puzzle: puzzleFromRows(['111', 'TT1', '11S']),
           cursorPreview: CursorPreview({
@@ -840,7 +849,7 @@ void main() {
           'suppressed and all preview visuals are drawn at half opacity', (
         tester,
       ) async {
-        await showMap(
+        await showGrid(
           tester,
           puzzle: puzzleFromRows(['111', 'TT1', '111']),
           cursorPreview: CursorPreview({
@@ -871,7 +880,7 @@ void main() {
         heldCells = [];
       });
 
-      Future<Offset> showTappableMap(WidgetTester tester) async {
+      Future<Offset> showTappableGrid(WidgetTester tester) async {
         await tester.pumpWidget(
           MaterialApp(
             home: Align(
@@ -879,7 +888,7 @@ void main() {
               child: SizedBox(
                 width: 500,
                 height: 300,
-                child: MapView(
+                child: PuzzleGridView(
                   puzzle: _puzzle,
                   onCellTapped: tappedCells.add,
                   onCellHeld: heldCells.add,
@@ -890,7 +899,7 @@ void main() {
         );
         return tester.getTopLeft(
               find.descendant(
-                of: find.byType(MapView),
+                of: find.byType(PuzzleGridView),
                 matching: find.byType(CustomPaint),
               ),
             ) +
@@ -900,7 +909,7 @@ void main() {
       testWidgets('when a cell is tapped, then it is reported as tapped', (
         tester,
       ) async {
-        final center = await showTappableMap(tester);
+        final center = await showTappableGrid(tester);
 
         await tester.tapAt(center);
 
@@ -911,7 +920,7 @@ void main() {
       testWidgets('when a cell is long pressed, then it is reported as held', (
         tester,
       ) async {
-        final center = await showTappableMap(tester);
+        final center = await showTappableGrid(tester);
 
         await tester.longPressAt(center);
 
@@ -921,7 +930,7 @@ void main() {
 
       testWidgets('when a cell is clicked secondarily, then it is not '
           'reported', (tester) async {
-        final center = await showTappableMap(tester);
+        final center = await showTappableGrid(tester);
 
         await tester.tapAt(center, buttons: kSecondaryButton);
 
@@ -935,14 +944,17 @@ void main() {
 
       setUp(() => pointedCells = []);
 
-      Future<void> showPointableMap(WidgetTester tester) => tester.pumpWidget(
+      Future<void> showPointableGrid(WidgetTester tester) => tester.pumpWidget(
         MaterialApp(
           home: Align(
             alignment: Alignment.topLeft,
             child: SizedBox(
               width: 600,
               height: 400,
-              child: MapView(puzzle: _puzzle, onCellPointed: pointedCells.add),
+              child: PuzzleGridView(
+                puzzle: _puzzle,
+                onCellPointed: pointedCells.add,
+              ),
             ),
           ),
         ),
@@ -951,7 +963,7 @@ void main() {
       Offset centerOf(WidgetTester tester, CellPosition position) {
         final mapTopLeft = tester.getTopLeft(
           find.descendant(
-            of: find.byType(MapView),
+            of: find.byType(PuzzleGridView),
             matching: find.byType(CustomPaint),
           ),
         );
@@ -964,7 +976,7 @@ void main() {
       }
 
       testWidgets('when a cell is tapped, then it is reported', (tester) async {
-        await showPointableMap(tester);
+        await showPointableGrid(tester);
 
         await tester.tapAt(centerOf(tester, secondRowThirdColumn));
 
@@ -974,7 +986,7 @@ void main() {
       testWidgets('when a cell is tapped twice, then it is reported twice', (
         tester,
       ) async {
-        await showPointableMap(tester);
+        await showPointableGrid(tester);
 
         await tester.tapAt(centerOf(tester, firstCell));
         await tester.tapAt(centerOf(tester, firstCell));
@@ -986,7 +998,7 @@ void main() {
         testWidgets(
           'when dragged with $kind, then each cell is reported once',
           (tester) async {
-            await showPointableMap(tester);
+            await showPointableGrid(tester);
             final gesture = await tester.startGesture(
               centerOf(tester, firstCell),
               kind: kind,
@@ -1009,7 +1021,7 @@ void main() {
       testWidgets('when dragged fast, then the cells passed are reported', (
         tester,
       ) async {
-        await showPointableMap(tester);
+        await showPointableGrid(tester);
         final gesture = await tester.startGesture(centerOf(tester, firstCell));
 
         await gesture.moveBy(const Offset(200, 0));
@@ -1022,10 +1034,10 @@ void main() {
         ]);
       });
 
-      testWidgets('when dragged outside the map, then nothing is reported', (
+      testWidgets('when dragged outside the grid, then nothing is reported', (
         tester,
       ) async {
-        await showPointableMap(tester);
+        await showPointableGrid(tester);
         final gesture = await tester.startGesture(centerOf(tester, firstCell));
 
         await gesture.moveBy(const Offset(0, -100));
@@ -1040,7 +1052,7 @@ void main() {
       ]) {
         testWidgets('when dragged with the $name mouse button, then nothing is '
             'reported', (tester) async {
-          await showPointableMap(tester);
+          await showPointableGrid(tester);
           final gesture = await tester.startGesture(
             centerOf(tester, firstCell),
             kind: PointerDeviceKind.mouse,
@@ -1074,7 +1086,7 @@ void main() {
         heldCells = [];
       });
 
-      Future<Offset> showHoverableMap(WidgetTester tester) async {
+      Future<Offset> showHoverableGrid(WidgetTester tester) async {
         CellPosition? hoveredCell;
         await tester.pumpWidget(
           MaterialApp(
@@ -1085,7 +1097,7 @@ void main() {
                 height: 300,
                 child: TransformableView(
                   child: StatefulBuilder(
-                    builder: (context, setState) => MapView(
+                    builder: (context, setState) => PuzzleGridView(
                       puzzle: puzzle,
                       cursorPreview: switch (hoveredCell) {
                         null => CursorPreview.none,
@@ -1108,7 +1120,7 @@ void main() {
         );
         return tester.getTopLeft(
               find.descendant(
-                of: find.byType(MapView),
+                of: find.byType(PuzzleGridView),
                 matching: find.byType(CustomPaint),
               ),
             ) +
@@ -1128,7 +1140,7 @@ void main() {
 
       testWidgets('when the mouse clicks the hovered cell, then the tap is '
           'reported', (tester) async {
-        final center = await showHoverableMap(tester);
+        final center = await showHoverableGrid(tester);
         final mouse = await hoverMouse(tester, center);
         await mouse.moveTo(center - const Offset(75, 0));
         await tester.pump();
@@ -1145,7 +1157,7 @@ void main() {
 
       testWidgets('when the mouse holds the hovered cell, then the hold is '
           'reported', (tester) async {
-        final center = await showHoverableMap(tester);
+        final center = await showHoverableGrid(tester);
         final mouse = await hoverMouse(tester, center);
         await mouse.moveTo(center - const Offset(75, 0));
         await tester.pump();
@@ -1162,7 +1174,7 @@ void main() {
       });
     });
 
-    group('given beds on the map', () {
+    group('given beds on the grid', () {
       testWidgets(
         'given a placed bed facing south, then both part textures are '
         'rendered',
@@ -1197,7 +1209,7 @@ void main() {
               home: SizedBox(
                 width: 500,
                 height: 300,
-                child: MapView(puzzle: puzzle),
+                child: PuzzleGridView(puzzle: puzzle),
               ),
             ),
           );
@@ -1247,7 +1259,7 @@ void main() {
             home: SizedBox(
               width: 500,
               height: 300,
-              child: MapView(puzzle: puzzle),
+              child: PuzzleGridView(puzzle: puzzle),
             ),
           ),
         );
@@ -1277,7 +1289,7 @@ void main() {
               home: SizedBox(
                 width: 500,
                 height: 300,
-                child: MapView(
+                child: PuzzleGridView(
                   puzzle: _puzzle,
                   cursorPreview: CursorPreview({
                     head: CellCursorPreview(
@@ -1325,7 +1337,7 @@ void main() {
       );
     });
 
-    group('given edge objects on the map', () {
+    group('given edge objects on the grid', () {
       testWidgets('given a horizontal and a vertical window, then each is '
           'centered on its area edge, an eighth of a cell thick and not '
           'rotated', (tester) async {
@@ -1343,14 +1355,14 @@ void main() {
             home: SizedBox(
               width: 500,
               height: 300,
-              child: MapView(puzzle: puzzle),
+              child: PuzzleGridView(puzzle: puzzle),
             ),
           ),
         );
 
         final mapRect = tester.getRect(
           find.descendant(
-            of: find.byType(MapView),
+            of: find.byType(PuzzleGridView),
             matching: find.byType(CustomPaint),
           ),
         );
@@ -1402,14 +1414,14 @@ void main() {
             home: SizedBox(
               width: 500,
               height: 300,
-              child: MapView(puzzle: puzzle),
+              child: PuzzleGridView(puzzle: puzzle),
             ),
           ),
         );
 
         final stack = tester.widget<Stack>(
           find.descendant(
-            of: find.byType(MapView),
+            of: find.byType(PuzzleGridView),
             matching: find.byType(Stack),
           ),
         );
@@ -1464,7 +1476,7 @@ void main() {
             home: SizedBox(
               width: 500,
               height: 300,
-              child: MapView(
+              child: PuzzleGridView(
                 puzzle: _puzzle,
                 cursorPreview: CursorPreview(
                   const {},
@@ -1509,7 +1521,7 @@ void main() {
             home: SizedBox(
               width: 500,
               height: 300,
-              child: MapView(
+              child: PuzzleGridView(
                 puzzle: puzzle,
                 cursorPreview: CursorPreview(
                   const {},
@@ -1548,7 +1560,7 @@ void main() {
               child: SizedBox(
                 width: 600,
                 height: 400,
-                child: MapView(
+                child: PuzzleGridView(
                   puzzle: _puzzle,
                   onCellEdgePointed: pointedEdges.add,
                 ),
@@ -1559,7 +1571,7 @@ void main() {
 
         final mapTopLeft = tester.getTopLeft(
           find.descendant(
-            of: find.byType(MapView),
+            of: find.byType(PuzzleGridView),
             matching: find.byType(CustomPaint),
           ),
         );
@@ -1588,7 +1600,7 @@ void main() {
                 child: SizedBox(
                   width: 600,
                   height: 400,
-                  child: MapView(
+                  child: PuzzleGridView(
                     puzzle: _puzzle,
                     onHoveredCellEdge: hoveredEdges.add,
                   ),
@@ -1599,7 +1611,7 @@ void main() {
 
           final mapTopLeft = tester.getTopLeft(
             find.descendant(
-              of: find.byType(MapView),
+              of: find.byType(PuzzleGridView),
               matching: find.byType(CustomPaint),
             ),
           );
@@ -1641,7 +1653,7 @@ void main() {
             home: SizedBox(
               width: 500,
               height: 300,
-              child: MapView(
+              child: PuzzleGridView(
                 puzzle: puzzle,
                 cursorPreview: CursorPreview(
                   const {},
@@ -1695,7 +1707,7 @@ void main() {
               child: SizedBox(
                 width: 600,
                 height: 400,
-                child: MapView(
+                child: PuzzleGridView(
                   puzzle: puzzle,
                   onlyOccupiedCellEdges: true,
                   onCellEdgePointed: pointedEdges.add,
@@ -1710,7 +1722,7 @@ void main() {
 
         final mapTopLeft = tester.getTopLeft(
           find.descendant(
-            of: find.byType(MapView),
+            of: find.byType(PuzzleGridView),
             matching: find.byType(CustomPaint),
           ),
         );
@@ -1824,7 +1836,7 @@ void main() {
               child: SizedBox(
                 width: 400,
                 height: 300,
-                child: MapView(
+                child: PuzzleGridView(
                   puzzle: contrastPuzzle,
                   candidateMarks: {
                     darkCell: const [anna],
@@ -1838,7 +1850,7 @@ void main() {
 
         final darkCellMark = tester.widget<Text>(find.text('A'));
         final lightCellMark = tester.widget<Text>(find.text('B'));
-        final onSurface = Theme.of(tester.element(find.byType(MapView)))
+        final onSurface = Theme.of(tester.element(find.byType(PuzzleGridView)))
             .colorScheme
             .onSurface;
 
@@ -1855,7 +1867,7 @@ void main() {
               child: SizedBox(
                 width: 400,
                 height: 300,
-                child: MapView(
+                child: PuzzleGridView(
                   puzzle: contrastPuzzle,
                   cursorPreview: CursorPreview({
                     darkCell: CellCursorPreview(
@@ -1873,7 +1885,7 @@ void main() {
 
         final darkPreview = tester.widget<Text>(find.text('A'));
         final lightPreview = tester.widget<Text>(find.text('B'));
-        final onSurface = Theme.of(tester.element(find.byType(MapView)))
+        final onSurface = Theme.of(tester.element(find.byType(PuzzleGridView)))
             .colorScheme
             .onSurface;
 
@@ -1890,7 +1902,7 @@ void main() {
               child: SizedBox(
                 width: 400,
                 height: 300,
-                child: MapView(
+                child: PuzzleGridView(
                   puzzle: contrastPuzzle,
                   exclusionMarks: {darkCell},
                   cursorPreview: CursorPreview({
@@ -1907,7 +1919,7 @@ void main() {
         final marks = tester
             .widgetList<ExclusionMark>(find.byType(ExclusionMark))
             .toList();
-        final onSurface = Theme.of(tester.element(find.byType(MapView)))
+        final onSurface = Theme.of(tester.element(find.byType(PuzzleGridView)))
             .colorScheme
             .onSurface;
 
@@ -1924,7 +1936,7 @@ void main() {
               child: SizedBox(
                 width: 400,
                 height: 300,
-                child: MapView(
+                child: PuzzleGridView(
                   puzzle: contrastPuzzle,
                   blockedCells: {darkCell, lightCell},
                 ),
@@ -1936,13 +1948,13 @@ void main() {
         final shades = tester
             .widgetList<ColoredBox>(
               find.descendant(
-                of: find.byType(MapView),
+                of: find.byType(PuzzleGridView),
                 matching: find.byType(ColoredBox),
               ),
             )
             .map((box) => box.color)
             .toList();
-        final onSurface = Theme.of(tester.element(find.byType(MapView)))
+        final onSurface = Theme.of(tester.element(find.byType(PuzzleGridView)))
             .colorScheme
             .onSurface;
 
@@ -1990,7 +2002,7 @@ void main() {
               child: SizedBox(
                 width: 400,
                 height: 300,
-                child: MapView(
+                child: PuzzleGridView(
                   puzzle: puzzleWithObjects,
                   exclusionMarks: {darkCell, lightCell},
                 ),
@@ -2002,7 +2014,7 @@ void main() {
         final marks = tester
             .widgetList<ExclusionMark>(find.byType(ExclusionMark))
             .toList();
-        final onSurface = Theme.of(tester.element(find.byType(MapView)))
+        final onSurface = Theme.of(tester.element(find.byType(PuzzleGridView)))
             .colorScheme
             .onSurface;
 

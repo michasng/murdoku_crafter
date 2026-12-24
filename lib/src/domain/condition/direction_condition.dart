@@ -9,7 +9,7 @@ import '../cardinal_direction.dart';
 import '../cell_position.dart';
 import '../character.dart';
 import '../character_options.dart';
-import '../map_facts.dart';
+import '../grid_facts.dart';
 import '../object_instance_positions.dart';
 import '../object_type.dart';
 import 'condition.dart';
@@ -90,7 +90,7 @@ final class DirectionCondition extends Condition {
   Truth evaluateAffirmative({
     required Character owner,
     required CellPosition cell,
-    required MapFacts mapFacts,
+    required GridFacts mapFacts,
     required CharacterOptions options,
   }) {
     bool holdsFrom(CellPosition referencedCell) =>

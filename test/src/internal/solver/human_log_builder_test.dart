@@ -1152,7 +1152,7 @@ void main() {
 
     test(
       'given steps are reordered across placements, then each step\'s frozen '
-      'map state reflects only prior steps in the final order',
+      'grid state reflects only prior steps in the final order',
       () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['aaa', 'aaa', 'aaa'],

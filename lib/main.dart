@@ -12,7 +12,7 @@ import 'src/assets/index.dart';
 import 'src/domain/index.dart';
 import 'src/editor/index.dart';
 import 'src/file_exchange/index.dart';
-import 'src/map/index.dart';
+import 'src/grid/index.dart';
 import 'src/menu/index.dart';
 import 'src/persistence/index.dart';
 import 'src/play/index.dart';

@@ -7,7 +7,7 @@ import 'package:murdoku_crafter/src/theme/index.dart';
 import '../create_test_puzzle.dart';
 
 void main() {
-  group('SketchMapSheet', () {
+  group('SketchGridSheet', () {
     final puzzle = createTestPuzzle(id: '1', name: 'Villa');
 
     Future<void> showSheet(
@@ -23,7 +23,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: buildTheme(AppColorScheme.terracottaSand),
-          home: Scaffold(body: SketchMapSheet(entries: entries)),
+          home: Scaffold(body: SketchGridSheet(entries: entries)),
         ),
       );
       await tester.pumpAndSettle();
@@ -34,7 +34,7 @@ void main() {
     );
 
     group('when showing one puzzle', () {
-      testWidgets('shows ordinal and name above the map', (tester) async {
+      testWidgets('shows ordinal and name above the grid', (tester) async {
         await showSheet(tester, [(ordinal: 1, puzzle: puzzle)]);
 
         expect(find.text('1. Villa'), findsOneWidget);

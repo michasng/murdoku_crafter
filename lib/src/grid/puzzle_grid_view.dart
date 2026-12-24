@@ -10,7 +10,7 @@ import '../internal/cell_gesture_detector.dart';
 import '../internal/cell_hover_listener.dart';
 import '../internal/cell_pointer_listener.dart';
 import '../internal/character_token.dart';
-import '../internal/map_painter.dart';
+import '../internal/grid_painter.dart';
 import '../internal/room_label.dart';
 import '../internal/room_texture_image.dart';
 import '../internal/standing_character_token.dart';
@@ -22,14 +22,14 @@ import 'cursor_preview.dart';
 import 'cursor_preview_visual.dart';
 import 'decorate_placed_character.dart';
 import 'exclusion_mark.dart';
-import 'map_view_layout.dart';
 import 'object_part_picture.dart';
 import 'object_picture.dart';
+import 'puzzle_grid_view_layout.dart';
 import 'room_texture_scope.dart';
 import 'window_picture.dart';
 
-class MapView extends StatelessWidget {
-  const MapView({
+class PuzzleGridView extends StatelessWidget {
+  const PuzzleGridView({
     super.key,
     required this.puzzle,
     this.placements = const {},
@@ -214,7 +214,7 @@ class MapView extends StatelessWidget {
                 width: cellSize * puzzle.columnCount,
                 height: cellSize * puzzle.rowCount,
                 child: CustomPaint(
-                  painter: MapPainter(
+                  painter: GridPainter(
                     puzzle: puzzle,
                     rooms: rooms,
                     textureImages: textureImages,
@@ -523,7 +523,7 @@ class MapView extends StatelessWidget {
         fallbackFillColor: fallbackFillColor,
       ),
       // An object the click would remove is shown as it is on the current
-      // map.
+      // grid.
       ObjectPictureVisual(
         :final objectType,
         :final variant,

@@ -6,10 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/editor/index.dart';
+import 'package:murdoku_crafter/src/grid/index.dart';
 import 'package:murdoku_crafter/src/internal/object_asset_path.dart';
 import 'package:murdoku_crafter/src/internal/object_part_asset_path.dart';
 import 'package:murdoku_crafter/src/internal/window_asset_path.dart';
-import 'package:murdoku_crafter/src/map/index.dart';
 import 'package:murdoku_crafter/src/solver/index.dart';
 import 'package:murdoku_crafter/src/view/index.dart';
 import 'package:murdoku_crafter/src/visualization/index.dart';
@@ -17,9 +17,9 @@ import 'package:murdoku_crafter/src/visualization/index.dart';
 import '../create_test_puzzle.dart';
 import '../create_test_skin_picker.dart';
 import '../domain/name_source_fake.dart';
-import '../map_rect_of.dart';
+import '../grid_rect_of.dart';
 import '../multi_cell_variant_of.dart';
-import '../pan_and_zoom_map.dart';
+import '../pan_and_zoom_grid.dart';
 import '../persistence/puzzle_repository_fake.dart';
 import '../random_stub.dart';
 import '../solver/puzzle_solver_stub.dart';
@@ -151,7 +151,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.descendant(of: find.byType(MapView), matching: find.text('Küche')),
+        find.descendant(
+          of: find.byType(PuzzleGridView),
+          matching: find.text('Küche'),
+        ),
         findsOneWidget,
       );
       expect(
@@ -527,7 +530,7 @@ void main() {
       });
     });
 
-    testWidgets('when an object is placed, then it is drawn on the map', (
+    testWidgets('when an object is placed, then it is drawn on the grid', (
       tester,
     ) async {
       await showEditor(tester);
@@ -538,7 +541,7 @@ void main() {
 
       expect(
         find.descendant(
-          of: find.byType(MapView),
+          of: find.byType(PuzzleGridView),
           matching: find.byType(ObjectPicture),
         ),
         findsOneWidget,
@@ -647,7 +650,9 @@ void main() {
 
         expect(find.text('Vorschau'), findsOneWidget);
         expect(find.byIcon(Icons.visibility_rounded), findsOneWidget);
-        final initialMap = tester.widget<MapView>(find.byType(MapView));
+        final initialMap = tester.widget<PuzzleGridView>(
+          find.byType(PuzzleGridView),
+        );
         expect(initialMap.placements, {topLeft: first});
         expect(initialMap.blockedCells, isNotEmpty);
         expect(initialMap.candidateMarks, {
@@ -659,7 +664,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byIcon(Icons.visibility_off_rounded), findsOneWidget);
-        final hiddenMap = tester.widget<MapView>(find.byType(MapView));
+        final hiddenMap = tester.widget<PuzzleGridView>(
+          find.byType(PuzzleGridView),
+        );
         expect(hiddenMap.placements, isEmpty);
         expect(hiddenMap.blockedCells, isEmpty);
         expect(hiddenMap.candidateMarks, isEmpty);
@@ -668,11 +675,13 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byIcon(Icons.visibility_rounded), findsOneWidget);
-        final restoredMap = tester.widget<MapView>(find.byType(MapView));
+        final restoredMap = tester.widget<PuzzleGridView>(
+          find.byType(PuzzleGridView),
+        );
         expect(restoredMap.placements, {topLeft: first});
       });
 
-      testWidgets('tapping persons toggles only their map visuals and turns '
+      testWidgets('tapping persons toggles only their grid visuals and turns '
           'Vorschau off when the last person is disabled', (tester) async {
         final [first, second, ...rest] = controller.puzzle.characters;
         solver.result = SolverResult(
@@ -691,7 +700,9 @@ void main() {
         await tester.pump();
 
         expect(controller.selectedTool, initialTool);
-        final filteredMap = tester.widget<MapView>(find.byType(MapView));
+        final filteredMap = tester.widget<PuzzleGridView>(
+          find.byType(PuzzleGridView),
+        );
         expect(filteredMap.placements, isEmpty);
         expect(filteredMap.blockedCells, isEmpty);
         expect(filteredMap.candidateMarks, {
@@ -823,7 +834,7 @@ void main() {
           findsOneWidget,
         );
 
-        // Toggling a person's map overlay off keeps their badge visible.
+        // Toggling a person's grid overlay off keeps their badge visible.
         await tester.tap(find.text(formatCharacterName(murderer)));
         await tester.pump();
         expect(
@@ -928,7 +939,7 @@ void main() {
         expect(controller.puzzle.cells[1].roomDefinitionId, isNot(kitchenId));
       });
 
-      testWidgets('when dragged with the right button, then the map pans '
+      testWidgets('when dragged with the right button, then the grid pans '
           'and nothing is painted', (tester) async {
         await showEditor(tester);
         await createRoom(tester, 'Küche');
@@ -1037,7 +1048,7 @@ void main() {
     });
 
     group('selection preview', () {
-      testWidgets('then the preview sits at the top-right of the map '
+      testWidgets('then the preview sits at the top-right of the grid '
           'viewport', (tester) async {
         await showEditor(tester);
 
@@ -1048,7 +1059,7 @@ void main() {
       });
 
       testWidgets('given a narrow window with the tools in a sheet, then the '
-          'preview sits at the top-right of the map viewport', (tester) async {
+          'preview sits at the top-right of the grid viewport', (tester) async {
         await showEditor(tester, size: const Size(500, 900));
 
         expect(
@@ -1064,11 +1075,11 @@ void main() {
         );
       });
 
-      testWidgets('when the map is panned and zoomed, then the preview stays '
+      testWidgets('when the grid is panned and zoomed, then the preview stays '
           'fixed', (tester) async {
         await showEditor(tester);
 
-        await panAndZoomMap(tester, find.byType(EditorPreviewBadge));
+        await panAndZoomGrid(tester, find.byType(EditorPreviewBadge));
       });
     });
 
@@ -1145,7 +1156,7 @@ void main() {
 
       Finder dialogMaps() => find.descendant(
         of: find.byType(AlertDialog),
-        matching: find.byType(MapView),
+        matching: find.byType(PuzzleGridView),
       );
 
       testWidgets('given a unique solution, then it is reported with the '
@@ -1694,7 +1705,7 @@ void main() {
         final previewParts = tester
             .widgetList<ObjectPartPicture>(
               find.descendant(
-                of: find.byType(MapView),
+                of: find.byType(PuzzleGridView),
                 matching: find.byType(ObjectPartPicture),
               ),
             )
@@ -1860,7 +1871,7 @@ void main() {
     });
 
     group('when placing edge objects', () {
-      Offset pointOnMap(
+      Offset pointOnGrid(
         WidgetTester tester, {
         required double columnOffset,
         required double rowOffset,
@@ -1897,7 +1908,7 @@ void main() {
           expect(find.byIcon(Icons.rotate_left_rounded), findsNothing);
           expect(find.byIcon(Icons.rotate_right_rounded), findsNothing);
 
-          final outsideTopAreaEdge = pointOnMap(
+          final outsideTopAreaEdge = pointOnGrid(
             tester,
             columnOffset: 0.5,
             rowOffset: -0.15,
@@ -1913,7 +1924,7 @@ void main() {
           expect(
             find.descendant(
               of: find.descendant(
-                of: find.byType(MapView),
+                of: find.byType(PuzzleGridView),
                 matching: find.byWidgetPredicate(
                   (widget) => widget is Opacity && widget.opacity == 0.5,
                 ),
@@ -1945,13 +1956,13 @@ void main() {
           await tester.pumpAndSettle();
 
           final gesture = await tester.startGesture(
-            pointOnMap(tester, columnOffset: 0.5, rowOffset: 0.05),
+            pointOnGrid(tester, columnOffset: 0.5, rowOffset: 0.05),
           );
           await gesture.moveTo(
-            pointOnMap(tester, columnOffset: 1.5, rowOffset: 0.05),
+            pointOnGrid(tester, columnOffset: 1.5, rowOffset: 0.05),
           );
           await gesture.moveTo(
-            pointOnMap(tester, columnOffset: 2.5, rowOffset: 0.05),
+            pointOnGrid(tester, columnOffset: 2.5, rowOffset: 0.05),
           );
           await gesture.up();
           await tester.pumpAndSettle();
@@ -1980,7 +1991,7 @@ void main() {
         await tester.tap(find.widgetWithText(ListTile, 'Radierer'));
         await tester.pumpAndSettle();
 
-        final onTopAreaEdge = pointOnMap(
+        final onTopAreaEdge = pointOnGrid(
           tester,
           columnOffset: 0.5,
           rowOffset: 0.05,
@@ -1992,11 +2003,11 @@ void main() {
         await tester.pumpAndSettle();
 
         final mapWindowFinder = find.descendant(
-          of: find.byType(MapView),
+          of: find.byType(PuzzleGridView),
           matching: find.image(AssetImage(_horizontalWindowAsset)),
         );
         final halfOpacity = find.descendant(
-          of: find.byType(MapView),
+          of: find.byType(PuzzleGridView),
           matching: find.byWidgetPredicate(
             (widget) => widget is Opacity && widget.opacity == 0.5,
           ),
@@ -2044,7 +2055,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          tester.widget<MapView>(find.byType(MapView)).cursorPreview,
+          tester
+              .widget<PuzzleGridView>(find.byType(PuzzleGridView))
+              .cursorPreview,
           CursorPreview.none,
         );
 
@@ -2082,7 +2095,9 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(
-            tester.widget<MapView>(find.byType(MapView)).cursorPreview,
+            tester
+                .widget<PuzzleGridView>(find.byType(PuzzleGridView))
+                .cursorPreview,
             CursorPreview.none,
           );
 
@@ -2117,7 +2132,7 @@ void main() {
 
     testWidgets(
       'when a person tile is tapped, then the selected tool stays unchanged '
-      'and clicking the map does not place the person',
+      'and clicking the grid does not place the person',
       (tester) async {
         await showEditor(tester);
         final initialTool = controller.selectedTool;
@@ -2132,7 +2147,7 @@ void main() {
         expect(controller.puzzle.cellAt(topLeft).draftCharacterId, isNull);
         expect(
           find.descendant(
-            of: find.byType(MapView),
+            of: find.byType(PuzzleGridView),
             matching: find.text(firstCharacter.initial),
           ),
           findsNothing,
