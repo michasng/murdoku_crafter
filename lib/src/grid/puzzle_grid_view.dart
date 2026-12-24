@@ -41,9 +41,9 @@ class PuzzleGridView extends StatelessWidget {
     this.cursorPreview = CursorPreview.none,
     this.onCellPointed,
     this.onCellStrokeEnd,
-    this.allowsPointedDrag = true,
+    this.pointedDragEnabled = true,
     this.onCellEdgePointed,
-    this.onlyOccupiedCellEdges = false,
+    this.restrictedToOccupiedCellEdges = false,
     this.onCellTapped,
     this.onCellHeld,
     this.onHoveredCell,
@@ -79,12 +79,12 @@ class PuzzleGridView extends StatelessWidget {
 
   final VoidCallback? onCellStrokeEnd;
 
-  final bool allowsPointedDrag;
+  final bool pointedDragEnabled;
 
   final ValueChanged<CellEdge>? onCellEdgePointed;
 
   // Hover and hit-testing use the narrow eraser zone only on edges that already hold an edge object.
-  final bool onlyOccupiedCellEdges;
+  final bool restrictedToOccupiedCellEdges;
 
   final ValueChanged<CellPosition>? onCellTapped;
 
@@ -423,10 +423,10 @@ class PuzzleGridView extends StatelessWidget {
                     cellSizePixels: cellSize,
                     gridOriginOffset: Offset(cellSize, cellSize),
                     onCellEdgePointed: onCellEdgePointed,
-                    onlyOccupied: onlyOccupiedCellEdges,
+                    restrictedToOccupied: restrictedToOccupiedCellEdges,
                     onCellPointed: onCellPointed,
                     onCellStrokeEnd: onCellStrokeEnd,
-                    allowsCellDrag: allowsPointedDrag,
+                    cellDragEnabled: pointedDragEnabled,
                   ),
                 )
               else if (onCellPointed case final onCellPointed?)
@@ -442,7 +442,7 @@ class PuzzleGridView extends StatelessWidget {
                     cellSizePixels: cellSize,
                     onCellPointed: onCellPointed,
                     onStrokeEnd: onCellStrokeEnd,
-                    allowsDrag: allowsPointedDrag,
+                    dragEnabled: pointedDragEnabled,
                   ),
                 ),
               if (onCellTapped != null || onCellHeld != null)
@@ -468,7 +468,7 @@ class PuzzleGridView extends StatelessWidget {
                     cellSizePixels: cellSize,
                     gridOriginOffset: Offset(cellSize, cellSize),
                     onHoveredCellEdge: onHoveredCellEdge,
-                    onlyOccupied: onlyOccupiedCellEdges,
+                    restrictedToOccupied: restrictedToOccupiedCellEdges,
                     onHoveredCell: onHoveredCell,
                   ),
                 )

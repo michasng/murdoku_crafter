@@ -12,7 +12,7 @@ class CellPointerListener extends StatefulWidget {
     required this.cellSizePixels,
     required this.onCellPointed,
     this.onStrokeEnd,
-    this.allowsDrag = true,
+    this.dragEnabled = true,
   });
 
   final int columnCount;
@@ -25,7 +25,7 @@ class CellPointerListener extends StatefulWidget {
 
   final VoidCallback? onStrokeEnd;
 
-  final bool allowsDrag;
+  final bool dragEnabled;
 
   @override
   State<CellPointerListener> createState() => _CellPointerListenerState();
@@ -43,7 +43,7 @@ class _CellPointerListenerState extends State<CellPointerListener> {
   );
 
   void _updateStroke(Offset localPosition) {
-    if (!widget.allowsDrag) return;
+    if (!widget.dragEnabled) return;
     _strokeTracker.update(
       localPosition,
       columnCount: widget.columnCount,

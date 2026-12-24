@@ -12,7 +12,7 @@ class CellEdgeHoverListener extends StatefulWidget {
     required this.cellSizePixels,
     required this.gridOriginOffset,
     required this.onHoveredCellEdge,
-    this.onlyOccupied = false,
+    this.restrictedToOccupied = false,
     this.onHoveredCell,
   });
 
@@ -24,7 +24,7 @@ class CellEdgeHoverListener extends StatefulWidget {
 
   final ValueChanged<CellEdge?> onHoveredCellEdge;
 
-  final bool onlyOccupied;
+  final bool restrictedToOccupied;
 
   final ValueChanged<CellPosition?>? onHoveredCell;
 
@@ -46,7 +46,7 @@ class _CellEdgeHoverListenerState extends State<CellEdgeHoverListener> {
       gridPosition,
       puzzle: widget.puzzle,
       cellSizePixels: widget.cellSizePixels,
-      onlyOccupied: widget.onlyOccupied,
+      restrictedToOccupied: widget.restrictedToOccupied,
     );
     if (edge != null) {
       _report(edge: edge, cell: null);

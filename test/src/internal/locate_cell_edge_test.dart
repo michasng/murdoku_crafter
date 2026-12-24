@@ -124,7 +124,7 @@ void main() {
         localPosition,
         puzzle: puzzleWithEdgeObjects,
         cellSizePixels: 100,
-        onlyOccupied: true,
+        restrictedToOccupied: true,
       );
 
       test('when hovering within the narrow hit zone of an inner or outer '

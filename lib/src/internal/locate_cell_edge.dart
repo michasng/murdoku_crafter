@@ -8,7 +8,7 @@ CellEdge? locateCellEdge(
   Offset localPosition, {
   required Puzzle puzzle,
   required double cellSizePixels,
-  bool onlyOccupied = false,
+  bool restrictedToOccupied = false,
 }) {
   if (cellSizePixels <= 0) return null;
   final columnCoordinate = localPosition.dx / cellSizePixels;
@@ -17,13 +17,13 @@ CellEdge? locateCellEdge(
   const placementHitZoneHalfWidth = 0.35;
   const eraserHitZoneHalfWidth = 0.15;
   CellEdge? nearestEdge;
-  var nearestDistance = onlyOccupied
+  var nearestDistance = restrictedToOccupied
       ? eraserHitZoneHalfWidth
       : placementHitZoneHalfWidth;
 
   void consider(CellEdge edge, double distance) {
     if (distance > nearestDistance) return;
-    if (onlyOccupied) {
+    if (restrictedToOccupied) {
       if (!puzzle.edgeObjects.containsKey(edge)) return;
     } else if (!edge.isAreaEdgeOn(puzzle)) {
       return;

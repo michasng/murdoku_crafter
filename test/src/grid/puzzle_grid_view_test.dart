@@ -1713,7 +1713,7 @@ void main() {
                 height: 400,
                 child: PuzzleGridView(
                   puzzle: puzzle,
-                  onlyOccupiedCellEdges: true,
+                  restrictedToOccupiedCellEdges: true,
                   onCellEdgePointed: pointedEdges.add,
                   onCellPointed: pointedCells.add,
                   onHoveredCellEdge: hoveredEdges.add,

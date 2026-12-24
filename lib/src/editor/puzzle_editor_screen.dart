@@ -270,11 +270,11 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
                           onCellStrokeEnd: _isEdgeObjectTool
                               ? null
                               : controller.endToolStroke,
-                          allowsPointedDrag: !_isMultiCellObjectTool,
+                          pointedDragEnabled: !_isMultiCellObjectTool,
                           onCellEdgePointed: _targetsCellEdges
                               ? controller.applySelectedToolAtEdge
                               : null,
-                          onlyOccupiedCellEdges: _isEraserTool,
+                          restrictedToOccupiedCellEdges: _isEraserTool,
                           onHoveredCell: _isEdgeObjectTool ? null : _hoverCell,
                           onHoveredCellEdge: _targetsCellEdges
                               ? _hoverCellEdge

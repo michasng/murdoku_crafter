@@ -12,10 +12,10 @@ class CellEdgePointerListener extends StatefulWidget {
     required this.cellSizePixels,
     required this.gridOriginOffset,
     required this.onCellEdgePointed,
-    this.onlyOccupied = false,
+    this.restrictedToOccupied = false,
     this.onCellPointed,
     this.onCellStrokeEnd,
-    this.allowsCellDrag = true,
+    this.cellDragEnabled = true,
   });
 
   final Puzzle puzzle;
@@ -26,13 +26,13 @@ class CellEdgePointerListener extends StatefulWidget {
 
   final ValueChanged<CellEdge> onCellEdgePointed;
 
-  final bool onlyOccupied;
+  final bool restrictedToOccupied;
 
   final ValueChanged<CellPosition>? onCellPointed;
 
   final VoidCallback? onCellStrokeEnd;
 
-  final bool allowsCellDrag;
+  final bool cellDragEnabled;
 
   @override
   State<CellEdgePointerListener> createState() =>
@@ -49,7 +49,7 @@ class _CellEdgePointerListenerState extends State<CellEdgePointerListener> {
       gridPosition,
       puzzle: widget.puzzle,
       cellSizePixels: widget.cellSizePixels,
-      onlyOccupied: widget.onlyOccupied,
+      restrictedToOccupied: widget.restrictedToOccupied,
     );
     if (edge != null) {
       widget.onCellEdgePointed(edge);
@@ -68,7 +68,7 @@ class _CellEdgePointerListenerState extends State<CellEdgePointerListener> {
   }
 
   void _updateStroke(Offset localPosition) {
-    if (!_isCellStroke || !widget.allowsCellDrag) return;
+    if (!_isCellStroke || !widget.cellDragEnabled) return;
     final onCellPointed = widget.onCellPointed;
     if (onCellPointed == null) return;
     _strokeTracker.update(
