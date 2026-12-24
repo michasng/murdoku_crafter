@@ -2,16 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../grid/index.dart';
-import 'character_badge.dart';
+import 'person_badge.dart';
 
-class StandingCharacterToken extends StatelessWidget {
-  const StandingCharacterToken({
+class StandingPersonToken extends StatelessWidget {
+  const StandingPersonToken({
     super.key,
-    required this.character,
+    required this.person,
     required this.cellSizePixels,
   });
 
-  final Character character;
+  final Person person;
 
   final double cellSizePixels;
 
@@ -25,17 +25,14 @@ class StandingCharacterToken extends StatelessWidget {
         Positioned(
           bottom: cellSizePixels * 0.25,
           child: StandingSkinPicture(
-            skin: character.skin,
+            skin: person.skin,
             heightPixels: cellSizePixels * 1.8,
           ),
         ),
         Positioned(
           right: 0,
           bottom: 0,
-          child: CharacterBadge(
-            character: character,
-            sizePixels: cellSizePixels * 0.4,
-          ),
+          child: PersonBadge(person: person, sizePixels: cellSizePixels * 0.4),
         ),
       ],
     ),

@@ -12,15 +12,15 @@ import '../../solver/segments_as_text.dart';
 import 'deduction_rule_fake.dart';
 
 Deduction _deduction({
-  required int characterId,
+  required int personId,
   required Set<CellPosition> excludedCells,
   required String title,
-  Set<int> readCharacterIds = const {},
+  Set<int> readPersonIds = const {},
 }) => Deduction(
-  excludedCellsByCharacterId: {characterId: excludedCells},
+  excludedCellsByPersonId: {personId: excludedCells},
   title: [TextSegment.plain(title)],
   subtitle: const [],
-  readCharacterIds: readCharacterIds,
+  readPersonIds: readPersonIds,
 );
 
 void main() {
@@ -46,7 +46,7 @@ void main() {
       () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['aa', 'aa'],
-          characters: [anton(), bianka()],
+          persons: [anton(), bianka()],
         );
         final builder = HumanLogBuilder(
           context: SolverContext(puzzle),
@@ -56,7 +56,7 @@ void main() {
               if (!antonOptions.contains(topRight)) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: {topRight},
                   title: 'Rule 1',
                 ),
@@ -71,7 +71,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: toExclude,
                   title: 'Rule 2',
                 ),
@@ -91,8 +91,7 @@ void main() {
         );
         final antonPlacement = steps.singleWhere(
           (step) =>
-              step.kind == SolverStepKind.placement &&
-              step.characterId == antonId,
+              step.kind == SolverStepKind.placement && step.personId == antonId,
         );
         expect(
           antonPlacement.premises,
@@ -105,7 +104,7 @@ void main() {
         'person\'s placement relies on the blocking placement step', () async {
       final puzzle = buildTestPuzzle(
         roomRows: ['aaa', 'aaa', 'aaa'],
-        characters: [anton(), bianka(), carla()],
+        persons: [anton(), bianka(), carla()],
       );
       final builder = HumanLogBuilder(
         context: SolverContext(puzzle),
@@ -117,7 +116,7 @@ void main() {
             if (toExclude.isEmpty) return const [];
             return [
               _deduction(
-                characterId: antonId,
+                personId: antonId,
                 excludedCells: toExclude,
                 title: 'Anton clue',
               ),
@@ -132,7 +131,7 @@ void main() {
             if (toExclude.isEmpty) return const [];
             return [
               _deduction(
-                characterId: biankaId,
+                personId: biankaId,
                 excludedCells: toExclude,
                 title: 'Bianka clue',
               ),
@@ -156,18 +155,15 @@ void main() {
       );
       final antonPlacement = steps.singleWhere(
         (step) =>
-            step.kind == SolverStepKind.placement &&
-            step.characterId == antonId,
+            step.kind == SolverStepKind.placement && step.personId == antonId,
       );
       final biankaPlacement = steps.singleWhere(
         (step) =>
-            step.kind == SolverStepKind.placement &&
-            step.characterId == biankaId,
+            step.kind == SolverStepKind.placement && step.personId == biankaId,
       );
       final carlaPlacement = steps.singleWhere(
         (step) =>
-            step.kind == SolverStepKind.placement &&
-            step.characterId == carlaId,
+            step.kind == SolverStepKind.placement && step.personId == carlaId,
       );
       expect(antonPlacement.premises, [antonClue]);
       expect(
@@ -186,7 +182,7 @@ void main() {
       () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['aaa', 'aaa', 'aaa'],
-          characters: [anton(), bianka(), carla()],
+          persons: [anton(), bianka(), carla()],
         );
         final builder = HumanLogBuilder(
           context: SolverContext(puzzle),
@@ -199,7 +195,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: toExclude,
                   title: 'Anton clue',
                 ),
@@ -213,7 +209,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: biankaId,
+                  personId: biankaId,
                   excludedCells: toExclude,
                   title: 'Bianka clue',
                 ),
@@ -226,7 +222,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: carlaId,
+                  personId: carlaId,
                   excludedCells: toExclude,
                   title: 'Carla clue',
                 ),
@@ -253,10 +249,9 @@ void main() {
         );
         final antonPlacement = steps.singleWhere(
           (step) =>
-              step.kind == SolverStepKind.placement &&
-              step.characterId == antonId,
+              step.kind == SolverStepKind.placement && step.personId == antonId,
         );
-        expect(hypothesis.characterId, antonId);
+        expect(hypothesis.personId, antonId);
         expect(hypothesis.cells, {cell00});
         expect(hypothesis.premises, [biankaClue]);
         expect(
@@ -271,7 +266,7 @@ void main() {
         'prior steps', () async {
       final puzzle = buildTestPuzzle(
         roomRows: ['aaa', 'aaa', 'aaa'],
-        characters: [anton(), bianka(), carla()],
+        persons: [anton(), bianka(), carla()],
       );
       final builder = HumanLogBuilder(
         context: SolverContext(puzzle),
@@ -284,7 +279,7 @@ void main() {
             if (toExclude.isEmpty) return const [];
             return [
               _deduction(
-                characterId: antonId,
+                personId: antonId,
                 excludedCells: toExclude,
                 title: 'Anton clue',
               ),
@@ -298,7 +293,7 @@ void main() {
             if (toExclude.isEmpty) return const [];
             return [
               _deduction(
-                characterId: biankaId,
+                personId: biankaId,
                 excludedCells: toExclude,
                 title: 'Bianka clue',
               ),
@@ -312,7 +307,7 @@ void main() {
             if (toExclude.isEmpty) return const [];
             return [
               _deduction(
-                characterId: carlaId,
+                personId: carlaId,
                 excludedCells: toExclude,
                 title: 'Carla clue',
               ),
@@ -332,10 +327,10 @@ void main() {
             }
             return [
               _deduction(
-                characterId: biankaId,
+                personId: biankaId,
                 excludedCells: {cell12},
                 title: 'Cross deduction',
-                readCharacterIds: {antonId, carlaId},
+                readPersonIds: {antonId, carlaId},
               ),
             ];
           }),
@@ -358,7 +353,7 @@ void main() {
       final hypothesis = steps.singleWhere(
         (step) => step.kind == SolverStepKind.hypothesis,
       );
-      expect(hypothesis.characterId, antonId);
+      expect(hypothesis.personId, antonId);
       expect(hypothesis.cells, {cell00});
       expect(hypothesis.premises, unorderedEquals([biankaClue, carlaClue]));
     });
@@ -367,7 +362,7 @@ void main() {
         'only the required premise is kept', () async {
       final puzzle = buildTestPuzzle(
         roomRows: ['aaa', 'aaa', 'aaa'],
-        characters: [anton(), bianka(), carla()],
+        persons: [anton(), bianka(), carla()],
       );
       final builder = HumanLogBuilder(
         context: SolverContext(puzzle),
@@ -377,7 +372,7 @@ void main() {
             if (!antonOptions.contains(cell20)) return const [];
             return [
               _deduction(
-                characterId: antonId,
+                personId: antonId,
                 excludedCells: {cell20},
                 title: 'Anton unrelated',
               ),
@@ -391,7 +386,7 @@ void main() {
             if (toExclude.isEmpty) return const [];
             return [
               _deduction(
-                characterId: antonId,
+                personId: antonId,
                 excludedCells: toExclude,
                 title: 'Anton in row 0',
               ),
@@ -407,10 +402,10 @@ void main() {
             if (toExclude.isEmpty) return const [];
             return [
               _deduction(
-                characterId: biankaId,
+                personId: biankaId,
                 excludedCells: toExclude,
                 title: 'Bianka not in row 0',
-                readCharacterIds: {antonId},
+                readPersonIds: {antonId},
               ),
             ];
           }),
@@ -422,7 +417,7 @@ void main() {
             if (toExclude.isEmpty) return const [];
             return [
               _deduction(
-                characterId: antonId,
+                personId: antonId,
                 excludedCells: toExclude,
                 title: 'Anton in column 0',
               ),
@@ -436,7 +431,7 @@ void main() {
             if (toExclude.isEmpty) return const [];
             return [
               _deduction(
-                characterId: biankaId,
+                personId: biankaId,
                 excludedCells: toExclude,
                 title: 'Bianka clue',
               ),
@@ -467,7 +462,7 @@ void main() {
       () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['aaa', 'aaa', 'aaa'],
-          characters: [anton(), bianka(), carla()],
+          persons: [anton(), bianka(), carla()],
         );
         final builder = HumanLogBuilder(
           context: SolverContext(puzzle),
@@ -477,7 +472,7 @@ void main() {
               if (!antonOptions.contains(cell20)) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: {cell20},
                   title: 'Anton unrelated',
                 ),
@@ -491,7 +486,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: toExclude,
                   title: 'Anton in row 0',
                 ),
@@ -507,10 +502,10 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: biankaId,
+                  personId: biankaId,
                   excludedCells: toExclude,
                   title: 'Bianka from Anton',
-                  readCharacterIds: {antonId},
+                  readPersonIds: {antonId},
                 ),
               ];
             }),
@@ -523,10 +518,10 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: carlaId,
+                  personId: carlaId,
                   excludedCells: toExclude,
                   title: 'Carla from Bianka',
-                  readCharacterIds: {biankaId},
+                  readPersonIds: {biankaId},
                 ),
               ];
             }),
@@ -538,7 +533,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: toExclude,
                   title: 'Anton clue',
                 ),
@@ -568,8 +563,7 @@ void main() {
         );
         final carlaPlacement = steps.singleWhere(
           (step) =>
-              step.kind == SolverStepKind.placement &&
-              step.characterId == carlaId,
+              step.kind == SolverStepKind.placement && step.personId == carlaId,
         );
         expect(biankaFromAnton.premises, [antonInRow0]);
         expect(biankaFromAnton.premises, isNot(contains(antonUnrelated)));
@@ -582,7 +576,7 @@ void main() {
         'of them is kept as a premise', () async {
       final puzzle = buildTestPuzzle(
         roomRows: ['aa', 'aa'],
-        characters: [anton(), bianka()],
+        persons: [anton(), bianka()],
       );
       final builder = HumanLogBuilder(
         context: SolverContext(puzzle),
@@ -592,7 +586,7 @@ void main() {
             if (!antonOptions.contains(topRight)) return const [];
             return [
               _deduction(
-                characterId: antonId,
+                personId: antonId,
                 excludedCells: {topRight},
                 title: 'Anton not top-right',
               ),
@@ -603,7 +597,7 @@ void main() {
             if (!antonOptions.contains(bottomLeft)) return const [];
             return [
               _deduction(
-                characterId: antonId,
+                personId: antonId,
                 excludedCells: {bottomLeft},
                 title: 'Anton not bottom-left',
               ),
@@ -621,10 +615,10 @@ void main() {
             if (toExclude.isEmpty) return const [];
             return [
               _deduction(
-                characterId: biankaId,
+                personId: biankaId,
                 excludedCells: toExclude,
                 title: 'Bianka from either',
-                readCharacterIds: {antonId},
+                readPersonIds: {antonId},
               ),
             ];
           }),
@@ -655,7 +649,7 @@ void main() {
         'propagated without minimization', () async {
       final puzzle = buildTestPuzzle(
         roomRows: ['aaa', 'aaa', 'aaa'],
-        characters: [anton(), bianka(), carla()],
+        persons: [anton(), bianka(), carla()],
       );
       final builder = HumanLogBuilder(
         context: SolverContext(puzzle),
@@ -668,7 +662,7 @@ void main() {
             if (toExclude.isEmpty) return const [];
             return [
               _deduction(
-                characterId: antonId,
+                personId: antonId,
                 excludedCells: toExclude,
                 title: 'Anton clue',
               ),
@@ -682,7 +676,7 @@ void main() {
             if (toExclude.isEmpty) return const [];
             return [
               _deduction(
-                characterId: biankaId,
+                personId: biankaId,
                 excludedCells: toExclude,
                 title: 'Bianka clue',
               ),
@@ -693,7 +687,7 @@ void main() {
             if (!carlaOptions.contains(cell00)) return const [];
             return [
               _deduction(
-                characterId: carlaId,
+                personId: carlaId,
                 excludedCells: {cell00},
                 title: 'Carla unneeded',
               ),
@@ -707,7 +701,7 @@ void main() {
             if (toExclude.isEmpty) return const [];
             return [
               _deduction(
-                characterId: carlaId,
+                personId: carlaId,
                 excludedCells: toExclude,
                 title: 'Carla not in row 2',
               ),
@@ -727,10 +721,10 @@ void main() {
             }
             return [
               _deduction(
-                characterId: biankaId,
+                personId: biankaId,
                 excludedCells: {cell12},
                 title: 'Cross deduction',
-                readCharacterIds: {antonId, carlaId},
+                readPersonIds: {antonId, carlaId},
               ),
             ];
           }),
@@ -756,7 +750,7 @@ void main() {
       final hypothesis = steps.singleWhere(
         (step) => step.kind == SolverStepKind.hypothesis,
       );
-      expect(hypothesis.characterId, antonId);
+      expect(hypothesis.personId, antonId);
       expect(hypothesis.cells, {cell00});
       expect(
         hypothesis.premises,
@@ -769,7 +763,7 @@ void main() {
         'of excluded cells, and is a premise for both placements', () async {
       final puzzle = buildTestPuzzle(
         roomRows: ['aaa', 'aaa', 'aaa'],
-        characters: [anton(), bianka(), carla()],
+        persons: [anton(), bianka(), carla()],
       );
       final builder = HumanLogBuilder(
         context: SolverContext(puzzle),
@@ -781,7 +775,7 @@ void main() {
             if (antonExcluded.isEmpty) return const [];
             return [
               _deduction(
-                characterId: antonId,
+                personId: antonId,
                 excludedCells: antonExcluded,
                 title: 'Anton clue',
               ),
@@ -800,13 +794,13 @@ void main() {
             }
             return [
               Deduction(
-                excludedCellsByCharacterId: {
+                excludedCellsByPersonId: {
                   biankaId: biankaExcluded,
                   carlaId: carlaExcluded,
                 },
                 title: const [TextSegment.plain('Shared rule')],
                 subtitle: const [],
-                readCharacterIds: const {},
+                readPersonIds: const {},
               ),
             ];
           }, difficultyWeight: 4),
@@ -817,7 +811,7 @@ void main() {
             if (biankaExcluded.isEmpty) return const [];
             return [
               _deduction(
-                characterId: biankaId,
+                personId: biankaId,
                 excludedCells: biankaExcluded,
                 title: 'Bianka extra',
               ),
@@ -838,27 +832,22 @@ void main() {
           .toList();
       expect(sharedSteps, hasLength(1));
       final sharedStep = sharedSteps.single;
-      expect(sharedStep.characterId, isNull);
+      expect(sharedStep.personId, isNull);
       expect(sharedStep.difficultyWeight, 4);
       expect(sharedStep.cells, {cell11, cell12, cell21, cell22});
-      expect(sharedStep.excludedCellsByCharacterId, {
+      expect(sharedStep.excludedCellsByPersonId, {
         biankaId: {cell21, cell22},
         carlaId: {cell11, cell12},
       });
-      expect(
-        sharedStep.optionsByCharacterId[biankaId],
-        isNot(contains(cell21)),
-      );
-      expect(sharedStep.optionsByCharacterId[carlaId], isNot(contains(cell11)));
+      expect(sharedStep.optionsByPersonId[biankaId], isNot(contains(cell21)));
+      expect(sharedStep.optionsByPersonId[carlaId], isNot(contains(cell11)));
       final biankaPlacement = steps.singleWhere(
         (step) =>
-            step.kind == SolverStepKind.placement &&
-            step.characterId == biankaId,
+            step.kind == SolverStepKind.placement && step.personId == biankaId,
       );
       final carlaPlacement = steps.singleWhere(
         (step) =>
-            step.kind == SolverStepKind.placement &&
-            step.characterId == carlaId,
+            step.kind == SolverStepKind.placement && step.personId == carlaId,
       );
       expect(biankaPlacement.premises, contains(sharedStep));
       expect(carlaPlacement.premises, contains(sharedStep));
@@ -868,7 +857,7 @@ void main() {
         'logged', () async {
       final puzzle = buildTestPuzzle(
         roomRows: ['aa', 'aa'],
-        characters: [anton(), bianka()],
+        persons: [anton(), bianka()],
       );
       final builder = HumanLogBuilder(
         context: SolverContext(puzzle),
@@ -876,10 +865,10 @@ void main() {
           DeductionRuleFake(
             (context, options) => const [
               Deduction(
-                excludedCellsByCharacterId: {antonId: {}},
+                excludedCellsByPersonId: {antonId: {}},
                 title: [TextSegment.plain('No-op rule')],
                 subtitle: [],
-                readCharacterIds: {},
+                readPersonIds: {},
               ),
             ],
           ),
@@ -890,7 +879,7 @@ void main() {
             if (antonExcluded.isEmpty) return const [];
             return [
               _deduction(
-                characterId: antonId,
+                personId: antonId,
                 excludedCells: antonExcluded,
                 title: 'Anton clue',
               ),
@@ -912,7 +901,7 @@ void main() {
         'one person, then it is logged as a single-person step', () async {
       final puzzle = buildTestPuzzle(
         roomRows: ['aa', 'aa'],
-        characters: [anton(), bianka()],
+        persons: [anton(), bianka()],
       );
       final builder = HumanLogBuilder(
         context: SolverContext(puzzle),
@@ -926,13 +915,13 @@ void main() {
             if (antonExcluded.isEmpty) return const [];
             return [
               Deduction(
-                excludedCellsByCharacterId: {
+                excludedCellsByPersonId: {
                   antonId: antonExcluded,
                   biankaId: const {},
                 },
                 title: const [TextSegment.plain('Effective single')],
                 subtitle: const [],
-                readCharacterIds: const {},
+                readPersonIds: const {},
               ),
             ];
           }),
@@ -945,8 +934,8 @@ void main() {
       final step = steps.singleWhere(
         (step) => segmentsAsText(step.title) == 'Effective single',
       );
-      expect(step.characterId, antonId);
-      expect(step.excludedCellsByCharacterId, {
+      expect(step.personId, antonId);
+      expect(step.excludedCellsByPersonId, {
         antonId: {topRight, bottomLeft, bottomRight},
       });
     });
@@ -957,7 +946,7 @@ void main() {
       var yieldCount = 0;
       final puzzle = buildTestPuzzle(
         roomRows: ['aa', 'aa'],
-        characters: [anton(), bianka()],
+        persons: [anton(), bianka()],
       );
       final builder = HumanLogBuilder(
         context: SolverContext(puzzle),
@@ -985,7 +974,7 @@ void main() {
       () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['aaa', 'aaa', 'aaa'],
-          characters: [anton(), bianka(), carla()],
+          persons: [anton(), bianka(), carla()],
         );
         final builder = HumanLogBuilder(
           context: SolverContext(puzzle),
@@ -998,7 +987,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: toExclude,
                   title: 'Anton part 1',
                 ),
@@ -1011,7 +1000,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: toExclude,
                   title: 'Anton part 2',
                 ),
@@ -1024,7 +1013,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: biankaId,
+                  personId: biankaId,
                   excludedCells: toExclude,
                   title: 'Bianka clue',
                 ),
@@ -1058,7 +1047,7 @@ void main() {
       () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['aaa', 'aaa', 'aaa'],
-          characters: [anton(), bianka(), carla()],
+          persons: [anton(), bianka(), carla()],
         );
         final builder = HumanLogBuilder(
           context: SolverContext(puzzle),
@@ -1074,7 +1063,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: toExclude,
                   title: 'Anton heavy 1',
                 ),
@@ -1091,7 +1080,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: biankaId,
+                  personId: biankaId,
                   excludedCells: toExclude,
                   title: 'Bianka light 1',
                 ),
@@ -1106,7 +1095,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: toExclude,
                   title: 'Anton heavy 2',
                 ),
@@ -1121,7 +1110,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: biankaId,
+                  personId: biankaId,
                   excludedCells: toExclude,
                   title: 'Bianka light 2',
                 ),
@@ -1156,7 +1145,7 @@ void main() {
       () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['aaa', 'aaa', 'aaa'],
-          characters: [anton(), bianka(), carla()],
+          persons: [anton(), bianka(), carla()],
         );
         final allCells = puzzle.positions.toSet();
         final builder = HumanLogBuilder(
@@ -1170,7 +1159,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: toExclude,
                   title: 'Anton part 1',
                 ),
@@ -1183,7 +1172,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: toExclude,
                   title: 'Anton part 2',
                 ),
@@ -1196,7 +1185,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: biankaId,
+                  personId: biankaId,
                   excludedCells: toExclude,
                   title: 'Bianka clue',
                 ),
@@ -1218,14 +1207,14 @@ void main() {
         final antonPart2 = steps[3];
         final antonPlacement = steps[4];
         final carlaPlacement = steps[5];
-        expect(biankaClue.optionsByCharacterId[antonId], allCells);
-        expect(biankaClue.optionsByCharacterId[biankaId], {cell11});
-        expect(biankaPlacement.optionsByCharacterId[antonId], allCells);
-        expect(biankaPlacement.optionsByCharacterId[biankaId], {cell11});
-        expect(antonPart1.optionsByCharacterId[antonId], {cell00, cell22});
-        expect(antonPart2.optionsByCharacterId[antonId], {cell00});
-        expect(antonPlacement.optionsByCharacterId[antonId], {cell00});
-        expect(carlaPlacement.optionsByCharacterId[carlaId], {cell22});
+        expect(biankaClue.optionsByPersonId[antonId], allCells);
+        expect(biankaClue.optionsByPersonId[biankaId], {cell11});
+        expect(biankaPlacement.optionsByPersonId[antonId], allCells);
+        expect(biankaPlacement.optionsByPersonId[biankaId], {cell11});
+        expect(antonPart1.optionsByPersonId[antonId], {cell00, cell22});
+        expect(antonPart2.optionsByPersonId[antonId], {cell00});
+        expect(antonPlacement.optionsByPersonId[antonId], {cell00});
+        expect(carlaPlacement.optionsByPersonId[carlaId], {cell22});
       },
     );
 
@@ -1235,7 +1224,7 @@ void main() {
       () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['aaa', 'aaa', 'aaa'],
-          characters: [anton(), bianka(), carla()],
+          persons: [anton(), bianka(), carla()],
         );
         final builder = HumanLogBuilder(
           context: SolverContext(puzzle),
@@ -1251,7 +1240,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: toExclude,
                   title: 'Anton step 1',
                 ),
@@ -1268,7 +1257,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: biankaId,
+                  personId: biankaId,
                   excludedCells: toExclude,
                   title: 'Bianka step 1',
                 ),
@@ -1283,7 +1272,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: toExclude,
                   title: 'Anton step 2',
                 ),
@@ -1298,7 +1287,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: biankaId,
+                  personId: biankaId,
                   excludedCells: toExclude,
                   title: 'Bianka step 2',
                 ),
@@ -1333,7 +1322,7 @@ void main() {
       () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['aaa', 'aaa', 'aaa'],
-          characters: [anton(), bianka(), carla()],
+          persons: [anton(), bianka(), carla()],
         );
         final builder = HumanLogBuilder(
           context: SolverContext(puzzle),
@@ -1345,7 +1334,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: carlaId,
+                  personId: carlaId,
                   excludedCells: toExclude,
                   title: 'Unused Carla deduction',
                 ),
@@ -1358,7 +1347,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: toExclude,
                   title: 'Anton clue',
                 ),
@@ -1381,7 +1370,7 @@ void main() {
       () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['aaa', 'aaa', 'aaa'],
-          characters: [anton(), bianka(), carla()],
+          persons: [anton(), bianka(), carla()],
         );
         final builder = HumanLogBuilder(
           context: SolverContext(puzzle),
@@ -1397,13 +1386,13 @@ void main() {
               }
               return [
                 Deduction(
-                  excludedCellsByCharacterId: {
+                  excludedCellsByPersonId: {
                     antonId: antonExcluded,
                     biankaId: biankaExcluded,
                   },
                   title: const [TextSegment.plain('Shared rule')],
                   subtitle: const [],
-                  readCharacterIds: const {},
+                  readPersonIds: const {},
                 ),
               ];
             }),
@@ -1415,7 +1404,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: toExclude,
                   title: 'Anton extra 1',
                 ),
@@ -1428,7 +1417,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: antonId,
+                  personId: antonId,
                   excludedCells: toExclude,
                   title: 'Anton extra 2',
                 ),
@@ -1443,7 +1432,7 @@ void main() {
               if (toExclude.isEmpty) return const [];
               return [
                 _deduction(
-                  characterId: biankaId,
+                  personId: biankaId,
                   excludedCells: toExclude,
                   title: 'Bianka extra',
                 ),

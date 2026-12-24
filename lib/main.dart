@@ -77,7 +77,7 @@ Future<void> main() async {
                     repository: repository,
                     puzzleFactory: PuzzleFactory(
                       skinPicker: skinPicker,
-                      nameGenerator: CharacterNameGenerator(
+                      nameGenerator: PersonNameGenerator(
                         random: random,
                         nameSource: nameSource,
                       ),
@@ -96,7 +96,7 @@ Future<void> main() async {
                   ),
                   createEditorController: (puzzle) => PuzzleEditorController(
                     repository: repository,
-                    nameGenerator: CharacterNameGenerator(
+                    nameGenerator: PersonNameGenerator(
                       random: random,
                       nameSource: nameSource,
                     ),

@@ -1,8 +1,8 @@
 import '../../internal/condition/describe_sentence.dart';
 import '../cell_position.dart';
-import '../character.dart';
-import '../character_options.dart';
 import '../grid_facts.dart';
+import '../person.dart';
+import '../person_options.dart';
 import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
@@ -28,16 +28,16 @@ final class InRowCondition extends Condition {
 
   @override
   Truth evaluateAffirmative({
-    required Character owner,
+    required Person owner,
     required CellPosition cell,
     required GridFacts mapFacts,
-    required CharacterOptions options,
+    required PersonOptions options,
   }) => Truth.of(cell.row == row);
 
   @override
   List<TextSegment> describe({
-    required Character owner,
-    required List<Character> characters,
+    required Person owner,
+    required List<Person> persons,
   }) => describeSentence(
     ownerGender: owner.gender,
     isUnique: isUnique,

@@ -63,7 +63,7 @@ final _puzzle = Puzzle(
     _bedroom,
     RoomDefinition(id: 2, name: 'Flur', texture: RoomTexture('sand')),
   ],
-  characters: [],
+  persons: [],
   status: PuzzleStatus.unchecked,
 );
 
@@ -188,7 +188,7 @@ void main() {
     });
 
     group('given objects, placements and exclusion marks', () {
-      const anton = Character(
+      const anton = Person(
         id: 0,
         name: 'Anton',
         gender: Gender.man,
@@ -269,9 +269,7 @@ void main() {
         );
       });
 
-      testWidgets('then each placed character shows its initial', (
-        tester,
-      ) async {
+      testWidgets('then each placed person shows its initial', (tester) async {
         await showFurnishedGrid(tester);
 
         expect(find.text('A'), findsOneWidget);
@@ -285,14 +283,14 @@ void main() {
     });
 
     group('given placed persons standing on the grid', () {
-      const anton = Character(
+      const anton = Person(
         id: 0,
         name: 'Anton',
         gender: Gender.man,
         skin: Skin.defaultSkin,
         isVictim: false,
       );
-      const berta = Character(
+      const berta = Person(
         id: 1,
         name: 'Berta',
         gender: Gender.woman,
@@ -302,7 +300,7 @@ void main() {
 
       Future<void> showStandingPersons(
         WidgetTester tester,
-        Map<CellPosition, Character> placements,
+        Map<CellPosition, Person> placements,
       ) async {
         final image = (await tester.runAsync(() => _createImage(16, 32)))!;
         await tester.pumpWidget(
@@ -356,9 +354,9 @@ void main() {
       });
     });
 
-    testWidgets('given placed characters are decorated, then each is shown '
+    testWidgets('given placed persons are decorated, then each is shown '
         'with its decoration', (tester) async {
-      const anton = Character(
+      const anton = Person(
         id: 0,
         name: 'Anton',
         gender: Gender.man,
@@ -374,8 +372,8 @@ void main() {
             child: PuzzleGridView(
               puzzle: _puzzle,
               placements: {firstCell: anton},
-              decoratePlacedCharacter: (character, cellSizePixels, token) =>
-                  KeyedSubtree(key: ValueKey(character.name), child: token),
+              decoratePlacedPerson: (person, cellSizePixels, token) =>
+                  KeyedSubtree(key: ValueKey(person.name), child: token),
             ),
           ),
         ),
@@ -395,14 +393,14 @@ void main() {
       'preview, then room names sit over placed persons, placed persons sit '
       'over marks and blocked cells, and cursor previews sit over room names',
       (tester) async {
-        const anton = Character(
+        const anton = Person(
           id: 0,
           name: 'Anton',
           gender: Gender.man,
           skin: Skin.defaultSkin,
           isVictim: false,
         );
-        const bianka = Character(
+        const bianka = Person(
           id: 1,
           name: 'Bianka',
           gender: Gender.woman,
@@ -420,7 +418,7 @@ void main() {
               width: 500,
               height: 300,
               child: PuzzleGridView(
-                puzzle: _puzzle.copyWith(characters: [anton, bianka]),
+                puzzle: _puzzle.copyWith(persons: [anton, bianka]),
                 blockedCells: {blockedCell},
                 candidateMarks: {
                   candidateCell: [bianka],
@@ -476,11 +474,11 @@ void main() {
     );
 
     testWidgets(
-      'given placed character underlays and overlays, then underlays sit over '
+      'given placed person underlays and overlays, then underlays sit over '
       'marks and behind placed persons, and overlays sit over room names and '
       'behind cursor previews',
       (tester) async {
-        const anton = Character(
+        const anton = Person(
           id: 0,
           name: 'Anton',
           gender: Gender.man,
@@ -496,7 +494,7 @@ void main() {
               width: 500,
               height: 300,
               child: PuzzleGridView(
-                puzzle: _puzzle.copyWith(characters: [anton]),
+                puzzle: _puzzle.copyWith(persons: [anton]),
                 exclusionMarks: {exclusionCell},
                 placements: {firstCell: anton},
                 cursorPreview: CursorPreview({
@@ -504,9 +502,9 @@ void main() {
                     placed: {const ExclusionIconVisual()},
                   ),
                 }),
-                buildPlacedCharacterUnderlay: (character, cellSizePixels) =>
+                buildPlacedPersonUnderlay: (person, cellSizePixels) =>
                     const Text('Underlay'),
-                buildPlacedCharacterOverlay: (character, cellSizePixels) =>
+                buildPlacedPersonOverlay: (person, cellSizePixels) =>
                     const Text('Overlay'),
               ),
             ),
@@ -546,15 +544,15 @@ void main() {
     testWidgets('given candidate marks, then their initials are shown', (
       tester,
     ) async {
-      const characters = [
-        Character(
+      const persons = [
+        Person(
           id: 0,
           name: 'Anton',
           gender: Gender.man,
           skin: .defaultSkin,
           isVictim: false,
         ),
-        Character(
+        Person(
           id: 1,
           name: 'Bianka',
           gender: Gender.woman,
@@ -570,7 +568,7 @@ void main() {
             height: 300,
             child: PuzzleGridView(
               puzzle: _puzzle,
-              candidateMarks: {firstCell: characters},
+              candidateMarks: {firstCell: persons},
             ),
           ),
         ),
@@ -582,25 +580,25 @@ void main() {
     });
 
     group('given a candidate mark place preview', () {
-      const anton = Character(
+      const anton = Person(
         id: 0,
         name: 'Anton',
         gender: Gender.man,
         skin: Skin.defaultSkin,
         isVictim: false,
       );
-      const bianka = Character(
+      const bianka = Person(
         id: 1,
         name: 'Bianka',
         gender: Gender.woman,
         skin: Skin.defaultSkin,
         isVictim: false,
       );
-      final puzzle = _puzzle.copyWith(characters: [anton, bianka]);
+      final puzzle = _puzzle.copyWith(persons: [anton, bianka]);
 
       Future<void> showGrid(
         WidgetTester tester, {
-        Map<CellPosition, List<Character>> candidateMarks = const {},
+        Map<CellPosition, List<Person>> candidateMarks = const {},
         CursorPreview cursorPreview = CursorPreview.none,
       }) => tester.pumpWidget(
         MaterialApp(
@@ -694,7 +692,7 @@ void main() {
               },
         ],
         roomDefinitions: const [_bedroom],
-        characters: const [],
+        persons: const [],
         status: PuzzleStatus.unchecked,
       );
 
@@ -1070,14 +1068,14 @@ void main() {
     });
 
     group('given a hover preview over tappable cells', () {
-      const anton = Character(
+      const anton = Person(
         id: 0,
         name: 'Anton',
         gender: Gender.man,
         skin: Skin.defaultSkin,
         isVictim: false,
       );
-      final puzzle = _puzzle.copyWith(characters: [anton]);
+      final puzzle = _puzzle.copyWith(persons: [anton]);
       late List<CellPosition> tappedCells;
       late List<CellPosition> heldCells;
 
@@ -1778,14 +1776,14 @@ void main() {
         name: 'Terrasse',
         texture: RoomTexture('schnee'),
       );
-      const anna = Character(
+      const anna = Person(
         id: 1,
         name: 'Anna',
         gender: Gender.woman,
         skin: Skin.defaultSkin,
         isVictim: false,
       );
-      const berta = Character(
+      const berta = Person(
         id: 2,
         name: 'Berta',
         gender: Gender.woman,
@@ -1813,7 +1811,7 @@ void main() {
           Cell(roomDefinitionId: 2, roomId: 2),
         ],
         roomDefinitions: const [darkRoom, lightRoom],
-        characters: const [anna, berta],
+        persons: const [anna, berta],
         status: PuzzleStatus.unchecked,
       );
 

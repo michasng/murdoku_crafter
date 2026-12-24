@@ -5,11 +5,8 @@ import 'name_source.dart';
 
 typedef PersonIdentity = ({Gender gender, String name});
 
-final class CharacterNameGenerator {
-  const CharacterNameGenerator({
-    required this.random,
-    required this.nameSource,
-  });
+final class PersonNameGenerator {
+  const PersonNameGenerator({required this.random, required this.nameSource});
 
   final Random random;
 

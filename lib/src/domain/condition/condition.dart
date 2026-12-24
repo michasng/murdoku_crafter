@@ -1,7 +1,7 @@
 import '../cell_position.dart';
-import '../character.dart';
-import '../character_options.dart';
 import '../grid_facts.dart';
+import '../person.dart';
+import '../person_options.dart';
 import '../room.dart';
 import 'text_segment.dart';
 import 'truth.dart';
@@ -15,17 +15,17 @@ abstract class Condition {
 
   String get type;
 
-  Set<int> get referencedCharacterIds => const {};
+  Set<int> get referencedPersonIds => const {};
 
   Set<int> get referencedRoomIds => const {};
 
   Condition withRoomsSynced(List<Room> currentRooms) => this;
 
   Truth evaluate({
-    required Character owner,
+    required Person owner,
     required CellPosition cell,
     required GridFacts mapFacts,
-    required CharacterOptions options,
+    required PersonOptions options,
   }) {
     final truth = evaluateAffirmative(
       owner: owner,
@@ -37,16 +37,16 @@ abstract class Condition {
   }
 
   Truth evaluateAffirmative({
-    required Character owner,
+    required Person owner,
     required CellPosition cell,
     required GridFacts mapFacts,
-    required CharacterOptions options,
+    required PersonOptions options,
   });
 
   // The caller adds the final period.
   List<TextSegment> describe({
-    required Character owner,
-    required List<Character> characters,
+    required Person owner,
+    required List<Person> persons,
   });
 
   Map<String, Object?> toJson();

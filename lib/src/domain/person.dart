@@ -2,8 +2,8 @@ import 'clue/index.dart';
 import 'gender.dart';
 import 'skin.dart';
 
-final class Character {
-  const Character({
+final class Person {
+  const Person({
     required this.id,
     required this.name,
     required this.gender,
@@ -24,8 +24,8 @@ final class Character {
 
   final Clue clue;
 
-  Character copyWith({String? name, Gender? gender, Skin? skin, Clue? clue}) =>
-      Character(
+  Person copyWith({String? name, Gender? gender, Skin? skin, Clue? clue}) =>
+      Person(
         id: id,
         name: name ?? this.name,
         gender: gender ?? this.gender,
@@ -38,7 +38,7 @@ final class Character {
 
   @override
   bool operator ==(Object other) =>
-      other is Character &&
+      other is Person &&
       other.id == id &&
       other.name == name &&
       other.gender == gender &&

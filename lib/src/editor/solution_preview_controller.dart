@@ -27,12 +27,12 @@ final class SolutionPreviewController extends ChangeNotifier {
   bool _active = false;
   bool _computing = false;
   bool _activeRunForPreview = false;
-  final Set<int> _hiddenCharacterIds = {};
+  final Set<int> _hiddenPersonIds = {};
   Timer? _debounceTimer;
   CancellationToken? _activeToken;
   Future<SolverResult?>? _activeRun;
   SolverProgress? _progress;
-  Map<int, Set<CellPosition>>? _deducedOptionsByCharacterId;
+  Map<int, Set<CellPosition>>? _deducedOptionsByPersonId;
   SolverResult? _result;
 
   bool get enabled => _enabled;
@@ -41,14 +41,14 @@ final class SolutionPreviewController extends ChangeNotifier {
 
   SolverProgress? get progress => _progress;
 
-  Map<int, Set<CellPosition>>? get deducedOptionsByCharacterId =>
-      _deducedOptionsByCharacterId;
+  Map<int, Set<CellPosition>>? get deducedOptionsByPersonId =>
+      _deducedOptionsByPersonId;
 
   SolverResult? get result => _result;
 
-  int? candidateCountFor(int characterId) {
+  int? candidateCountFor(int personId) {
     if (!_enabled) return null;
-    return _deducedOptionsByCharacterId?[characterId]?.length;
+    return _deducedOptionsByPersonId?[personId]?.length;
   }
 
   int? get murdererId {
@@ -61,36 +61,36 @@ final class SolutionPreviewController extends ChangeNotifier {
     return findMurderer(_puzzle, solution)?.id;
   }
 
-  bool isCharacterVisible(int characterId) =>
-      _enabled && !_hiddenCharacterIds.contains(characterId);
+  bool isPersonVisible(int personId) =>
+      _enabled && !_hiddenPersonIds.contains(personId);
 
-  Set<int> conflictingConditionIndices(int characterId) =>
-      _conditionIndicesFor(characterId, (result) => result.conflictingConditions);
+  Set<int> conflictingConditionIndices(int personId) =>
+      _conditionIndicesFor(personId, (result) => result.conflictingConditions);
 
-  Set<int> redundantConditionIndices(int characterId) =>
-      _conditionIndicesFor(characterId, (result) => result.redundantConditions);
+  Set<int> redundantConditionIndices(int personId) =>
+      _conditionIndicesFor(personId, (result) => result.redundantConditions);
 
   Set<int> _conditionIndicesFor(
-    int characterId,
+    int personId,
     Set<ConditionReference> Function(SolverResult) select,
   ) {
     final result = _result;
     if (!_enabled || _computing || result == null) return const {};
     return {
       for (final reference in select(result))
-        if (reference.characterId == characterId) reference.conditionIndex,
+        if (reference.personId == personId) reference.conditionIndex,
     };
   }
 
-  Map<CellPosition, Character> get placements {
-    final optionsByCharacterId = _deducedOptionsByCharacterId;
-    if (!_enabled || optionsByCharacterId == null) return const {};
+  Map<CellPosition, Person> get placements {
+    final optionsByPersonId = _deducedOptionsByPersonId;
+    if (!_enabled || optionsByPersonId == null) return const {};
     return {
-      for (final character in _puzzle.characters)
-        if (isCharacterVisible(character.id))
-          if (optionsByCharacterId[character.id] case final options?
+      for (final person in _puzzle.persons)
+        if (isPersonVisible(person.id))
+          if (optionsByPersonId[person.id] case final options?
               when options.length == 1)
-            options.single: character,
+            options.single: person,
     };
   }
 
@@ -100,16 +100,16 @@ final class SolutionPreviewController extends ChangeNotifier {
     return findBlockedCells(_puzzle, placedPositions);
   }
 
-  Map<CellPosition, List<Character>> get candidateMarks {
-    final optionsByCharacterId = _deducedOptionsByCharacterId;
-    if (!_enabled || optionsByCharacterId == null) return const {};
-    final marks = <CellPosition, List<Character>>{};
-    for (final character in _puzzle.characters) {
-      if (!isCharacterVisible(character.id)) continue;
-      final options = optionsByCharacterId[character.id];
+  Map<CellPosition, List<Person>> get candidateMarks {
+    final optionsByPersonId = _deducedOptionsByPersonId;
+    if (!_enabled || optionsByPersonId == null) return const {};
+    final marks = <CellPosition, List<Person>>{};
+    for (final person in _puzzle.persons) {
+      if (!isPersonVisible(person.id)) continue;
+      final options = optionsByPersonId[person.id];
       if (options == null || options.length < 2) continue;
       for (final position in options) {
-        (marks[position] ??= []).add(character);
+        (marks[position] ??= []).add(person);
       }
     }
     return marks;
@@ -131,9 +131,9 @@ final class SolutionPreviewController extends ChangeNotifier {
 
   void onPuzzleChanged(Puzzle puzzle) {
     _puzzle = puzzle;
-    final characterIds = {for (final character in puzzle.characters) character.id};
-    _hiddenCharacterIds.removeWhere((id) => !characterIds.contains(id));
-    if (_enabled && _allCharactersHidden) _enabled = false;
+    final personIds = {for (final person in puzzle.persons) person.id};
+    _hiddenPersonIds.removeWhere((id) => !personIds.contains(id));
+    if (_enabled && _allPersonsHidden) _enabled = false;
     _resetRun();
     if (_active && _enabled) {
       _computing = true;
@@ -154,7 +154,7 @@ final class SolutionPreviewController extends ChangeNotifier {
       return;
     }
     _enabled = true;
-    _hiddenCharacterIds.clear();
+    _hiddenPersonIds.clear();
     if (_active) {
       unawaited(_startSolve(recordForPreview: true));
       return;
@@ -162,15 +162,15 @@ final class SolutionPreviewController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void toggleCharacter(int characterId) {
+  void togglePerson(int personId) {
     if (!_enabled) return;
-    if (_hiddenCharacterIds.contains(characterId)) {
-      _hiddenCharacterIds.remove(characterId);
+    if (_hiddenPersonIds.contains(personId)) {
+      _hiddenPersonIds.remove(personId);
       notifyListeners();
       return;
     }
-    _hiddenCharacterIds.add(characterId);
-    if (_allCharactersHidden) {
+    _hiddenPersonIds.add(personId);
+    if (_allPersonsHidden) {
       _enabled = false;
       _resetRun();
     }
@@ -193,11 +193,9 @@ final class SolutionPreviewController extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool get _allCharactersHidden =>
-      _puzzle.characters.isNotEmpty &&
-      _puzzle.characters.every(
-        (character) => _hiddenCharacterIds.contains(character.id),
-      );
+  bool get _allPersonsHidden =>
+      _puzzle.persons.isNotEmpty &&
+      _puzzle.persons.every((person) => _hiddenPersonIds.contains(person.id));
 
   Future<SolverResult?> _startSolve({required bool recordForPreview}) {
     _cancelInFlight();
@@ -230,8 +228,8 @@ final class SolutionPreviewController extends ChangeNotifier {
         _progress = progress;
         if (recordForPreview &&
             _enabled &&
-            progress.deducedOptionsByCharacterId != null) {
-          _deducedOptionsByCharacterId = progress.deducedOptionsByCharacterId;
+            progress.deducedOptionsByPersonId != null) {
+          _deducedOptionsByPersonId = progress.deducedOptionsByPersonId;
         }
         notifyListeners();
       },
@@ -242,13 +240,15 @@ final class SolutionPreviewController extends ChangeNotifier {
     _activeRunForPreview = false;
     _progress = null;
     _computing = false;
-    if (token.cancelled || result == null || !identical(_puzzle, solvedPuzzle)) {
+    if (token.cancelled ||
+        result == null ||
+        !identical(_puzzle, solvedPuzzle)) {
       notifyListeners();
       return null;
     }
     if (recordForPreview && _enabled) {
       _result = result;
-      _deducedOptionsByCharacterId = result.deducedOptionsByCharacterId;
+      _deducedOptionsByPersonId = result.deducedOptionsByPersonId;
     }
     notifyListeners();
     return result;
@@ -276,7 +276,7 @@ final class SolutionPreviewController extends ChangeNotifier {
   }
 
   void _clearResults() {
-    _deducedOptionsByCharacterId = null;
+    _deducedOptionsByPersonId = null;
     _result = null;
   }
 

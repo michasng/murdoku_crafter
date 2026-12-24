@@ -7,12 +7,12 @@ import '../solver/build_test_puzzle.dart';
 
 void main() {
   group('SubmissionResultBanner', () {
-    Widget bannerOf(Character murderer) => MaterialApp(
+    Widget bannerOf(Person murderer) => MaterialApp(
       home: SubmissionResultBanner(
         result: SubmissionResult(
           verdicts: [
-            for (final character in [murderer, otto])
-              CharacterVerdict(character: character, isCorrect: true),
+            for (final person in [murderer, otto])
+              PersonVerdict(person: person, isCorrect: true),
           ],
           murderer: murderer,
         ),

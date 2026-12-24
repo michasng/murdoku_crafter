@@ -2,7 +2,7 @@ import '../../domain/index.dart';
 import 'play_tap_effect.dart';
 
 List<PlayTapEffect> decideCandidateMarkTap({
-  required int characterId,
+  required int personId,
   required Cell cell,
   required bool hasPlacement,
   required bool hasCandidateMark,
@@ -11,8 +11,8 @@ List<PlayTapEffect> decideCandidateMarkTap({
   if (hasPlacement) return const [];
   return [
     if (hasCandidateMark)
-      RemoveCandidateMark(characterId)
+      RemoveCandidateMark(personId)
     else
-      AddCandidateMark(characterId),
+      AddCandidateMark(personId),
   ];
 }

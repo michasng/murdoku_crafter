@@ -28,14 +28,14 @@ final _tablesOff3By3Diagonal = {
 
 final _fullSizeCast = [
   for (var id = 0; id < _fullSizeLength - 1; id++)
-    Character(
+    Person(
       id: id,
       name: 'Person $id',
       gender: id.isEven ? Gender.man : Gender.woman,
       skin: Skin.defaultSkin,
       isVictim: false,
     ),
-  const Character(
+  const Person(
     id: _fullSizeLength - 1,
     name: 'Otto',
     gender: Gender.man,
@@ -54,7 +54,7 @@ Future<SolverResult> _solveWithAntonOnDiagonal(Clue clue) => _solve(
   buildTestPuzzle(
     roomRows: ['aa', 'aa'],
     objects: _tablesOffDiagonal,
-    characters: [anton(clue), otto],
+    persons: [anton(clue), otto],
   ),
 );
 
@@ -65,7 +65,7 @@ Future<SolverResult> _solve3By3Diagonal({
   buildTestPuzzle(
     roomRows: const ['abb', 'bbb', 'bbb'],
     objects: _tablesOff3By3Diagonal,
-    characters: [anton(antonClue), bianka(biankaClue), otto],
+    persons: [anton(antonClue), bianka(biankaClue), otto],
   ),
 );
 
@@ -85,7 +85,7 @@ void main() {
       () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['aa', 'aa'],
-          characters: [anton(), otto],
+          persons: [anton(), otto],
         );
 
         final result = await _solve(puzzle);
@@ -107,11 +107,11 @@ void main() {
       },
     );
 
-    test('given the two characters can only be in different rooms, then it '
+    test('given the two persons can only be in different rooms, then it '
         'has no solution', () async {
       final puzzle = buildTestPuzzle(
         roomRows: ['ab', 'ab'],
-        characters: [anton(), otto],
+        persons: [anton(), otto],
       );
 
       final result = await _solve(puzzle);
@@ -126,7 +126,7 @@ void main() {
         buildTestPuzzle(
           roomRows: ['aa', 'aa'],
           objects: _tablesOffDiagonal,
-          characters: [anton(), otto],
+          persons: [anton(), otto],
         ),
       );
 
@@ -173,7 +173,7 @@ void main() {
           buildTestPuzzle(
             roomRows: ['aa', 'aa'],
             objects: {..._tablesOffDiagonal, _topLeft: ObjectType.flower},
-            characters: [anton(onObjectClue(ObjectType.flower)), otto],
+            persons: [anton(onObjectClue(ObjectType.flower)), otto],
           ),
         );
 
@@ -192,7 +192,7 @@ void main() {
               _topRight: ObjectType.flower,
               _bottomRight: ObjectType.flower,
             },
-            characters: [
+            persons: [
               anton(onObjectClue(ObjectType.flower, isUnique: true)),
               otto,
             ],
@@ -219,7 +219,7 @@ void main() {
         expect(result.solutions, isNotEmpty);
         expect(
           result.solutions.map(
-            (solution) => solution.positionsByCharacterId[antonId],
+            (solution) => solution.positionsByPersonId[antonId],
           ),
           everyElement(isIn(areaEdgeCells)),
         );
@@ -235,7 +235,7 @@ void main() {
         expect(result.solutions, isNotEmpty);
         expect(
           result.solutions.map(
-            (solution) => solution.positionsByCharacterId[antonId],
+            (solution) => solution.positionsByPersonId[antonId],
           ),
           everyElement(middle),
         );
@@ -263,7 +263,7 @@ void main() {
           expect(result.solutions, isNotEmpty);
           expect(
             result.solutions.map(
-              (solution) => solution.positionsByCharacterId[antonId],
+              (solution) => solution.positionsByPersonId[antonId],
             ),
             everyElement(middle),
           );
@@ -282,7 +282,7 @@ void main() {
         expect(result.solutions, isNotEmpty);
         expect(
           result.solutions.map(
-            (solution) => solution.positionsByCharacterId[antonId],
+            (solution) => solution.positionsByPersonId[antonId],
           ),
           everyElement(isNot(middle)),
         );
@@ -298,7 +298,7 @@ void main() {
         expect(result.solutions, isNotEmpty);
         expect(
           result.solutions.map(
-            (solution) => solution.positionsByCharacterId[antonId],
+            (solution) => solution.positionsByPersonId[antonId],
           ),
           everyElement(middle),
         );
@@ -405,8 +405,8 @@ void main() {
 
         expect(result.solutions, isNotEmpty);
         for (final solution in result.solutions) {
-          final anton = solution.positionsByCharacterId[antonId];
-          final bianka = solution.positionsByCharacterId[biankaId];
+          final anton = solution.positionsByPersonId[antonId];
+          final bianka = solution.positionsByPersonId[biankaId];
           expect(anton?.row, lessThan(bianka?.row ?? 0));
         }
       });
@@ -430,7 +430,7 @@ void main() {
           final result = await _solve(
             buildTestPuzzle(
               roomRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
-              characters: [
+              persons: [
                 anton(
                   Clue([
                     AloneWithCondition(
@@ -446,8 +446,8 @@ void main() {
             ),
           );
 
-          String quadrantOf(Solution solution, int characterId) {
-            final cell = solution.positionsByCharacterId[characterId];
+          String quadrantOf(Solution solution, int personId) {
+            final cell = solution.positionsByPersonId[personId];
             return '${(cell?.row ?? 0) ~/ 2}${(cell?.column ?? 0) ~/ 2}';
           }
 
@@ -474,8 +474,8 @@ void main() {
 
         expect(result.solutions, isNotEmpty);
         for (final solution in result.solutions) {
-          final anton = solution.positionsByCharacterId[antonId];
-          final otto = solution.positionsByCharacterId[ottoId];
+          final anton = solution.positionsByPersonId[antonId];
+          final otto = solution.positionsByPersonId[ottoId];
           expect(anton?.row, lessThan(otto?.row ?? 0));
         }
       });
@@ -488,7 +488,7 @@ void main() {
           final result = await _solve(
             buildTestPuzzle(
               roomRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
-              characters: [
+              persons: [
                 anton(aloneWithGenderClue(Gender.woman, isNegated: isNegated)),
                 bianka(),
                 carla(),
@@ -497,8 +497,8 @@ void main() {
             ),
           );
 
-          String quadrantOf(Solution solution, int characterId) {
-            final cell = solution.positionsByCharacterId[characterId];
+          String quadrantOf(Solution solution, int personId) {
+            final cell = solution.positionsByPersonId[personId];
             return '${(cell?.row ?? 0) ~/ 2}${(cell?.column ?? 0) ~/ 2}';
           }
 
@@ -546,10 +546,10 @@ void main() {
           buildTestPuzzle(
             roomRows: ['aaa', 'aaa', 'aaa'],
             objects: plantAtCenter,
-            characters: [anton(clue), otto],
+            persons: [anton(clue), otto],
           ),
         )).solutions)
-          solution.positionsByCharacterId[antonId],
+          solution.positionsByPersonId[antonId],
       ];
 
       test('combined, then he is in that area corner only', () async {
@@ -578,7 +578,7 @@ void main() {
           buildTestPuzzle(
             roomRows: ['aaa', 'aaa', 'aaa'],
             objects: plantAtCenter,
-            characters: [
+            persons: [
               anton(
                 objectDirectionClue(
                   {CardinalDirection.north, CardinalDirection.east},
@@ -604,7 +604,7 @@ void main() {
         final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aa', 'aa'],
-            characters: [
+            persons: [
               anton(
                 objectDirectionClue({
                   CardinalDirection.north,
@@ -631,10 +631,7 @@ void main() {
               const CellPosition(column: 1, row: 1): ObjectType.cactus,
               ...plant,
             },
-            characters: [
-              anton(besideObjectClue(ObjectType.craftingTable)),
-              otto,
-            ],
+            persons: [anton(besideObjectClue(ObjectType.craftingTable)), otto],
           ),
         );
 
@@ -651,10 +648,7 @@ void main() {
           buildTestPuzzle(
             roomRows: ['ba', 'aa'],
             objects: {_topLeft: ObjectType.craftingTable},
-            characters: [
-              anton(besideObjectClue(ObjectType.craftingTable)),
-              otto,
-            ],
+            persons: [anton(besideObjectClue(ObjectType.craftingTable)), otto],
           ),
         );
 
@@ -666,7 +660,7 @@ void main() {
           buildTestPuzzle(
             roomRows: plantRows,
             objects: plant,
-            characters: [
+            persons: [
               anton(besideObjectClue(ObjectType.craftingTable, isUnique: true)),
               otto,
             ],
@@ -690,7 +684,7 @@ void main() {
           final puzzle =
               buildTestPuzzle(
                 roomRows: ['aa', 'ba'],
-                characters: [
+                persons: [
                   anton(
                     Clue([
                       InFrontOfCondition(
@@ -733,7 +727,7 @@ void main() {
         buildTestPuzzle(
           roomRows: rows,
           objects: objects ?? chairAndCarpet,
-          characters: [anton(clue), otto],
+          persons: [anton(clue), otto],
         ),
       )).solutions;
 
@@ -812,7 +806,7 @@ void main() {
           buildTestPuzzle(
             roomRows: ['aaa', 'aaa'],
             objects: objects,
-            characters: [
+            persons: [
               anton(
                 Clue([
                   BesideCondition(
@@ -883,7 +877,7 @@ void main() {
           buildTestPuzzle(
             roomRows: ['aaa', 'aaa'],
             objects: objects,
-            characters: [anton(Clue(conditions)), otto],
+            persons: [anton(Clue(conditions)), otto],
           ),
         );
 
@@ -898,7 +892,7 @@ void main() {
 
           expect(
             result.solutions
-                .map((solution) => solution.positionsByCharacterId[antonId])
+                .map((solution) => solution.positionsByPersonId[antonId])
                 .toSet(),
             {const CellPosition(column: 0, row: 0)},
           );
@@ -916,7 +910,7 @@ void main() {
 
           expect(
             result.solutions
-                .map((solution) => solution.positionsByCharacterId[antonId])
+                .map((solution) => solution.positionsByPersonId[antonId])
                 .toSet(),
             {const CellPosition(column: 1, row: 1)},
           );
@@ -933,7 +927,7 @@ void main() {
 
           expect(
             result.solutions
-                .map((solution) => solution.positionsByCharacterId[antonId])
+                .map((solution) => solution.positionsByPersonId[antonId])
                 .toSet(),
             {const CellPosition(column: 0, row: 0)},
           );
@@ -949,7 +943,7 @@ void main() {
           buildTestPuzzle(
             roomRows: ['aa', 'aa'],
             objects: {_topRight: ObjectType.cactus},
-            characters: [
+            persons: [
               anton(
                 Clue([
                   WithObjectsCondition(
@@ -1002,7 +996,7 @@ void main() {
         final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
-            characters: [
+            persons: [
               anton(
                 Clue([
                   AloneWithCondition(
@@ -1038,7 +1032,7 @@ void main() {
         final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
-            characters: [
+            persons: [
               anton(
                 Clue([
                   AloneWithCondition(
@@ -1280,7 +1274,7 @@ void main() {
               _topRight: ObjectType.flower,
               _bottomRight: ObjectType.flower,
             },
-            characters: [
+            persons: [
               anton(onObjectClue(ObjectType.flower, isUnique: true)),
               otto,
             ],
@@ -1305,7 +1299,7 @@ void main() {
                 const CellPosition(column: 1, row: 2): ObjectType.flower,
                 const CellPosition(column: 2, row: 2): ObjectType.flower,
               },
-              characters: [
+              persons: [
                 anton(onObjectClue(ObjectType.flower, isUnique: true)),
                 bianka(inColumnClue(0)),
                 carla(),
@@ -1322,8 +1316,8 @@ void main() {
               )
               .toList();
           expect(uniqueSteps, hasLength(1));
-          expect(uniqueSteps.single.characterId, isNull);
-          expect(uniqueSteps.single.excludedCellsByCharacterId.keys, {
+          expect(uniqueSteps.single.personId, isNull);
+          expect(uniqueSteps.single.excludedCellsByPersonId.keys, {
             biankaId,
             carlaId,
           });
@@ -1335,7 +1329,7 @@ void main() {
           buildTestPuzzle(
             roomRows: ['aab', 'aab'],
             objects: {_topLeft: ObjectType.flower},
-            characters: [
+            persons: [
               anton(aloneClue()),
               bianka(onObjectClue(ObjectType.flower)),
             ],
@@ -1356,7 +1350,7 @@ void main() {
           buildTestPuzzle(
             roomRows: ['aab', 'aab', 'aab'],
             objects: {_bottomLeft: ObjectType.flower},
-            characters: [
+            persons: [
               anton(aloneWithClue(biankaId)),
               bianka(onObjectClue(ObjectType.flower)),
               carla(inRowClue(0)),
@@ -1379,7 +1373,7 @@ void main() {
         final result = await _solve(
           buildTestPuzzle(
             roomRows: ['aaa', 'bbb', 'bbb'],
-            characters: [
+            persons: [
               anton(
                 Clue([
                   const InRowCondition(row: 1, isNegated: false),
@@ -1424,7 +1418,7 @@ void main() {
           final result = await _solve(
             buildTestPuzzle(
               roomRows: ['aaab', 'aaab', 'aaab', 'bbbb'],
-              characters: [
+              persons: [
                 anton(
                   Clue([
                     const AloneWithCondition(
@@ -1474,7 +1468,7 @@ void main() {
           final result = await _solve(
             buildTestPuzzle(
               roomRows: ['aaaa', 'aaaa', 'bbbb', 'bbbb'],
-              characters: [
+              persons: [
                 anton(
                   Clue([
                     const AloneWithCondition(
@@ -1530,7 +1524,7 @@ void main() {
               const CellPosition(column: 2, row: 1): ObjectType.cactus,
               const CellPosition(column: 2, row: 2): ObjectType.cactus,
             },
-            characters: [
+            persons: [
               anton(aloneWithGenderClue(Gender.woman)),
               bianka(onObjectClue(ObjectType.flower)),
               carla(inRowClue(0)),
@@ -1559,7 +1553,7 @@ void main() {
           buildTestPuzzle(
             roomRows: ['abb', 'abb'],
             objects: {_topRight: ObjectType.flower},
-            characters: [anton(onObjectClue(ObjectType.flower)), otto],
+            persons: [anton(onObjectClue(ObjectType.flower)), otto],
           ),
         );
 
@@ -1577,7 +1571,7 @@ void main() {
         final result = await _solve(
           buildTestPuzzle(
             roomRows: List.filled(_fullSizeLength, 'a' * _fullSizeLength),
-            characters: _fullSizeCast,
+            persons: _fullSizeCast,
           ),
         );
 
@@ -1595,7 +1589,7 @@ void main() {
         expect(
           result.steps
               .where((step) => step.kind == SolverStepKind.placement)
-              .map((step) => step.characterId),
+              .map((step) => step.personId),
           [antonId, ottoId],
         );
       });
@@ -1606,7 +1600,7 @@ void main() {
 
           var placedBefore = 0;
           for (final step in result.steps) {
-            final placed = step.optionsByCharacterId.values
+            final placed = step.optionsByPersonId.values
                 .where((cells) => cells.length == 1)
                 .length;
             expect(placed - placedBefore, lessThanOrEqualTo(1));
@@ -1623,7 +1617,7 @@ void main() {
               _topLeft: ObjectType.flower,
               _bottomRight: ObjectType.flower,
             },
-            characters: [
+            persons: [
               anton(onObjectClue(ObjectType.flower)),
               bianka(inColumnClue(1)),
             ],
@@ -1648,7 +1642,7 @@ void main() {
           middle: ObjectType.flower,
           const CellPosition(column: 1, row: 2): ObjectType.rail,
         };
-        final lineCharacters = [
+        final linePersons = [
           anton(onObjectClue(ObjectType.flower)),
           bianka(besideObjectClue(ObjectType.craftingTable)),
           carla(onObjectClue(ObjectType.rail)),
@@ -1659,13 +1653,13 @@ void main() {
           carlaId: const CellPosition(column: 1, row: 2),
         });
 
-        test('when there are as many rows as characters, then Carla being '
+        test('when there are as many rows as persons, then Carla being '
             'the only one for row 3 solves it', () async {
           final result = await _solve(
             buildTestPuzzle(
               roomRows: lineRows,
               objects: lineObjects,
-              characters: lineCharacters,
+              persons: linePersons,
             ),
           );
 
@@ -1673,13 +1667,13 @@ void main() {
           expect(result.solutions, [lineSolution]);
         });
 
-        test('when there are more rows than characters, then closing rows 1 '
+        test('when there are more rows than persons, then closing rows 1 '
             'and 2 to Carla solves it', () async {
           final result = await _solve(
             buildTestPuzzle(
               roomRows: [...lineRows, '....a.'],
               objects: lineObjects,
-              characters: lineCharacters,
+              persons: linePersons,
             ),
           );
 
@@ -1694,7 +1688,7 @@ void main() {
     });
 
     group('steps', () {
-      test('given a guess is needed, then the character with the fewest '
+      test('given a guess is needed, then the person with the fewest '
           'options is guessed first', () async {
         final result = await _solve(
           buildTestPuzzle(
@@ -1703,14 +1697,14 @@ void main() {
               _topLeft: ObjectType.flower,
               _bottomRight: ObjectType.flower,
             },
-            characters: [otto, anton(onObjectClue(ObjectType.flower))],
+            persons: [otto, anton(onObjectClue(ObjectType.flower))],
           ),
         );
 
         final firstGuess = result.steps.firstWhere(
           (step) => step.kind == SolverStepKind.guess,
         );
-        expect(firstGuess.characterId, antonId);
+        expect(firstGuess.personId, antonId);
         expect(firstGuess.cells, {_topLeft});
         expect(segmentsAsText(firstGuess.title), 'Annahme für Anton');
       });
@@ -1745,7 +1739,7 @@ void main() {
 
       test('given no solution, then a contradiction is recorded', () async {
         final result = await _solve(
-          buildTestPuzzle(roomRows: ['ab', 'ab'], characters: [anton(), otto]),
+          buildTestPuzzle(roomRows: ['ab', 'ab'], persons: [anton(), otto]),
         );
 
         expect(
@@ -1767,7 +1761,7 @@ void main() {
         final result = await _solveWithAntonOnDiagonal(inRowClue(1));
 
         final deduction = result.steps.firstWhere(
-          (step) => step.characterId == antonId,
+          (step) => step.personId == antonId,
         );
         expect(deduction.kind, SolverStepKind.deduction);
         expect(deduction.title, [
@@ -1775,9 +1769,9 @@ void main() {
           const TextSegment.plain(': Er war in '),
           const TextSegment.bold('Zeile 2'),
         ]);
-        expect(deduction.optionsByCharacterId[antonId], {_bottomRight});
+        expect(deduction.optionsByPersonId[antonId], {_bottomRight});
       });
-      test('given deductions, then each names its character and the cells it '
+      test('given deductions, then each names its person and the cells it '
           'rules out', () async {
         final result = await _solveWithAntonOnDiagonal(
           directionClue(CardinalDirection.north, ottoId),
@@ -1786,7 +1780,7 @@ void main() {
         final deductions = result.steps
             .where((step) => step.kind == SolverStepKind.deduction)
             .toList();
-        expect(deductions.first.characterId, antonId);
+        expect(deductions.first.personId, antonId);
         expect(deductions.first.cells, {_bottomRight});
         expect(
           segmentsAsText(deductions.first.title),
@@ -1814,7 +1808,7 @@ void main() {
           const CellPosition(column: 3, row: 2): ObjectType.cactus,
           const CellPosition(column: 3, row: 3): ObjectType.cactus,
         },
-        characters: [
+        persons: [
           anton(
             Clue([
               const InColumnCondition(column: 1, isNegated: false),
@@ -1857,7 +1851,7 @@ void main() {
 
         expect(result.status, SolverStatus.unique);
         expect(
-          result.steps.last.optionsByCharacterId.values,
+          result.steps.last.optionsByPersonId.values,
           everyElement(hasLength(1)),
         );
       });
@@ -1935,7 +1929,7 @@ void main() {
           'required transitive steps remain', () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['aaa', 'bbb', 'bbb'],
-          characters: [
+          persons: [
             anton(
               const Clue([
                 InRowCondition(row: 0, isNegated: false),
@@ -1957,24 +1951,24 @@ void main() {
         expect(result.status, SolverStatus.unique);
         final antonRowStep = result.steps.singleWhere(
           (step) =>
-              step.characterId == antonId &&
+              step.personId == antonId &&
               step.kind == SolverStepKind.deduction &&
               segmentsAsText(step.title).contains('Zeile 1'),
         );
         final antonNotColumn3Step = result.steps.singleWhere(
           (step) =>
-              step.characterId == antonId &&
+              step.personId == antonId &&
               step.kind == SolverStepKind.deduction &&
               segmentsAsText(step.title).contains('Spalte 3'),
         );
         final sharedBlockingBianka = result.steps.singleWhere(
           (step) =>
-              step.characterId == biankaId &&
+              step.personId == biankaId &&
               segmentsAsText(step.title) == 'Ausgeschlossen durch Anton',
         );
         final biankaPlacement = result.steps.singleWhere(
           (step) =>
-              step.characterId == biankaId &&
+              step.personId == biankaId &&
               step.kind == SolverStepKind.placement,
         );
         expect(sharedBlockingBianka.premises, [antonRowStep]);
@@ -2000,7 +1994,7 @@ void main() {
             const CellPosition(column: 1, row: 3): ObjectType.rail,
             const CellPosition(column: 4, row: 4): ObjectType.cactus,
           },
-          characters: [
+          persons: [
             anton(
               Clue([
                 const InColumnCondition(column: 0, isNegated: false),
@@ -2092,7 +2086,7 @@ void main() {
               room * _fullSizeLength,
             ],
           ],
-          characters: _fullSizeCast,
+          persons: _fullSizeCast,
         );
 
         final result = await _solve(puzzle);
@@ -2130,7 +2124,7 @@ void main() {
       }) async => (await _solve(
         buildTestPuzzle(
           roomRows: ['aabb', 'aabb', 'aabb'],
-          characters: [
+          persons: [
             anton(
               Clue([
                 condition,
@@ -2186,7 +2180,7 @@ void main() {
         expect(solutions, isNotEmpty);
         expect(
           solutions.map(
-            (solution) => solution.positionsByCharacterId[biankaId]?.column,
+            (solution) => solution.positionsByPersonId[biankaId]?.column,
           ),
           everyElement(lessThan(2)),
         );
@@ -2213,7 +2207,7 @@ void main() {
             (await _solve(
               buildTestPuzzle(
                 roomRows: ['aabaa', 'aabaa', 'aabaa'],
-                characters: [
+                persons: [
                   anton(
                     Clue([
                       inRooms({firstRoom}, isUnique: true),
@@ -2283,12 +2277,9 @@ void main() {
     group('given a bed on the grid', () {
       Puzzle puzzleWithBed({
         required Map<CellPosition, Cell> cellOverrides,
-        required List<Character> characters,
+        required List<Person> persons,
       }) {
-        final base = buildTestPuzzle(
-          roomRows: ['aa', 'aa'],
-          characters: characters,
-        );
+        final base = buildTestPuzzle(roomRows: ['aa', 'aa'], persons: persons);
         return base.copyWith(
           cells: [
             for (final position in base.positions)
@@ -2309,7 +2300,7 @@ void main() {
         final result = await _solve(
           puzzleWithBed(
             cellOverrides: {_topLeft: bedPart(0), _bottomLeft: bedPart(1)},
-            characters: [anton(onObjectClue(ObjectType.bed)), otto],
+            persons: [anton(onObjectClue(ObjectType.bed)), otto],
           ),
         );
 
@@ -2323,7 +2314,7 @@ void main() {
         final result = await _solve(
           puzzleWithBed(
             cellOverrides: {_topLeft: bedPart(0), _bottomLeft: bedPart(1)},
-            characters: [
+            persons: [
               anton(
                 Clue([
                   BesideCondition(
@@ -2348,7 +2339,7 @@ void main() {
         final result = await _solve(
           puzzleWithBed(
             cellOverrides: {_topLeft: bedPart(0), _bottomLeft: bedPart(1)},
-            characters: [
+            persons: [
               anton(
                 objectDirectionClue(const {
                   CardinalDirection.north,
@@ -2368,7 +2359,7 @@ void main() {
         final result = await _solve(
           puzzleWithBed(
             cellOverrides: {_topLeft: bedPart(0)},
-            characters: [anton(onObjectClue(ObjectType.bed)), otto],
+            persons: [anton(onObjectClue(ObjectType.bed)), otto],
           ),
         );
 
@@ -2384,7 +2375,7 @@ void main() {
         final puzzle = buildTestPuzzle(
           roomRows: ['aa', 'aa'],
           objects: _tablesOffDiagonal,
-          characters: [anton(inRowClue(1)), otto],
+          persons: [anton(inRowClue(1)), otto],
         );
 
         final result = await solvePuzzle(puzzle, cancellationToken: token);
@@ -2400,7 +2391,7 @@ void main() {
         final puzzle = buildTestPuzzle(
           roomRows: ['aa', 'aa'],
           objects: _tablesOffDiagonal,
-          characters: [anton(inRowClue(1)), otto],
+          persons: [anton(inRowClue(1)), otto],
         );
 
         final result = await solvePuzzle(puzzle, onProgress: updates.add);
@@ -2428,14 +2419,14 @@ void main() {
           pathUpdates.every(
             (update) =>
                 update.placedPersonCount != null &&
-                update.totalPersonCount == puzzle.characters.length,
+                update.totalPersonCount == puzzle.persons.length,
           ),
           isTrue,
         );
-        expect(pathUpdates.last.placedPersonCount, puzzle.characters.length);
+        expect(pathUpdates.last.placedPersonCount, puzzle.persons.length);
         expect(
-          pathUpdates.last.positionsByCharacterId,
-          result?.solutions.single.positionsByCharacterId,
+          pathUpdates.last.positionsByPersonId,
+          result?.solutions.single.positionsByPersonId,
         );
       });
 
@@ -2444,7 +2435,7 @@ void main() {
         final updates = <SolverProgress>[];
         final puzzle = buildTestPuzzle(
           roomRows: ['aa', 'aa'],
-          characters: [anton(), otto],
+          persons: [anton(), otto],
         );
 
         final result = await solvePuzzle(puzzle, onProgress: updates.add);
@@ -2470,7 +2461,7 @@ void main() {
         final updates = <SolverProgress>[];
         final puzzle = buildTestPuzzle(
           roomRows: ['abb', 'bbb', 'bbb'],
-          characters: [anton(rowColumnClue(0, 0)), bianka(), otto],
+          persons: [anton(rowColumnClue(0, 0)), bianka(), otto],
         );
 
         final result = await solvePuzzle(puzzle, onProgress: updates.add);
@@ -2491,17 +2482,17 @@ void main() {
           },
         };
         final snapshotUpdates = updates
-            .where((update) => update.deducedOptionsByCharacterId != null)
+            .where((update) => update.deducedOptionsByPersonId != null)
             .toList();
         expect(snapshotUpdates, hasLength(1));
         expect(
-          snapshotUpdates.single.deducedOptionsByCharacterId,
+          snapshotUpdates.single.deducedOptionsByPersonId,
           expectedOptions,
         );
-        expect(snapshotUpdates.single.positionsByCharacterId, {
+        expect(snapshotUpdates.single.positionsByPersonId, {
           antonId: const CellPosition(column: 0, row: 0),
         });
-        expect(result?.deducedOptionsByCharacterId, expectedOptions);
+        expect(result?.deducedOptionsByPersonId, expectedOptions);
       });
 
       test('given initial deduction reaches a contradiction, then early '
@@ -2510,7 +2501,7 @@ void main() {
         final updates = <SolverProgress>[];
         final puzzle = buildTestPuzzle(
           roomRows: ['aa', 'aa'],
-          characters: [
+          persons: [
             anton(
               Clue([
                 const InRowCondition(row: 0, isNegated: false),
@@ -2524,15 +2515,15 @@ void main() {
         final result = await solvePuzzle(puzzle, onProgress: updates.add);
 
         final snapshotUpdates = updates
-            .where((update) => update.deducedOptionsByCharacterId != null)
+            .where((update) => update.deducedOptionsByPersonId != null)
             .toList();
         expect(snapshotUpdates, hasLength(1));
         expect(
-          snapshotUpdates.single.deducedOptionsByCharacterId?[antonId],
+          snapshotUpdates.single.deducedOptionsByPersonId?[antonId],
           isEmpty,
         );
         expect(result?.status, SolverStatus.none);
-        expect(result?.deducedOptionsByCharacterId[antonId], isEmpty);
+        expect(result?.deducedOptionsByPersonId[antonId], isEmpty);
       });
 
       test('given a valid puzzle with an unused condition, then only the '
@@ -2540,7 +2531,7 @@ void main() {
         final puzzle = buildTestPuzzle(
           roomRows: ['aa', 'aa'],
           objects: _tablesOffDiagonal,
-          characters: [
+          persons: [
             anton(
               Clue([
                 const InRowCondition(row: 1, isNegated: false),
@@ -2556,7 +2547,7 @@ void main() {
         expect(result.status, SolverStatus.unique);
         expect(result.assumptionsRequired, isFalse);
         expect(result.redundantConditions, {
-          const ConditionReference(characterId: antonId, conditionIndex: 1),
+          const ConditionReference(personId: antonId, conditionIndex: 1),
         });
       });
 
@@ -2564,7 +2555,7 @@ void main() {
           'redundantConditions is empty', () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['aa', 'aa'],
-          characters: [anton(rowColumnClue(0, 0)), otto],
+          persons: [anton(rowColumnClue(0, 0)), otto],
         );
 
         final result = await _solve(puzzle);
@@ -2594,7 +2585,7 @@ void main() {
             const CellPosition(column: 3, row: 2): ObjectType.cactus,
             const CellPosition(column: 3, row: 3): ObjectType.cactus,
           },
-          characters: [
+          persons: [
             anton(
               Clue([
                 const InColumnCondition(column: 1, isNegated: false),
@@ -2624,7 +2615,7 @@ void main() {
 
         expect(result.status, SolverStatus.unique);
         expect(result.assumptionsRequired, isTrue);
-        expect(result.deducedOptionsByCharacterId[biankaId], {
+        expect(result.deducedOptionsByPersonId[biankaId], {
           const CellPosition(column: 0, row: 0),
           const CellPosition(column: 2, row: 0),
         });
@@ -2635,7 +2626,7 @@ void main() {
           'the conflicting conditions are reported', () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['abb', 'bbb', 'bbb'],
-          characters: [
+          persons: [
             anton(
               Clue([
                 const InRowCondition(row: 0, isNegated: false),
@@ -2651,8 +2642,8 @@ void main() {
 
         expect(result.status, SolverStatus.none);
         expect(result.conflictingConditions, {
-          const ConditionReference(characterId: antonId, conditionIndex: 0),
-          const ConditionReference(characterId: antonId, conditionIndex: 1),
+          const ConditionReference(personId: antonId, conditionIndex: 0),
+          const ConditionReference(personId: antonId, conditionIndex: 1),
         });
       });
 
@@ -2660,7 +2651,7 @@ void main() {
           'all conditions in the premise chain are reported', () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
-          characters: [
+          persons: [
             anton(rowColumnClue(0, 0)),
             bianka(inRowClue(0)),
             carla(inRowClue(3)),
@@ -2672,9 +2663,9 @@ void main() {
 
         expect(result.status, SolverStatus.none);
         expect(result.conflictingConditions, {
-          const ConditionReference(characterId: antonId, conditionIndex: 0),
-          const ConditionReference(characterId: antonId, conditionIndex: 1),
-          const ConditionReference(characterId: biankaId, conditionIndex: 0),
+          const ConditionReference(personId: antonId, conditionIndex: 0),
+          const ConditionReference(personId: antonId, conditionIndex: 1),
+          const ConditionReference(personId: biankaId, conditionIndex: 0),
         });
       });
 
@@ -2682,7 +2673,7 @@ void main() {
           'status is none and conflictingConditions is empty', () async {
         final puzzle = buildTestPuzzle(
           roomRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
-          characters: [
+          persons: [
             anton(aloneClue()),
             bianka(aloneClue()),
             carla(aloneClue()),
@@ -2695,7 +2686,7 @@ void main() {
         expect(result.status, SolverStatus.none);
         expect(result.conflictingConditions, isEmpty);
         expect(
-          result.deducedOptionsByCharacterId.values,
+          result.deducedOptionsByPersonId.values,
           everyElement(isNotEmpty),
         );
       });

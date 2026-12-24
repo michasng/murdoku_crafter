@@ -3,9 +3,9 @@ import 'package:flutter/foundation.dart';
 
 import '../domain/index.dart';
 import '../grid/index.dart';
-import '../solver/find_correct_character_ids.dart';
-import 'character_verdict.dart';
+import '../solver/find_correct_person_ids.dart';
 import 'compute_play_cursor_preview.dart';
+import 'person_verdict.dart';
 import 'submission_result.dart';
 import 'tap/index.dart';
 import 'tool/index.dart';
@@ -17,30 +17,30 @@ final class PlaySessionController extends ChangeNotifier {
   final Puzzle puzzle;
 
   PlayTool _selectedTool;
-  final _positionsByCharacterId = <int, CellPosition>{};
-  final _candidateCharacterIdsByPosition = <CellPosition, Set<int>>{};
+  final _positionsByPersonId = <int, CellPosition>{};
+  final _candidatePersonIdsByPosition = <CellPosition, Set<int>>{};
   final _manualExclusionMarks = <CellPosition>{};
   SubmissionResult? _submissionResult;
 
   static PlayTool _initialToolFor(Puzzle puzzle) {
-    final firstCharacter = puzzle.characters.firstOrNull;
-    if (firstCharacter == null) return const ExclusionTool();
-    return PlayCharacterTool(firstCharacter.id);
+    final firstPerson = puzzle.persons.firstOrNull;
+    if (firstPerson == null) return const ExclusionTool();
+    return PlayPersonTool(firstPerson.id);
   }
 
   PlayTool get selectedTool => _selectedTool;
 
-  Map<CellPosition, Character> get placements => {
-    for (final character in puzzle.characters)
-      ?_positionsByCharacterId[character.id]: character,
+  Map<CellPosition, Person> get placements => {
+    for (final person in puzzle.persons)
+      ?_positionsByPersonId[person.id]: person,
   };
 
-  Map<CellPosition, List<Character>> get candidateMarks => {
-    for (final MapEntry(key: position, value: characterIds)
-        in _candidateCharacterIdsByPosition.entries)
+  Map<CellPosition, List<Person>> get candidateMarks => {
+    for (final MapEntry(key: position, value: personIds)
+        in _candidatePersonIdsByPosition.entries)
       position: [
-        for (final character in puzzle.characters)
-          if (characterIds.contains(character.id)) character,
+        for (final person in puzzle.persons)
+          if (personIds.contains(person.id)) person,
       ],
   };
 
@@ -48,7 +48,7 @@ final class PlaySessionController extends ChangeNotifier {
 
   Set<CellPosition> get exclusionMarks {
     final blockedCells = _findBlockedCells();
-    final occupiedCells = _positionsByCharacterId.values.toSet();
+    final occupiedCells = _positionsByPersonId.values.toSet();
     return {
       for (final position in _manualExclusionMarks)
         if (!blockedCells.contains(position) &&
@@ -62,8 +62,8 @@ final class PlaySessionController extends ChangeNotifier {
   bool get canSubmit =>
       _submissionResult == null &&
       puzzle.solution != null &&
-      puzzle.characters.every(
-        (character) => _positionsByCharacterId.containsKey(character.id),
+      puzzle.persons.every(
+        (person) => _positionsByPersonId.containsKey(person.id),
       );
 
   void selectTool(PlayTool tool) {
@@ -77,8 +77,8 @@ final class PlaySessionController extends ChangeNotifier {
       tool: _selectedTool,
       position: position,
       puzzle: puzzle,
-      positionsByCharacterId: _positionsByCharacterId,
-      candidateCharacterIdsByPosition: _candidateCharacterIdsByPosition,
+      positionsByPersonId: _positionsByPersonId,
+      candidatePersonIdsByPosition: _candidatePersonIdsByPosition,
       manualExclusionMarks: _manualExclusionMarks,
       isSubmitted: _submissionResult != null,
     );
@@ -89,8 +89,8 @@ final class PlaySessionController extends ChangeNotifier {
 
   void holdCell(CellPosition position) {
     if (_submissionResult != null) return;
-    if (_selectedTool case PlayCharacterTool(:final characterId)) {
-      _place(characterId, position);
+    if (_selectedTool case PlayPersonTool(:final personId)) {
+      _place(personId, position);
     }
   }
 
@@ -99,8 +99,8 @@ final class PlaySessionController extends ChangeNotifier {
         tool: _selectedTool,
         position: position,
         puzzle: puzzle,
-        positionsByCharacterId: _positionsByCharacterId,
-        candidateCharacterIdsByPosition: _candidateCharacterIdsByPosition,
+        positionsByPersonId: _positionsByPersonId,
+        candidatePersonIdsByPosition: _candidatePersonIdsByPosition,
         manualExclusionMarks: _manualExclusionMarks,
         isSubmitted: _submissionResult != null,
       );
@@ -108,22 +108,19 @@ final class PlaySessionController extends ChangeNotifier {
   // Reuses the solver's checks so verdicts agree with what counts as correct.
   void submit() {
     if (!canSubmit) return;
-    final correctCharacterIds = findCorrectCharacterIds(
-      puzzle,
-      _positionsByCharacterId,
-    );
+    final correctPersonIds = findCorrectPersonIds(puzzle, _positionsByPersonId);
     final verdicts = [
-      for (final character in puzzle.characters)
-        CharacterVerdict(
-          character: character,
-          isCorrect: correctCharacterIds.contains(character.id),
+      for (final person in puzzle.persons)
+        PersonVerdict(
+          person: person,
+          isCorrect: correctPersonIds.contains(person.id),
         ),
     ];
     final isCorrect = verdicts.every((verdict) => verdict.isCorrect);
     _submissionResult = SubmissionResult(
       verdicts: verdicts,
       murderer: isCorrect
-          ? findMurderer(puzzle, Solution(_positionsByCharacterId))
+          ? findMurderer(puzzle, Solution(_positionsByPersonId))
           : null,
     );
     notifyListeners();
@@ -137,8 +134,8 @@ final class PlaySessionController extends ChangeNotifier {
 
   void startOver() {
     _selectedTool = _initialToolFor(puzzle);
-    _positionsByCharacterId.clear();
-    _candidateCharacterIdsByPosition.clear();
+    _positionsByPersonId.clear();
+    _candidatePersonIdsByPosition.clear();
     _manualExclusionMarks.clear();
     _submissionResult = null;
     notifyListeners();
@@ -147,43 +144,43 @@ final class PlaySessionController extends ChangeNotifier {
   void _applyTapEffects(List<PlayTapEffect> effects, CellPosition position) {
     for (final effect in effects) {
       switch (effect) {
-        case AddCandidateMark(:final characterId):
-          _candidateCharacterIdsByPosition
+        case AddCandidateMark(:final personId):
+          _candidatePersonIdsByPosition
               .putIfAbsent(position, () => {})
-              .add(characterId);
-        case RemoveCandidateMark(:final characterId):
-          final characterIds = _candidateCharacterIdsByPosition[position];
-          if (characterIds == null) continue;
-          characterIds.remove(characterId);
-          if (characterIds.isEmpty) {
-            _candidateCharacterIdsByPosition.remove(position);
+              .add(personId);
+        case RemoveCandidateMark(:final personId):
+          final personIds = _candidatePersonIdsByPosition[position];
+          if (personIds == null) continue;
+          personIds.remove(personId);
+          if (personIds.isEmpty) {
+            _candidatePersonIdsByPosition.remove(position);
           }
         case AddExclusionMark():
           _manualExclusionMarks.add(position);
         case RemoveExclusionMark():
           _manualExclusionMarks.remove(position);
-        case RemovePlacement(:final characterId):
-          _positionsByCharacterId.remove(characterId);
+        case RemovePlacement(:final personId):
+          _positionsByPersonId.remove(personId);
       }
     }
   }
 
-  void _place(int characterId, CellPosition position) {
+  void _place(int personId, CellPosition position) {
     if (!_isStandable(position)) return;
-    if (_positionsByCharacterId[characterId] == position) return;
+    if (_positionsByPersonId[personId] == position) return;
     final otherPositions = {
       for (final MapEntry(key: placedId, value: placed)
-          in _positionsByCharacterId.entries)
-        if (placedId != characterId) placed,
+          in _positionsByPersonId.entries)
+        if (placedId != personId) placed,
     };
     if (otherPositions.contains(position)) return;
     if (findBlockedCells(puzzle, otherPositions).contains(position)) return;
-    _positionsByCharacterId[characterId] = position;
+    _positionsByPersonId[personId] = position;
     final clearedCells = {
       position,
       ...findBlockedCells(puzzle, {position}),
     };
-    _candidateCharacterIdsByPosition.removeWhere(
+    _candidatePersonIdsByPosition.removeWhere(
       (marked, _) => clearedCells.contains(marked),
     );
     notifyListeners();
@@ -195,5 +192,5 @@ final class PlaySessionController extends ChangeNotifier {
   }
 
   Set<CellPosition> _findBlockedCells() =>
-      findBlockedCells(puzzle, _positionsByCharacterId.values.toSet());
+      findBlockedCells(puzzle, _positionsByPersonId.values.toSet());
 }

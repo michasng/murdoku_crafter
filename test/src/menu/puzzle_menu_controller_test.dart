@@ -28,7 +28,7 @@ void main() {
         repository: repository,
         puzzleFactory: PuzzleFactory(
           skinPicker: createTestSkinPicker(),
-          nameGenerator: CharacterNameGenerator(
+          nameGenerator: PersonNameGenerator(
             random: RandomStub(0),
             nameSource: const NameSourceFake(),
           ),
@@ -140,21 +140,18 @@ void main() {
         expect(controller.printable, isTrue);
       });
 
-      test(
-        'when a valid and an invalid puzzle are selected, then printing is '
-        'refused',
-        () async {
-          controller
-            ..togglePuzzleSelected('1')
-            ..togglePuzzleSelected('2');
+      test('when a valid and an invalid puzzle are selected, then printing is '
+          'refused', () async {
+        controller
+          ..togglePuzzleSelected('1')
+          ..togglePuzzleSelected('2');
 
-          expect(controller.printable, isFalse);
+        expect(controller.printable, isFalse);
 
-          await controller.printSelected();
+        await controller.printSelected();
 
-          expect(printer.printedBatches, isEmpty);
-        },
-      );
+        expect(printer.printedBatches, isEmpty);
+      });
 
       test(
         'when a selected puzzle is deleted, then it is deselected',
@@ -169,23 +166,20 @@ void main() {
         },
       );
 
-      test(
-        'when a selected puzzle becomes invalid, then it stays selected and '
-        'becomes unprintable',
-        () async {
-          controller
-            ..togglePuzzleSelected('1')
-            ..togglePuzzleSelected('3');
+      test('when a selected puzzle becomes invalid, then it stays selected and '
+          'becomes unprintable', () async {
+        controller
+          ..togglePuzzleSelected('1')
+          ..togglePuzzleSelected('3');
 
-          await repository.savePuzzle(
-            createStored('1', status: PuzzleStatus.invalid),
-          );
-          await controller.loadPuzzles();
+        await repository.savePuzzle(
+          createStored('1', status: PuzzleStatus.invalid),
+        );
+        await controller.loadPuzzles();
 
-          expect(controller.selectedPuzzleIds, {'1', '3'});
-          expect(controller.printable, isFalse);
-        },
-      );
+        expect(controller.selectedPuzzleIds, {'1', '3'});
+        expect(controller.printable, isFalse);
+      });
 
       test(
         'when selected are printed, then they print in menu order',
@@ -422,7 +416,7 @@ void main() {
             id: 'broken',
             name: 'Kaputt',
             rawJson: '{bad',
-            errorMessage: 'Unexpected character',
+            errorMessage: 'Unexpected person',
           );
 
           await controller.loadPuzzles();
@@ -481,7 +475,7 @@ void main() {
                   id: 'broken-id',
                   name: 'broken-id',
                   rawJson: '{bad',
-                  errorMessage: 'Unexpected character',
+                  errorMessage: 'Unexpected person',
                 ),
                 'broken-id.json',
                 '{bad',
@@ -698,10 +692,13 @@ void main() {
           ('g2', 'Leer'),
           ('uploaded-1', 'Krimis'),
         ]);
-        expect(controller.topLevelItems.last, const GroupMenuItem(
-          group: PuzzleGroup(id: 'uploaded-1', name: 'Krimis'),
-          puzzles: [],
-        ));
+        expect(
+          controller.topLevelItems.last,
+          const GroupMenuItem(
+            group: PuzzleGroup(id: 'uploaded-1', name: 'Krimis'),
+            puzzles: [],
+          ),
+        );
       });
 
       test('when a group is renamed, then the new name is persisted', () async {
@@ -733,7 +730,9 @@ void main() {
 
         expect(controller.activeGroupId, 'g1');
         expect(controller.activeGroup?.name, 'Krimis');
-        expect(controller.activeGroupPuzzles.map((puzzle) => puzzle.id), ['p2']);
+        expect(controller.activeGroupPuzzles.map((puzzle) => puzzle.id), [
+          'p2',
+        ]);
         expect(controller.visiblePuzzles.map((puzzle) => puzzle.id), ['p2']);
         expect(controller.selectedPuzzleIds, isEmpty);
 
@@ -819,10 +818,10 @@ void main() {
           ..togglePuzzleSelected('p3')
           ..togglePuzzleSelected('p1');
 
-        await controller.movePuzzles(
-          ['p3', 'p1'],
-          const GroupDestination('g1'),
-        );
+        await controller.movePuzzles([
+          'p3',
+          'p1',
+        ], const GroupDestination('g1'));
 
         expect(repository.groupsById['g1']?.puzzleIds, ['p2', 'p1', 'p3']);
         expect(controller.topLevelItems.map((item) => item.id), ['g1', 'g2']);
@@ -840,10 +839,10 @@ void main() {
           ..enterGroup('g1')
           ..toggleAllSelected();
 
-        await controller.movePuzzles(
-          ['p2', 'p4'],
-          const GroupDestination('g2'),
-        );
+        await controller.movePuzzles([
+          'p2',
+          'p4',
+        ], const GroupDestination('g2'));
 
         expect(repository.groupsById['g1']?.puzzleIds, isEmpty);
         expect(repository.groupsById['g2']?.puzzleIds, ['p4', 'p2']);
@@ -862,10 +861,10 @@ void main() {
           ..enterGroup('g1')
           ..toggleAllSelected();
 
-        await controller.movePuzzles(
-          ['p2', 'p4'],
-          const UngroupedDestination(),
-        );
+        await controller.movePuzzles([
+          'p2',
+          'p4',
+        ], const UngroupedDestination());
 
         expect(repository.groupsById['g1']?.puzzleIds, isEmpty);
         expect(controller.topLevelItems.map((item) => item.id), [
@@ -923,17 +922,19 @@ void main() {
         expect(repository.groupsById['g1']?.puzzleIds, ['p4', 'p2']);
       });
 
-      test('when moveGroupPuzzle is called at top level, then nothing changes',
-          () async {
-        await controller.moveGroupPuzzle(oldIndex: 0, newIndex: 1);
+      test(
+        'when moveGroupPuzzle is called at top level, then nothing changes',
+        () async {
+          await controller.moveGroupPuzzle(oldIndex: 0, newIndex: 1);
 
-        expect(controller.topLevelItems.map((item) => item.id), [
-          'g1',
-          'p1',
-          'g2',
-          'p3',
-        ]);
-      });
+          expect(controller.topLevelItems.map((item) => item.id), [
+            'g1',
+            'p1',
+            'g2',
+            'p3',
+          ]);
+        },
+      );
 
       test('when a puzzle is created inside a group, then it is appended to '
           'the active group', () async {
@@ -1017,10 +1018,10 @@ void main() {
           ..togglePuzzleSelected('p3')
           ..togglePuzzleSelected('p1');
 
-        await controller.copyPuzzles(
-          ['p3', 'p1'],
-          const UngroupedDestination(),
-        );
+        await controller.copyPuzzles([
+          'p3',
+          'p1',
+        ], const UngroupedDestination());
 
         expect(
           await repository.getPuzzle('uploaded-1'),
@@ -1049,82 +1050,93 @@ void main() {
         expect(controller.selectedPuzzleIds, isEmpty);
       });
 
-      test('when puzzles are copied to a group, then copies append in '
-          'relative view order with original names and originals stay put',
-          () async {
-        controller
-          ..togglePuzzleSelected('p3')
-          ..togglePuzzleSelected('p1');
+      test(
+        'when puzzles are copied to a group, then copies append in '
+        'relative view order with original names and originals stay put',
+        () async {
+          controller
+            ..togglePuzzleSelected('p3')
+            ..togglePuzzleSelected('p1');
 
-        await controller.copyPuzzles(
-          ['p3', 'p1'],
-          const GroupDestination('g1'),
-        );
+          await controller.copyPuzzles([
+            'p3',
+            'p1',
+          ], const GroupDestination('g1'));
 
-        expect(repository.groupsById['g1']?.puzzleIds, [
-          'p2',
-          'uploaded-1',
-          'uploaded-2',
-        ]);
-        expect((await repository.getPuzzle('uploaded-1'))?.name, 'Villa');
-        expect((await repository.getPuzzle('uploaded-2'))?.name, 'Burg');
-        expect(controller.topLevelItems.map((item) => item.id), [
-          'g1',
-          'p1',
-          'g2',
-          'p3',
-        ]);
-        expect(controller.selectedPuzzleIds, isEmpty);
-      });
+          expect(repository.groupsById['g1']?.puzzleIds, [
+            'p2',
+            'uploaded-1',
+            'uploaded-2',
+          ]);
+          expect((await repository.getPuzzle('uploaded-1'))?.name, 'Villa');
+          expect((await repository.getPuzzle('uploaded-2'))?.name, 'Burg');
+          expect(controller.topLevelItems.map((item) => item.id), [
+            'g1',
+            'p1',
+            'g2',
+            'p3',
+          ]);
+          expect(controller.selectedPuzzleIds, isEmpty);
+        },
+      );
 
-      test('when puzzles inside a group are copied to the same group, then '
-          'copies append at the end of that group with original names',
-          () async {
-        await repository.savePuzzle(createStored('p4', 'Turm'));
-        await repository.saveGroup(
-          const PuzzleGroup(id: 'g1', name: 'Krimis', puzzleIds: ['p2', 'p4']),
-        );
-        await controller.loadPuzzles();
-        controller
-          ..enterGroup('g1')
-          ..toggleAllSelected();
+      test(
+        'when puzzles inside a group are copied to the same group, then '
+        'copies append at the end of that group with original names',
+        () async {
+          await repository.savePuzzle(createStored('p4', 'Turm'));
+          await repository.saveGroup(
+            const PuzzleGroup(
+              id: 'g1',
+              name: 'Krimis',
+              puzzleIds: ['p2', 'p4'],
+            ),
+          );
+          await controller.loadPuzzles();
+          controller
+            ..enterGroup('g1')
+            ..toggleAllSelected();
 
-        await controller.copyPuzzles(
-          ['p4', 'p2'],
-          const GroupDestination('g1'),
-        );
+          await controller.copyPuzzles([
+            'p4',
+            'p2',
+          ], const GroupDestination('g1'));
 
-        expect(repository.groupsById['g1']?.puzzleIds, [
-          'p2',
-          'p4',
-          'uploaded-1',
-          'uploaded-2',
-        ]);
-        expect(
-          controller.activeGroupPuzzles.map((puzzle) => (puzzle.id, puzzle.name)),
-          [
-            ('p2', 'Schloss'),
-            ('p4', 'Turm'),
-            ('uploaded-1', 'Schloss'),
-            ('uploaded-2', 'Turm'),
-          ],
-        );
-        expect(controller.selectedPuzzleIds, isEmpty);
-      });
+          expect(repository.groupsById['g1']?.puzzleIds, [
+            'p2',
+            'p4',
+            'uploaded-1',
+            'uploaded-2',
+          ]);
+          expect(
+            controller.activeGroupPuzzles.map(
+              (puzzle) => (puzzle.id, puzzle.name),
+            ),
+            [
+              ('p2', 'Schloss'),
+              ('p4', 'Turm'),
+              ('uploaded-1', 'Schloss'),
+              ('uploaded-2', 'Turm'),
+            ],
+          );
+          expect(controller.selectedPuzzleIds, isEmpty);
+        },
+      );
 
-      test('when puzzles are copied to an unknown group, then nothing changes',
-          () async {
-        await controller.copyPuzzles(
-          ['p1'],
-          const GroupDestination('missing'),
-        );
+      test(
+        'when puzzles are copied to an unknown group, then nothing changes',
+        () async {
+          await controller.copyPuzzles([
+            'p1',
+          ], const GroupDestination('missing'));
 
-        expect(controller.puzzles.map((puzzle) => puzzle.id).toSet(), {
-          'p1',
-          'p2',
-          'p3',
-        });
-      });
+          expect(controller.puzzles.map((puzzle) => puzzle.id).toSet(), {
+            'p1',
+            'p2',
+            'p3',
+          });
+        },
+      );
     });
   });
 }

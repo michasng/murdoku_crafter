@@ -14,8 +14,8 @@ void main() {
       });
     });
 
-    test('given nothing was looked up, then no character was read', () {
-      expect(options.readCharacterIds, isEmpty);
+    test('given nothing was looked up, then no person was read', () {
+      expect(options.readPersonIds, isEmpty);
     });
 
     test('when options are looked up, then their owners are remembered and '
@@ -23,13 +23,13 @@ void main() {
       final cells = options[2];
 
       expect(cells, {cell});
-      expect(options.readCharacterIds, {2});
+      expect(options.readPersonIds, {2});
     });
 
-    test('when an unknown character is looked up, then it is remembered '
+    test('when an unknown person is looked up, then it is remembered '
         'without cells', () {
       expect(options[9], isNull);
-      expect(options.readCharacterIds, {9});
+      expect(options.readPersonIds, {9});
     });
   });
 }

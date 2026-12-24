@@ -14,17 +14,16 @@ final class ConditionRule implements DeductionRule {
   int get difficultyWeight => 1;
 
   @override
-  List<Deduction> deduce(SolverContext context, CharacterOptions options) => [
-    for (final character in context.characters)
-      for (final (conditionIndex, condition)
-          in character.clue.conditions.indexed)
+  List<Deduction> deduce(SolverContext context, PersonOptions options) => [
+    for (final person in context.persons)
+      for (final (conditionIndex, condition) in person.clue.conditions.indexed)
         ..._deduceFromCondition(
           context,
           options,
-          character,
+          person,
           condition,
           ConditionReference(
-            characterId: character.id,
+            personId: person.id,
             conditionIndex: conditionIndex,
           ),
         ),
@@ -32,19 +31,19 @@ final class ConditionRule implements DeductionRule {
 
   List<Deduction> _deduceFromCondition(
     SolverContext context,
-    CharacterOptions options,
-    Character character,
+    PersonOptions options,
+    Person person,
     Condition condition,
     ConditionReference conditionReference,
   ) {
     final collector = ExclusionCollector(options);
     final trackedOptions = ReadTrackingOptions(options);
     collector.exclude(
-      character.id,
+      person.id,
       [
-        for (final cell in options[character.id] ?? const <CellPosition>{})
+        for (final cell in options[person.id] ?? const <CellPosition>{})
           if (condition.evaluate(
-                owner: character,
+                owner: person,
                 cell: cell,
                 mapFacts: context.mapFacts,
                 options: trackedOptions,
@@ -52,15 +51,15 @@ final class ConditionRule implements DeductionRule {
               Truth.no)
             cell,
       ],
-      title: describePersonCondition(character, condition, context.characters),
+      title: describePersonCondition(person, condition, context.persons),
       subtitle: [
         const TextSegment.plain(
           'Auf die anderen Felder trifft der Hinweis von ',
         ),
-        TextSegment.bold(character.name),
+        TextSegment.bold(person.name),
         const TextSegment.plain(' nicht zu.'),
       ],
-      readCharacterIds: trackedOptions.readCharacterIds,
+      readPersonIds: trackedOptions.readPersonIds,
       sourceConditions: [conditionReference],
     );
     return collector.toDeductions();

@@ -1,11 +1,11 @@
 import '../../domain/cell_position.dart';
-import '../../domain/character_options.dart';
+import '../../domain/person_options.dart';
 
 Set<CellPosition> candidateCells(
-  CharacterOptions options,
-  int characterId,
+  PersonOptions options,
+  int personId,
   CellPosition cell,
 ) => {
-  for (final candidate in options[characterId] ?? const <CellPosition>{})
+  for (final candidate in options[personId] ?? const <CellPosition>{})
     if (candidate.row != cell.row && candidate.column != cell.column) candidate,
 };

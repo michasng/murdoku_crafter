@@ -11,7 +11,7 @@ void main() {
   group('PuzzleFactory', () {
     final factory = PuzzleFactory(
       skinPicker: createTestSkinPicker(),
-      nameGenerator: CharacterNameGenerator(
+      nameGenerator: PersonNameGenerator(
         random: RandomStub(0),
         nameSource: const NameSourceFake(),
       ),
@@ -49,81 +49,75 @@ void main() {
       });
 
       test('then it has four suspects A to D and a victim with O', () {
-        expect(puzzle.characters.map((character) => character.initial), [
+        expect(puzzle.persons.map((person) => person.initial), [
           'A',
           'B',
           'C',
           'D',
           'O',
         ]);
-        expect(puzzle.characters.map((character) => character.isVictim), [
+        expect(puzzle.persons.map((person) => person.isVictim), [
           false,
           false,
           false,
           false,
           true,
         ]);
-        expect(
-          puzzle.characters.map((character) => character.id).toSet(),
-          hasLength(5),
-        );
+        expect(puzzle.persons.map((person) => person.id).toSet(), hasLength(5));
       });
 
       test('then all suspects have no clue', () {
         expect(
-          puzzle.characters
-              .where((character) => !character.isVictim)
-              .map((character) => character.clue),
+          puzzle.persons
+              .where((person) => !person.isVictim)
+              .map((person) => person.clue),
           everyElement(Clue.none),
         );
       });
 
-      test('then every character has a gender and a name of it', () {
+      test('then every person has a gender and a name of it', () {
         const nameSource = NameSourceFake();
         final puzzle = PuzzleFactory(
           skinPicker: createTestSkinPicker(),
-          nameGenerator: CharacterNameGenerator(
+          nameGenerator: PersonNameGenerator(
             random: Random(1),
             nameSource: nameSource,
           ),
           generatePuzzleId: () => 'new-id',
         ).createPuzzle(name: 'Villa', columnCount: 5, rowCount: 7);
 
-        for (final character in puzzle.characters) {
+        for (final person in puzzle.persons) {
           expect(
-            nameSource.namesFor(character.initial, character.gender),
-            contains(character.name),
-            reason: character.initial,
+            nameSource.namesFor(person.initial, person.gender),
+            contains(person.name),
+            reason: person.initial,
           );
         }
       });
 
-      test(
-        'given enough skins, then every character gets a different skin',
-        () {
-          const skins = [
-            Skin('a'),
-            Skin('b'),
-            Skin('c'),
-            Skin('d'),
-            Skin('e'),
-            Skin('f'),
-          ];
-          final puzzle = PuzzleFactory(
-            skinPicker: SkinPicker(random: Random(1), skins: skins),
-            nameGenerator: CharacterNameGenerator(
-              random: Random(1),
-              nameSource: const NameSourceFake(),
-            ),
-            generatePuzzleId: () => 'new-id',
-          ).createPuzzle(name: 'Villa', columnCount: 5, rowCount: 7);
+      test('given enough skins, then every person gets a different skin', () {
+        const skins = [
+          Skin('a'),
+          Skin('b'),
+          Skin('c'),
+          Skin('d'),
+          Skin('e'),
+          Skin('f'),
+        ];
+        final puzzle = PuzzleFactory(
+          skinPicker: SkinPicker(random: Random(1), skins: skins),
+          nameGenerator: PersonNameGenerator(
+            random: Random(1),
+            nameSource: const NameSourceFake(),
+          ),
+          generatePuzzleId: () => 'new-id',
+        ).createPuzzle(name: 'Villa', columnCount: 5, rowCount: 7);
 
-          expect(
-            puzzle.characters.map((character) => character.skin).toSet(),
-            hasLength(5),
-          );
-        },
-      );
+        expect(
+          puzzle.persons.map((person) => person.skin).toSet(),
+          hasLength(5),
+        );
+      });
 
       test('then it is unchecked and has no solution', () {
         expect(puzzle.status, PuzzleStatus.unchecked);
@@ -131,7 +125,7 @@ void main() {
       });
     });
 
-    test('when a 12 by 12 puzzle is created, then it has 12 characters', () {
+    test('when a 12 by 12 puzzle is created, then it has 12 persons', () {
       final puzzle = factory.createPuzzle(
         name: 'Schloss',
         columnCount: 12,
@@ -139,7 +133,7 @@ void main() {
       );
 
       expect(
-        puzzle.characters.map((character) => character.initial).join(),
+        puzzle.persons.map((person) => person.initial).join(),
         'ABCDEFGHIJKO',
       );
     });

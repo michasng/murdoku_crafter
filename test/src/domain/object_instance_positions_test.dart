@@ -26,7 +26,7 @@ Puzzle _puzzleWithCells({
     ),
     RoomDefinition(id: 1, name: 'Flur', texture: RoomTexture('sand')),
   ],
-  characters: const [],
+  persons: const [],
   status: PuzzleStatus.unchecked,
 );
 

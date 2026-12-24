@@ -7,7 +7,7 @@ void main() {
   group('findMurderer', () {
     final puzzle = buildTestPuzzle(
       roomRows: ['abb', 'bbb', 'bbb'],
-      characters: [anton(), bianka(), otto],
+      persons: [anton(), bianka(), otto],
     );
 
     test('given a solution, then it is the suspect in the victim\'s room', () {

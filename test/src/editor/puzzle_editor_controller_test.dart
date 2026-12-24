@@ -32,7 +32,7 @@ void main() {
           random: Random(1),
           skins: const [Skin.defaultSkin, Skin('alex')],
         ),
-        nameGenerator: CharacterNameGenerator(
+        nameGenerator: PersonNameGenerator(
           random: Random(1),
           nameSource: const NameSourceFake(),
         ),
@@ -570,7 +570,7 @@ void main() {
       late RoomDefinition kitchen;
 
       InRoomCondition clueCondition() =>
-          controller.puzzle.characters.first.clue.conditions.single
+          controller.puzzle.persons.first.clue.conditions.single
               as InRoomCondition;
 
       setUp(() {
@@ -808,11 +808,11 @@ void main() {
       test(
         'when a person without a name pool is re-rolled, then it is kept',
         () {
-          final first = controller.puzzle.characters.first.copyWith(
+          final first = controller.puzzle.persons.first.copyWith(
             name: 'Zacharias',
           );
 
-          final rerolled = controller.rerolledCharacter(first);
+          final rerolled = controller.rerolledPerson(first);
 
           expect(rerolled.name, 'Zacharias');
           expect(rerolled.gender, first.gender);
@@ -829,9 +829,9 @@ void main() {
     group('when a person is re-rolled', () {
       test('then its gender flips, its name fits the new gender and its '
           'initial stays', () {
-        final first = controller.puzzle.characters.first;
+        final first = controller.puzzle.persons.first;
 
-        final rerolled = controller.rerolledCharacter(first);
+        final rerolled = controller.rerolledPerson(first);
 
         expect(rerolled.id, first.id);
         expect(rerolled.gender, first.gender.flipped);
@@ -843,9 +843,9 @@ void main() {
       });
 
       test('then its skin is one no other person wears', () {
-        final [first, ...others] = controller.puzzle.characters;
+        final [first, ...others] = controller.puzzle.persons;
 
-        final rerolled = controller.rerolledCharacter(first);
+        final rerolled = controller.rerolledPerson(first);
 
         expect(
           others.map((other) => other.skin),
@@ -856,7 +856,7 @@ void main() {
       test('then the puzzle is unchanged until the result is saved', () {
         final before = controller.puzzle;
 
-        controller.rerolledCharacter(before.characters.first);
+        controller.rerolledPerson(before.persons.first);
 
         expect(controller.puzzle, before);
       });
@@ -864,8 +864,8 @@ void main() {
 
     group('when a person is changed', () {
       test('then only that person is replaced', () {
-        final [first, ...others] = controller.puzzle.characters;
-        final edited = Character(
+        final [first, ...others] = controller.puzzle.persons;
+        final edited = Person(
           id: first.id,
           name: 'Zacharias',
           gender: first.gender.flipped,
@@ -874,9 +874,9 @@ void main() {
           clue: first.clue,
         );
 
-        controller.changeCharacter(edited);
+        controller.changePerson(edited);
 
-        final [changed, ...unchanged] = controller.puzzle.characters;
+        final [changed, ...unchanged] = controller.puzzle.persons;
         expect(changed, edited);
         expect(unchanged, others);
         expect(controller.puzzle.status, PuzzleStatus.unchecked);
@@ -885,7 +885,7 @@ void main() {
       test('given nothing differs, then the puzzle is kept', () {
         final before = controller.puzzle;
 
-        controller.changeCharacter(before.characters.first);
+        controller.changePerson(before.persons.first);
 
         expect(controller.puzzle, before);
       });
@@ -899,12 +899,12 @@ void main() {
       setUp(() => controller.changeClue(0, clue));
 
       test('then only that suspect has the clue', () {
-        final [first, ...others] = controller.puzzle.characters;
+        final [first, ...others] = controller.puzzle.persons;
         expect(first.clue, clue);
         expect(
           others
-              .where((character) => !character.isVictim)
-              .map((character) => character.clue),
+              .where((person) => !person.isVictim)
+              .map((person) => person.clue),
           everyElement(Clue.none),
         );
       });
@@ -912,7 +912,7 @@ void main() {
       test('when cleared, then the suspect has no clue', () {
         controller.changeClue(0, Clue.none);
 
-        expect(controller.puzzle.characters.first.clue, Clue.none);
+        expect(controller.puzzle.persons.first.clue, Clue.none);
       });
     });
 
@@ -938,7 +938,7 @@ void main() {
           'is refused', () {
         controller.changeClue(0, clue);
 
-        expect(controller.puzzle.characters.first.clue, Clue.none);
+        expect(controller.puzzle.persons.first.clue, Clue.none);
       });
     }
 
@@ -960,16 +960,15 @@ void main() {
     });
 
     group('when persons are added and removed', () {
-      List<int> ids() => controller.puzzle.characters
-          .map((character) => character.id)
-          .toList();
+      List<int> ids() =>
+          controller.puzzle.persons.map((person) => person.id).toList();
 
       test('given the full cast, then no person can be added', () {
-        expect(controller.canAddCharacter, isFalse);
+        expect(controller.canAddPerson, isFalse);
 
-        controller.addCharacter();
+        controller.addPerson();
 
-        expect(controller.puzzle.characters, hasLength(4));
+        expect(controller.puzzle.persons, hasLength(4));
       });
 
       group('given the last suspect was removed', () {
@@ -979,7 +978,7 @@ void main() {
 
         test('then the victim stays last', () {
           expect(ids(), [0, 1, 3]);
-          expect(controller.puzzle.characters.last.isVictim, isTrue);
+          expect(controller.puzzle.persons.last.isVictim, isTrue);
         });
 
         test('then the puzzle is unverified', () {
@@ -987,10 +986,10 @@ void main() {
         });
 
         test('then a person can be added before the victim', () {
-          controller.addCharacter();
+          controller.addPerson();
 
           expect(ids(), [0, 1, 4, 3]);
-          final added = controller.puzzle.characters[2];
+          final added = controller.puzzle.persons[2];
           expect(added.clue, Clue.none);
           expect(added.isVictim, isFalse);
           expect(added.skin, const Skin('alex'));
@@ -998,7 +997,7 @@ void main() {
             const NameSourceFake().namesFor(added.initial, added.gender),
             contains(added.name),
           );
-          expect(controller.canAddCharacter, isFalse);
+          expect(controller.canAddPerson, isFalse);
         });
       });
 
@@ -1007,7 +1006,7 @@ void main() {
         await controller.verifyPuzzle();
         expect(controller.puzzle.status, isNot(PuzzleStatus.unchecked));
 
-        controller.addCharacter();
+        controller.addPerson();
 
         expect(controller.puzzle.status, PuzzleStatus.unchecked);
       });
@@ -1019,7 +1018,7 @@ void main() {
             AloneWithCondition(persons: [NamedPerson(2)], isNegated: false),
           ]),
         );
-        final namingName = controller.puzzle.characters.first.name;
+        final namingName = controller.puzzle.persons.first.name;
 
         expect(
           controller.lastSuspectRemovalBlockReason,
@@ -1045,14 +1044,14 @@ void main() {
     });
 
     test('when the victim\'s clue is changed, then it stays implicit', () {
-      final victim = controller.puzzle.characters.last;
+      final victim = controller.puzzle.persons.last;
 
       controller.changeClue(
         victim.id,
         const Clue([InRowCondition(row: 0, isNegated: false)]),
       );
 
-      expect(controller.puzzle.characters.last, victim);
+      expect(controller.puzzle.persons.last, victim);
     });
 
     group('when a large chest is selected', () {
@@ -2431,7 +2430,7 @@ void main() {
         controller.addListener(() => notifications++);
         final progress = SolverProgress(
           phase: SolverPhase.buildingSolutionPath,
-          positionsByCharacterId: {0: draftPosition},
+          positionsByPersonId: {0: draftPosition},
           placedPersonCount: 1,
           totalPersonCount: 2,
         );
@@ -2454,7 +2453,7 @@ void main() {
         final pendingResult = solver.pendingResult = Completer();
         final progress = SolverProgress(
           phase: SolverPhase.searching,
-          positionsByCharacterId: {0: draftPosition},
+          positionsByPersonId: {0: draftPosition},
         );
 
         final verification = controller.verifyPuzzle();
@@ -2550,15 +2549,12 @@ void main() {
       test('toggling a person in solution preview leaves the selected tool '
           'unchanged', () {
         final initialTool = controller.selectedTool;
-        final character = controller.puzzle.characters.first;
+        final person = controller.puzzle.persons.first;
 
-        controller.solutionPreview.toggleCharacter(character.id);
+        controller.solutionPreview.togglePerson(person.id);
 
         expect(controller.selectedTool, initialTool);
-        expect(
-          controller.solutionPreview.isCharacterVisible(character.id),
-          isFalse,
-        );
+        expect(controller.solutionPreview.isPersonVisible(person.id), isFalse);
       });
 
       test('uses an injected solution preview controller and leaves its '

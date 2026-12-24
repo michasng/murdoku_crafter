@@ -14,22 +14,22 @@ final class LineGroupRule implements DeductionRule {
   int get difficultyWeight => 5;
 
   @override
-  List<Deduction> deduce(SolverContext context, CharacterOptions options) {
-    final characterIds = options.keys.toList();
+  List<Deduction> deduce(SolverContext context, PersonOptions options) {
+    final personIds = options.keys.toList();
     final lineMasks = [
-      for (final characterId in characterIds)
-        (options[characterId] ?? {}).fold(
+      for (final personId in personIds)
+        (options[personId] ?? {}).fold(
           0,
           (mask, cell) => mask | (1 << axis.indexOf(cell)),
         ),
     ];
-    final everyoneMask = (1 << characterIds.length) - 1;
+    final everyoneMask = (1 << personIds.length) - 1;
     final collector = ExclusionCollector(options);
     for (var groupMask = 1; groupMask < everyoneMask; groupMask++) {
       final groupSize = _countBits(groupMask);
       if (groupSize < 2) continue;
       final members = [
-        for (var index = 0; index < characterIds.length; index++)
+        for (var index = 0; index < personIds.length; index++)
           if (groupMask & (1 << index) != 0) index,
       ];
       final groupLineMask = members.fold(
@@ -38,14 +38,14 @@ final class LineGroupRule implements DeductionRule {
       );
       if (_countBits(groupLineMask) != groupSize) continue;
       final memberNames = _joinNames([
-        for (final index in members) context.nameOf(characterIds[index]),
+        for (final index in members) context.nameOf(personIds[index]),
       ]);
-      for (var index = 0; index < characterIds.length; index++) {
+      for (var index = 0; index < personIds.length; index++) {
         if (groupMask & (1 << index) != 0) continue;
-        final characterId = characterIds[index];
+        final personId = personIds[index];
         collector.exclude(
-          characterId,
-          (options[characterId] ?? {}).where(
+          personId,
+          (options[personId] ?? {}).where(
             (cell) => groupLineMask & (1 << axis.indexOf(cell)) != 0,
           ),
           title: [
@@ -59,7 +59,7 @@ final class LineGroupRule implements DeductionRule {
               'also kann niemand anderes in diesen ${axis.germanPlural} sein.',
             ),
           ],
-          readCharacterIds: [for (final index in members) characterIds[index]],
+          readPersonIds: [for (final index in members) personIds[index]],
         );
       }
     }

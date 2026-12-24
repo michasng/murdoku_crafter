@@ -17,12 +17,12 @@ final class SolverReplayController extends ChangeNotifier {
 
   SolverStep? get currentStep => result.steps.elementAtOrNull(_selectedIndex);
 
-  Map<CellPosition, Character> get placements {
-    final placedIds = _placedCharacterIds;
+  Map<CellPosition, Person> get placements {
+    final placedIds = _placedPersonIds;
     return {
-      for (final character in puzzle.characters)
-        if (placedIds.contains(character.id))
-          ?_optionsOf(character).singleOrNull: character,
+      for (final person in puzzle.persons)
+        if (placedIds.contains(person.id))
+          ?_optionsOf(person).singleOrNull: person,
     };
   }
 
@@ -32,13 +32,11 @@ final class SolverReplayController extends ChangeNotifier {
   Set<CellPosition> get exclusionMarks {
     final step = currentStep;
     if (step == null) return const {};
-    final placedCharacterIds = {
-      for (final character in placements.values) character.id,
-    };
+    final placedPersonIds = {for (final person in placements.values) person.id};
     final possibleCells = {
-      for (final MapEntry(key: characterId, value: cells)
-          in step.optionsByCharacterId.entries)
-        if (!placedCharacterIds.contains(characterId)) ...cells,
+      for (final MapEntry(key: personId, value: cells)
+          in step.optionsByPersonId.entries)
+        if (!placedPersonIds.contains(personId)) ...cells,
     };
     final unavailableCells = {...blockedCells, ...placements.keys};
     return {
@@ -50,20 +48,20 @@ final class SolverReplayController extends ChangeNotifier {
     };
   }
 
-  Map<CellPosition, List<Character>> get candidateMarks {
+  Map<CellPosition, List<Person>> get candidateMarks {
     final step = currentStep;
-    if (step == null || step.excludedCellsByCharacterId.length > 1) {
+    if (step == null || step.excludedCellsByPersonId.length > 1) {
       return const {};
     }
-    final characterId = step.characterId;
-    final character = puzzle.characters
-        .where((character) => character.id == characterId)
+    final personId = step.personId;
+    final person = puzzle.persons
+        .where((person) => person.id == personId)
         .firstOrNull;
-    if (character == null || _placedCharacterIds.contains(character.id)) {
+    if (person == null || _placedPersonIds.contains(person.id)) {
       return const {};
     }
     return {
-      for (final position in _optionsOf(character)) position: [character],
+      for (final position in _optionsOf(person)) position: [person],
     };
   }
 
@@ -72,7 +70,7 @@ final class SolverReplayController extends ChangeNotifier {
     if (step == null) return const {};
     return {
       ...step.cells,
-      for (final cells in step.excludedCellsByCharacterId.values) ...cells,
+      for (final cells in step.excludedCellsByPersonId.values) ...cells,
     };
   }
 
@@ -81,25 +79,25 @@ final class SolverReplayController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Set<int> get _placedCharacterIds {
+  Set<int> get _placedPersonIds {
     if (currentStep == null) return const {};
     final ids = <int>{};
     for (var index = 0; index <= _selectedIndex; index++) {
       final step = result.steps[index];
-      final characterId = step.characterId;
-      if (characterId == null) continue;
+      final personId = step.personId;
+      if (personId == null) continue;
       if (step.kind == SolverStepKind.placement ||
           step.kind == SolverStepKind.guess) {
-        ids.add(characterId);
+        ids.add(personId);
       } else if (step.kind == SolverStepKind.undo) {
-        ids.remove(characterId);
+        ids.remove(personId);
       }
     }
     return ids;
   }
 
-  Set<CellPosition> _optionsOf(Character character) =>
-      currentStep?.optionsByCharacterId[character.id] ?? const {};
+  Set<CellPosition> _optionsOf(Person person) =>
+      currentStep?.optionsByPersonId[person.id] ?? const {};
 
   bool _isOccupiable(Cell cell) =>
       !cell.isEmpty && (cell.objectType?.isOccupiable ?? true);

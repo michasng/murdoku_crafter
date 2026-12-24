@@ -20,7 +20,7 @@ void main() {
 
       reporter.report(
         phase: SolverPhase.searching,
-        positionsByCharacterId: () {
+        positionsByPersonId: () {
           buildCalls++;
           return const {0: topLeft};
         },
@@ -28,7 +28,7 @@ void main() {
       now = const Duration(milliseconds: 100);
       reporter.report(
         phase: SolverPhase.searching,
-        positionsByCharacterId: () {
+        positionsByPersonId: () {
           buildCalls++;
           return const {0: bottomRight};
         },
@@ -36,7 +36,7 @@ void main() {
       now = const Duration(milliseconds: 200);
       reporter.report(
         phase: SolverPhase.searching,
-        positionsByCharacterId: () {
+        positionsByPersonId: () {
           buildCalls++;
           return const {0: bottomRight};
         },
@@ -46,11 +46,11 @@ void main() {
       expect(emitted, [
         const SolverProgress(
           phase: SolverPhase.searching,
-          positionsByCharacterId: {0: topLeft},
+          positionsByPersonId: {0: topLeft},
         ),
         const SolverProgress(
           phase: SolverPhase.searching,
-          positionsByCharacterId: {0: bottomRight},
+          positionsByPersonId: {0: bottomRight},
         ),
       ]);
     });
@@ -66,12 +66,12 @@ void main() {
 
       reporter.report(
         phase: SolverPhase.searching,
-        positionsByCharacterId: () => const {},
+        positionsByPersonId: () => const {},
       );
       now = const Duration(milliseconds: 50);
       reporter.report(
         phase: SolverPhase.buildingSolutionPath,
-        positionsByCharacterId: () => const {0: topLeft},
+        positionsByPersonId: () => const {0: topLeft},
         placedPersonCount: 1,
         totalPersonCount: 3,
       );
@@ -79,11 +79,11 @@ void main() {
       expect(emitted, [
         const SolverProgress(
           phase: SolverPhase.searching,
-          positionsByCharacterId: {},
+          positionsByPersonId: {},
         ),
         const SolverProgress(
           phase: SolverPhase.buildingSolutionPath,
-          positionsByCharacterId: {0: topLeft},
+          positionsByPersonId: {0: topLeft},
           placedPersonCount: 1,
           totalPersonCount: 3,
         ),

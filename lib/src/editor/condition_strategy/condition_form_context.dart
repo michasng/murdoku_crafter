@@ -2,16 +2,16 @@ import '../../domain/index.dart';
 
 final class ConditionFormContext {
   const ConditionFormContext({
-    required this.character,
-    required this.characters,
+    required this.person,
+    required this.persons,
     required this.columnCount,
     required this.rowCount,
     required this.rooms,
   });
 
-  final Character character;
+  final Person person;
 
-  final List<Character> characters;
+  final List<Person> persons;
 
   final int columnCount;
 
@@ -19,14 +19,14 @@ final class ConditionFormContext {
 
   final List<Room> rooms;
 
-  List<Character> get otherCharacters => [
-    for (final candidate in characters)
-      if (candidate.id != character.id) candidate,
+  List<Person> get otherPersons => [
+    for (final candidate in persons)
+      if (candidate.id != person.id) candidate,
   ];
 
   List<PersonReference> get personOptions => [
     const AnySuspect(),
     for (final gender in Gender.values) AnyPersonOfGender(gender),
-    for (final other in otherCharacters) NamedPerson(other.id),
+    for (final other in otherPersons) NamedPerson(other.id),
   ];
 }

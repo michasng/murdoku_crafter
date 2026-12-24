@@ -41,7 +41,7 @@ void main() {
           repository: repository,
           puzzleFactory: PuzzleFactory(
             skinPicker: createTestSkinPicker(),
-            nameGenerator: CharacterNameGenerator(
+            nameGenerator: PersonNameGenerator(
               random: RandomStub(0),
               nameSource: const NameSourceFake(),
             ),
@@ -55,7 +55,7 @@ void main() {
         createEditorController: (puzzle) => PuzzleEditorController(
           repository: repository,
           skinPicker: createTestSkinPicker(),
-          nameGenerator: CharacterNameGenerator(
+          nameGenerator: PersonNameGenerator(
             random: RandomStub(0),
             nameSource: const NameSourceFake(),
           ),

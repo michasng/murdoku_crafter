@@ -11,16 +11,16 @@ class PlayCastTools extends StatelessWidget {
 
   final PlaySessionController controller;
 
-  Widget _buildTile(Character character) {
-    final tool = PlayCharacterTool(character.id);
+  Widget _buildTile(Person person) {
+    final tool = PlayPersonTool(person.id);
     final visual = resolvePlayToolVisual(tool, controller.puzzle);
     return ListTile(
       leading: visual.tileLeading,
       title: Text(visual.label),
       subtitle: ClueText(
-        clue: character.clue,
-        owner: character,
-        characters: controller.puzzle.characters,
+        clue: person.clue,
+        owner: person,
+        persons: controller.puzzle.persons,
       ),
       selected: controller.selectedTool == tool,
       onTap: () => controller.selectTool(tool),
@@ -31,8 +31,7 @@ class PlayCastTools extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      for (final character in controller.puzzle.characters)
-        _buildTile(character),
+      for (final person in controller.puzzle.persons) _buildTile(person),
     ],
   );
 }

@@ -2,11 +2,11 @@ import '../../domain/index.dart';
 import '../condition/merge_text_segments.dart';
 
 List<TextSegment> describePersonCondition(
-  Character character,
+  Person person,
   Condition condition,
-  List<Character> characters,
+  List<Person> persons,
 ) => mergeTextSegments([
-  TextSegment.bold(character.name),
+  TextSegment.bold(person.name),
   const TextSegment.plain(': '),
-  ...condition.describe(owner: character, characters: characters),
+  ...condition.describe(owner: person, persons: persons),
 ]);

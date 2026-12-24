@@ -1,14 +1,14 @@
 part of 'cursor_preview_visual.dart';
 
 final class PersonTokenVisual extends CursorPreviewVisual {
-  const PersonTokenVisual(this.characterId);
+  const PersonTokenVisual(this.personId);
 
-  final int characterId;
+  final int personId;
 
   @override
   bool operator ==(Object other) =>
-      other is PersonTokenVisual && other.characterId == characterId;
+      other is PersonTokenVisual && other.personId == personId;
 
   @override
-  int get hashCode => characterId.hashCode;
+  int get hashCode => personId.hashCode;
 }

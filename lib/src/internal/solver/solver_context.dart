@@ -7,8 +7,8 @@ final class SolverContext {
 
   final GridFacts mapFacts;
 
-  List<Character> get characters => puzzle.characters;
+  List<Person> get persons => puzzle.persons;
 
-  String nameOf(int characterId) =>
-      characters.firstWhere((character) => character.id == characterId).name;
+  String nameOf(int personId) =>
+      persons.firstWhere((person) => person.id == personId).name;
 }

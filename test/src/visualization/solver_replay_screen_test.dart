@@ -10,7 +10,7 @@ import '../create_test_puzzle.dart';
 void main() {
   group('SolverReplayScreen', () {
     final puzzle = createTestPuzzle(id: '1', name: 'Villa');
-    final firstCharacter = puzzle.characters.first;
+    final firstPerson = puzzle.persons.first;
     const topLeft = CellPosition(column: 0, row: 0);
 
     SolverStep step(
@@ -19,16 +19,16 @@ void main() {
       Set<CellPosition>? options,
     }) => SolverStep(
       kind: kind,
-      characterId: firstCharacter.id,
+      personId: firstPerson.id,
       cells: {topLeft},
       title: [TextSegment.plain(title)],
       subtitle: [
         const TextSegment.plain('Weil '),
-        TextSegment.bold(firstCharacter.name),
+        TextSegment.bold(firstPerson.name),
         const TextSegment.plain(' es so sagt.'),
       ],
-      optionsByCharacterId: {
-        firstCharacter.id: options ?? {topLeft},
+      optionsByPersonId: {
+        firstPerson.id: options ?? {topLeft},
       },
     );
 
@@ -79,7 +79,7 @@ void main() {
         find.text('Annahme zurückgenommen', findRichText: true),
         findsOneWidget,
       );
-      expect(mapView(tester).placements, {topLeft: firstCharacter});
+      expect(mapView(tester).placements, {topLeft: firstPerson});
       expect(find.text('Ergebnis: Keine Lösung'), findsOneWidget);
     });
 
@@ -113,7 +113,7 @@ void main() {
         }
         return true;
       });
-      expect(names, [firstCharacter.name]);
+      expect(names, [firstPerson.name]);
     });
 
     testWidgets('when a step is selected, then the grid highlights the cells '
@@ -152,12 +152,12 @@ void main() {
             steps: [
               SolverStep(
                 kind: SolverStepKind.placement,
-                characterId: firstCharacter.id,
+                personId: firstPerson.id,
                 cells: const {},
                 title: const [TextSegment.plain('Anton ist platziert')],
                 subtitle: const [TextSegment.plain('Ein Feld bleibt.')],
-                optionsByCharacterId: {
-                  firstCharacter.id: {topLeft},
+                optionsByPersonId: {
+                  firstPerson.id: {topLeft},
                 },
                 difficultyWeight: 1,
               ),

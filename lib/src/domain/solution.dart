@@ -3,19 +3,19 @@ import 'package:collection/collection.dart';
 import 'cell_position.dart';
 
 final class Solution {
-  const Solution(this.positionsByCharacterId);
+  const Solution(this.positionsByPersonId);
 
-  final Map<int, CellPosition> positionsByCharacterId;
+  final Map<int, CellPosition> positionsByPersonId;
 
   @override
   bool operator ==(Object other) =>
       other is Solution &&
       const MapEquality<int, CellPosition>().equals(
-        other.positionsByCharacterId,
-        positionsByCharacterId,
+        other.positionsByPersonId,
+        positionsByPersonId,
       );
 
   @override
   int get hashCode =>
-      const MapEquality<int, CellPosition>().hash(positionsByCharacterId);
+      const MapEquality<int, CellPosition>().hash(positionsByPersonId);
 }

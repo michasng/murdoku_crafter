@@ -22,7 +22,7 @@ void main() {
           roomId: 0,
           objectType: ObjectType.craftingTable,
         ),
-        Cell(roomDefinitionId: 1, roomId: 1, draftCharacterId: 0),
+        Cell(roomDefinitionId: 1, roomId: 1, draftPersonId: 0),
         Cell.empty,
         Cell(roomDefinitionId: 1, roomId: 1, objectType: ObjectType.flower),
       ],
@@ -38,8 +38,8 @@ void main() {
           texture: RoomTexture('gras_ebene'),
         ),
       ],
-      characters: [
-        Character(
+      persons: [
+        Person(
           id: 0,
           name: 'Anton',
           gender: Gender.man,
@@ -53,7 +53,7 @@ void main() {
             ),
           ]),
         ),
-        Character(
+        Person(
           id: 1,
           name: 'Berta',
           gender: Gender.woman,
@@ -72,7 +72,7 @@ void main() {
             ),
           ]),
         ),
-        Character(
+        Person(
           id: 2,
           name: 'Chris',
           gender: Gender.man,
@@ -91,7 +91,7 @@ void main() {
             ),
           ]),
         ),
-        Character(
+        Person(
           id: 3,
           name: 'Dora',
           gender: Gender.woman,
@@ -106,7 +106,7 @@ void main() {
             ),
           ]),
         ),
-        Character(
+        Person(
           id: 4,
           name: 'Emil',
           gender: Gender.man,
@@ -121,7 +121,7 @@ void main() {
             ),
           ]),
         ),
-        Character(
+        Person(
           id: 5,
           name: 'Frieda',
           gender: Gender.woman,
@@ -131,7 +131,7 @@ void main() {
             AloneWithCountCondition(count: 2, isUnique: true, isNegated: false),
           ]),
         ),
-        Character(
+        Person(
           id: 8,
           name: 'Hanna',
           gender: Gender.woman,
@@ -150,7 +150,7 @@ void main() {
             ),
           ]),
         ),
-        Character(
+        Person(
           id: 6,
           name: 'Gustav',
           gender: Gender.man,
@@ -163,7 +163,7 @@ void main() {
             ),
           ]),
         ),
-        Character(
+        Person(
           id: 8,
           name: 'Hanna',
           gender: Gender.woman,
@@ -179,7 +179,7 @@ void main() {
             ),
           ]),
         ),
-        Character(
+        Person(
           id: 7,
           name: 'Otto',
           gender: Gender.man,
@@ -285,34 +285,34 @@ void main() {
 
     test('given a skin, when round-tripped, then it is kept by file name', () {
       final skinned = puzzle.copyWith(
-        characters: [
-          Character(
+        persons: [
+          Person(
             id: 0,
             name: 'Anton',
             gender: Gender.man,
             skin: const Skin('zuri'),
             isVictim: false,
           ),
-          ...puzzle.characters.skip(1),
+          ...puzzle.persons.skip(1),
         ],
       );
 
       final json = codec.encode(skinned);
 
       expect(json, contains('"zuri"'));
-      expect(codec.decode(json).characters.first.skin, const Skin('zuri'));
+      expect(codec.decode(json).persons.first.skin, const Skin('zuri'));
     });
 
-    test('given a character without a skin, when decoded, then it wears '
+    test('given a person without a skin, when decoded, then it wears '
         'the default skin', () {
       final json = codec
-          .encode(puzzle.copyWith(characters: [puzzle.characters.first]))
+          .encode(puzzle.copyWith(persons: [puzzle.persons.first]))
           .replaceAll(RegExp(r'"skin":"[^"]*",'), '');
 
       final decoded = codec.decode(json);
 
       expect(json, isNot(contains('"skin"')));
-      expect(decoded.characters.single.skin, Skin.defaultSkin);
+      expect(decoded.persons.single.skin, Skin.defaultSkin);
     });
 
     test(
@@ -340,7 +340,7 @@ void main() {
       },
     );
 
-    test('given a character without a name, when decoded, then it fails', () {
+    test('given a person without a name, when decoded, then it fails', () {
       final json = codec
           .encode(puzzle)
           .replaceFirst('"name":"Anton"', '"name":""');
@@ -348,7 +348,7 @@ void main() {
       expect(() => codec.decode(json), throwsFormatException);
     });
 
-    test('given a character without a gender, when decoded, then it fails', () {
+    test('given a person without a gender, when decoded, then it fails', () {
       final json = codec.encode(puzzle).replaceFirst('"gender":"man",', '');
 
       expect(() => codec.decode(json), throwsFormatException);
@@ -378,8 +378,8 @@ void main() {
       final json = _decodeJsonObject(codec.encode(puzzle));
 
       expect(json, containsPair('characters', anything));
-      final characters = _jsonList(json['characters']);
-      expect(characters.last, containsPair('clue', isEmpty));
+      final persons = _jsonList(json['characters']);
+      expect(persons.last, containsPair('clue', isEmpty));
     });
 
     test('given a victim with a stored condition, when decoded, then the '
@@ -392,7 +392,7 @@ void main() {
                 '${match[1]}[{"type":"inRow","row":0,"isNegated":false}]',
           );
 
-      expect(codec.decode(json).characters.last.clue, Clue.victim);
+      expect(codec.decode(json).persons.last.clue, Clue.victim);
     });
 
     test('given malformed puzzle JSON, when decoded, then it fails', () {
@@ -403,8 +403,8 @@ void main() {
     test('given an in room condition, when encoded and decoded, then it is '
         'unchanged', () {
       final withRooms = puzzle.copyWith(
-        characters: [
-          Character(
+        persons: [
+          Person(
             id: 0,
             name: 'Anton',
             gender: Gender.man,
@@ -438,8 +438,8 @@ void main() {
     test('given gender person references, when encoded and decoded, then '
         'they are unchanged', () {
       final withGenderReferences = puzzle.copyWith(
-        characters: [
-          Character(
+        persons: [
+          Person(
             id: 0,
             name: 'Anton',
             gender: Gender.man,

@@ -105,13 +105,13 @@ void main() {
     test('starts enabled with all persons visible and empty overlays', () {
       expect(preview.enabled, isTrue);
       expect(preview.computing, isFalse);
-      expect(preview.deducedOptionsByCharacterId, isNull);
+      expect(preview.deducedOptionsByPersonId, isNull);
       expect(preview.result, isNull);
       expect(preview.placements, isEmpty);
       expect(preview.blockedCells, isEmpty);
       expect(preview.candidateMarks, isEmpty);
-      for (final character in puzzle.characters) {
-        expect(preview.isCharacterVisible(character.id), isTrue);
+      for (final person in puzzle.persons) {
+        expect(preview.isPersonVisible(person.id), isTrue);
       }
     });
 
@@ -120,7 +120,7 @@ void main() {
         'solves immediately and maps single-cell deductions to placements '
         'with blocked cells and multi-cell deductions to candidate marks',
         () async {
-          final [first, second, third, ..._] = puzzle.characters;
+          final [first, second, third, ..._] = puzzle.persons;
           solver.result = SolverResult(
             status: SolverStatus.unique,
             solutions: [
@@ -131,7 +131,7 @@ void main() {
               }),
             ],
             steps: const [],
-            deducedOptionsByCharacterId: {
+            deducedOptionsByPersonId: {
               first.id: {topLeft},
               second.id: {middle, bottomRight},
               third.id: const {},
@@ -154,7 +154,7 @@ void main() {
 
       test('surfaces deduction snapshot from progress before full solve '
           'completes', () async {
-        final [first, second, ..._] = puzzle.characters;
+        final [first, second, ..._] = puzzle.persons;
         final pendingResult = solver.pendingResult = Completer();
         final deducedOptions = {
           first.id: {topLeft},
@@ -165,14 +165,14 @@ void main() {
         solver.progressCallbacks.single?.call(
           SolverProgress(
             phase: SolverPhase.searching,
-            positionsByCharacterId: {first.id: topLeft},
-            deducedOptionsByCharacterId: deducedOptions,
+            positionsByPersonId: {first.id: topLeft},
+            deducedOptionsByPersonId: deducedOptions,
           ),
         );
 
         expect(preview.computing, isTrue);
         expect(preview.result, isNull);
-        expect(preview.deducedOptionsByCharacterId, deducedOptions);
+        expect(preview.deducedOptionsByPersonId, deducedOptions);
         expect(preview.placements, {topLeft: first});
         expect(preview.blockedCells, _blockedByTopLeft);
         expect(preview.candidateMarks, {
@@ -184,7 +184,7 @@ void main() {
           status: SolverStatus.multiple,
           solutions: const [],
           steps: const [],
-          deducedOptionsByCharacterId: deducedOptions,
+          deducedOptionsByPersonId: deducedOptions,
         );
         pendingResult.complete(finalResult);
         await _waitUntilSolved(preview);
@@ -197,14 +197,14 @@ void main() {
     group('when the puzzle is edited', () {
       test('clears stale results immediately and debounces background '
           'solving', () async {
-        final [first, ..._] = puzzle.characters;
+        final [first, ..._] = puzzle.persons;
         solver.result = SolverResult(
           status: SolverStatus.unique,
           solutions: [
             Solution({first.id: topLeft}),
           ],
           steps: const [],
-          deducedOptionsByCharacterId: {
+          deducedOptionsByPersonId: {
             first.id: {topLeft},
           },
         );
@@ -217,7 +217,7 @@ void main() {
 
         expect(preview.computing, isTrue);
         expect(preview.result, isNull);
-        expect(preview.deducedOptionsByCharacterId, isNull);
+        expect(preview.deducedOptionsByPersonId, isNull);
         expect(preview.placements, isEmpty);
         expect(preview.blockedCells, isEmpty);
         expect(preview.candidateMarks, isEmpty);
@@ -290,12 +290,12 @@ void main() {
     group('when toggling persons and master preview', () {
       test('hides only the toggled person from grid overlays while keeping '
           'deduction options and result intact', () async {
-        final [first, second, ..._] = puzzle.characters;
+        final [first, second, ..._] = puzzle.persons;
         solver.result = SolverResult(
           status: SolverStatus.multiple,
           solutions: const [],
           steps: const [],
-          deducedOptionsByCharacterId: {
+          deducedOptionsByPersonId: {
             first.id: {topLeft},
             second.id: {middle, bottomRight},
           },
@@ -303,18 +303,18 @@ void main() {
         preview.start();
         await _waitUntilSolved(preview);
 
-        preview.toggleCharacter(first.id);
+        preview.togglePerson(first.id);
 
         expect(preview.enabled, isTrue);
-        expect(preview.isCharacterVisible(first.id), isFalse);
-        expect(preview.isCharacterVisible(second.id), isTrue);
+        expect(preview.isPersonVisible(first.id), isFalse);
+        expect(preview.isPersonVisible(second.id), isTrue);
         expect(preview.placements, isEmpty);
         expect(preview.blockedCells, isEmpty);
         expect(preview.candidateMarks, {
           middle: [second],
           bottomRight: [second],
         });
-        expect(preview.deducedOptionsByCharacterId?[first.id], {topLeft});
+        expect(preview.deducedOptionsByPersonId?[first.id], {topLeft});
         expect(preview.result, solver.result);
       });
 
@@ -324,25 +324,25 @@ void main() {
         preview.start();
         final token = solver.cancellationTokens.single;
 
-        for (final character in puzzle.characters) {
-          preview.toggleCharacter(character.id);
+        for (final person in puzzle.persons) {
+          preview.togglePerson(person.id);
         }
 
         expect(preview.enabled, isFalse);
         expect(preview.computing, isFalse);
         expect(preview.result, isNull);
-        expect(preview.deducedOptionsByCharacterId, isNull);
+        expect(preview.deducedOptionsByPersonId, isNull);
         expect(token?.cancelled, isTrue);
       });
 
       test('toggling master preview off cancels work and turning it back on '
           're-enables all persons and starts verification', () async {
-        final [first, ..._] = puzzle.characters;
+        final [first, ..._] = puzzle.persons;
         solver.pendingResult = Completer();
         preview.start();
         final firstToken = solver.cancellationTokens.single;
-        preview.toggleCharacter(first.id);
-        expect(preview.isCharacterVisible(first.id), isFalse);
+        preview.togglePerson(first.id);
+        expect(preview.isPersonVisible(first.id), isFalse);
 
         preview.toggleEnabled();
         expect(preview.enabled, isFalse);
@@ -354,8 +354,8 @@ void main() {
         await _waitUntilSolved(preview);
 
         expect(preview.enabled, isTrue);
-        for (final character in puzzle.characters) {
-          expect(preview.isCharacterVisible(character.id), isTrue);
+        for (final person in puzzle.persons) {
+          expect(preview.isPersonVisible(person.id), isTrue);
         }
         expect(solver.solvedPuzzles, hasLength(2));
         expect(preview.result, solver.result);
@@ -363,18 +363,18 @@ void main() {
 
       test('toggling a person while preview is disabled does not re-enable '
           'preview or start solving', () async {
-        final [first, second, ..._] = puzzle.characters;
+        final [first, second, ..._] = puzzle.persons;
         preview.start();
         await _waitUntilSolved(preview);
         solver.solvedPuzzles.clear();
         preview.toggleEnabled();
         expect(preview.enabled, isFalse);
 
-        preview.toggleCharacter(first.id);
+        preview.togglePerson(first.id);
 
         expect(preview.enabled, isFalse);
-        expect(preview.isCharacterVisible(first.id), isFalse);
-        expect(preview.isCharacterVisible(second.id), isFalse);
+        expect(preview.isPersonVisible(first.id), isFalse);
+        expect(preview.isPersonVisible(second.id), isFalse);
         expect(preview.result, isNull);
         expect(solver.solvedPuzzles, isEmpty);
       });
@@ -429,14 +429,14 @@ void main() {
 
       test('solves when preview is disabled without enabling preview or '
           'populating overlays', () async {
-        final [first, ..._] = puzzle.characters;
+        final [first, ..._] = puzzle.persons;
         solver.result = SolverResult(
           status: SolverStatus.unique,
           solutions: [
             Solution({first.id: topLeft}),
           ],
           steps: const [],
-          deducedOptionsByCharacterId: {
+          deducedOptionsByPersonId: {
             first.id: {topLeft},
           },
         );
@@ -510,12 +510,12 @@ void main() {
     group('when querying candidate counts and murderer', () {
       test('returns deduced candidate counts including zero and keeps them '
           'when a person overlay is toggled off', () async {
-        final [first, second, third, ..._] = puzzle.characters;
+        final [first, second, third, ..._] = puzzle.persons;
         solver.result = SolverResult(
           status: SolverStatus.none,
           solutions: const [],
           steps: const [],
-          deducedOptionsByCharacterId: {
+          deducedOptionsByPersonId: {
             first.id: const {},
             second.id: {topLeft},
             third.id: {topLeft, middle, bottomRight},
@@ -524,7 +524,7 @@ void main() {
 
         preview.start();
         await _waitUntilSolved(preview);
-        preview.toggleCharacter(second.id);
+        preview.togglePerson(second.id);
 
         expect(preview.candidateCountFor(first.id), 0);
         expect(preview.candidateCountFor(second.id), 1);
@@ -537,12 +537,8 @@ void main() {
 
       test('identifies the murderer only for a unique solution when preview '
           'is enabled', () async {
-        final victim = puzzle.characters.firstWhere(
-          (character) => character.isVictim,
-        );
-        final suspect = puzzle.characters.firstWhere(
-          (character) => !character.isVictim,
-        );
+        final victim = puzzle.persons.firstWhere((person) => person.isVictim);
+        final suspect = puzzle.persons.firstWhere((person) => !person.isVictim);
         solver.result = SolverResult(
           status: SolverStatus.unique,
           solutions: [
@@ -561,12 +557,8 @@ void main() {
       });
 
       test('returns null murderer for multiple solutions', () async {
-        final victim = puzzle.characters.firstWhere(
-          (character) => character.isVictim,
-        );
-        final suspect = puzzle.characters.firstWhere(
-          (character) => !character.isVictim,
-        );
+        final victim = puzzle.persons.firstWhere((person) => person.isVictim);
+        final suspect = puzzle.persons.firstWhere((person) => !person.isVictim);
         solver.result = SolverResult(
           status: SolverStatus.multiple,
           solutions: [
@@ -588,16 +580,16 @@ void main() {
         'exposes conflicting and redundant condition indices per person and '
         'keeps them visible when that person overlay is toggled off',
         () async {
-          final [first, second, ..._] = puzzle.characters;
+          final [first, second, ..._] = puzzle.persons;
           solver.result = SolverResult(
             status: SolverStatus.none,
             solutions: const [],
             steps: const [],
             conflictingConditions: {
-              ConditionReference(characterId: first.id, conditionIndex: 1),
+              ConditionReference(personId: first.id, conditionIndex: 1),
             },
             redundantConditions: {
-              ConditionReference(characterId: second.id, conditionIndex: 0),
+              ConditionReference(personId: second.id, conditionIndex: 0),
             },
           );
 
@@ -609,9 +601,9 @@ void main() {
           expect(preview.redundantConditionIndices(second.id), {0});
           expect(preview.redundantConditionIndices(first.id), isEmpty);
 
-          preview.toggleCharacter(first.id);
+          preview.togglePerson(first.id);
 
-          expect(preview.isCharacterVisible(first.id), isFalse);
+          expect(preview.isPersonVisible(first.id), isFalse);
           expect(preview.conflictingConditionIndices(first.id), {1});
           expect(preview.redundantConditionIndices(second.id), {0});
         },
@@ -620,16 +612,16 @@ void main() {
       test(
         'hides condition diagnostics while disabled or recomputing',
         () async {
-          final [first, second, ..._] = puzzle.characters;
+          final [first, second, ..._] = puzzle.persons;
           solver.result = SolverResult(
             status: SolverStatus.none,
             solutions: const [],
             steps: const [],
             conflictingConditions: {
-              ConditionReference(characterId: first.id, conditionIndex: 0),
+              ConditionReference(personId: first.id, conditionIndex: 0),
             },
             redundantConditions: {
-              ConditionReference(characterId: second.id, conditionIndex: 0),
+              ConditionReference(personId: second.id, conditionIndex: 0),
             },
           );
           preview.start();

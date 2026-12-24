@@ -7,10 +7,7 @@ import 'tool/index.dart';
 
 PlayToolVisual resolvePlayToolVisual(PlayTool tool, Puzzle puzzle) =>
     switch (tool) {
-      PlayCharacterTool(:final characterId) => _characterToolVisual(
-        puzzle,
-        characterId,
-      ),
+      PlayPersonTool(:final personId) => _personToolVisual(puzzle, personId),
       ExclusionTool() => const PlayToolIconVisual(
         icon: Icons.close,
         label: 'Ausschließen',
@@ -21,13 +18,11 @@ PlayToolVisual resolvePlayToolVisual(PlayTool tool, Puzzle puzzle) =>
       ),
     };
 
-PlayToolVisual _characterToolVisual(Puzzle puzzle, int characterId) {
-  final character = puzzle.characters.firstWhere(
-    (character) => character.id == characterId,
-  );
+PlayToolVisual _personToolVisual(Puzzle puzzle, int personId) {
+  final person = puzzle.persons.firstWhere((person) => person.id == personId);
   return PlayToolPictureVisual(
     picture: (sizePixels) =>
-        SkinPicture(skin: character.skin, sizePixels: sizePixels),
-    label: formatCharacterName(character),
+        SkinPicture(skin: person.skin, sizePixels: sizePixels),
+    label: formatPersonName(person),
   );
 }

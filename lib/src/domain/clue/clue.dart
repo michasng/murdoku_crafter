@@ -1,12 +1,12 @@
 import 'package:collection/collection.dart';
 
 import '../cell_position.dart';
-import '../character.dart';
-import '../character_options.dart';
 import '../condition/condition.dart';
 import '../condition/truth.dart';
 import '../condition/victim_condition.dart';
 import '../grid_facts.dart';
+import '../person.dart';
+import '../person_options.dart';
 import '../room.dart';
 
 final class Clue {
@@ -18,8 +18,8 @@ final class Clue {
 
   final List<Condition> conditions;
 
-  Set<int> get referencedCharacterIds => {
-    for (final condition in conditions) ...condition.referencedCharacterIds,
+  Set<int> get referencedPersonIds => {
+    for (final condition in conditions) ...condition.referencedPersonIds,
   };
 
   Set<int> get referencedRoomIds => {
@@ -31,10 +31,10 @@ final class Clue {
   ]);
 
   Truth evaluate({
-    required Character owner,
+    required Person owner,
     required CellPosition cell,
     required GridFacts mapFacts,
-    required CharacterOptions options,
+    required PersonOptions options,
   }) => Truth.all([
     for (final condition in conditions)
       condition.evaluate(

@@ -3,9 +3,9 @@ import 'package:collection/collection.dart';
 import '../../internal/condition/describe_sentence.dart';
 import '../../internal/condition/join_german_segments.dart';
 import '../cell_position.dart';
-import '../character.dart';
-import '../character_options.dart';
 import '../grid_facts.dart';
+import '../person.dart';
+import '../person_options.dart';
 import '../room.dart';
 import 'condition.dart';
 import 'room_reference.dart';
@@ -61,17 +61,17 @@ final class InRoomCondition extends Condition {
 
   @override
   Truth evaluateAffirmative({
-    required Character owner,
+    required Person owner,
     required CellPosition cell,
     required GridFacts mapFacts,
-    required CharacterOptions options,
+    required PersonOptions options,
   }) =>
       Truth.of(referencedRoomIds.contains(mapFacts.puzzle.cellAt(cell).roomId));
 
   @override
   List<TextSegment> describe({
-    required Character owner,
-    required List<Character> characters,
+    required Person owner,
+    required List<Person> persons,
   }) => describeSentence(
     ownerGender: owner.gender,
     isUnique: isUnique,

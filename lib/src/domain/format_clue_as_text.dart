@@ -1,13 +1,13 @@
-import 'character.dart';
 import 'clue/clue.dart';
 import 'format_clue.dart';
+import 'person.dart';
 
 String formatClueAsText(
   Clue clue, {
-  required Character owner,
-  required List<Character> characters,
+  required Person owner,
+  required List<Person> persons,
 }) => formatClue(
   clue,
   owner: owner,
-  characters: characters,
+  persons: persons,
 ).map((segment) => segment.text).join();

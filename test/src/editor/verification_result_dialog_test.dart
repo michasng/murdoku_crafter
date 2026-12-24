@@ -10,7 +10,7 @@ import '../solver/build_test_puzzle.dart';
 
 Puzzle puzzleWhoseMurdererIsAnton(Clue antonsClue) => buildTestPuzzle(
   roomRows: ['aab', 'aab', 'ccc'],
-  characters: [anton(antonsClue), bianka(inRowClue(2)), otto],
+  persons: [anton(antonsClue), bianka(inRowClue(2)), otto],
 );
 
 double _dialogWidth(WidgetTester tester) => tester
@@ -241,11 +241,11 @@ void main() {
                 steps: [
                   SolverStep(
                     kind: SolverStepKind.placement,
-                    characterId: antonId,
+                    personId: antonId,
                     cells: {},
                     title: [TextSegment.plain('Anton ist platziert')],
                     subtitle: [TextSegment.plain('Ein Feld bleibt.')],
-                    optionsByCharacterId: {},
+                    optionsByPersonId: {},
                   ),
                 ],
                 difficulty: 12,
@@ -277,11 +277,11 @@ void main() {
                   steps: [
                     SolverStep(
                       kind: SolverStepKind.hypothesis,
-                      characterId: antonId,
+                      personId: antonId,
                       cells: {},
                       title: [TextSegment.plain('Annahme')],
                       subtitle: [TextSegment.plain('Widerspruch.')],
-                      optionsByCharacterId: {},
+                      optionsByPersonId: {},
                     ),
                   ],
                 ),

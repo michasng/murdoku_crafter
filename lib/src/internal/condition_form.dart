@@ -13,16 +13,16 @@ class ConditionForm extends StatefulWidget {
     required this.onCancel,
     required this.strategies,
     this.initial,
-    required this.character,
-    required this.characters,
+    required this.person,
+    required this.persons,
     required this.columnCount,
     required this.rowCount,
     this.rooms = const [],
   });
 
-  final Character character;
+  final Person person;
 
-  final List<Character> characters;
+  final List<Person> persons;
 
   final int columnCount;
 
@@ -47,8 +47,8 @@ class _ConditionFormState extends State<ConditionForm> {
   ConditionFormState _state = const ConditionFormState();
 
   ConditionFormContext get _context => ConditionFormContext(
-    character: widget.character,
-    characters: widget.characters,
+    person: widget.person,
+    persons: widget.persons,
     columnCount: widget.columnCount,
     rowCount: widget.rowCount,
     rooms: widget.rooms,
@@ -115,7 +115,7 @@ class _ConditionFormState extends State<ConditionForm> {
           next = next.copyWith(
             otherPersonCount: next.otherPersonCount.clamp(
               0,
-              _context.otherCharacters.length,
+              _context.otherPersons.length,
             ),
           );
         case RoomsField() ||
@@ -132,10 +132,8 @@ class _ConditionFormState extends State<ConditionForm> {
   String _labelOfPerson(PersonReference person) => switch (person) {
     AnySuspect() => 'Verdächtiger',
     AnyPersonOfGender(:final gender) => gender.germanNoun,
-    NamedPerson(:final characterId) =>
-      _context.otherCharacters
-          .firstWhere((character) => character.id == characterId)
-          .name,
+    NamedPerson(:final personId) =>
+      _context.otherPersons.firstWhere((person) => person.id == personId).name,
   };
 
   String _selectionHint(MultiSelectMode mode, bool isNegated) {
@@ -279,7 +277,7 @@ class _ConditionFormState extends State<ConditionForm> {
       label: label,
       value: _state.otherPersonCount,
       options: List.generate(
-        _context.otherCharacters.length + 1,
+        _context.otherPersons.length + 1,
         (count) => count,
       ),
       labelOf: (count) => '$count',
@@ -309,7 +307,7 @@ class _ConditionFormState extends State<ConditionForm> {
     final isComplete = strategy?.build(_state, _context) != null;
 
     return ClueDialogFrame(
-      title: 'Bedingung für ${widget.character.name}',
+      title: 'Bedingung für ${widget.person.name}',
       body: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,

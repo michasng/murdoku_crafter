@@ -14,7 +14,7 @@ import 'solved_test_puzzle.dart';
 
 final _puzzle = buildTestPuzzle(
   roomRows: ['aaaa', 'aaaa', 'aaaa', 'aaaa'],
-  characters: [anton(inRowClue(1)), bianka(), otto],
+  persons: [anton(inRowClue(1)), bianka(), otto],
 );
 
 void main() {
@@ -101,7 +101,7 @@ void main() {
         );
       });
 
-      testWidgets('then each character is listed with name and clue beside '
+      testWidgets('then each person is listed with name and clue beside '
           'the grid', (tester) async {
         await showPlayScreen(tester, size: wideSize);
 
@@ -136,7 +136,7 @@ void main() {
         );
       });
 
-      testWidgets('when a cell is long pressed, then the selected character '
+      testWidgets('when a cell is long pressed, then the selected person '
           'is placed', (tester) async {
         await showPlayScreen(tester, size: wideSize);
 
@@ -336,7 +336,7 @@ void main() {
       });
     });
 
-    testWidgets('given a narrow window, then the characters are in a '
+    testWidgets('given a narrow window, then the persons are in a '
         'draggable bottom sheet', (tester) async {
       await showPlayScreen(tester, size: const Size(400, 800));
 
@@ -360,13 +360,13 @@ void main() {
         required CellPosition biankaCell,
         CellPosition ottoCell = ottoSolvedCell,
       }) {
-        for (final (characterId, position) in [
+        for (final (personId, position) in [
           (antonId, antonCell),
           (biankaId, biankaCell),
           (ottoId, ottoCell),
         ]) {
           controller
-            ..selectTool(PlayCharacterTool(characterId))
+            ..selectTool(PlayPersonTool(personId))
             ..holdCell(position);
         }
       }
@@ -377,7 +377,7 @@ void main() {
       }
 
       Future<void> revealAllVerdicts(WidgetTester tester) async {
-        for (final _ in solvedTestPuzzle.characters) {
+        for (final _ in solvedTestPuzzle.persons) {
           await tester.pump(verdictDuration);
         }
       }
@@ -418,14 +418,14 @@ void main() {
           .turns
           .value;
 
-      testWidgets('given not every character is placed, then it cannot be '
+      testWidgets('given not every person is placed, then it cannot be '
           'submitted', (tester) async {
         await showPlayScreen(tester, size: wideSize);
 
         expect(tester.widget<FilledButton>(submitButton).enabled, isFalse);
       });
 
-      group('given every character is placed correctly', () {
+      group('given every person is placed correctly', () {
         setUp(
           () => placeAll(
             antonCell: antonSolvedCell,
@@ -433,7 +433,7 @@ void main() {
           ),
         );
 
-        testWidgets('when it is submitted, then the characters are marked '
+        testWidgets('when it is submitted, then the persons are marked '
             'correct one after another', (tester) async {
           await showPlayScreen(tester, size: wideSize);
 
@@ -650,7 +650,7 @@ void main() {
             final eastVictimPuzzle =
                 buildTestPuzzle(
                   roomRows: ['aab', 'aab', 'ccc'],
-                  characters: [anton(inRowClue(1)), bianka(inRowClue(2)), otto],
+                  persons: [anton(inRowClue(1)), bianka(inRowClue(2)), otto],
                 ).copyWith(
                   status: PuzzleStatus.valid,
                   solution: () => const Solution({
@@ -738,7 +738,7 @@ void main() {
             findsOneWidget,
           );
           // The blood is grid furniture: it is painted beneath the
-          // character tokens, never over them.
+          // person tokens, never over them.
           final mapWidgetOrder = tester
               .widgetList(
                 find.descendant(
@@ -904,7 +904,7 @@ void main() {
           await revealAllVerdicts(tester);
         }
 
-        testWidgets('then misplaced characters are marked incorrect and the '
+        testWidgets('then misplaced persons are marked incorrect and the '
             'murderer stays hidden', (tester) async {
           await submitAndRevealVerdicts(tester);
           await tester.pump(ironSwordWindupDuration);

@@ -37,7 +37,7 @@ void main() {
             texture: RoomTexture('bretter_eiche'),
           ),
         ],
-        characters: [],
+        persons: [],
         status: PuzzleStatus.unchecked,
       );
 

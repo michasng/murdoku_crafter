@@ -7,11 +7,11 @@ import '../../internal/condition/truth_of_cells.dart';
 import '../../internal/decode_enum.dart';
 import '../cardinal_direction.dart';
 import '../cell_position.dart';
-import '../character.dart';
-import '../character_options.dart';
 import '../grid_facts.dart';
 import '../object_instance_positions.dart';
 import '../object_type.dart';
+import '../person.dart';
+import '../person_options.dart';
 import 'condition.dart';
 import 'person_reference.dart';
 import 'text_segment.dart';
@@ -71,8 +71,8 @@ final class DirectionCondition extends Condition {
   String get type => typeKey;
 
   @override
-  Set<int> get referencedCharacterIds => switch (person) {
-    NamedPerson(:final characterId) => {characterId},
+  Set<int> get referencedPersonIds => switch (person) {
+    NamedPerson(:final personId) => {personId},
     AnySuspect() || AnyPersonOfGender() || null => const {},
   };
 
@@ -88,10 +88,10 @@ final class DirectionCondition extends Condition {
 
   @override
   Truth evaluateAffirmative({
-    required Character owner,
+    required Person owner,
     required CellPosition cell,
     required GridFacts mapFacts,
-    required CharacterOptions options,
+    required PersonOptions options,
   }) {
     bool holdsFrom(CellPosition referencedCell) =>
         holdsBetween(cell, referencedCell);
@@ -127,8 +127,8 @@ final class DirectionCondition extends Condition {
     final referencedIds = switch (person) {
       null => const <int>[],
       final PersonReference reference => [
-        for (final character in mapFacts.puzzle.characters)
-          if (reference.matches(character)) character.id,
+        for (final person in mapFacts.puzzle.persons)
+          if (reference.matches(person)) person.id,
       ],
     };
     return Truth.all([
@@ -143,8 +143,8 @@ final class DirectionCondition extends Condition {
 
   @override
   List<TextSegment> describe({
-    required Character owner,
-    required List<Character> characters,
+    required Person owner,
+    required List<Person> persons,
   }) => describeSentence(
     ownerGender: owner.gender,
     isUnique: isUnique,
@@ -152,11 +152,11 @@ final class DirectionCondition extends Condition {
     predicate: [
       TextSegment.bold(describeDirections(directions)),
       const TextSegment.plain(' von '),
-      ..._describeReference(characters),
+      ..._describeReference(persons),
     ],
   );
 
-  List<TextSegment> _describeReference(List<Character> characters) {
+  List<TextSegment> _describeReference(List<Person> persons) {
     final referencedObjectType = objectType;
     if (referencedObjectType != null) {
       return [
@@ -168,7 +168,7 @@ final class DirectionCondition extends Condition {
     }
     return switch (person) {
       null => const [],
-      final PersonReference reference => reference.describeDative(characters),
+      final PersonReference reference => reference.describeDative(persons),
     };
   }
 

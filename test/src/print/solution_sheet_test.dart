@@ -20,15 +20,15 @@ void main() {
       required Gender murdererGender,
       String murdererName = 'Anna',
     }) => createTestPuzzle(id: name, name: name).copyWith(
-      characters: [
-        Character(
+      persons: [
+        Person(
           id: 0,
           name: murdererName,
           gender: murdererGender,
           skin: Skin.defaultSkin,
           isVictim: false,
         ),
-        Character(
+        Person(
           id: 1,
           name: 'Cora',
           gender: Gender.woman,

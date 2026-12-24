@@ -28,7 +28,7 @@ void main() {
           random: Random(1),
           skins: const [Skin.defaultSkin, Skin('alex')],
         ),
-        nameGenerator: CharacterNameGenerator(
+        nameGenerator: PersonNameGenerator(
           random: Random(1),
           nameSource: const NameSourceFake(),
         ),
@@ -64,14 +64,14 @@ void main() {
         'counter',
         (tester) async {
           final pendingResult = solver.pendingResult = Completer();
-          final character = controller.puzzle.characters.first;
+          final person = controller.puzzle.persons.first;
           unawaited(controller.verifyPuzzle());
           await showDialogWidget(tester);
 
           solver.progressCallbacks.single?.call(
             SolverProgress(
               phase: SolverPhase.searching,
-              positionsByCharacterId: {character.id: topLeft},
+              positionsByPersonId: {person.id: topLeft},
             ),
           );
           await tester.pump();
@@ -81,7 +81,7 @@ void main() {
           final mapView = tester.widget<PuzzleGridView>(
             find.byType(PuzzleGridView),
           );
-          expect(mapView.placements, {topLeft: character});
+          expect(mapView.placements, {topLeft: person});
 
           pendingResult.complete(null);
           await tester.pump();
@@ -96,19 +96,16 @@ void main() {
         (tester) async {
           const secondCell = CellPosition(column: 1, row: 1);
           final pendingResult = solver.pendingResult = Completer();
-          final [first, second, ..._] = controller.puzzle.characters;
+          final [first, second, ..._] = controller.puzzle.persons;
           unawaited(controller.verifyPuzzle());
           await showDialogWidget(tester);
 
           solver.progressCallbacks.single?.call(
             SolverProgress(
               phase: SolverPhase.buildingSolutionPath,
-              positionsByCharacterId: {
-                first.id: topLeft,
-                second.id: secondCell,
-              },
+              positionsByPersonId: {first.id: topLeft, second.id: secondCell},
               placedPersonCount: 2,
-              totalPersonCount: controller.puzzle.characters.length,
+              totalPersonCount: controller.puzzle.persons.length,
             ),
           );
           await tester.pump();
@@ -116,7 +113,7 @@ void main() {
           expect(find.text('Erstelle Lösungsweg…'), findsOneWidget);
           expect(
             find.text(
-              '2 / ${controller.puzzle.characters.length} Personen platziert',
+              '2 / ${controller.puzzle.persons.length} Personen platziert',
             ),
             findsOneWidget,
           );

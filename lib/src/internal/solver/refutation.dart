@@ -4,5 +4,5 @@ import '../../solver/solver_step.dart';
 typedef Refutation = ({
   Set<SolverStep> premises,
   Set<ConditionReference> sourceConditions,
-  int stuckCharacterId,
+  int stuckPersonId,
 });

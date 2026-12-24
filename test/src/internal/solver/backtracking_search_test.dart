@@ -17,7 +17,7 @@ void main() {
         var yieldCount = 0;
         final puzzle = buildTestPuzzle(
           roomRows: ['aaa', 'aaa', 'aaa'],
-          characters: [anton(), bianka(), otto],
+          persons: [anton(), bianka(), otto],
         );
         final search = BacktrackingSearch(
           context: SolverContext(puzzle),
@@ -44,7 +44,7 @@ void main() {
         final updates = <SolverProgress>[];
         final puzzle = buildTestPuzzle(
           roomRows: ['aa', 'aa'],
-          characters: [anton(inRowClue(0)), otto],
+          persons: [anton(inRowClue(0)), otto],
         );
         final search = BacktrackingSearch(
           context: SolverContext(puzzle),
@@ -58,7 +58,7 @@ void main() {
         await search.run();
 
         expect(
-          updates.any((update) => update.positionsByCharacterId.isNotEmpty),
+          updates.any((update) => update.positionsByPersonId.isNotEmpty),
           isTrue,
         );
         expect(

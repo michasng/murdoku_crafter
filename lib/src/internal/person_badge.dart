@@ -2,14 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 
-class CharacterBadge extends StatelessWidget {
-  const CharacterBadge({
+class PersonBadge extends StatelessWidget {
+  const PersonBadge({
     super.key,
-    required this.character,
+    required this.person,
     required this.sizePixels,
   });
 
-  final Character character;
+  final Person person;
 
   final double sizePixels;
 
@@ -26,7 +26,7 @@ class CharacterBadge extends StatelessWidget {
         ),
         child: Center(
           child: Text(
-            character.initial,
+            person.initial,
             style: TextStyle(
               fontSize: sizePixels * 0.7,
               fontWeight: FontWeight.bold,

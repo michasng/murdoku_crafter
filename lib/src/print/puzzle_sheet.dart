@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
 import '../grid/index.dart';
-import '../internal/character_grid.dart';
 import '../internal/collect_object_legend.dart';
+import '../internal/person_grid.dart';
 import '../theme/index.dart';
 import 'print_horizontal_margins.dart';
 
@@ -81,7 +81,7 @@ class PuzzleSheet extends StatelessWidget {
                             alignment: Alignment.topCenter,
                             child: SizedBox(
                               width: constraints.maxWidth,
-                              child: CharacterGrid(puzzle: puzzle),
+                              child: PersonGrid(puzzle: puzzle),
                             ),
                           ),
                         ),

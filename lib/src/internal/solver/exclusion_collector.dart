@@ -6,44 +6,42 @@ import 'deduction.dart';
 final class ExclusionCollector {
   ExclusionCollector(this.options);
 
-  final CharacterOptions options;
+  final PersonOptions options;
 
-  final Map<int, Set<CellPosition>> _excludedCellsByCharacterId = {};
+  final Map<int, Set<CellPosition>> _excludedCellsByPersonId = {};
 
-  final Map<int, Set<int>> _readCharacterIdsByCharacterId = {};
+  final Map<int, Set<int>> _readPersonIdsByPersonId = {};
 
-  final Map<int, Set<ConditionReference>> _sourceConditionsByCharacterId = {};
+  final Map<int, Set<ConditionReference>> _sourceConditionsByPersonId = {};
 
-  final Map<int, DeductionText> _textsByCharacterId = {};
+  final Map<int, DeductionText> _textsByPersonId = {};
 
   void exclude(
-    int characterId,
+    int personId,
     Iterable<CellPosition> cells, {
     required List<TextSegment> title,
     required List<TextSegment> subtitle,
-    Iterable<int> readCharacterIds = const [],
+    Iterable<int> readPersonIds = const [],
     Iterable<ConditionReference> sourceConditions = const [],
   }) {
-    _excludedCellsByCharacterId
-        .putIfAbsent(characterId, () => {})
-        .addAll(cells);
-    _readCharacterIdsByCharacterId
-        .putIfAbsent(characterId, () => {})
-        .addAll(readCharacterIds);
-    _sourceConditionsByCharacterId
-        .putIfAbsent(characterId, () => {})
+    _excludedCellsByPersonId.putIfAbsent(personId, () => {}).addAll(cells);
+    _readPersonIdsByPersonId
+        .putIfAbsent(personId, () => {})
+        .addAll(readPersonIds);
+    _sourceConditionsByPersonId
+        .putIfAbsent(personId, () => {})
         .addAll(sourceConditions);
-    _textsByCharacterId.putIfAbsent(
-      characterId,
+    _textsByPersonId.putIfAbsent(
+      personId,
       () => (title: title, subtitle: subtitle),
     );
   }
 
   List<Deduction> toDeductions() => buildDeductions(
     options,
-    _excludedCellsByCharacterId,
-    _readCharacterIdsByCharacterId,
-    _textsByCharacterId,
-    sourceConditionsByCharacterId: _sourceConditionsByCharacterId,
+    _excludedCellsByPersonId,
+    _readPersonIdsByPersonId,
+    _textsByPersonId,
+    sourceConditionsByPersonId: _sourceConditionsByPersonId,
   );
 }

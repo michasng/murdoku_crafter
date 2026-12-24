@@ -22,10 +22,10 @@ JsonObject migrateV4ToV5(JsonObject json) {
     definitions,
   );
   var anyConditionChanged = false;
-  final characters = [
-    for (final character in json['characters'] as List<Object?>)
-      _migrateCharacter(
-        character as Map<String, Object?>,
+  final persons = [
+    for (final person in json['characters'] as List<Object?>)
+      _migratePerson(
+        person as Map<String, Object?>,
         roomReferencesByDefinitionId,
         onConditionChanged: () => anyConditionChanged = true,
       ),
@@ -36,7 +36,7 @@ JsonObject migrateV4ToV5(JsonObject json) {
       for (final (index, cell) in cells.indexed)
         {...cell, 'roomId': roomIdByIndex[index]},
     ],
-    'characters': characters,
+    'characters': persons,
     if (anyConditionChanged) ...{
       'status': 'unchecked',
       'solution': null,
@@ -116,13 +116,13 @@ Map<int, List<Map<String, Object?>>> _roomReferencesByDefinitionId(
   };
 }
 
-Map<String, Object?> _migrateCharacter(
-  Map<String, Object?> character,
+Map<String, Object?> _migratePerson(
+  Map<String, Object?> person,
   Map<int, List<Map<String, Object?>>> roomReferencesByDefinitionId, {
   required void Function() onConditionChanged,
 }) {
-  final clue = character['clue'];
-  if (clue is! List<Object?>) return character;
+  final clue = person['clue'];
+  if (clue is! List<Object?>) return person;
   final conditions = <Object?>[];
   for (final condition in clue) {
     if (condition is! Map<String, Object?> || condition['type'] != 'inRoom') {
@@ -144,5 +144,5 @@ Map<String, Object?> _migrateCharacter(
       conditions.add({...condition, 'rooms': references});
     }
   }
-  return {...character, 'clue': conditions};
+  return {...person, 'clue': conditions};
 }

@@ -18,7 +18,7 @@ void main() {
           Cell.empty,
         ],
         roomDefinitions: const [],
-        characters: const [],
+        persons: const [],
         status: PuzzleStatus.unchecked,
       );
 
@@ -41,7 +41,7 @@ void main() {
         rowCount: 2,
         cells: const [Cell.empty, Cell.empty, Cell.empty, Cell.empty],
         roomDefinitions: const [],
-        characters: const [],
+        persons: const [],
         status: PuzzleStatus.unchecked,
       );
       const targetPosition = CellPosition(column: 1, row: 1);

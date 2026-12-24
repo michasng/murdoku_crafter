@@ -3,18 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/index.dart';
 import '../grid/index.dart';
 
-class EditCharacterDialog extends StatefulWidget {
-  const EditCharacterDialog({
+class EditPersonDialog extends StatefulWidget {
+  const EditPersonDialog({
     super.key,
-    required this.character,
+    required this.person,
     required this.rerolled,
     this.onDelete,
     this.deleteBlockReason,
   });
 
-  final Character character;
+  final Person person;
 
-  final Character Function(Character character) rerolled;
+  final Person Function(Person person) rerolled;
 
   // Invoked after the dialog closed, never while it is still open.
   final VoidCallback? onDelete;
@@ -22,16 +22,14 @@ class EditCharacterDialog extends StatefulWidget {
   final String? deleteBlockReason;
 
   @override
-  State<EditCharacterDialog> createState() => _EditCharacterDialogState();
+  State<EditPersonDialog> createState() => _EditPersonDialogState();
 }
 
-class _EditCharacterDialogState extends State<EditCharacterDialog> {
+class _EditPersonDialogState extends State<EditPersonDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final _nameController = TextEditingController(
-    text: widget.character.name,
-  );
-  late Gender _gender = widget.character.gender;
-  late Skin _skin = widget.character.skin;
+  late final _nameController = TextEditingController(text: widget.person.name);
+  late Gender _gender = widget.person.gender;
+  late Skin _skin = widget.person.skin;
 
   @override
   void dispose() {
@@ -39,7 +37,7 @@ class _EditCharacterDialogState extends State<EditCharacterDialog> {
     super.dispose();
   }
 
-  Character get _edited => widget.character.copyWith(
+  Person get _edited => widget.person.copyWith(
     name: _nameController.text.trim(),
     gender: _gender,
     skin: _skin,
@@ -57,8 +55,8 @@ class _EditCharacterDialogState extends State<EditCharacterDialog> {
   String? _validateName(String? name) {
     final trimmed = (name ?? '').trim();
     if (trimmed.isEmpty) return 'Bitte einen Namen eingeben';
-    if (trimmed.startsWith(widget.character.initial)) return null;
-    return 'Der Name muss mit "${widget.character.initial}" beginnen';
+    if (trimmed.startsWith(widget.person.initial)) return null;
+    return 'Der Name muss mit "${widget.person.initial}" beginnen';
   }
 
   void _save() {
@@ -81,7 +79,7 @@ class _EditCharacterDialogState extends State<EditCharacterDialog> {
     const optionSpacingPixels = 8.0;
     return AlertDialog(
       scrollable: true,
-      title: Text('Person "${widget.character.initial}" bearbeiten'),
+      title: Text('Person "${widget.person.initial}" bearbeiten'),
       content: Form(
         key: _formKey,
         child: Column(

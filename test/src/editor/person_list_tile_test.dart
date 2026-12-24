@@ -7,15 +7,13 @@ import 'package:murdoku_crafter/src/theme/index.dart';
 import '../create_test_puzzle.dart';
 
 void main() {
-  group('CharacterListTile', () {
+  group('PersonListTile', () {
     late Puzzle puzzle;
-    late Character suspect;
+    late Person suspect;
 
     setUp(() {
       puzzle = createTestPuzzle(id: '1', name: 'Villa');
-      suspect = puzzle.characters.firstWhere(
-        (character) => !character.isVictim,
-      );
+      suspect = puzzle.persons.firstWhere((person) => !person.isVictim);
     });
 
     Future<ThemeData> pumpTile(
@@ -31,9 +29,9 @@ void main() {
           home: Scaffold(
             body: SizedBox(
               width: 380,
-              child: CharacterListTile(
-                character: suspect,
-                characters: puzzle.characters,
+              child: PersonListTile(
+                person: suspect,
+                persons: puzzle.persons,
                 previewVisible: previewVisible,
                 candidateCount: candidateCount,
                 murderer: murderer,
@@ -108,7 +106,7 @@ void main() {
           (12, false),
         ]) {
           await pumpTile(tester, candidateCount: count, murderer: murderer);
-          heights.add(tester.getSize(find.byType(CharacterListTile)).height);
+          heights.add(tester.getSize(find.byType(PersonListTile)).height);
         }
 
         expect(heights.toSet(), hasLength(1));

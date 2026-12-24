@@ -7,7 +7,7 @@ import 'random_stub.dart';
 Puzzle createTestPuzzle({required String id, required String name}) =>
     PuzzleFactory(
       skinPicker: createTestSkinPicker(),
-      nameGenerator: CharacterNameGenerator(
+      nameGenerator: PersonNameGenerator(
         random: RandomStub(0),
         nameSource: const NameSourceFake(),
       ),

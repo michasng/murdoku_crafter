@@ -33,7 +33,7 @@ Puzzle _puzzleFromRows(
   ],
   roomDefinitions: const [_bedroom, _kitchen],
   edgeObjects: edgeObjects,
-  characters: const [],
+  persons: const [],
   status: PuzzleStatus.unchecked,
 );
 
@@ -318,7 +318,7 @@ void main() {
     group('given edge objects on inner and outer area edges', () {
       const innerWindow = CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
       const outerWindow = CellEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
-      const owner = Character(
+      const owner = Person(
         id: 0,
         name: 'Anton',
         gender: Gender.man,

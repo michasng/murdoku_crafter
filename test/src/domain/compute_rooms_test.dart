@@ -27,7 +27,7 @@ Puzzle _puzzleFromRows(List<String> rows) => Puzzle(
         },
   ],
   roomDefinitions: const [_bedroom, _kitchen],
-  characters: const [],
+  persons: const [],
   status: PuzzleStatus.unchecked,
 );
 
@@ -48,7 +48,7 @@ void main() {
           Cell(roomDefinitionId: 1, roomId: 3),
         ],
         roomDefinitions: const [_bedroom, _kitchen],
-        characters: const [],
+        persons: const [],
         status: PuzzleStatus.unchecked,
       );
 

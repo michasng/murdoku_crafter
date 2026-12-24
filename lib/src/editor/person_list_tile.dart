@@ -6,11 +6,11 @@ import '../internal/clue_text.dart';
 import '../internal/tile_leading.dart';
 import 'solution_preview_colors.dart';
 
-class CharacterListTile extends StatelessWidget {
-  const CharacterListTile({
+class PersonListTile extends StatelessWidget {
+  const PersonListTile({
     super.key,
-    required this.character,
-    required this.characters,
+    required this.person,
+    required this.persons,
     required this.previewVisible,
     required this.onPreviewToggled,
     required this.onEdited,
@@ -21,9 +21,9 @@ class CharacterListTile extends StatelessWidget {
     this.redundant = false,
   });
 
-  final Character character;
+  final Person person;
 
-  final List<Character> characters;
+  final List<Person> persons;
 
   final bool previewVisible;
 
@@ -85,9 +85,9 @@ class CharacterListTile extends StatelessWidget {
   }
 
   Widget _buildClue() {
-    final clue = character.clue;
-    if (character.isVictim) {
-      return ClueText(clue: clue, owner: character, characters: characters);
+    final clue = person.clue;
+    if (person.isVictim) {
+      return ClueText(clue: clue, owner: person, persons: persons);
     }
     return Align(
       alignment: AlignmentDirectional.centerStart,
@@ -102,19 +102,16 @@ class CharacterListTile extends StatelessWidget {
         onPressed: onClueTapped,
         child: clue.conditions.isEmpty
             ? const Text('Hinweis hinzufügen')
-            : ClueText(clue: clue, owner: character, characters: characters),
+            : ClueText(clue: clue, owner: person, persons: persons),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: SkinPicture(
-      skin: character.skin,
-      sizePixels: tileLeadingSizePixels,
-    ),
+    leading: SkinPicture(skin: person.skin, sizePixels: tileLeadingSizePixels),
     title: Text(
-      formatCharacterName(character),
+      formatPersonName(person),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     ),

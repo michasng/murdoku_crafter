@@ -5,24 +5,23 @@ import 'deduction.dart';
 typedef DeductionText = ({List<TextSegment> title, List<TextSegment> subtitle});
 
 List<Deduction> buildDeductions(
-  CharacterOptions options,
-  Map<int, Set<CellPosition>> excludedCellsByCharacterId,
-  Map<int, Set<int>> readCharacterIdsByCharacterId,
-  Map<int, DeductionText> textsByCharacterId, {
-  Map<int, Set<ConditionReference>> sourceConditionsByCharacterId = const {},
+  PersonOptions options,
+  Map<int, Set<CellPosition>> excludedCellsByPersonId,
+  Map<int, Set<int>> readPersonIdsByPersonId,
+  Map<int, DeductionText> textsByPersonId, {
+  Map<int, Set<ConditionReference>> sourceConditionsByPersonId = const {},
 }) => [
-  for (final MapEntry(key: characterId, value: excludedCells)
-      in excludedCellsByCharacterId.entries)
-    if (options[characterId] case final cells?)
-      if (textsByCharacterId[characterId] case final text?)
+  for (final MapEntry(key: personId, value: excludedCells)
+      in excludedCellsByPersonId.entries)
+    if (options[personId] case final cells?)
+      if (textsByPersonId[personId] case final text?)
         if (cells.intersection(excludedCells) case final ruledOutCells
             when ruledOutCells.isNotEmpty)
           Deduction(
-            excludedCellsByCharacterId: {characterId: ruledOutCells},
+            excludedCellsByPersonId: {personId: ruledOutCells},
             title: text.title,
             subtitle: text.subtitle,
-            readCharacterIds: readCharacterIdsByCharacterId[characterId] ?? {},
-            sourceConditions:
-                sourceConditionsByCharacterId[characterId] ?? const {},
+            readPersonIds: readPersonIdsByPersonId[personId] ?? {},
+            sourceConditions: sourceConditionsByPersonId[personId] ?? const {},
           ),
 ];

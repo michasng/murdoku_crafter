@@ -30,8 +30,7 @@ bool _wouldBreakReferencedRoom(
 ) {
   if (wouldBeEdit.isEmpty) return false;
   final referencedRoomIds = {
-    for (final character in puzzle.characters)
-      ...character.clue.referencedRoomIds,
+    for (final person in puzzle.persons) ...person.clue.referencedRoomIds,
   };
   if (referencedRoomIds.isEmpty) return false;
   final editedPuzzle = normalizeRoomIds(

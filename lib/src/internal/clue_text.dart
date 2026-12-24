@@ -7,16 +7,16 @@ class ClueText extends StatelessWidget {
     super.key,
     required this.clue,
     required this.owner,
-    required this.characters,
+    required this.persons,
     this.style,
     this.textAlign,
   });
 
   final Clue clue;
 
-  final Character owner;
+  final Person owner;
 
-  final List<Character> characters;
+  final List<Person> persons;
 
   final TextStyle? style;
 
@@ -26,11 +26,7 @@ class ClueText extends StatelessWidget {
   Widget build(BuildContext context) => Text.rich(
     TextSpan(
       children: [
-        for (final segment in formatClue(
-          clue,
-          owner: owner,
-          characters: characters,
-        ))
+        for (final segment in formatClue(clue, owner: owner, persons: persons))
           TextSpan(
             text: segment.text,
             style: segment.isBold

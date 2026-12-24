@@ -23,7 +23,7 @@ final _puzzle = Puzzle(
     ),
     RoomDefinition(id: 2, name: 'Raum B', texture: RoomTexture('sand')),
   ],
-  characters: const [],
+  persons: const [],
   status: PuzzleStatus.unchecked,
 );
 

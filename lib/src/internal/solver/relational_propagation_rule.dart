@@ -15,17 +15,16 @@ final class RelationalPropagationRule implements DeductionRule {
   int get difficultyWeight => 2;
 
   @override
-  List<Deduction> deduce(SolverContext context, CharacterOptions options) => [
-    for (final character in context.characters)
-      for (final (conditionIndex, condition)
-          in character.clue.conditions.indexed)
+  List<Deduction> deduce(SolverContext context, PersonOptions options) => [
+    for (final person in context.persons)
+      for (final (conditionIndex, condition) in person.clue.conditions.indexed)
         ..._deduceFromCondition(
           context,
           options,
-          character,
+          person,
           condition,
           ConditionReference(
-            characterId: character.id,
+            personId: person.id,
             conditionIndex: conditionIndex,
           ),
         ),
@@ -33,8 +32,8 @@ final class RelationalPropagationRule implements DeductionRule {
 
   List<Deduction> _deduceFromCondition(
     SolverContext context,
-    CharacterOptions options,
-    Character owner,
+    PersonOptions options,
+    Person owner,
     Condition condition,
     ConditionReference conditionReference,
   ) => switch (condition) {
@@ -57,14 +56,14 @@ final class RelationalPropagationRule implements DeductionRule {
 
   List<Deduction> _deduceFromDirection(
     SolverContext context,
-    CharacterOptions options,
-    Character owner,
+    PersonOptions options,
+    Person owner,
     DirectionCondition condition,
     ConditionReference conditionReference,
   ) {
     final person = condition.person;
     if (person is! NamedPerson) return const [];
-    final referencedId = person.characterId;
+    final referencedId = person.personId;
     if (referencedId == owner.id) return const [];
     final trackedOptions = ReadTrackingOptions(options);
     final ownerOptions = trackedOptions[owner.id] ?? const <CellPosition>{};
@@ -81,8 +80,8 @@ final class RelationalPropagationRule implements DeductionRule {
     if (excludedCells.isEmpty) return const [];
     return [
       Deduction(
-        excludedCellsByCharacterId: {referencedId: excludedCells},
-        title: describePersonCondition(owner, condition, context.characters),
+        excludedCellsByPersonId: {referencedId: excludedCells},
+        title: describePersonCondition(owner, condition, context.persons),
         subtitle: [
           const TextSegment.plain('Auf diesen Feldern für '),
           TextSegment.bold(context.nameOf(referencedId)),
@@ -90,7 +89,7 @@ final class RelationalPropagationRule implements DeductionRule {
           TextSegment.bold(owner.name),
           const TextSegment.plain('.'),
         ],
-        readCharacterIds: trackedOptions.readCharacterIds,
+        readPersonIds: trackedOptions.readPersonIds,
         sourceConditions: {conditionReference},
       ),
     ];
@@ -107,8 +106,8 @@ final class RelationalPropagationRule implements DeductionRule {
 
   List<Deduction> _deduceFromAloneWith(
     SolverContext context,
-    CharacterOptions options,
-    Character owner,
+    PersonOptions options,
+    Person owner,
     AloneWithCondition condition,
     ConditionReference conditionReference,
   ) {
@@ -117,15 +116,15 @@ final class RelationalPropagationRule implements DeductionRule {
       return const [];
     }
     final referencedIds = [
-      for (final characterId in condition.referencedCharacterIds)
-        if (characterId != owner.id) characterId,
+      for (final personId in condition.referencedPersonIds)
+        if (personId != owner.id) personId,
     ];
     if (referencedIds.isEmpty) return const [];
     final groupIds = [owner.id, ...referencedIds];
     final groupIdSet = groupIds.toSet();
     final thirdPartyIds = [
-      for (final character in context.characters)
-        if (!groupIdSet.contains(character.id)) character.id,
+      for (final person in context.persons)
+        if (!groupIdSet.contains(person.id)) person.id,
     ];
     final sharedRoomDeduction = _deduceSharedGroupRooms(
       context,
@@ -161,8 +160,8 @@ final class RelationalPropagationRule implements DeductionRule {
 
   Deduction? _deduceSharedGroupRooms(
     SolverContext context,
-    CharacterOptions options,
-    Character owner,
+    PersonOptions options,
+    Person owner,
     AloneWithCondition condition,
     List<int> groupIds,
     ConditionReference conditionReference,
@@ -179,23 +178,23 @@ final class RelationalPropagationRule implements DeductionRule {
           : commonRoomIndices.intersection(memberRooms);
     }
     final allowedRooms = commonRoomIndices ?? const <int>{};
-    final excludedCellsByCharacterId = <int, Set<CellPosition>>{};
+    final excludedCellsByPersonId = <int, Set<CellPosition>>{};
     for (final memberId in groupIds) {
       final excluded = {
         for (final cell in trackedOptions[memberId] ?? const <CellPosition>{})
           if (!allowedRooms.contains(context.mapFacts.roomIndexOf(cell))) cell,
       };
-      if (excluded.isNotEmpty) excludedCellsByCharacterId[memberId] = excluded;
+      if (excluded.isNotEmpty) excludedCellsByPersonId[memberId] = excluded;
     }
-    if (excludedCellsByCharacterId.isEmpty) return null;
+    if (excludedCellsByPersonId.isEmpty) return null;
     return Deduction(
-      excludedCellsByCharacterId: excludedCellsByCharacterId,
-      title: describePersonCondition(owner, condition, context.characters),
+      excludedCellsByPersonId: excludedCellsByPersonId,
+      title: describePersonCondition(owner, condition, context.persons),
       subtitle: mergeTextSegments([
-        ..._joinCharacterNames(context, groupIds),
+        ..._joinPersonNames(context, groupIds),
         const TextSegment.plain(' müssen im selben Raum sein.'),
       ]),
-      readCharacterIds: trackedOptions.readCharacterIds,
+      readPersonIds: trackedOptions.readPersonIds,
       sourceConditions: {conditionReference},
     );
   }
@@ -210,8 +209,8 @@ final class RelationalPropagationRule implements DeductionRule {
 
   List<Deduction> _deduceRoomsBlockedByThirdParties(
     SolverContext context,
-    CharacterOptions options,
-    Character owner,
+    PersonOptions options,
+    Person owner,
     AloneWithCondition condition,
     List<int> groupIds,
     List<int> thirdPartyIds,
@@ -232,33 +231,33 @@ final class RelationalPropagationRule implements DeductionRule {
     for (final MapEntry(key: roomIndex, value: forcedThirdPartyIds)
         in forcedThirdPartiesByRoom.entries) {
       final room = context.mapFacts.rooms[roomIndex];
-      final excludedCellsByCharacterId = <int, Set<CellPosition>>{};
+      final excludedCellsByPersonId = <int, Set<CellPosition>>{};
       for (final memberId in groupIds) {
         final excluded = (options[memberId] ?? const <CellPosition>{})
             .intersection(room.cells);
         if (excluded.isNotEmpty) {
-          excludedCellsByCharacterId[memberId] = excluded;
+          excludedCellsByPersonId[memberId] = excluded;
         }
       }
-      if (excludedCellsByCharacterId.isEmpty) continue;
+      if (excludedCellsByPersonId.isEmpty) continue;
       final verb = forcedThirdPartyIds.length == 1 ? 'muss' : 'müssen';
       deductions.add(
         Deduction(
-          excludedCellsByCharacterId: excludedCellsByCharacterId,
-          title: describePersonCondition(owner, condition, context.characters),
+          excludedCellsByPersonId: excludedCellsByPersonId,
+          title: describePersonCondition(owner, condition, context.persons),
           subtitle: mergeTextSegments([
-            ..._joinCharacterNames(context, forcedThirdPartyIds),
+            ..._joinPersonNames(context, forcedThirdPartyIds),
             TextSegment.plain(
               ' $verb ${room.definition.gender.locativePreposition} ',
             ),
             TextSegment.bold(room.label),
             const TextSegment.plain(' sein, also können '),
-            ..._joinCharacterNames(context, groupIds),
+            ..._joinPersonNames(context, groupIds),
             const TextSegment.plain(' nicht in diesem Raum sein.'),
           ]),
-          readCharacterIds: {
+          readPersonIds: {
             ...forcedThirdPartyIds,
-            ...excludedCellsByCharacterId.keys,
+            ...excludedCellsByPersonId.keys,
           },
           sourceConditions: {conditionReference},
         ),
@@ -269,8 +268,8 @@ final class RelationalPropagationRule implements DeductionRule {
 
   Deduction? _deduceThirdPartiesExcludedFromGroupRoom(
     SolverContext context,
-    CharacterOptions options,
-    Character owner,
+    PersonOptions options,
+    Person owner,
     AloneWithCondition condition,
     List<int> groupIds,
     List<int> thirdPartyIds,
@@ -286,20 +285,20 @@ final class RelationalPropagationRule implements DeductionRule {
     final roomIndex = forcedRoomIndices.singleOrNull;
     if (roomIndex == null) return null;
     final room = context.mapFacts.rooms[roomIndex];
-    final excludedCellsByCharacterId = <int, Set<CellPosition>>{};
+    final excludedCellsByPersonId = <int, Set<CellPosition>>{};
     for (final thirdPartyId in thirdPartyIds) {
       final excluded = (options[thirdPartyId] ?? const <CellPosition>{})
           .intersection(room.cells);
       if (excluded.isNotEmpty) {
-        excludedCellsByCharacterId[thirdPartyId] = excluded;
+        excludedCellsByPersonId[thirdPartyId] = excluded;
       }
     }
-    if (excludedCellsByCharacterId.isEmpty) return null;
+    if (excludedCellsByPersonId.isEmpty) return null;
     return Deduction(
-      excludedCellsByCharacterId: excludedCellsByCharacterId,
-      title: describePersonCondition(owner, condition, context.characters),
+      excludedCellsByPersonId: excludedCellsByPersonId,
+      title: describePersonCondition(owner, condition, context.persons),
       subtitle: mergeTextSegments([
-        ..._joinCharacterNames(context, groupIds),
+        ..._joinPersonNames(context, groupIds),
         TextSegment.plain(
           ' müssen ${room.definition.gender.locativePreposition} ',
         ),
@@ -308,16 +307,16 @@ final class RelationalPropagationRule implements DeductionRule {
           ' sein, also kann keine andere Person in diesem Raum sein.',
         ),
       ]),
-      readCharacterIds: {...groupIds, ...excludedCellsByCharacterId.keys},
+      readPersonIds: {...groupIds, ...excludedCellsByPersonId.keys},
       sourceConditions: {conditionReference},
     );
   }
 
-  List<TextSegment> _joinCharacterNames(
+  List<TextSegment> _joinPersonNames(
     SolverContext context,
-    List<int> characterIds,
+    List<int> personIds,
   ) => joinGermanSegments([
-    for (final characterId in characterIds)
-      [TextSegment.bold(context.nameOf(characterId))],
+    for (final personId in personIds)
+      [TextSegment.bold(context.nameOf(personId))],
   ], conjunction: 'und');
 }

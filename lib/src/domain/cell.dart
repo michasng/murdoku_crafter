@@ -10,7 +10,7 @@ final class Cell {
     this.objectVariant,
     this.objectOrientation,
     this.objectPartIndex,
-    this.draftCharacterId,
+    this.draftPersonId,
   }) : assert(
          (roomDefinitionId == null) == (roomId == null),
          'A cell has a room definition and a room, or neither',
@@ -31,7 +31,7 @@ final class Cell {
 
   final int? objectPartIndex;
 
-  final int? draftCharacterId;
+  final int? draftPersonId;
 
   // Function-typed so that nullable fields can be cleared to null.
   Cell copyWith({
@@ -41,7 +41,7 @@ final class Cell {
     ObjectVariant? Function()? objectVariant,
     CardinalDirection? Function()? objectOrientation,
     int? Function()? objectPartIndex,
-    int? Function()? draftCharacterId,
+    int? Function()? draftPersonId,
   }) => Cell(
     roomDefinitionId: roomDefinitionId == null
         ? this.roomDefinitionId
@@ -55,9 +55,7 @@ final class Cell {
     objectPartIndex: objectPartIndex == null
         ? this.objectPartIndex
         : objectPartIndex(),
-    draftCharacterId: draftCharacterId == null
-        ? this.draftCharacterId
-        : draftCharacterId(),
+    draftPersonId: draftPersonId == null ? this.draftPersonId : draftPersonId(),
   );
 
   bool get isEmpty => roomDefinitionId == null;
@@ -74,7 +72,7 @@ final class Cell {
       other.objectVariant == objectVariant &&
       other.objectOrientation == objectOrientation &&
       other.objectPartIndex == objectPartIndex &&
-      other.draftCharacterId == draftCharacterId;
+      other.draftPersonId == draftPersonId;
 
   @override
   int get hashCode => Object.hash(
@@ -84,6 +82,6 @@ final class Cell {
     objectVariant,
     objectOrientation,
     objectPartIndex,
-    draftCharacterId,
+    draftPersonId,
   );
 }

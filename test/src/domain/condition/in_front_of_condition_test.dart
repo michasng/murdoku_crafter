@@ -7,13 +7,13 @@ void main() {
   group('InFrontOfCondition', () {
     final owner = anton();
     final woman = bianka();
-    final characters = [owner, woman, otto];
+    final persons = [owner, woman, otto];
 
     GridFacts mapFactsWithEdgeObjects(
       Map<CellEdge, ObjectType> edgeObjects, {
       List<String> roomRows = const ['ab', 'ab'],
     }) {
-      final base = buildTestPuzzle(roomRows: roomRows, characters: characters);
+      final base = buildTestPuzzle(roomRows: roomRows, persons: persons);
       return GridFacts(base.copyWith(edgeObjects: edgeObjects));
     }
 
@@ -166,16 +166,13 @@ void main() {
           isNegated: false,
         );
 
-        expect(
-          formatClue(Clue([condition]), owner: owner, characters: characters),
-          [
-            const TextSegment.plain('Er war '),
-            const TextSegment.bold('vor'),
-            const TextSegment.plain(' einem '),
-            TextSegment.bold(ObjectType.window.germanNoun),
-            const TextSegment.plain('.'),
-          ],
-        );
+        expect(formatClue(Clue([condition]), owner: owner, persons: persons), [
+          const TextSegment.plain('Er war '),
+          const TextSegment.bold('vor'),
+          const TextSegment.plain(' einem '),
+          TextSegment.bold(ObjectType.window.germanNoun),
+          const TextSegment.plain('.'),
+        ]);
       });
 
       test('given edge objects negated, then "nicht" precedes the '
@@ -187,11 +184,7 @@ void main() {
         );
 
         expect(
-          formatClueAsText(
-            Clue([condition]),
-            owner: owner,
-            characters: characters,
-          ),
+          formatClueAsText(Clue([condition]), owner: owner, persons: persons),
           'Er war nicht vor einem Fenster.',
         );
       });
@@ -204,11 +197,7 @@ void main() {
         );
 
         expect(
-          formatClueAsText(
-            Clue([condition]),
-            owner: owner,
-            characters: characters,
-          ),
+          formatClueAsText(Clue([condition]), owner: owner, persons: persons),
           'Er war die einzige Person vor einem Fenster.',
         );
       });

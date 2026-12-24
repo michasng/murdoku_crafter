@@ -79,7 +79,7 @@ Future<SolverResult?> solvePuzzle(
     difficulty: solution == null
         ? null
         : steps.fold<int>(0, (sum, step) => sum + step.difficultyWeight),
-    deducedOptionsByCharacterId: search.deducedOptionsByCharacterId,
+    deducedOptionsByPersonId: search.deducedOptionsByPersonId,
     conflictingConditions: search.conflictingConditions,
     redundantConditions: logBuilder?.redundantConditions ?? const {},
   );

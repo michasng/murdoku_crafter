@@ -80,7 +80,7 @@ class _Solution extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final puzzle = entry.puzzle;
-    final positions = puzzle.solution?.positionsByCharacterId ?? const {};
+    final positions = puzzle.solution?.positionsByPersonId ?? const {};
     final murderer = puzzle.solution == null
         ? null
         : findMurderer(puzzle, puzzle.solution!);
@@ -110,8 +110,8 @@ class _Solution extends StatelessWidget {
           child: PuzzleGridView(
             puzzle: puzzle,
             placements: {
-              for (final character in puzzle.characters)
-                ?positions[character.id]: character,
+              for (final person in puzzle.persons)
+                ?positions[person.id]: person,
             },
             alignment: Alignment.topCenter,
           ),

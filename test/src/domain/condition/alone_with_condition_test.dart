@@ -8,7 +8,7 @@ void main() {
     final mapFacts = GridFacts(
       buildTestPuzzle(
         roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
-        characters: [anton(), bianka(), carla(), otto],
+        persons: [anton(), bianka(), carla(), otto],
       ),
     );
     const ownerCell = CellPosition(column: 0, row: 0);

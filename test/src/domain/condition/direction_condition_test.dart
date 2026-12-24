@@ -8,7 +8,7 @@ void main() {
     final mapFacts = GridFacts(
       buildTestPuzzle(
         roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'aaaaa', 'aaaaa'],
-        characters: [anton(), bianka(), carla(), dora(), otto],
+        persons: [anton(), bianka(), carla(), dora(), otto],
       ),
     );
     const ownerCell = CellPosition(column: 2, row: 2);
@@ -105,7 +105,7 @@ void main() {
       Puzzle puzzleWithCells(Map<CellPosition, Cell> cellOverrides) {
         final base = buildTestPuzzle(
           roomRows: ['aaaa', 'aaaa', 'aaaa', 'aaaa'],
-          characters: [anton(), otto],
+          persons: [anton(), otto],
         );
         return base.copyWith(
           cells: [
@@ -335,7 +335,7 @@ void main() {
           'its midpoint', () {
         final base = buildTestPuzzle(
           roomRows: ['aaa', 'aaa', 'bbb', 'bbb'],
-          characters: [anton(), otto],
+          persons: [anton(), otto],
         );
         final facts = GridFacts(
           base.copyWith(
@@ -416,7 +416,7 @@ void main() {
           'its midpoint', () {
         final base = buildTestPuzzle(
           roomRows: ['aabb', 'aabb', 'aabb'],
-          characters: [anton(), otto],
+          persons: [anton(), otto],
         );
         final facts = GridFacts(
           base.copyWith(
@@ -478,7 +478,7 @@ void main() {
           'in the inward direction from them', () {
         final base = buildTestPuzzle(
           roomRows: ['aaa', 'aaa', 'aaa'],
-          characters: [anton(), otto],
+          persons: [anton(), otto],
         );
         final facts = GridFacts(
           base.copyWith(
@@ -557,7 +557,7 @@ void main() {
           'holds if any of them is in that direction', () {
         final base = buildTestPuzzle(
           roomRows: ['aaa', 'aaa', 'aaa'],
-          characters: [anton(), otto],
+          persons: [anton(), otto],
         );
         final facts = GridFacts(
           base.copyWith(

@@ -1,21 +1,21 @@
 import 'package:collection/collection.dart';
 
 import '../domain/index.dart';
-import 'character_verdict.dart';
+import 'person_verdict.dart';
 
 final class SubmissionResult {
   const SubmissionResult({required this.verdicts, required this.murderer});
 
-  final List<CharacterVerdict> verdicts;
+  final List<PersonVerdict> verdicts;
 
-  final Character? murderer;
+  final Person? murderer;
 
   bool get isCorrect => verdicts.every((verdict) => verdict.isCorrect);
 
   @override
   bool operator ==(Object other) =>
       other is SubmissionResult &&
-      const ListEquality<CharacterVerdict>().equals(other.verdicts, verdicts) &&
+      const ListEquality<PersonVerdict>().equals(other.verdicts, verdicts) &&
       other.murderer == murderer;
 
   @override

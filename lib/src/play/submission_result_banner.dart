@@ -24,7 +24,7 @@ class SubmissionResultBanner extends StatelessWidget {
     if (!result.isCorrect) return 'Leider nicht ganz richtig.';
     final murderer = result.murderer;
     if (murderer == null) return 'Gelöst!';
-    return 'Der Mörder ist ${formatCharacterName(murderer)}';
+    return 'Der Mörder ist ${formatPersonName(murderer)}';
   }
 
   @override

@@ -22,8 +22,8 @@ final class _ConditionEntry {
 class ClueDialog extends StatefulWidget {
   const ClueDialog({
     super.key,
-    required this.character,
-    required this.characters,
+    required this.person,
+    required this.persons,
     required this.columnCount,
     required this.rowCount,
     this.rooms = const [],
@@ -32,9 +32,9 @@ class ClueDialog extends StatefulWidget {
     this.redundantConditionIndices = const {},
   });
 
-  final Character character;
+  final Person person;
 
-  final List<Character> characters;
+  final List<Person> persons;
 
   final int columnCount;
 
@@ -54,7 +54,7 @@ class ClueDialog extends StatefulWidget {
 
 class _ClueDialogState extends State<ClueDialog> {
   late List<_ConditionEntry> _entries = [
-    for (final (index, condition) in widget.character.clue.conditions.indexed)
+    for (final (index, condition) in widget.person.clue.conditions.indexed)
       _ConditionEntry(condition, _initialDiagnosticFor(index)),
   ];
   bool _isEditingCondition = false;
@@ -111,8 +111,8 @@ class _ClueDialogState extends State<ClueDialog> {
                   initial: editingIndex == null
                       ? null
                       : _entries[editingIndex].condition,
-                  character: widget.character,
-                  characters: widget.characters,
+                  person: widget.person,
+                  persons: widget.persons,
                   columnCount: widget.columnCount,
                   rowCount: widget.rowCount,
                   rooms: widget.rooms,
@@ -184,8 +184,8 @@ class _ClueDialogState extends State<ClueDialog> {
             : const EdgeInsets.only(left: 12),
         title: ClueText(
           clue: Clue([entry.condition]),
-          owner: widget.character,
-          characters: widget.characters,
+          owner: widget.person,
+          persons: widget.persons,
         ),
         onTap: () => _edit(index),
         trailing: diagnostic == null
@@ -203,7 +203,7 @@ class _ClueDialogState extends State<ClueDialog> {
   }
 
   Widget _buildClue(BuildContext context) => ClueDialogFrame(
-    title: 'Hinweis für ${widget.character.name}',
+    title: 'Hinweis für ${widget.person.name}',
     body: SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

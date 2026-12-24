@@ -49,7 +49,7 @@ class VerificationResultDialog extends StatelessWidget {
     final murderer = findMurderer(puzzle, solution);
     if (murderer == null) return null;
     return Text(
-      'Der Mörder ist ${formatCharacterName(murderer)}.',
+      'Der Mörder ist ${formatPersonName(murderer)}.',
       style: Theme.of(context).textTheme.titleMedium,
     );
   }
@@ -92,10 +92,10 @@ class VerificationResultDialog extends StatelessWidget {
       child: PuzzleGridView(
         puzzle: puzzle,
         placements: {
-          for (final MapEntry(key: characterId, value: position)
-              in solution.positionsByCharacterId.entries)
-            position: ?puzzle.characters.firstWhereOrNull(
-              (character) => character.id == characterId,
+          for (final MapEntry(key: personId, value: position)
+              in solution.positionsByPersonId.entries)
+            position: ?puzzle.persons.firstWhereOrNull(
+              (person) => person.id == personId,
             ),
         },
       ),

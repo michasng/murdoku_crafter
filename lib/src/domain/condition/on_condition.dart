@@ -4,10 +4,10 @@ import '../../internal/condition/describe_object_types.dart';
 import '../../internal/condition/describe_sentence.dart';
 import '../../internal/decode_enum.dart';
 import '../cell_position.dart';
-import '../character.dart';
-import '../character_options.dart';
 import '../grid_facts.dart';
 import '../object_type.dart';
+import '../person.dart';
+import '../person_options.dart';
 import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
@@ -23,7 +23,7 @@ final class OnCondition extends Condition {
         throw ArgumentError.value(
           objectType,
           'objectTypes',
-          'A character can only be on an occupiable object',
+          'A person can only be on an occupiable object',
         );
       }
     }
@@ -61,16 +61,16 @@ final class OnCondition extends Condition {
 
   @override
   Truth evaluateAffirmative({
-    required Character owner,
+    required Person owner,
     required CellPosition cell,
     required GridFacts mapFacts,
-    required CharacterOptions options,
+    required PersonOptions options,
   }) => Truth.of(objectTypes.contains(mapFacts.puzzle.cellAt(cell).objectType));
 
   @override
   List<TextSegment> describe({
-    required Character owner,
-    required List<Character> characters,
+    required Person owner,
+    required List<Person> persons,
   }) => describeSentence(
     ownerGender: owner.gender,
     isUnique: isUnique,

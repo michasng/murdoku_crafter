@@ -11,7 +11,7 @@ const _table = CellPosition(column: 2, row: 2);
 final _puzzle = buildTestPuzzle(
   roomRows: ['aaaa', 'aab.', 'aaaa'],
   objects: {_table: ObjectType.cactus},
-  characters: [anton(), bianka(), otto],
+  persons: [anton(), bianka(), otto],
 );
 
 void main() {
@@ -29,14 +29,14 @@ void main() {
       controller.addListener(() => notificationCount++);
     });
 
-    void placeAt(int characterId, CellPosition position) {
+    void placeAt(int personId, CellPosition position) {
       controller
-        ..selectTool(PlayCharacterTool(characterId))
+        ..selectTool(PlayPersonTool(personId))
         ..holdCell(position);
     }
 
-    test('then the first character is the selected tool', () {
-      expect(controller.selectedTool, const PlayCharacterTool(antonId));
+    test('then the first person is the selected tool', () {
+      expect(controller.selectedTool, const PlayPersonTool(antonId));
     });
 
     test('when a tool is selected, then it is the selected tool', () {
@@ -46,7 +46,7 @@ void main() {
       expect(notificationCount, 1);
     });
 
-    group('given a character is selected', () {
+    group('given a person is selected', () {
       test('when a cell is tapped, then it shows its candidate mark', () {
         controller.tapCell(middle);
 
@@ -64,11 +64,11 @@ void main() {
         expect(controller.candidateMarks, isEmpty);
       });
 
-      test('when another character marks the same cell, then both show', () {
+      test('when another person marks the same cell, then both show', () {
         controller
-          ..selectTool(const PlayCharacterTool(biankaId))
+          ..selectTool(const PlayPersonTool(biankaId))
           ..tapCell(middle)
-          ..selectTool(const PlayCharacterTool(antonId))
+          ..selectTool(const PlayPersonTool(antonId))
           ..tapCell(middle);
 
         expect(controller.candidateMarks, {
@@ -86,7 +86,7 @@ void main() {
         },
       );
 
-      test('when a cell is held, then the character is placed there', () {
+      test('when a cell is held, then the person is placed there', () {
         controller.holdCell(middle);
 
         expect(controller.placements, {middle: anton()});
@@ -94,7 +94,7 @@ void main() {
       });
     });
 
-    group('given a character is placed', () {
+    group('given a person is placed', () {
       setUp(() => placeAt(antonId, topLeft));
 
       test('then the other cells of its row and column are blocked', () {
@@ -120,14 +120,14 @@ void main() {
         expect(controller.placements, {topRight: anton()});
       });
 
-      test('when another character is placed on its cell, then it is '
+      test('when another person is placed on its cell, then it is '
           'refused', () {
         placeAt(biankaId, topLeft);
 
         expect(controller.placements, {topLeft: anton()});
       });
 
-      test('when another character is placed on a blocked cell, then it is '
+      test('when another person is placed on a blocked cell, then it is '
           'refused', () {
         placeAt(biankaId, topRight);
 
@@ -135,7 +135,7 @@ void main() {
       });
 
       test('when a blocked cell is tapped, then nothing is marked', () {
-        controller.selectTool(const PlayCharacterTool(biankaId));
+        controller.selectTool(const PlayPersonTool(biankaId));
         notificationCount = 0;
 
         controller.tapCell(topRight);
@@ -167,12 +167,12 @@ void main() {
       });
     });
 
-    test('when a character is placed, then candidate marks in its row, '
+    test('when a person is placed, then candidate marks in its row, '
         'column and cell are removed', () {
       controller
         ..tapCell(topRight)
         ..tapCell(middle)
-        ..selectTool(const PlayCharacterTool(biankaId))
+        ..selectTool(const PlayPersonTool(biankaId))
         ..tapCell(topLeft);
 
       placeAt(antonId, topLeft);
@@ -182,7 +182,7 @@ void main() {
       });
     });
 
-    group('when a character is placed on', () {
+    group('when a person is placed on', () {
       for (final (description, position) in [
         ('a non-occupiable object', _table),
         ('an empty cell', emptyCell),
@@ -250,9 +250,9 @@ void main() {
       test('when the eraser is used on a cell with candidate marks, then all '
           'candidate marks are removed at once', () {
         controller
-          ..selectTool(const PlayCharacterTool(antonId))
+          ..selectTool(const PlayPersonTool(antonId))
           ..tapCell(middle)
-          ..selectTool(const PlayCharacterTool(biankaId))
+          ..selectTool(const PlayPersonTool(biankaId))
           ..tapCell(middle)
           ..selectTool(const PlayEraserTool())
           ..tapCell(middle);
@@ -264,9 +264,9 @@ void main() {
           'candidate marks, then the exclusion mark is removed first and all '
           'candidate marks on the next tap', () {
         controller
-          ..selectTool(const PlayCharacterTool(antonId))
+          ..selectTool(const PlayPersonTool(antonId))
           ..tapCell(middle)
-          ..selectTool(const PlayCharacterTool(biankaId))
+          ..selectTool(const PlayPersonTool(biankaId))
           ..tapCell(middle)
           ..selectTool(const ExclusionTool())
           ..tapCell(middle)
@@ -285,7 +285,7 @@ void main() {
     });
 
     group('cursor preview', () {
-      group('given a character is selected', () {
+      group('given a person is selected', () {
         test('when a markable cell is hovered, then their candidate mark is '
             'previewed, never their placement', () {
           expect(
@@ -322,7 +322,7 @@ void main() {
         });
       });
 
-      group('given a character is placed', () {
+      group('given a person is placed', () {
         setUp(() => placeAt(antonId, topLeft));
 
         test('when their own cell is hovered, then nothing is previewed', () {
@@ -410,7 +410,7 @@ void main() {
           controller
             ..selectTool(const ExclusionTool())
             ..tapCell(middle)
-            ..selectTool(const PlayCharacterTool(antonId))
+            ..selectTool(const PlayPersonTool(antonId))
             ..holdCell(middle)
             ..selectTool(const PlayEraserTool());
 
@@ -430,9 +430,9 @@ void main() {
         test('when a cell holding only candidate marks is hovered, then '
             'removing all of them is previewed', () {
           controller
-            ..selectTool(const PlayCharacterTool(antonId))
+            ..selectTool(const PlayPersonTool(antonId))
             ..tapCell(middle)
-            ..selectTool(const PlayCharacterTool(biankaId))
+            ..selectTool(const PlayPersonTool(biankaId))
             ..tapCell(middle)
             ..selectTool(const PlayEraserTool());
 
@@ -452,7 +452,7 @@ void main() {
         test('when a cell holding an exclusion mark and candidate marks is '
             'hovered, then only removing the exclusion mark is previewed', () {
           controller
-            ..selectTool(const PlayCharacterTool(biankaId))
+            ..selectTool(const PlayPersonTool(biankaId))
             ..tapCell(middle)
             ..selectTool(const ExclusionTool())
             ..tapCell(middle)
@@ -495,7 +495,7 @@ void main() {
         expect(controller.canSubmit, isFalse);
       });
 
-      test('given not every character is placed, then it cannot be '
+      test('given not every person is placed, then it cannot be '
           'submitted', () {
         placeAt(antonId, antonSolvedCell);
         placeAt(ottoId, ottoSolvedCell);
@@ -503,7 +503,7 @@ void main() {
         expect(controller.canSubmit, isFalse);
       });
 
-      group('given every character is placed correctly', () {
+      group('given every person is placed correctly', () {
         setUp(
           () => placeAll(
             antonCell: antonSolvedCell,
@@ -515,7 +515,7 @@ void main() {
           expect(controller.canSubmit, isTrue);
         });
 
-        test('when it is submitted, then every character is correct and '
+        test('when it is submitted, then every person is correct and '
             'the murderer is revealed', () {
           notificationCount = 0;
 
@@ -525,15 +525,9 @@ void main() {
             controller.submissionResult,
             SubmissionResult(
               verdicts: [
-                CharacterVerdict(
-                  character: anton(inRowClue(1)),
-                  isCorrect: true,
-                ),
-                CharacterVerdict(
-                  character: bianka(inRowClue(2)),
-                  isCorrect: true,
-                ),
-                const CharacterVerdict(character: otto, isCorrect: true),
+                PersonVerdict(person: anton(inRowClue(1)), isCorrect: true),
+                PersonVerdict(person: bianka(inRowClue(2)), isCorrect: true),
+                const PersonVerdict(person: otto, isCorrect: true),
               ],
               murderer: anton(inRowClue(1)),
             ),
@@ -550,21 +544,15 @@ void main() {
           controller.submit();
         });
 
-        test('then each misplaced character is incorrect and no murderer '
+        test('then each misplaced person is incorrect and no murderer '
             'is revealed', () {
           expect(
             controller.submissionResult,
             SubmissionResult(
               verdicts: [
-                CharacterVerdict(
-                  character: anton(inRowClue(1)),
-                  isCorrect: false,
-                ),
-                CharacterVerdict(
-                  character: bianka(inRowClue(2)),
-                  isCorrect: false,
-                ),
-                const CharacterVerdict(character: otto, isCorrect: true),
+                PersonVerdict(person: anton(inRowClue(1)), isCorrect: false),
+                PersonVerdict(person: bianka(inRowClue(2)), isCorrect: false),
+                const PersonVerdict(person: otto, isCorrect: true),
               ],
               murderer: null,
             ),
@@ -611,7 +599,7 @@ void main() {
 
           expect(controller.submissionResult, isNull);
           expect(controller.placements, isEmpty);
-          expect(controller.selectedTool, const PlayCharacterTool(antonId));
+          expect(controller.selectedTool, const PlayPersonTool(antonId));
         });
       });
 
@@ -620,7 +608,7 @@ void main() {
         final puzzle =
             buildTestPuzzle(
               roomRows: ['aab', 'aab', 'ccc'],
-              characters: [anton(inRowClue(1)), bianka(), otto],
+              persons: [anton(inRowClue(1)), bianka(), otto],
             ).copyWith(
               status: PuzzleStatus.valid,
               solution: () => const Solution({
@@ -638,12 +626,9 @@ void main() {
           controller.submissionResult,
           SubmissionResult(
             verdicts: [
-              CharacterVerdict(
-                character: anton(inRowClue(1)),
-                isCorrect: false,
-              ),
-              CharacterVerdict(character: bianka(), isCorrect: false),
-              const CharacterVerdict(character: otto, isCorrect: true),
+              PersonVerdict(person: anton(inRowClue(1)), isCorrect: false),
+              PersonVerdict(person: bianka(), isCorrect: false),
+              const PersonVerdict(person: otto, isCorrect: true),
             ],
             murderer: null,
           ),

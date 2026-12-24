@@ -6,7 +6,7 @@ import '../../solver/solver_phase.dart';
 import '../../solver/solver_step.dart';
 import '../../solver/solver_step_kind.dart';
 import 'deduction_rule.dart';
-import 'freeze_cell_sets_by_character_id.dart';
+import 'freeze_cell_sets_by_person_id.dart';
 import 'solver_context.dart';
 import 'solver_progress_reporter.dart';
 import 'solver_yielder.dart';
@@ -31,46 +31,45 @@ final class BacktrackingSearch {
 
   final List<Solution> _solutions = [];
   final List<SolverStep> _steps = [];
-  Map<int, Set<CellPosition>> _deducedOptionsByCharacterId = const {};
+  Map<int, Set<CellPosition>> _deducedOptionsByPersonId = const {};
   Set<ConditionReference> _conflictingConditions = const {};
 
   List<Solution> get solutions => List.unmodifiable(_solutions);
 
   List<SolverStep> get steps => List.unmodifiable(_steps);
 
-  Map<int, Set<CellPosition>> get deducedOptionsByCharacterId =>
-      _deducedOptionsByCharacterId;
+  Map<int, Set<CellPosition>> get deducedOptionsByPersonId =>
+      _deducedOptionsByPersonId;
 
   Set<ConditionReference> get conflictingConditions => _conflictingConditions;
 
   Future<void> run() async {
     final occupiableCells = context.mapFacts.occupiableCells;
     final initialOptions = {
-      for (final character in context.characters)
-        character.id: {...occupiableCells},
+      for (final person in context.persons) person.id: {...occupiableCells},
     };
     _reportProgress(initialOptions, force: true);
     await _yielder.yieldIfNeeded();
     if (_yielder.cancelled) return;
-    final conditionOriginsByCharacterId = <int, Set<ConditionReference>>{};
+    final conditionOriginsByPersonId = <int, Set<ConditionReference>>{};
     final deduced = await _deduceUntilStable(
       initialOptions,
-      conditionOriginsByCharacterId: conditionOriginsByCharacterId,
+      conditionOriginsByPersonId: conditionOriginsByPersonId,
     );
     if (_yielder.cancelled) return;
-    _deducedOptionsByCharacterId = freezeCellSetsByCharacterId(initialOptions);
+    _deducedOptionsByPersonId = freezeCellSetsByPersonId(initialOptions);
     _reportProgress(
       initialOptions,
-      deducedOptionsByCharacterId: _deducedOptionsByCharacterId,
+      deducedOptionsByPersonId: _deducedOptionsByPersonId,
       force: true,
     );
     if (!deduced) {
-      final stuckCharacterId = initialOptions.keys.firstWhereOrNull(
-        (characterId) => (initialOptions[characterId] ?? {}).isEmpty,
+      final stuckPersonId = initialOptions.keys.firstWhereOrNull(
+        (personId) => (initialOptions[personId] ?? {}).isEmpty,
       );
-      if (stuckCharacterId != null) {
+      if (stuckPersonId != null) {
         _conflictingConditions = Set.unmodifiable(
-          conditionOriginsByCharacterId[stuckCharacterId] ?? const {},
+          conditionOriginsByPersonId[stuckPersonId] ?? const {},
         );
       }
       return;
@@ -81,7 +80,7 @@ final class BacktrackingSearch {
   bool get _isDone =>
       _solutions.length >= _maximumSolutionCount || _yielder.cancelled;
 
-  Future<void> _search(CharacterOptions options) async {
+  Future<void> _search(PersonOptions options) async {
     await _yielder.yieldIfNeeded();
     if (_yielder.cancelled) return;
     _reportProgress(options);
@@ -90,37 +89,35 @@ final class BacktrackingSearch {
     await _branchOrRecordSolution(options);
   }
 
-  Future<void> _branchOrRecordSolution(CharacterOptions options) async {
-    final undecidedCharacterIds = options.keys
-        .where((characterId) => (options[characterId] ?? {}).length > 1)
+  Future<void> _branchOrRecordSolution(PersonOptions options) async {
+    final undecidedPersonIds = options.keys
+        .where((personId) => (options[personId] ?? {}).length > 1)
         .toList();
-    if (undecidedCharacterIds.isEmpty) {
+    if (undecidedPersonIds.isEmpty) {
       _recordSolution(options);
       return;
     }
-    final guessedCharacterId = undecidedCharacterIds.reduce(
-      (best, characterId) =>
-          _compareGuessPriority(options, characterId, best) < 0
-          ? characterId
-          : best,
+    final guessedPersonId = undecidedPersonIds.reduce(
+      (best, personId) =>
+          _compareGuessPriority(options, personId, best) < 0 ? personId : best,
     );
-    for (final cell in [...?options[guessedCharacterId]]) {
+    for (final cell in [...?options[guessedPersonId]]) {
       if (_isDone) return;
       final guessedOptions = {
-        for (final MapEntry(key: characterId, value: cells) in options.entries)
-          characterId: characterId == guessedCharacterId ? {cell} : {...cells},
+        for (final MapEntry(key: personId, value: cells) in options.entries)
+          personId: personId == guessedPersonId ? {cell} : {...cells},
       };
       _record(
         guessedOptions,
         kind: SolverStepKind.guess,
-        characterId: guessedCharacterId,
+        personId: guessedPersonId,
         cells: {cell},
         title: [
           const TextSegment.plain('Annahme für '),
-          TextSegment.bold(context.nameOf(guessedCharacterId)),
+          TextSegment.bold(context.nameOf(guessedPersonId)),
         ],
         subtitle: [
-          TextSegment.bold(context.nameOf(guessedCharacterId)),
+          TextSegment.bold(context.nameOf(guessedPersonId)),
           const TextSegment.plain(' wird probeweise auf ein Feld gesetzt.'),
         ],
       );
@@ -129,43 +126,43 @@ final class BacktrackingSearch {
       _record(
         options,
         kind: SolverStepKind.undo,
-        characterId: guessedCharacterId,
+        personId: guessedPersonId,
         cells: {cell},
         title: const [TextSegment.plain('Annahme zurückgenommen')],
         subtitle: [
           const TextSegment.plain('Die Annahme für '),
-          TextSegment.bold(context.nameOf(guessedCharacterId)),
+          TextSegment.bold(context.nameOf(guessedPersonId)),
           const TextSegment.plain(' ist ausgeschöpft.'),
         ],
       );
     }
   }
 
-  // Clued characters go first on ties: guessing them lets their clue deduce
+  // Clued persons go first on ties: guessing them lets their clue deduce
   // more.
   int _compareGuessPriority(
-    CharacterOptions options,
-    int firstCharacterId,
-    int secondCharacterId,
+    PersonOptions options,
+    int firstPersonId,
+    int secondPersonId,
   ) {
-    final optionCountComparison = (options[firstCharacterId] ?? {}).length
-        .compareTo((options[secondCharacterId] ?? {}).length);
+    final optionCountComparison = (options[firstPersonId] ?? {}).length
+        .compareTo((options[secondPersonId] ?? {}).length);
     if (optionCountComparison != 0) return optionCountComparison;
-    final firstHasClue = _hasClue(firstCharacterId);
-    if (firstHasClue == _hasClue(secondCharacterId)) return 0;
+    final firstHasClue = _hasClue(firstPersonId);
+    if (firstHasClue == _hasClue(secondPersonId)) return 0;
     return firstHasClue ? -1 : 1;
   }
 
-  bool _hasClue(int characterId) => context.characters.any(
-    (character) =>
-        character.id == characterId &&
-        !character.isVictim &&
-        character.clue.conditions.isNotEmpty,
+  bool _hasClue(int personId) => context.persons.any(
+    (person) =>
+        person.id == personId &&
+        !person.isVictim &&
+        person.clue.conditions.isNotEmpty,
   );
 
   Future<bool> _deduceUntilStable(
-    CharacterOptions options, {
-    Map<int, Set<ConditionReference>>? conditionOriginsByCharacterId,
+    PersonOptions options, {
+    Map<int, Set<ConditionReference>>? conditionOriginsByPersonId,
   }) async {
     if (!_haveCellsLeft(options)) return false;
     var hasChanged = true;
@@ -175,34 +172,34 @@ final class BacktrackingSearch {
         await _yielder.yieldIfNeeded();
         if (_yielder.cancelled) return false;
         for (final deduction in rule.deduce(context, options)) {
-          final excludedByCharacterId = deduction.effectiveExclusions(options);
-          if (excludedByCharacterId.isEmpty) continue;
-          if (conditionOriginsByCharacterId != null) {
+          final excludedByPersonId = deduction.effectiveExclusions(options);
+          if (excludedByPersonId.isEmpty) continue;
+          if (conditionOriginsByPersonId != null) {
             final origins = {
               ...deduction.sourceConditions,
-              for (final readId in deduction.readCharacterIds)
-                ...?conditionOriginsByCharacterId[readId],
+              for (final readId in deduction.readPersonIds)
+                ...?conditionOriginsByPersonId[readId],
             };
             if (origins.isNotEmpty) {
-              for (final characterId in excludedByCharacterId.keys) {
-                conditionOriginsByCharacterId
-                    .putIfAbsent(characterId, () => {})
+              for (final personId in excludedByPersonId.keys) {
+                conditionOriginsByPersonId
+                    .putIfAbsent(personId, () => {})
                     .addAll(origins);
               }
             }
           }
-          for (final MapEntry(key: characterId, value: excludedCells)
-              in excludedByCharacterId.entries) {
-            options[characterId]?.removeAll(excludedCells);
+          for (final MapEntry(key: personId, value: excludedCells)
+              in excludedByPersonId.entries) {
+            options[personId]?.removeAll(excludedCells);
           }
           hasChanged = true;
           _reportProgress(options);
           _record(
             options,
             kind: SolverStepKind.deduction,
-            characterId: excludedByCharacterId.keys.singleOrNull,
-            cells: {for (final cells in excludedByCharacterId.values) ...cells},
-            excludedCellsByCharacterId: excludedByCharacterId,
+            personId: excludedByPersonId.keys.singleOrNull,
+            cells: {for (final cells in excludedByPersonId.values) ...cells},
+            excludedCellsByPersonId: excludedByPersonId,
             title: deduction.title,
             subtitle: deduction.subtitle,
           );
@@ -213,36 +210,36 @@ final class BacktrackingSearch {
     return true;
   }
 
-  bool _haveCellsLeft(CharacterOptions options) {
-    final stuckCharacterId = options.keys.firstWhereOrNull(
-      (characterId) => (options[characterId] ?? {}).isEmpty,
+  bool _haveCellsLeft(PersonOptions options) {
+    final stuckPersonId = options.keys.firstWhereOrNull(
+      (personId) => (options[personId] ?? {}).isEmpty,
     );
-    if (stuckCharacterId == null) return true;
+    if (stuckPersonId == null) return true;
     _record(
       options,
       kind: SolverStepKind.contradiction,
-      characterId: stuckCharacterId,
+      personId: stuckPersonId,
       cells: const {},
       title: const [TextSegment.plain('Widerspruch')],
       subtitle: [
-        TextSegment.bold(context.nameOf(stuckCharacterId)),
+        TextSegment.bold(context.nameOf(stuckPersonId)),
         const TextSegment.plain(' hat kein mögliches Feld mehr.'),
       ],
     );
     return false;
   }
 
-  void _recordSolution(CharacterOptions options) {
+  void _recordSolution(PersonOptions options) {
     _solutions.add(
       Solution({
-        for (final MapEntry(key: characterId, value: cells) in options.entries)
-          characterId: cells.single,
+        for (final MapEntry(key: personId, value: cells) in options.entries)
+          personId: cells.single,
       }),
     );
     _record(
       options,
       kind: SolverStepKind.solution,
-      characterId: null,
+      personId: null,
       cells: {for (final cells in options.values) ...cells},
       title: [TextSegment.plain('Lösung ${_solutions.length} gefunden')],
       subtitle: const [TextSegment.plain('Jede Person hat genau ein Feld.')],
@@ -250,42 +247,42 @@ final class BacktrackingSearch {
   }
 
   void _record(
-    CharacterOptions options, {
+    PersonOptions options, {
     required SolverStepKind kind,
-    required int? characterId,
+    required int? personId,
     required Set<CellPosition> cells,
-    Map<int, Set<CellPosition>> excludedCellsByCharacterId = const {},
+    Map<int, Set<CellPosition>> excludedCellsByPersonId = const {},
     required List<TextSegment> title,
     required List<TextSegment> subtitle,
   }) {
     _steps.add(
       SolverStep(
         kind: kind,
-        characterId: characterId,
+        personId: personId,
         cells: Set.unmodifiable(cells),
-        excludedCellsByCharacterId: freezeCellSetsByCharacterId(
-          excludedCellsByCharacterId,
+        excludedCellsByPersonId: freezeCellSetsByPersonId(
+          excludedCellsByPersonId,
         ),
         title: title,
         subtitle: subtitle,
-        optionsByCharacterId: freezeCellSetsByCharacterId(options),
+        optionsByPersonId: freezeCellSetsByPersonId(options),
       ),
     );
   }
 
   void _reportProgress(
-    CharacterOptions options, {
-    Map<int, Set<CellPosition>>? deducedOptionsByCharacterId,
+    PersonOptions options, {
+    Map<int, Set<CellPosition>>? deducedOptionsByPersonId,
     bool force = false,
   }) {
     if (_yielder.cancelled) return;
     progressReporter?.report(
       phase: SolverPhase.searching,
-      positionsByCharacterId: () => {
-        for (final MapEntry(key: characterId, value: cells) in options.entries)
-          if (cells.length == 1) characterId: cells.single,
+      positionsByPersonId: () => {
+        for (final MapEntry(key: personId, value: cells) in options.entries)
+          if (cells.length == 1) personId: cells.single,
       },
-      deducedOptionsByCharacterId: deducedOptionsByCharacterId,
+      deducedOptionsByPersonId: deducedOptionsByPersonId,
       force: force,
     );
   }

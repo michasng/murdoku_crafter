@@ -7,7 +7,7 @@ import '../random_stub.dart';
 import 'name_source_fake.dart';
 
 void main() {
-  group('CharacterNameGenerator', () {
+  group('PersonNameGenerator', () {
     const nameSource = NameSourceFake();
     const initials = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
 
@@ -15,7 +15,7 @@ void main() {
       'when persons are picked for suspects A to K and the victim, then each '
       'name has its initial and fits its gender',
       () {
-        final generator = CharacterNameGenerator(
+        final generator = PersonNameGenerator(
           random: Random(1),
           nameSource: nameSource,
         );
@@ -40,11 +40,11 @@ void main() {
     test(
       'given different random values, then different persons are picked',
       () {
-        final first = CharacterNameGenerator(
+        final first = PersonNameGenerator(
           random: RandomStub(0),
           nameSource: nameSource,
         ).pickPerson('A');
-        final second = CharacterNameGenerator(
+        final second = PersonNameGenerator(
           random: RandomStub(1),
           nameSource: nameSource,
         ).pickPerson('A');
@@ -58,7 +58,7 @@ void main() {
       () {
         final genders = {
           for (var seed = 1; seed <= 20; seed++)
-            CharacterNameGenerator(
+            PersonNameGenerator(
               random: Random(seed),
               nameSource: nameSource,
             ).pickPerson('A').gender,
@@ -70,7 +70,7 @@ void main() {
 
     test('given a deterministic random value, then the picked identity comes '
         'from the pool', () {
-      final generator = CharacterNameGenerator(
+      final generator = PersonNameGenerator(
         random: RandomStub(0),
         nameSource: nameSource,
       );
@@ -82,7 +82,7 @@ void main() {
       for (final seed in [1, 2, 3, 4, 5]) {
         test('with seed $seed, then the gender flips and the name fits it and '
             'keeps the initial', () {
-          final generator = CharacterNameGenerator(
+          final generator = PersonNameGenerator(
             random: Random(seed),
             nameSource: nameSource,
           );
@@ -102,7 +102,7 @@ void main() {
         'given a deterministic random value, then the flipped identity comes '
         'from the pool',
         () {
-          final generator = CharacterNameGenerator(
+          final generator = PersonNameGenerator(
             random: RandomStub(0),
             nameSource: nameSource,
           );
@@ -117,7 +117,7 @@ void main() {
     group('when a person without names of the other gender is re-rolled', () {
       for (final name in ['', 'Zacharias']) {
         test('given "$name", then the identity is kept', () {
-          final generator = CharacterNameGenerator(
+          final generator = PersonNameGenerator(
             random: Random(1),
             nameSource: nameSource,
           );
@@ -131,7 +131,7 @@ void main() {
     });
 
     test('given an initial without names, then picking fails', () {
-      final generator = CharacterNameGenerator(
+      final generator = PersonNameGenerator(
         random: Random(1),
         nameSource: nameSource,
       );

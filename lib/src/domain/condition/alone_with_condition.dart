@@ -2,12 +2,12 @@ import 'package:collection/collection.dart';
 
 import '../../internal/condition/describe_sentence.dart';
 import '../../internal/condition/evaluate_in_room_of.dart';
-import '../../internal/condition/find_character_name.dart';
+import '../../internal/condition/find_person_name.dart';
 import '../../internal/condition/join_german_segments.dart';
 import '../cell_position.dart';
-import '../character.dart';
-import '../character_options.dart';
 import '../grid_facts.dart';
+import '../person.dart';
+import '../person_options.dart';
 import 'condition.dart';
 import 'person_reference.dart';
 import 'text_segment.dart';
@@ -43,22 +43,22 @@ final class AloneWithCondition extends Condition {
   String get type => typeKey;
 
   @override
-  Set<int> get referencedCharacterIds => {
+  Set<int> get referencedPersonIds => {
     for (final person in persons)
-      if (person is NamedPerson) person.characterId,
+      if (person is NamedPerson) person.personId,
   };
 
   @override
   Truth evaluateAffirmative({
-    required Character owner,
+    required Person owner,
     required CellPosition cell,
     required GridFacts mapFacts,
-    required CharacterOptions options,
+    required PersonOptions options,
   }) {
-    Truth inRoomOf(Character other) =>
+    Truth inRoomOf(Person other) =>
         evaluateInRoomOf(cell, other, mapFacts, options);
-    final others = mapFacts.puzzle.characters.where(
-      (character) => character.id != owner.id,
+    final others = mapFacts.puzzle.persons.where(
+      (person) => person.id != owner.id,
     );
     final roleReference = _roleReference;
     if (roleReference != null) {
@@ -73,7 +73,7 @@ final class AloneWithCondition extends Condition {
     }
     return Truth.all([
       for (final other in others)
-        if (referencedCharacterIds.contains(other.id))
+        if (referencedPersonIds.contains(other.id))
           inRoomOf(other)
         else
           inRoomOf(other).negated,
@@ -82,8 +82,8 @@ final class AloneWithCondition extends Condition {
 
   @override
   List<TextSegment> describe({
-    required Character owner,
-    required List<Character> characters,
+    required Person owner,
+    required List<Person> persons,
   }) => describeSentence(
     ownerGender: owner.gender,
     isUnique: isUnique,
@@ -91,16 +91,16 @@ final class AloneWithCondition extends Condition {
     predicate: [
       const TextSegment.bold('allein'),
       const TextSegment.plain(' mit '),
-      ..._describePersons(characters),
+      ..._describePersons(persons),
     ],
   );
 
-  List<TextSegment> _describePersons(List<Character> characters) {
+  List<TextSegment> _describePersons(List<Person> persons) {
     final roleReference = _roleReference;
-    if (roleReference != null) return roleReference.describeDative(characters);
+    if (roleReference != null) return roleReference.describeDative(persons);
     return joinGermanSegments([
-      for (final characterId in referencedCharacterIds)
-        [TextSegment.bold(findCharacterName(characters, characterId))],
+      for (final personId in referencedPersonIds)
+        [TextSegment.bold(findPersonName(persons, personId))],
     ], conjunction: isNegated ? 'oder' : 'und');
   }
 

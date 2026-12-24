@@ -1,8 +1,8 @@
 import '../../internal/condition/describe_sentence.dart';
 import '../cell_position.dart';
-import '../character.dart';
-import '../character_options.dart';
 import '../grid_facts.dart';
+import '../person.dart';
+import '../person_options.dart';
 import 'alone_with_condition.dart';
 import 'condition.dart';
 import 'person_reference.dart';
@@ -22,10 +22,10 @@ final class VictimCondition extends Condition {
 
   @override
   Truth evaluateAffirmative({
-    required Character owner,
+    required Person owner,
     required CellPosition cell,
     required GridFacts mapFacts,
-    required CharacterOptions options,
+    required PersonOptions options,
   }) => _aloneWithSuspect.evaluateAffirmative(
     owner: owner,
     cell: cell,
@@ -35,8 +35,8 @@ final class VictimCondition extends Condition {
 
   @override
   List<TextSegment> describe({
-    required Character owner,
-    required List<Character> characters,
+    required Person owner,
+    required List<Person> persons,
   }) => describeSentence(
     ownerGender: owner.gender,
     isUnique: false,

@@ -6,7 +6,7 @@ import '../../solver/solver_phase.dart';
 import '../../solver/solver_step.dart';
 import '../../solver/solver_step_kind.dart';
 import 'deduction_rule.dart';
-import 'freeze_cell_sets_by_character_id.dart';
+import 'freeze_cell_sets_by_person_id.dart';
 import 'minimize_deduction_premises.dart';
 import 'reasoning_state.dart';
 import 'refutation.dart';
@@ -52,8 +52,8 @@ final class HumanLogBuilder {
     _redundantConditions = const {};
     final state = ReasoningState(
       options: {
-        for (final character in context.characters)
-          character.id: {...context.mapFacts.occupiableCells},
+        for (final person in context.persons)
+          person.id: {...context.mapFacts.occupiableCells},
       },
       occupiableCells: context.mapFacts.occupiableCells,
     );
@@ -65,7 +65,7 @@ final class HumanLogBuilder {
       await _deduceUntilStable(state, logged: true);
       if (_yielder.cancelled) return const [];
       _reportProgress(state);
-      if (state.undecidedCharacterIds.isEmpty) break;
+      if (state.undecidedPersonIds.isEmpty) break;
       if (await _ruleOutByHypothesis(state)) continue;
       if (_yielder.cancelled) return const [];
       if (!_placeByTrial(state)) break;
@@ -81,19 +81,13 @@ final class HumanLogBuilder {
       for (final step in keptSteps) ...?_sourceConditionsByStep[step],
     };
     return Set.unmodifiable({
-      for (final character in context.characters)
-        if (!character.isVictim)
-          for (var index = 0; index < character.clue.conditions.length; index++)
+      for (final person in context.persons)
+        if (!person.isVictim)
+          for (var index = 0; index < person.clue.conditions.length; index++)
             if (!usedConditions.contains(
-              ConditionReference(
-                characterId: character.id,
-                conditionIndex: index,
-              ),
+              ConditionReference(personId: person.id, conditionIndex: index),
             ))
-              ConditionReference(
-                characterId: character.id,
-                conditionIndex: index,
-              ),
+              ConditionReference(personId: person.id, conditionIndex: index),
     });
   }
 
@@ -156,7 +150,7 @@ final class HumanLogBuilder {
     ReasoningState state, {
     required bool logged,
   }) async {
-    if (state.stuckCharacterId != null) return false;
+    if (state.stuckPersonId != null) return false;
     var hasChanged = true;
     while (hasChanged) {
       hasChanged = false;
@@ -166,30 +160,28 @@ final class HumanLogBuilder {
         for (final deduction in rule.deduce(context, state.options)) {
           await _yielder.yieldIfNeeded();
           if (_yielder.cancelled) return false;
-          final excludedByCharacterId = deduction.effectiveExclusions(
+          final excludedByPersonId = deduction.effectiveExclusions(
             state.options,
           );
-          if (excludedByCharacterId.isEmpty) continue;
+          if (excludedByPersonId.isEmpty) continue;
           hasChanged = true;
           final candidatePremises = state.originsOf({
-            ...excludedByCharacterId.keys,
-            ...deduction.readCharacterIds,
+            ...excludedByPersonId.keys,
+            ...deduction.readPersonIds,
           });
           if (logged) {
             final premises = minimizeDeductionPremises(
               context: context,
               state: state,
               rule: rule,
-              excludedCellsByCharacterId: excludedByCharacterId,
+              excludedCellsByPersonId: excludedByPersonId,
               candidatePremises: candidatePremises,
             );
             final step = _buildStep(
               kind: SolverStepKind.deduction,
-              characterId: excludedByCharacterId.keys.singleOrNull,
-              cells: {
-                for (final cells in excludedByCharacterId.values) ...cells,
-              },
-              excludedCellsByCharacterId: excludedByCharacterId,
+              personId: excludedByPersonId.keys.singleOrNull,
+              cells: {for (final cells in excludedByPersonId.values) ...cells},
+              excludedCellsByPersonId: excludedByPersonId,
               title: deduction.title,
               subtitle: deduction.subtitle,
               premises: premises,
@@ -198,22 +190,22 @@ final class HumanLogBuilder {
             _logStep(
               state,
               step,
-              excludedCellsByCharacterId: excludedByCharacterId,
+              excludedCellsByPersonId: excludedByPersonId,
               sourceConditions: deduction.sourceConditions,
             );
             _logPendingPlacements(state);
           } else {
             final candidateConditions = {
               ...state.conditionOriginsOf({
-                ...excludedByCharacterId.keys,
-                ...deduction.readCharacterIds,
+                ...excludedByPersonId.keys,
+                ...deduction.readPersonIds,
               }),
               ...deduction.sourceConditions,
             };
-            for (final MapEntry(key: characterId, value: excludedCells)
-                in excludedByCharacterId.entries) {
+            for (final MapEntry(key: personId, value: excludedCells)
+                in excludedByPersonId.entries) {
               state.excludeCells(
-                characterId,
+                personId,
                 excludedCells,
                 candidatePremises,
                 conditionOrigins: candidateConditions,
@@ -221,7 +213,7 @@ final class HumanLogBuilder {
             }
             state.propagatePlacements();
           }
-          if (state.stuckCharacterId != null) return false;
+          if (state.stuckPersonId != null) return false;
         }
       }
     }
@@ -231,19 +223,19 @@ final class HumanLogBuilder {
   Future<bool> _ruleOutByHypothesis(ReasoningState state) async {
     const maximumHypothesisDepth = 2;
     for (var depth = 1; depth <= maximumHypothesisDepth; depth++) {
-      final characterIds = state.undecidedCharacterIds.sortedBy<num>(
-        (characterId) => state.options[characterId]?.length ?? 0,
+      final personIds = state.undecidedPersonIds.sortedBy<num>(
+        (personId) => state.options[personId]?.length ?? 0,
       );
-      for (final characterId in characterIds) {
-        for (final cell in [...?state.options[characterId]]) {
+      for (final personId in personIds) {
+        for (final cell in [...?state.options[personId]]) {
           await _yielder.yieldIfNeeded();
           if (_yielder.cancelled) return false;
-          if (cell == solution.positionsByCharacterId[characterId]) continue;
-          final assumed = state.copy()..assume(characterId, cell);
+          if (cell == solution.positionsByPersonId[personId]) continue;
+          final assumed = state.copy()..assume(personId, cell);
           final refutation = await _refute(assumed, depth - 1);
           if (_yielder.cancelled) return false;
           if (refutation == null) continue;
-          _ruleOut(state, characterId, cell, refutation, depth);
+          _ruleOut(state, personId, cell, refutation, depth);
           return true;
         }
       }
@@ -259,73 +251,71 @@ final class HumanLogBuilder {
     if (_yielder.cancelled) return null;
     if (!await _deduceUntilStable(assumed, logged: false)) {
       if (_yielder.cancelled) return null;
-      final stuckCharacterId = assumed.stuckCharacterId;
-      if (stuckCharacterId == null) return null;
+      final stuckPersonId = assumed.stuckPersonId;
+      if (stuckPersonId == null) return null;
       return (
-        premises: assumed.originsOf([stuckCharacterId]),
-        sourceConditions: assumed.conditionOriginsOf([stuckCharacterId]),
-        stuckCharacterId: stuckCharacterId,
+        premises: assumed.originsOf([stuckPersonId]),
+        sourceConditions: assumed.conditionOriginsOf([stuckPersonId]),
+        stuckPersonId: stuckPersonId,
       );
     }
     if (remainingDepth == 0) return null;
-    final undecidedCharacterIds = assumed.undecidedCharacterIds;
-    if (undecidedCharacterIds.isEmpty) return null;
-    final branchedCharacterId = undecidedCharacterIds
-        .sortedBy<num>(
-          (characterId) => assumed.options[characterId]?.length ?? 0,
-        )
+    final undecidedPersonIds = assumed.undecidedPersonIds;
+    if (undecidedPersonIds.isEmpty) return null;
+    final branchedPersonId = undecidedPersonIds
+        .sortedBy<num>((personId) => assumed.options[personId]?.length ?? 0)
         .firstOrNull;
-    if (branchedCharacterId == null) return null;
+    if (branchedPersonId == null) return null;
     final premises = {
-      ...assumed.originsOf([branchedCharacterId]),
+      ...assumed.originsOf([branchedPersonId]),
     };
     final sourceConditions = {
-      ...assumed.conditionOriginsOf([branchedCharacterId]),
+      ...assumed.conditionOriginsOf([branchedPersonId]),
     };
-    int? stuckCharacterId;
-    for (final cell in [...?assumed.options[branchedCharacterId]]) {
+    int? stuckPersonId;
+    for (final cell in [...?assumed.options[branchedPersonId]]) {
       await _yielder.yieldIfNeeded();
       if (_yielder.cancelled) return null;
       final refutation = await _refute(
-        assumed.copy()..assume(branchedCharacterId, cell),
+        assumed.copy()..assume(branchedPersonId, cell),
         remainingDepth - 1,
       );
       if (refutation == null) return null;
       premises.addAll(refutation.premises);
       sourceConditions.addAll(refutation.sourceConditions);
-      stuckCharacterId = refutation.stuckCharacterId;
+      stuckPersonId = refutation.stuckPersonId;
     }
-    if (stuckCharacterId == null) return null;
+    if (stuckPersonId == null) return null;
     return (
       premises: premises,
       sourceConditions: sourceConditions,
-      stuckCharacterId: stuckCharacterId,
+      stuckPersonId: stuckPersonId,
     );
   }
 
   void _ruleOut(
     ReasoningState state,
-    int characterId,
+    int personId,
     CellPosition cell,
     Refutation refutation,
     int depth,
   ) {
     final step = _buildStep(
       kind: SolverStepKind.hypothesis,
-      characterId: characterId,
+      personId: personId,
       cells: {cell},
-      excludedCellsByCharacterId: {
-        characterId: {cell},
+      excludedCellsByPersonId: {
+        personId: {cell},
       },
       title: [
-        TextSegment.bold(context.nameOf(characterId)),
+        TextSegment.bold(context.nameOf(personId)),
         const TextSegment.plain(' war nicht hier'),
       ],
       subtitle: [
         const TextSegment.plain('Wenn '),
-        TextSegment.bold(context.nameOf(characterId)),
+        TextSegment.bold(context.nameOf(personId)),
         const TextSegment.plain(' hier stehen würde, hätte '),
-        TextSegment.bold(context.nameOf(refutation.stuckCharacterId)),
+        TextSegment.bold(context.nameOf(refutation.stuckPersonId)),
         const TextSegment.plain(' kein mögliches Feld mehr.'),
       ],
       premises: refutation.premises,
@@ -334,8 +324,8 @@ final class HumanLogBuilder {
     _logStep(
       state,
       step,
-      excludedCellsByCharacterId: {
-        characterId: {cell},
+      excludedCellsByPersonId: {
+        personId: {cell},
       },
       sourceConditions: refutation.sourceConditions,
     );
@@ -343,46 +333,42 @@ final class HumanLogBuilder {
   }
 
   bool _placeByTrial(ReasoningState state) {
-    final characterId = state.undecidedCharacterIds
-        .sortedBy<num>((characterId) => state.options[characterId]?.length ?? 0)
+    final personId = state.undecidedPersonIds
+        .sortedBy<num>((personId) => state.options[personId]?.length ?? 0)
         .firstOrNull;
-    final cell = characterId == null
+    final cell = personId == null
         ? null
-        : solution.positionsByCharacterId[characterId];
-    final cells = characterId == null ? null : state.options[characterId];
-    if (characterId == null || cell == null || cells == null) return false;
+        : solution.positionsByPersonId[personId];
+    final cells = personId == null ? null : state.options[personId];
+    if (personId == null || cell == null || cells == null) return false;
     final excludedCells = cells.difference({cell});
     final step = _buildStep(
       kind: SolverStepKind.guess,
-      characterId: characterId,
+      personId: personId,
       cells: excludedCells,
-      excludedCellsByCharacterId: {characterId: excludedCells},
+      excludedCellsByPersonId: {personId: excludedCells},
       title: [
-        TextSegment.bold(context.nameOf(characterId)),
+        TextSegment.bold(context.nameOf(personId)),
         const TextSegment.plain(' wurde durch Ausprobieren platziert'),
       ],
       subtitle: [
         const TextSegment.plain(
           'Keine Schlussfolgerung führte weiter, also wird ',
         ),
-        TextSegment.bold(context.nameOf(characterId)),
+        TextSegment.bold(context.nameOf(personId)),
         const TextSegment.plain(' auf ein Feld gesetzt und geprüft.'),
       ],
       premises: const {},
       difficultyWeight: 50,
     );
-    _logStep(
-      state,
-      step,
-      excludedCellsByCharacterId: {characterId: excludedCells},
-    );
+    _logStep(state, step, excludedCellsByPersonId: {personId: excludedCells});
     _logPendingPlacements(state);
     return true;
   }
 
   void _logPendingPlacements(ReasoningState state) {
     while (true) {
-      final characterId = state.options.entries
+      final personId = state.options.entries
           .where(
             (entry) =>
                 entry.value.length == 1 &&
@@ -390,26 +376,26 @@ final class HumanLogBuilder {
           )
           .map((entry) => entry.key)
           .firstOrNull;
-      if (characterId == null) return;
-      _loggedPlacementIds.add(characterId);
+      if (personId == null) return;
+      _loggedPlacementIds.add(personId);
       final step = _buildStep(
         kind: SolverStepKind.placement,
-        characterId: characterId,
+        personId: personId,
         cells: const {},
         title: [
-          TextSegment.bold(context.nameOf(characterId)),
+          TextSegment.bold(context.nameOf(personId)),
           const TextSegment.plain(' ist platziert'),
         ],
         subtitle: [
           const TextSegment.plain('Für '),
-          TextSegment.bold(context.nameOf(characterId)),
+          TextSegment.bold(context.nameOf(personId)),
           const TextSegment.plain(' ist nur noch ein Feld möglich.'),
         ],
-        premises: state.originsOf([characterId]),
+        premises: state.originsOf([personId]),
         difficultyWeight: 1,
       );
       _logStep(state, step);
-      state.propagatePlacement(characterId, {step});
+      state.propagatePlacement(personId, {step});
       _reportProgress(state);
     }
   }
@@ -418,16 +404,16 @@ final class HumanLogBuilder {
   // places at most one.
   Map<int, Set<CellPosition>> _shownOptions(
     ReasoningState state,
-    Map<int, Set<CellPosition>> excludedCellsByCharacterId, {
-    required Set<int> placedCharacterIds,
-    required Map<int, Set<CellPosition>> shownOptionsByCharacterId,
+    Map<int, Set<CellPosition>> excludedCellsByPersonId, {
+    required Set<int> placedPersonIds,
+    required Map<int, Set<CellPosition>> shownOptionsByPersonId,
   }) => {
     for (final MapEntry(:key, :value) in state.options.entries)
       key: Set<CellPosition>.unmodifiable(
-        switch (excludedCellsByCharacterId[key]) {
+        switch (excludedCellsByPersonId[key]) {
           final excludedCells? => value.difference(excludedCells),
-          null when value.length == 1 && !placedCharacterIds.contains(key) =>
-            shownOptionsByCharacterId[key] ?? state.occupiableCells.toSet(),
+          null when value.length == 1 && !placedPersonIds.contains(key) =>
+            shownOptionsByPersonId[key] ?? state.occupiableCells.toSet(),
           null => value,
         },
       ),
@@ -436,48 +422,48 @@ final class HumanLogBuilder {
   List<SolverStep> _rebuildSnapshots(List<SolverStep> orderedSteps) {
     final replayState = ReasoningState(
       options: {
-        for (final character in context.characters)
-          character.id: {...context.mapFacts.occupiableCells},
+        for (final person in context.persons)
+          person.id: {...context.mapFacts.occupiableCells},
       },
       occupiableCells: context.mapFacts.occupiableCells,
     );
-    final placedCharacterIds = <int>{};
-    final shownOptionsByCharacterId = <int, Set<CellPosition>>{};
+    final placedPersonIds = <int>{};
+    final shownOptionsByPersonId = <int, Set<CellPosition>>{};
     final rebuiltByOriginal = <SolverStep, SolverStep>{};
     final rebuiltSteps = <SolverStep>[];
     for (final step in orderedSteps) {
-      final characterId = step.characterId;
-      if (step.kind == SolverStepKind.placement && characterId != null) {
-        placedCharacterIds.add(characterId);
+      final personId = step.personId;
+      if (step.kind == SolverStepKind.placement && personId != null) {
+        placedPersonIds.add(personId);
       }
-      final optionsByCharacterId = _shownOptions(
+      final optionsByPersonId = _shownOptions(
         replayState,
-        step.excludedCellsByCharacterId,
-        placedCharacterIds: placedCharacterIds,
-        shownOptionsByCharacterId: shownOptionsByCharacterId,
+        step.excludedCellsByPersonId,
+        placedPersonIds: placedPersonIds,
+        shownOptionsByPersonId: shownOptionsByPersonId,
       );
       final rebuiltStep = SolverStep(
         kind: step.kind,
-        characterId: characterId,
+        personId: personId,
         cells: step.cells,
-        excludedCellsByCharacterId: step.excludedCellsByCharacterId,
+        excludedCellsByPersonId: step.excludedCellsByPersonId,
         title: step.title,
         subtitle: step.subtitle,
-        optionsByCharacterId: Map.unmodifiable(optionsByCharacterId),
+        optionsByPersonId: Map.unmodifiable(optionsByPersonId),
         premises: List.unmodifiable([
           for (final premise in step.premises) ?rebuiltByOriginal[premise],
         ]),
         difficultyWeight: step.difficultyWeight,
       );
-      shownOptionsByCharacterId.addAll(rebuiltStep.optionsByCharacterId);
+      shownOptionsByPersonId.addAll(rebuiltStep.optionsByPersonId);
       rebuiltByOriginal[step] = rebuiltStep;
       rebuiltSteps.add(rebuiltStep);
-      for (final MapEntry(key: excludedCharacterId, value: excludedCells)
-          in step.excludedCellsByCharacterId.entries) {
-        replayState.excludeCells(excludedCharacterId, excludedCells, const {});
+      for (final MapEntry(key: excludedPersonId, value: excludedCells)
+          in step.excludedCellsByPersonId.entries) {
+        replayState.excludeCells(excludedPersonId, excludedCells, const {});
       }
-      if (step.kind == SolverStepKind.placement && characterId != null) {
-        replayState.propagatePlacement(characterId, const {});
+      if (step.kind == SolverStepKind.placement && personId != null) {
+        replayState.propagatePlacement(personId, const {});
       }
     }
     return List.unmodifiable(rebuiltSteps);
@@ -485,23 +471,21 @@ final class HumanLogBuilder {
 
   SolverStep _buildStep({
     required SolverStepKind kind,
-    required int? characterId,
+    required int? personId,
     required Set<CellPosition> cells,
-    Map<int, Set<CellPosition>> excludedCellsByCharacterId = const {},
+    Map<int, Set<CellPosition>> excludedCellsByPersonId = const {},
     required List<TextSegment> title,
     required List<TextSegment> subtitle,
     required Set<SolverStep> premises,
     required int difficultyWeight,
   }) => SolverStep(
     kind: kind,
-    characterId: characterId,
+    personId: personId,
     cells: Set.unmodifiable(cells),
-    excludedCellsByCharacterId: freezeCellSetsByCharacterId(
-      excludedCellsByCharacterId,
-    ),
+    excludedCellsByPersonId: freezeCellSetsByPersonId(excludedCellsByPersonId),
     title: title,
     subtitle: subtitle,
-    optionsByCharacterId: const {},
+    optionsByPersonId: const {},
     premises: List.unmodifiable(premises),
     difficultyWeight: difficultyWeight,
   );
@@ -509,16 +493,16 @@ final class HumanLogBuilder {
   void _logStep(
     ReasoningState state,
     SolverStep step, {
-    Map<int, Set<CellPosition>> excludedCellsByCharacterId = const {},
+    Map<int, Set<CellPosition>> excludedCellsByPersonId = const {},
     Set<ConditionReference> sourceConditions = const {},
   }) {
     _steps.add(step);
     if (sourceConditions.isNotEmpty) {
       _sourceConditionsByStep[step] = Set.unmodifiable(sourceConditions);
     }
-    for (final MapEntry(key: characterId, value: cells)
-        in excludedCellsByCharacterId.entries) {
-      state.excludeCells(characterId, cells, {step});
+    for (final MapEntry(key: personId, value: cells)
+        in excludedCellsByPersonId.entries) {
+      state.excludeCells(personId, cells, {step});
     }
   }
 
@@ -526,12 +510,12 @@ final class HumanLogBuilder {
     if (_yielder.cancelled) return;
     progressReporter?.report(
       phase: SolverPhase.buildingSolutionPath,
-      positionsByCharacterId: () => {
-        for (final characterId in _loggedPlacementIds)
-          characterId: ?state.options[characterId]?.singleOrNull,
+      positionsByPersonId: () => {
+        for (final personId in _loggedPlacementIds)
+          personId: ?state.options[personId]?.singleOrNull,
       },
       placedPersonCount: _loggedPlacementIds.length,
-      totalPersonCount: context.characters.length,
+      totalPersonCount: context.persons.length,
       force: force,
     );
   }

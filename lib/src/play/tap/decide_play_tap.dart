@@ -11,8 +11,8 @@ List<PlayTapEffect> decidePlayTap({
   required PlayTool tool,
   required CellPosition position,
   required Puzzle puzzle,
-  required Map<int, CellPosition> positionsByCharacterId,
-  required Map<CellPosition, Set<int>> candidateCharacterIdsByPosition,
+  required Map<int, CellPosition> positionsByPersonId,
+  required Map<CellPosition, Set<int>> candidatePersonIdsByPosition,
   required Set<CellPosition> manualExclusionMarks,
   required bool isSubmitted,
 }) {
@@ -20,32 +20,30 @@ List<PlayTapEffect> decidePlayTap({
   if (puzzle.cellAt(position).isEmpty) return const [];
   final blockedCells = findBlockedCells(
     puzzle,
-    positionsByCharacterId.values.toSet(),
+    positionsByPersonId.values.toSet(),
   );
   if (blockedCells.contains(position)) return const [];
   switch (tool) {
-    case PlayCharacterTool(:final characterId):
+    case PlayPersonTool(:final personId):
       return decideCandidateMarkTap(
-        characterId: characterId,
+        personId: personId,
         cell: puzzle.cellAt(position),
-        hasPlacement: positionsByCharacterId.containsValue(position),
+        hasPlacement: positionsByPersonId.containsValue(position),
         hasCandidateMark:
-            candidateCharacterIdsByPosition[position]?.contains(characterId) ??
-            false,
+            candidatePersonIdsByPosition[position]?.contains(personId) ?? false,
       );
     case ExclusionTool():
       return decideExclusionMarkTap(
-        hasPlacement: positionsByCharacterId.containsValue(position),
+        hasPlacement: positionsByPersonId.containsValue(position),
         hasExclusionMark: manualExclusionMarks.contains(position),
       );
     case PlayEraserTool():
       return decideEraserTap(
-        placedCharacterId: positionsByCharacterId.entries
+        placedPersonId: positionsByPersonId.entries
             .firstWhereOrNull((entry) => entry.value == position)
             ?.key,
         hasExclusionMark: manualExclusionMarks.contains(position),
-        candidateCharacterIds:
-            candidateCharacterIdsByPosition[position] ?? const {},
+        candidatePersonIds: candidatePersonIdsByPosition[position] ?? const {},
       );
   }
 }

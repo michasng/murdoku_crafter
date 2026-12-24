@@ -1,25 +1,21 @@
 import 'package:collection/collection.dart';
 
-import 'character.dart';
 import 'compute_rooms.dart';
+import 'person.dart';
 import 'puzzle.dart';
 import 'solution.dart';
 
-Character? findMurderer(Puzzle puzzle, Solution solution) {
-  final victim = puzzle.characters.firstWhereOrNull(
-    (character) => character.isVictim,
-  );
-  final victimPosition = solution.positionsByCharacterId[victim?.id];
+Person? findMurderer(Puzzle puzzle, Solution solution) {
+  final victim = puzzle.persons.firstWhereOrNull((person) => person.isVictim);
+  final victimPosition = solution.positionsByPersonId[victim?.id];
   if (victimPosition == null) return null;
   final victimRoom = computeRooms(puzzle)
       .firstWhereOrNull((room) => room.cells.contains(victimPosition));
   if (victimRoom == null) return null;
-  final suspectsInRoom = puzzle.characters.where(
-    (character) =>
-        !character.isVictim &&
-        victimRoom.cells.contains(
-          solution.positionsByCharacterId[character.id],
-        ),
+  final suspectsInRoom = puzzle.persons.where(
+    (person) =>
+        !person.isVictim &&
+        victimRoom.cells.contains(solution.positionsByPersonId[person.id]),
   );
   return suspectsInRoom.singleOrNull;
 }

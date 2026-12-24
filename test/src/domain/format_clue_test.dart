@@ -5,51 +5,48 @@ Clue _clue(Condition condition) => Clue([condition]);
 
 void main() {
   group('formatClue', () {
-    const anton = Character(
+    const anton = Person(
       id: 0,
       name: 'Anton',
       gender: Gender.man,
       skin: Skin.defaultSkin,
       isVictim: false,
     );
-    const bianka = Character(
+    const bianka = Person(
       id: 1,
       name: 'Bianka',
       gender: Gender.woman,
       skin: Skin.defaultSkin,
       isVictim: false,
     );
-    const chris = Character(
+    const chris = Person(
       id: 2,
       name: 'Chris',
       gender: Gender.man,
       skin: Skin.defaultSkin,
       isVictim: true,
     );
-    const characters = [anton, bianka, chris];
+    const persons = [anton, bianka, chris];
 
-    String format(Clue clue, {Character owner = anton}) =>
-        formatClueAsText(clue, owner: owner, characters: characters);
+    String format(Clue clue, {Person owner = anton}) =>
+        formatClueAsText(clue, owner: owner, persons: persons);
 
     test('given a clue without conditions, then there is no hint', () {
       expect(format(Clue.none), 'Kein Hinweis');
     });
 
     test('given the victim clue of a man, then key terms are bold', () {
-      expect(
-        formatClue(Clue.victim, owner: chris, characters: characters),
-        const [
-          TextSegment.plain('Er war '),
-          TextSegment.bold('allein'),
-          TextSegment.plain(' mit der '),
-          TextSegment.bold('Person'),
-          TextSegment.plain(', die den Mord begangen hat.'),
-        ],
-      );
+      expect(formatClue(Clue.victim, owner: chris, persons: persons), const [
+        TextSegment.plain('Er war '),
+        TextSegment.bold('allein'),
+        TextSegment.plain(' mit der '),
+        TextSegment.bold('Person'),
+        TextSegment.plain(', die den Mord begangen hat.'),
+      ]);
     });
 
     test('given the victim clue of a woman, then she is the subject', () {
-      const eva = Character(
+      const eva = Person(
         id: 3,
         name: 'Eva',
         gender: Gender.woman,
@@ -95,7 +92,7 @@ void main() {
         ),
       );
 
-      expect(formatClue(clue, owner: anton, characters: characters), [
+      expect(formatClue(clue, owner: anton, persons: persons), [
         const TextSegment.plain('Er war die '),
         const TextSegment.bold('einzige'),
         const TextSegment.plain(' Person '),
@@ -224,7 +221,7 @@ void main() {
       );
     });
 
-    test('given direction conditions, then they name the character', () {
+    test('given direction conditions, then they name the person', () {
       expect(
         format(
           _clue(
@@ -258,7 +255,7 @@ void main() {
             const AloneWithCondition(persons: [AnySuspect()], isNegated: false),
           ),
           owner: anton,
-          characters: characters,
+          persons: persons,
         ),
         contains(const TextSegment.bold('Verdächtigen')),
       );
@@ -510,7 +507,7 @@ void main() {
       );
     });
 
-    test('given a condition about an unknown character, then it shows "?"', () {
+    test('given a condition about an unknown person, then it shows "?"', () {
       expect(
         format(
           _clue(
@@ -656,7 +653,7 @@ void main() {
         ),
       );
 
-      expect(formatClue(clue, owner: anton, characters: characters), const [
+      expect(formatClue(clue, owner: anton, persons: persons), const [
         TextSegment.plain('Er war in der '),
         TextSegment.bold('Küche'),
         TextSegment.plain('.'),

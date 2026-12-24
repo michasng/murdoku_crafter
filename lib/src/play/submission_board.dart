@@ -146,11 +146,11 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     return (murdererCell: murdererCell, victimCell: victimCell);
   }
 
-  ({bool isCorrect, double progress})? _findVerdictFor(Character character) {
+  ({bool isCorrect, double progress})? _findVerdictFor(Person person) {
     final result = widget.controller.submissionResult;
     if (result == null) return null;
     final verdictIndex = result.verdicts.indexWhere(
-      (verdict) => verdict.character.id == character.id,
+      (verdict) => verdict.person.id == person.id,
     );
     if (verdictIndex < 0) return null;
     final progress = _reveal.verdictProgress(verdictIndex, _elapsed);
@@ -176,8 +176,8 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     ),
   );
 
-  Widget? _buildUnderlay(Character character, double cellSizePixels) {
-    final verdict = _findVerdictFor(character);
+  Widget? _buildUnderlay(Person person, double cellSizePixels) {
+    final verdict = _findVerdictFor(person);
     if (verdict == null || !verdict.isCorrect) return null;
     return _buildVerdictMarker(
       isCorrect: true,
@@ -186,10 +186,10 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     );
   }
 
-  Widget? _buildOverlay(Character character, double cellSizePixels) {
+  Widget? _buildOverlay(Person person, double cellSizePixels) {
     final result = widget.controller.submissionResult;
     if (result == null) return null;
-    final verdict = _findVerdictFor(character);
+    final verdict = _findVerdictFor(person);
     if (verdict != null && !verdict.isCorrect) {
       return _buildVerdictMarker(
         isCorrect: false,
@@ -199,7 +199,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     }
     final ironSwordAim = _ironSwordAim;
     final elapsed = _elapsed;
-    if (result.murderer == character &&
+    if (result.murderer == person &&
         ironSwordAim != null &&
         _reveal.ironSwordWindupProgress(elapsed) > 0) {
       return IronSwordSwingPicture(
@@ -216,8 +216,8 @@ class _SubmissionBoardState extends State<SubmissionBoard>
     return null;
   }
 
-  Widget _decorate(Character character, double cellSizePixels, Widget token) {
-    if (widget.controller.submissionResult == null || !character.isVictim) {
+  Widget _decorate(Person person, double cellSizePixels, Widget token) {
+    if (widget.controller.submissionResult == null || !person.isVictim) {
       return token;
     }
     return RotationTransition(
@@ -271,9 +271,9 @@ class _SubmissionBoardState extends State<SubmissionBoard>
                       onCellTapped: controller.tapCell,
                       onCellHeld: controller.holdCell,
                       onHoveredCell: _hoverCell,
-                      decoratePlacedCharacter: _decorate,
-                      buildPlacedCharacterUnderlay: _buildUnderlay,
-                      buildPlacedCharacterOverlay: _buildOverlay,
+                      decoratePlacedPerson: _decorate,
+                      buildPlacedPersonUnderlay: _buildUnderlay,
+                      buildPlacedPersonOverlay: _buildOverlay,
                     ),
                   ),
                   Positioned(

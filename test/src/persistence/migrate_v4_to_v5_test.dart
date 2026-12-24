@@ -83,7 +83,7 @@ void main() {
     );
 
     InRoomCondition conditionOf(Puzzle puzzle) =>
-        puzzle.characters.first.clue.conditions.single as InRoomCondition;
+        puzzle.persons.first.clue.conditions.single as InRoomCondition;
 
     test('assigns one room id per connected region', () {
       final puzzle = upgrade([]);
@@ -128,7 +128,7 @@ void main() {
         _inRoom([_roomReference(2, 'Keller')]),
       ]);
 
-      expect(puzzle.characters.first.clue, Clue.none);
+      expect(puzzle.persons.first.clue, Clue.none);
       expect(puzzle.status, PuzzleStatus.unchecked);
     });
   });

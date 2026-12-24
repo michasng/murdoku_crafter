@@ -14,7 +14,7 @@ Puzzle _rowPuzzle(List<int?> roomDefinitionIds) => Puzzle(
     RoomDefinition(id: 1, name: 'Flur', texture: RoomTexture('sand')),
     RoomDefinition(id: 2, name: 'Küche', texture: RoomTexture('sand')),
   ],
-  characters: const [],
+  persons: const [],
   status: PuzzleStatus.unchecked,
 );
 

@@ -26,7 +26,7 @@ void main() {
           texture: RoomTexture('gras_ebene'),
         ),
       ],
-      characters: const [],
+      persons: const [],
       status: PuzzleStatus.unchecked,
     );
 

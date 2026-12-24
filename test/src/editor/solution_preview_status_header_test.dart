@@ -68,35 +68,36 @@ void main() {
         expect(find.byType(CircularProgressIndicator), findsNothing);
       });
 
-      testWidgets('shows assumptions summary and difficulty when hypothesized', (
-        tester,
-      ) async {
-        solver.result = const SolverResult(
-          status: SolverStatus.unique,
-          solutions: [],
-          steps: [
-            SolverStep(
-              kind: SolverStepKind.hypothesis,
-              title: [],
-              subtitle: [],
-              characterId: null,
-              cells: {},
-              optionsByCharacterId: {},
-            ),
-          ],
-          difficulty: 42,
-        );
-        preview.start();
-        await tester.pump();
+      testWidgets(
+        'shows assumptions summary and difficulty when hypothesized',
+        (tester) async {
+          solver.result = const SolverResult(
+            status: SolverStatus.unique,
+            solutions: [],
+            steps: [
+              SolverStep(
+                kind: SolverStepKind.hypothesis,
+                title: [],
+                subtitle: [],
+                personId: null,
+                cells: {},
+                optionsByPersonId: {},
+              ),
+            ],
+            difficulty: 42,
+          );
+          preview.start();
+          await tester.pump();
 
-        await pumpHeader(tester);
+          await pumpHeader(tester);
 
-        expect(find.text('Eindeutig lösbar'), findsOneWidget);
-        expect(
-          find.text('Erfordert Annahmen · Schwierigkeit 42'),
-          findsOneWidget,
-        );
-      });
+          expect(find.text('Eindeutig lösbar'), findsOneWidget);
+          expect(
+            find.text('Erfordert Annahmen · Schwierigkeit 42'),
+            findsOneWidget,
+          );
+        },
+      );
     });
 
     group('given multiple solutions', () {

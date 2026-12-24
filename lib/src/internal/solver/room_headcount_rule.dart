@@ -7,7 +7,7 @@ import 'solver_context.dart';
 
 typedef _CountBound = ({
   int count,
-  Set<int> readCharacterIds,
+  Set<int> readPersonIds,
   Set<ConditionReference> sourceConditions,
 });
 
@@ -20,7 +20,7 @@ final class RoomHeadcountRule implements DeductionRule {
   int get difficultyWeight => 4;
 
   @override
-  List<Deduction> deduce(SolverContext context, CharacterOptions options) {
+  List<Deduction> deduce(SolverContext context, PersonOptions options) {
     if (options.values.any((cells) => cells.isEmpty)) return const [];
     final rooms = context.mapFacts.rooms;
     final singleRoomLinesByAxis = {
@@ -35,7 +35,7 @@ final class RoomHeadcountRule implements DeductionRule {
 
   Map<Room, Set<int>> _singleRoomLinesByRoom(
     List<Room> rooms,
-    CharacterOptions options,
+    PersonOptions options,
     LineAxis axis,
   ) {
     final cellsByLine = <int, Set<CellPosition>>{};
@@ -60,7 +60,7 @@ final class RoomHeadcountRule implements DeductionRule {
 
   List<Deduction> _deduceForRoom(
     SolverContext context,
-    CharacterOptions options,
+    PersonOptions options,
     Room room,
     Map<LineAxis, Map<Room, Set<int>>> singleRoomLinesByAxis,
   ) {
@@ -100,8 +100,8 @@ final class RoomHeadcountRule implements DeductionRule {
         options,
         room,
         maxBound,
-        excludedCharacterIds:
-            atMaxCapacity?.excludedCellsByCharacterId.keys.toSet() ?? const {},
+        excludedPersonIds:
+            atMaxCapacity?.excludedCellsByPersonId.keys.toSet() ?? const {},
       ),
       ?_deduceAtMinCapacity(options, room, possibleIds, minBound),
     ];
@@ -109,25 +109,25 @@ final class RoomHeadcountRule implements DeductionRule {
 
   Deduction? _deduceMinBoundViolations(
     SolverContext context,
-    CharacterOptions options,
+    PersonOptions options,
     Room room,
     _CountBound minBound,
   ) {
     final excluded = <int, Set<CellPosition>>{};
     final sourceConditions = {...minBound.sourceConditions};
-    for (final character in context.characters) {
-      final target = _exactRoomSizeOf(character);
+    for (final person in context.persons) {
+      final target = _exactRoomSizeOf(person);
       if (target == null || minBound.count <= target.size) continue;
-      final inRoom = (options[character.id] ?? const <CellPosition>{})
+      final inRoom = (options[person.id] ?? const <CellPosition>{})
           .intersection(room.cells);
       if (inRoom.isNotEmpty) {
-        excluded[character.id] = inRoom;
+        excluded[person.id] = inRoom;
         sourceConditions.add(target.condition);
       }
     }
     if (excluded.isEmpty) return null;
     return Deduction(
-      excludedCellsByCharacterId: excluded,
+      excludedCellsByPersonId: excluded,
       title: _minimumTitle(room, minBound.count),
       subtitle: [
         TextSegment.plain(
@@ -137,13 +137,13 @@ final class RoomHeadcountRule implements DeductionRule {
         TextSegment.bold(room.label),
         const TextSegment.plain(' sein.'),
       ],
-      readCharacterIds: minBound.readCharacterIds,
+      readPersonIds: minBound.readPersonIds,
       sourceConditions: sourceConditions,
     );
   }
 
   Deduction? _deduceAtMaxCapacity(
-    CharacterOptions options,
+    PersonOptions options,
     Room room,
     Set<int> forcedIds,
     _CountBound maxBound,
@@ -157,7 +157,7 @@ final class RoomHeadcountRule implements DeductionRule {
     }
     if (excluded.isEmpty) return null;
     return Deduction(
-      excludedCellsByCharacterId: excluded,
+      excludedCellsByPersonId: excluded,
       title: _maximumTitle(room, maxBound.count),
       subtitle: [
         TextSegment.plain(
@@ -169,36 +169,36 @@ final class RoomHeadcountRule implements DeductionRule {
           ' ist bereits erreicht, also kann niemand anderes dort sein.',
         ),
       ],
-      readCharacterIds: {...maxBound.readCharacterIds, ...forcedIds},
+      readPersonIds: {...maxBound.readPersonIds, ...forcedIds},
       sourceConditions: maxBound.sourceConditions,
     );
   }
 
   Deduction? _deduceMaxBoundViolations(
     SolverContext context,
-    CharacterOptions options,
+    PersonOptions options,
     Room room,
     _CountBound maxBound, {
-    required Set<int> excludedCharacterIds,
+    required Set<int> excludedPersonIds,
   }) {
     final excluded = <int, Set<CellPosition>>{};
     final sourceConditions = {...maxBound.sourceConditions};
-    for (final character in context.characters) {
-      if (excludedCharacterIds.contains(character.id)) continue;
-      final minimumRequired = _minimumRoomSizeOf(character);
+    for (final person in context.persons) {
+      if (excludedPersonIds.contains(person.id)) continue;
+      final minimumRequired = _minimumRoomSizeOf(person);
       if (minimumRequired == null || maxBound.count >= minimumRequired.size) {
         continue;
       }
-      final inRoom = (options[character.id] ?? const <CellPosition>{})
+      final inRoom = (options[person.id] ?? const <CellPosition>{})
           .intersection(room.cells);
       if (inRoom.isNotEmpty) {
-        excluded[character.id] = inRoom;
+        excluded[person.id] = inRoom;
         sourceConditions.add(minimumRequired.condition);
       }
     }
     if (excluded.isEmpty) return null;
     return Deduction(
-      excludedCellsByCharacterId: excluded,
+      excludedCellsByPersonId: excluded,
       title: _maximumTitle(room, maxBound.count),
       subtitle: [
         TextSegment.plain(
@@ -208,13 +208,13 @@ final class RoomHeadcountRule implements DeductionRule {
         TextSegment.bold(room.label),
         const TextSegment.plain(' sein.'),
       ],
-      readCharacterIds: maxBound.readCharacterIds,
+      readPersonIds: maxBound.readPersonIds,
       sourceConditions: sourceConditions,
     );
   }
 
   Deduction? _deduceAtMinCapacity(
-    CharacterOptions options,
+    PersonOptions options,
     Room room,
     Set<int> possibleIds,
     _CountBound minBound,
@@ -231,7 +231,7 @@ final class RoomHeadcountRule implements DeductionRule {
     }
     if (excluded.isEmpty) return null;
     return Deduction(
-      excludedCellsByCharacterId: excluded,
+      excludedCellsByPersonId: excluded,
       title: _minimumTitle(room, minBound.count),
       subtitle: [
         const TextSegment.plain('Nur noch '),
@@ -249,14 +249,14 @@ final class RoomHeadcountRule implements DeductionRule {
               : ' sein, also müssen alle von ihnen dort sein.',
         ),
       ],
-      readCharacterIds: {...minBound.readCharacterIds, ...options.keys},
+      readPersonIds: {...minBound.readPersonIds, ...options.keys},
       sourceConditions: minBound.sourceConditions,
     );
   }
 
   _CountBound _computeMaxBound(
     SolverContext context,
-    CharacterOptions options,
+    PersonOptions options,
     Room room,
     Set<int> forcedIds,
     Set<int> possibleIds,
@@ -264,7 +264,7 @@ final class RoomHeadcountRule implements DeductionRule {
     final allIds = options.keys.toSet();
     var best = (
       count: possibleIds.length,
-      readCharacterIds: allIds,
+      readPersonIds: allIds,
       sourceConditions: const <ConditionReference>{},
     );
     final candidateRows = <int>{};
@@ -278,32 +278,32 @@ final class RoomHeadcountRule implements DeductionRule {
     }
     best = _preferLowerBound(best, (
       count: candidateRows.length,
-      readCharacterIds: allIds,
+      readPersonIds: allIds,
       sourceConditions: const {},
     ));
     best = _preferLowerBound(best, (
       count: candidateColumns.length,
-      readCharacterIds: allIds,
+      readPersonIds: allIds,
       sourceConditions: const {},
     ));
-    for (final character in context.characters) {
-      if (!forcedIds.contains(character.id)) continue;
-      final maximum = _maximumRoomSizeOf(character, room);
+    for (final person in context.persons) {
+      if (!forcedIds.contains(person.id)) continue;
+      final maximum = _maximumRoomSizeOf(person, room);
       if (maximum == null) continue;
       best = _preferLowerBound(best, (
         count: maximum.size,
-        readCharacterIds: {character.id},
+        readPersonIds: {person.id},
         sourceConditions: {maximum.condition},
       ));
     }
     return best;
   }
 
-  _RoomSizeCondition? _maximumRoomSizeOf(Character character, Room room) =>
+  _RoomSizeCondition? _maximumRoomSizeOf(Person person, Room room) =>
       _findRoomSizeCondition(
-        character,
+        person,
         sizeOf: (condition) =>
-            _conditionExactRoomSize(character, condition) ??
+            _conditionExactRoomSize(person, condition) ??
             (_isUniqueInRoom(condition, room) ? 1 : null),
         isBetter: (candidate, current) => candidate < current,
       );
@@ -317,7 +317,7 @@ final class RoomHeadcountRule implements DeductionRule {
   _CountBound _preferLowerBound(_CountBound current, _CountBound candidate) {
     if (candidate.count < current.count) return candidate;
     if (candidate.count == current.count &&
-        candidate.readCharacterIds.length < current.readCharacterIds.length) {
+        candidate.readPersonIds.length < current.readPersonIds.length) {
       return candidate;
     }
     return current;
@@ -325,14 +325,14 @@ final class RoomHeadcountRule implements DeductionRule {
 
   _CountBound _computeMinBound(
     SolverContext context,
-    CharacterOptions options,
+    PersonOptions options,
     Room room,
     Set<int> forcedIds,
     Map<LineAxis, Map<Room, Set<int>>> singleRoomLinesByAxis,
   ) {
     var best = (
       count: forcedIds.length,
-      readCharacterIds: forcedIds,
+      readPersonIds: forcedIds,
       sourceConditions: const <ConditionReference>{},
     );
     final allIds = options.keys.toSet();
@@ -348,17 +348,17 @@ final class RoomHeadcountRule implements DeductionRule {
           .length;
       best = _preferHigherBound(best, (
         count: lines.length + extraForcedCount,
-        readCharacterIds: allIds,
+        readPersonIds: allIds,
         sourceConditions: const {},
       ));
     }
-    for (final character in context.characters) {
-      if (!forcedIds.contains(character.id)) continue;
-      final minimum = _minimumRoomSizeOf(character);
+    for (final person in context.persons) {
+      if (!forcedIds.contains(person.id)) continue;
+      final minimum = _minimumRoomSizeOf(person);
       if (minimum == null) continue;
       best = _preferHigherBound(best, (
         count: minimum.size,
-        readCharacterIds: {character.id},
+        readPersonIds: {person.id},
         sourceConditions: {minimum.condition},
       ));
     }
@@ -368,17 +368,17 @@ final class RoomHeadcountRule implements DeductionRule {
   _CountBound _preferHigherBound(_CountBound current, _CountBound candidate) {
     if (candidate.count > current.count) return candidate;
     if (candidate.count == current.count &&
-        candidate.readCharacterIds.length < current.readCharacterIds.length) {
+        candidate.readPersonIds.length < current.readPersonIds.length) {
       return candidate;
     }
     return current;
   }
 
-  _RoomSizeCondition? _minimumRoomSizeOf(Character character) =>
+  _RoomSizeCondition? _minimumRoomSizeOf(Person person) =>
       _findRoomSizeCondition(
-        character,
+        person,
         sizeOf: (condition) =>
-            _conditionExactRoomSize(character, condition) ??
+            _conditionExactRoomSize(person, condition) ??
             (_isNotAlone(condition) ? 2 : null),
         isBetter: (candidate, current) => candidate > current,
       );
@@ -388,27 +388,25 @@ final class RoomHeadcountRule implements DeductionRule {
       condition.isNegated &&
       condition.count == 0;
 
-  _RoomSizeCondition? _exactRoomSizeOf(Character character) =>
-      _findRoomSizeCondition(
-        character,
-        sizeOf: (condition) => _conditionExactRoomSize(character, condition),
-        isBetter: (_, _) => false,
-      );
+  _RoomSizeCondition? _exactRoomSizeOf(Person person) => _findRoomSizeCondition(
+    person,
+    sizeOf: (condition) => _conditionExactRoomSize(person, condition),
+    isBetter: (_, _) => false,
+  );
 
   _RoomSizeCondition? _findRoomSizeCondition(
-    Character character, {
+    Person person, {
     required int? Function(Condition condition) sizeOf,
     required bool Function(int candidate, int current) isBetter,
   }) {
     _RoomSizeCondition? best;
-    for (final (conditionIndex, condition)
-        in character.clue.conditions.indexed) {
+    for (final (conditionIndex, condition) in person.clue.conditions.indexed) {
       final size = sizeOf(condition);
       if (size != null && (best == null || isBetter(size, best.size))) {
         best = (
           size: size,
           condition: ConditionReference(
-            characterId: character.id,
+            personId: person.id,
             conditionIndex: conditionIndex,
           ),
         );
@@ -417,15 +415,15 @@ final class RoomHeadcountRule implements DeductionRule {
     return best;
   }
 
-  int? _conditionExactRoomSize(Character character, Condition condition) =>
+  int? _conditionExactRoomSize(Person person, Condition condition) =>
       switch (condition) {
         AloneWithCountCondition(count: final count, isNegated: false) =>
           count + 1,
         AloneWithCondition(persons: final persons, isNegated: false) =>
           persons.any((person) => person is! NamedPerson)
               ? 2
-              : condition.referencedCharacterIds
-                        .where((id) => id != character.id)
+              : condition.referencedPersonIds
+                        .where((id) => id != person.id)
                         .length +
                     1,
         VictimCondition() => 2,

@@ -7,5 +7,5 @@ abstract interface class DeductionRule {
 
   // Each deduction must exclude a cell that is still an option, so progress
   // is real.
-  List<Deduction> deduce(SolverContext context, CharacterOptions options);
+  List<Deduction> deduce(SolverContext context, PersonOptions options);
 }

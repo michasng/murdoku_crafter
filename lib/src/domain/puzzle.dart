@@ -4,8 +4,8 @@ import '../theme/app_color_scheme.dart';
 import 'cell.dart';
 import 'cell_edge.dart';
 import 'cell_position.dart';
-import 'character.dart';
 import 'object_type.dart';
+import 'person.dart';
 import 'puzzle_settings.dart';
 import 'puzzle_status.dart';
 import 'room_definition.dart';
@@ -19,7 +19,7 @@ final class Puzzle {
     required this.rowCount,
     required this.cells,
     required this.roomDefinitions,
-    required this.characters,
+    required this.persons,
     required this.status,
     this.description = '',
     this.colorScheme,
@@ -45,7 +45,7 @@ final class Puzzle {
 
   final List<RoomDefinition> roomDefinitions;
 
-  final List<Character> characters;
+  final List<Person> persons;
 
   final PuzzleStatus status;
 
@@ -123,7 +123,7 @@ final class Puzzle {
     AppColorScheme? Function()? colorScheme,
     List<Cell>? cells,
     List<RoomDefinition>? roomDefinitions,
-    List<Character>? characters,
+    List<Person>? persons,
     PuzzleStatus? status,
     Map<CellEdge, ObjectType>? edgeObjects,
     Solution? Function()? solution,
@@ -137,7 +137,7 @@ final class Puzzle {
     rowCount: rowCount,
     cells: cells ?? this.cells,
     roomDefinitions: roomDefinitions ?? this.roomDefinitions,
-    characters: characters ?? this.characters,
+    persons: persons ?? this.persons,
     status: status ?? this.status,
     edgeObjects: edgeObjects ?? this.edgeObjects,
     solution: solution == null ? this.solution : solution(),
@@ -158,7 +158,7 @@ final class Puzzle {
         other.roomDefinitions,
         roomDefinitions,
       ) &&
-      const ListEquality<Character>().equals(other.characters, characters) &&
+      const ListEquality<Person>().equals(other.persons, persons) &&
       other.status == status &&
       const MapEquality<CellEdge, ObjectType>().equals(
         other.edgeObjects,
@@ -177,7 +177,7 @@ final class Puzzle {
     rowCount,
     Object.hashAll(cells),
     Object.hashAll(roomDefinitions),
-    Object.hashAll(characters),
+    Object.hashAll(persons),
     status,
     const MapEquality<CellEdge, ObjectType>().hash(edgeObjects),
     solution,

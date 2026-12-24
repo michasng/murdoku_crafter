@@ -12,11 +12,11 @@ void main() {
     const chairCell = CellPosition(column: 1, row: 1);
     const plainCell = CellPosition(column: 0, row: 0);
 
-    SolverContext contextOf(List<Character> characters) => SolverContext(
+    SolverContext contextOf(List<Person> persons) => SolverContext(
       buildTestPuzzle(
         roomRows: ['aa', 'aa'],
         objects: {chairCell: ObjectType.flower},
-        characters: characters,
+        persons: persons,
       ),
     );
 
@@ -33,7 +33,7 @@ void main() {
       });
 
       expect(deductions, hasLength(1));
-      expect(deductions.single.excludedCellsByCharacterId, {
+      expect(deductions.single.excludedCellsByPersonId, {
         antonId: {plainCell},
       });
     });
@@ -103,7 +103,7 @@ void main() {
       final context = SolverContext(
         buildTestPuzzle(
           roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
-          characters: [
+          persons: [
             anton(
               Clue([
                 AloneWithCondition(
@@ -137,7 +137,7 @@ void main() {
       final context = SolverContext(
         buildTestPuzzle(
           roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
-          characters: [
+          persons: [
             anton(
               Clue([
                 AloneWithCondition(
@@ -164,7 +164,7 @@ void main() {
       });
 
       expect(deductions, hasLength(1));
-      expect(deductions.single.excludedCellsByCharacterId, {
+      expect(deductions.single.excludedCellsByPersonId, {
         antonId: {const CellPosition(column: 0, row: 0)},
       });
     });

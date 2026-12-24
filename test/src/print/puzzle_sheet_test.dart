@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/grid/index.dart';
-import 'package:murdoku_crafter/src/internal/character_grid.dart';
+import 'package:murdoku_crafter/src/internal/person_grid.dart';
 import 'package:murdoku_crafter/src/print/index.dart';
 import 'package:murdoku_crafter/src/theme/index.dart';
 
@@ -29,9 +29,9 @@ void main() {
 
     final puzzle = createTestPuzzle(id: '1', name: 'Villa');
 
-    final puzzleWithCharacters = puzzle.copyWith(
-      characters: [
-        Character(
+    final puzzleWithPersons = puzzle.copyWith(
+      persons: [
+        Person(
           id: 0,
           name: 'Anna',
           gender: Gender.woman,
@@ -39,14 +39,14 @@ void main() {
           isVictim: false,
           clue: const Clue([InRowCondition(row: 1, isNegated: false)]),
         ),
-        Character(
+        Person(
           id: 1,
           name: 'Bert',
           gender: Gender.man,
           skin: Skin.defaultSkin,
           isVictim: false,
         ),
-        Character(
+        Person(
           id: 2,
           name: 'Cora',
           gender: Gender.woman,
@@ -56,7 +56,7 @@ void main() {
       ],
     );
 
-    Future<void> showCharacters(WidgetTester tester, Puzzle shown) async {
+    Future<void> showPersons(WidgetTester tester, Puzzle shown) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(
         PuzzleSheet.widthPoints,
@@ -72,9 +72,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    List<Character> createCharacters(int count, {Clue clue = Clue.none}) => [
+    List<Person> createPersons(int count, {Clue clue = Clue.none}) => [
       for (var id = 0; id < count; id++)
-        Character(
+        Person(
           id: id,
           name: 'Name$id',
           gender: Gender.man,
@@ -197,13 +197,13 @@ void main() {
           await showSheet(
             tester,
             colorScheme: colorScheme,
-            shown: puzzleWithCharacters,
+            shown: puzzleWithPersons,
           );
 
           final cardColors = tester
               .widgetList<DecoratedBox>(
                 find.descendant(
-                  of: find.byType(CharacterGrid),
+                  of: find.byType(PersonGrid),
                   matching: find.byType(DecoratedBox),
                 ),
               )
@@ -577,8 +577,8 @@ void main() {
       });
     });
 
-    testWidgets('shows every character with name and clue', (tester) async {
-      await showCharacters(tester, puzzleWithCharacters);
+    testWidgets('shows every person with name and clue', (tester) async {
+      await showPersons(tester, puzzleWithPersons);
 
       expect(find.text('Anna'), findsOneWidget);
       expect(find.text('Bert (Er)'), findsOneWidget);
@@ -598,13 +598,10 @@ void main() {
       expect(find.byType(SkinPicture), findsNWidgets(3));
     });
 
-    testWidgets('given five characters, then four share the first row', (
+    testWidgets('given five persons, then four share the first row', (
       tester,
     ) async {
-      await showCharacters(
-        tester,
-        puzzle.copyWith(characters: createCharacters(5)),
-      );
+      await showPersons(tester, puzzle.copyWith(persons: createPersons(5)));
 
       double top(int id) => tester.getTopLeft(find.text('Name$id (Er)')).dy;
       expect(top(1), top(0));
@@ -612,13 +609,13 @@ void main() {
       expect(top(4), greaterThan(top(0)));
     });
 
-    testWidgets('given 12 characters with long clues, then nothing overflows', (
+    testWidgets('given 12 persons with long clues, then nothing overflows', (
       tester,
     ) async {
-      await showCharacters(
+      await showPersons(
         tester,
         puzzle.copyWith(
-          characters: createCharacters(
+          persons: createPersons(
             12,
             clue: const Clue([
               DirectionCondition(
@@ -634,16 +631,16 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('given extremely long names, then the characters leave at '
+    testWidgets('given extremely long names, then the persons leave at '
         'least half of the remaining space for the grid and stay centered', (
       tester,
     ) async {
-      await showCharacters(
+      await showPersons(
         tester,
         puzzle.copyWith(
-          characters: [
+          persons: [
             for (var id = 0; id < 12; id++)
-              Character(
+              Person(
                 id: id,
                 name: 'VeryLongName' * 12,
                 gender: Gender.man,
@@ -654,31 +651,28 @@ void main() {
         ),
       );
 
-      final personGrid = tester.getRect(find.byType(CharacterGrid));
+      final personGrid = tester.getRect(find.byType(PersonGrid));
       final gridView = tester.getRect(find.byType(PuzzleGridView));
       expect(tester.takeException(), isNull);
       expect(personGrid.height, lessThanOrEqualTo(gridView.height + 0.5));
       expect(personGrid.center.dx, closeTo(PuzzleSheet.widthPoints / 2, 0.5));
     });
 
-    testWidgets('given many characters, then title and description keep the '
-        'same size as with few characters and fewer characters give the grid '
+    testWidgets('given many persons, then title and description keep the '
+        'same size as with few persons and fewer persons give the grid '
         'more height', (tester) async {
       const description = 'Ein geheimnisvoller Fall in der Villa.';
       final base = puzzle.copyWith(description: description);
 
-      await showCharacters(
-        tester,
-        base.copyWith(characters: createCharacters(2)),
-      );
+      await showPersons(tester, base.copyWith(persons: createPersons(2)));
       final titleFew = tester.getRect(find.text('1. Villa'));
       final descriptionFew = tester.getRect(find.text(description));
       final mapFew = tester.getRect(find.byType(PuzzleGridView));
 
-      await showCharacters(
+      await showPersons(
         tester,
         base.copyWith(
-          characters: createCharacters(
+          persons: createPersons(
             12,
             clue: const Clue([
               DirectionCondition(

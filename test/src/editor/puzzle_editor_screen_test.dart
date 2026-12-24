@@ -56,7 +56,7 @@ void main() {
         repository: repository,
         solver: solver.solve,
         skinPicker: createTestSkinPicker(),
-        nameGenerator: CharacterNameGenerator(
+        nameGenerator: PersonNameGenerator(
           random: RandomStub(0),
           nameSource: const NameSourceFake(),
         ),
@@ -348,7 +348,7 @@ void main() {
       );
       expect(find.text('Anton'), findsOneWidget);
       expect(find.text('Anton (Er)'), findsNothing);
-      expect(controller.puzzle.characters.first.clue, isNot(Clue.none));
+      expect(controller.puzzle.persons.first.clue, isNot(Clue.none));
     });
 
     testWidgets('then the victim\'s clue cannot be edited', (tester) async {
@@ -373,7 +373,7 @@ void main() {
       }
 
       Finder nameField() => find.descendant(
-        of: find.byType(EditCharacterDialog),
+        of: find.byType(EditPersonDialog),
         matching: find.byType(TextFormField),
       );
 
@@ -383,7 +383,7 @@ void main() {
 
         expect(
           find.text(
-            'Person "${controller.puzzle.characters.first.initial}" bearbeiten',
+            'Person "${controller.puzzle.persons.first.initial}" bearbeiten',
           ),
           findsOneWidget,
         );
@@ -401,23 +401,20 @@ void main() {
 
         await tester.enterText(
           nameField(),
-          '${controller.puzzle.characters.first.initial}ucker',
+          '${controller.puzzle.persons.first.initial}ucker',
         );
         await tester.tap(find.text('Frau'));
         await tester.tap(find.byKey(const ValueKey(Skin('alex'))));
         await tester.tap(
           find.descendant(
-            of: find.byType(EditCharacterDialog),
+            of: find.byType(EditPersonDialog),
             matching: find.text('Speichern'),
           ),
         );
         await tester.pumpAndSettle();
 
-        final edited = controller.puzzle.characters.first;
-        expect(
-          edited.name,
-          '${controller.puzzle.characters.first.initial}ucker',
-        );
+        final edited = controller.puzzle.persons.first;
+        expect(edited.name, '${controller.puzzle.persons.first.initial}ucker');
         expect(edited.gender, Gender.woman);
         expect(edited.skin, const Skin('alex'));
       });
@@ -428,20 +425,20 @@ void main() {
 
         await tester.enterText(
           nameField(),
-          '${controller.puzzle.characters.first.initial}ucker',
+          '${controller.puzzle.persons.first.initial}ucker',
         );
         await tester.tap(find.text('Frau'));
         await tester.tap(
           find.descendant(
-            of: find.byType(EditCharacterDialog),
+            of: find.byType(EditPersonDialog),
             matching: find.text('Speichern'),
           ),
         );
         await tester.pumpAndSettle();
 
         expect(
-          controller.puzzle.characters.first.name,
-          '${controller.puzzle.characters.first.initial}ucker',
+          controller.puzzle.persons.first.name,
+          '${controller.puzzle.persons.first.initial}ucker',
         );
       });
 
@@ -449,12 +446,12 @@ void main() {
           'saved', (tester) async {
         await openDialog(tester);
         final before = controller.puzzle;
-        final initial = before.characters.first.initial;
+        final initial = before.persons.first.initial;
 
         await tester.enterText(nameField(), '${initial}x'.toLowerCase());
         await tester.tap(
           find.descendant(
-            of: find.byType(EditCharacterDialog),
+            of: find.byType(EditPersonDialog),
             matching: find.text('Speichern'),
           ),
         );
@@ -476,13 +473,13 @@ void main() {
         await tester.enterText(nameField(), '  ');
         await tester.tap(
           find.descendant(
-            of: find.byType(EditCharacterDialog),
+            of: find.byType(EditPersonDialog),
             matching: find.text('Speichern'),
           ),
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(EditCharacterDialog), findsOneWidget);
+        expect(find.byType(EditPersonDialog), findsOneWidget);
         expect(controller.puzzle, before);
       });
 
@@ -493,13 +490,13 @@ void main() {
         await tester.tap(find.text('Würfeln'));
         await tester.tap(
           find.descendant(
-            of: find.byType(EditCharacterDialog),
+            of: find.byType(EditPersonDialog),
             matching: find.text('Speichern'),
           ),
         );
         await tester.pumpAndSettle();
 
-        final edited = controller.puzzle.characters.first;
+        final edited = controller.puzzle.persons.first;
         expect(edited.name, 'Anna');
         expect(edited.gender, Gender.woman);
       });
@@ -512,7 +509,7 @@ void main() {
 
         await tester.enterText(
           nameField(),
-          '${controller.puzzle.characters.first.initial}ucker',
+          '${controller.puzzle.persons.first.initial}ucker',
         );
         await tester.tap(find.text('Würfeln'));
         await tester.tap(find.text('Abbrechen'));
@@ -636,12 +633,12 @@ void main() {
       testWidgets('starts enabled and toggles off and back on via Vorschau', (
         tester,
       ) async {
-        final [first, second, ..._] = controller.puzzle.characters;
+        final [first, second, ..._] = controller.puzzle.persons;
         solver.result = SolverResult(
           status: SolverStatus.multiple,
           solutions: const [],
           steps: const [],
-          deducedOptionsByCharacterId: {
+          deducedOptionsByPersonId: {
             first.id: {topLeft},
             second.id: {middle, bottomRight},
           },
@@ -683,12 +680,12 @@ void main() {
 
       testWidgets('tapping persons toggles only their grid visuals and turns '
           'Vorschau off when the last person is disabled', (tester) async {
-        final [first, second, ...rest] = controller.puzzle.characters;
+        final [first, second, ...rest] = controller.puzzle.persons;
         solver.result = SolverResult(
           status: SolverStatus.multiple,
           solutions: const [],
           steps: const [],
-          deducedOptionsByCharacterId: {
+          deducedOptionsByPersonId: {
             first.id: {topLeft},
             second.id: {middle, bottomRight},
           },
@@ -696,7 +693,7 @@ void main() {
         await showEditor(tester);
         final initialTool = controller.selectedTool;
 
-        await tester.tap(find.text(formatCharacterName(first)));
+        await tester.tap(find.text(formatPersonName(first)));
         await tester.pump();
 
         expect(controller.selectedTool, initialTool);
@@ -710,8 +707,8 @@ void main() {
           bottomRight: [second],
         });
 
-        for (final character in [second, ...rest]) {
-          await tester.tap(find.text(formatCharacterName(character)));
+        for (final person in [second, ...rest]) {
+          await tester.tap(find.text(formatPersonName(person)));
           await tester.pump();
         }
 
@@ -722,11 +719,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(controller.solutionPreview.enabled, isTrue);
-        for (final character in controller.puzzle.characters) {
-          expect(
-            controller.solutionPreview.isCharacterVisible(character.id),
-            isTrue,
-          );
+        for (final person in controller.puzzle.persons) {
+          expect(controller.solutionPreview.isPersonVisible(person.id), isTrue);
         }
       });
 
@@ -781,14 +775,14 @@ void main() {
       testWidgets('shows status header above persons and person candidate and '
           'murderer badges when preview is enabled, and hides them when '
           'disabled', (tester) async {
-        final victim = controller.puzzle.characters.firstWhere(
-          (character) => character.isVictim,
+        final victim = controller.puzzle.persons.firstWhere(
+          (person) => person.isVictim,
         );
-        final murderer = controller.puzzle.characters.firstWhere(
-          (character) => !character.isVictim,
+        final murderer = controller.puzzle.persons.firstWhere(
+          (person) => !person.isVictim,
         );
-        final other = controller.puzzle.characters.firstWhere(
-          (character) => !character.isVictim && character.id != murderer.id,
+        final other = controller.puzzle.persons.firstWhere(
+          (person) => !person.isVictim && person.id != murderer.id,
         );
         solver.result = SolverResult(
           status: SolverStatus.unique,
@@ -797,7 +791,7 @@ void main() {
           ],
           steps: const [],
           difficulty: 15,
-          deducedOptionsByCharacterId: {
+          deducedOptionsByPersonId: {
             victim.id: {topLeft},
             murderer.id: {middle},
             other.id: {middle, bottomRight},
@@ -814,8 +808,8 @@ void main() {
         expect(find.text('Ohne Annahmen · Schwierigkeit 15'), findsOneWidget);
 
         final murdererTile = find.ancestor(
-          of: find.text(formatCharacterName(murderer)),
-          matching: find.byType(CharacterListTile),
+          of: find.text(formatPersonName(murderer)),
+          matching: find.byType(PersonListTile),
         );
         expect(
           find.descendant(of: murdererTile, matching: find.text('1')),
@@ -826,8 +820,8 @@ void main() {
           findsOneWidget,
         );
         final otherTile = find.ancestor(
-          of: find.text(formatCharacterName(other)),
-          matching: find.byType(CharacterListTile),
+          of: find.text(formatPersonName(other)),
+          matching: find.byType(PersonListTile),
         );
         expect(
           find.descendant(of: otherTile, matching: find.text('2')),
@@ -835,7 +829,7 @@ void main() {
         );
 
         // Toggling a person's grid overlay off keeps their badge visible.
-        await tester.tap(find.text(formatCharacterName(murderer)));
+        await tester.tap(find.text(formatPersonName(murderer)));
         await tester.pump();
         expect(
           find.descendant(of: murdererTile, matching: find.text('1')),
@@ -1086,7 +1080,7 @@ void main() {
     group('when persons are added and removed', () {
       Future<void> openDialogOfLastSuspect(WidgetTester tester) async {
         await showEditor(tester);
-        final lastSuspectIndex = controller.puzzle.characters.length - 2;
+        final lastSuspectIndex = controller.puzzle.persons.length - 2;
         await tester.tap(
           find.byTooltip('Person bearbeiten').at(lastSuspectIndex),
         );
@@ -1118,10 +1112,10 @@ void main() {
         await tester.tap(find.text('Löschen'));
         await tester.pumpAndSettle();
 
-        expect(controller.puzzle.characters, hasLength(3));
+        expect(controller.puzzle.persons, hasLength(3));
         await tester.tap(find.byTooltip('Person hinzufügen'));
         await tester.pumpAndSettle();
-        expect(controller.puzzle.characters, hasLength(4));
+        expect(controller.puzzle.persons, hasLength(4));
         expect(find.byTooltip('Person hinzufügen'), findsNothing);
       });
 
@@ -1141,9 +1135,9 @@ void main() {
     });
 
     group('when verified', () {
-      Solution solutionPlacingFirstCharacterAt(int column) => Solution({
-        for (final (index, character) in controller.puzzle.characters.indexed)
-          character.id: CellPosition(
+      Solution solutionPlacingFirstPersonAt(int column) => Solution({
+        for (final (index, person) in controller.puzzle.persons.indexed)
+          person.id: CellPosition(
             column: (column + index) % controller.puzzle.columnCount,
             row: index,
           ),
@@ -1184,14 +1178,14 @@ void main() {
         );
         solver.result = SolverResult(
           status: SolverStatus.unique,
-          solutions: [solutionPlacingFirstCharacterAt(0)],
+          solutions: [solutionPlacingFirstPersonAt(0)],
           steps: const [],
         );
         await showEditor(tester);
 
         await verify(tester);
 
-        final murderer = controller.puzzle.characters[2];
+        final murderer = controller.puzzle.persons[2];
         expect(
           find.descendant(
             of: find.byType(AlertDialog),
@@ -1215,8 +1209,8 @@ void main() {
         solver.result = SolverResult(
           status: SolverStatus.multiple,
           solutions: [
-            solutionPlacingFirstCharacterAt(0),
-            solutionPlacingFirstCharacterAt(1),
+            solutionPlacingFirstPersonAt(0),
+            solutionPlacingFirstPersonAt(1),
           ],
           steps: const [],
         );
@@ -1237,19 +1231,19 @@ void main() {
 
       testWidgets('when the solving steps are opened, then they are '
           'replayed', (tester) async {
-        final [character, ..._] = controller.puzzle.characters;
+        final [person, ..._] = controller.puzzle.persons;
         solver.result = SolverResult(
           status: SolverStatus.unique,
-          solutions: [solutionPlacingFirstCharacterAt(0)],
+          solutions: [solutionPlacingFirstPersonAt(0)],
           steps: [
             SolverStep(
               kind: SolverStepKind.contradiction,
-              characterId: character.id,
+              personId: person.id,
               cells: const {},
-              title: [TextSegment.plain('${character.name}: Widerspruch')],
+              title: [TextSegment.plain('${person.name}: Widerspruch')],
               subtitle: const [],
-              optionsByCharacterId: {
-                character.id: {topLeft},
+              optionsByPersonId: {
+                person.id: {topLeft},
               },
             ),
           ],
@@ -1262,7 +1256,7 @@ void main() {
 
         expect(find.byType(SolverReplayScreen), findsOneWidget);
         expect(
-          find.text('${character.name}: Widerspruch', findRichText: true),
+          find.text('${person.name}: Widerspruch', findRichText: true),
           findsOneWidget,
         );
       });
@@ -1271,7 +1265,7 @@ void main() {
           'puzzle is saved and the dialog closes', (tester) async {
         solver.result = SolverResult(
           status: SolverStatus.unique,
-          solutions: [solutionPlacingFirstCharacterAt(0)],
+          solutions: [solutionPlacingFirstPersonAt(0)],
           steps: const [],
         );
         await showEditor(tester);
@@ -1346,7 +1340,7 @@ void main() {
         pendingResult.complete(
           SolverResult(
             status: SolverStatus.unique,
-            solutions: [solutionPlacingFirstCharacterAt(0)],
+            solutions: [solutionPlacingFirstPersonAt(0)],
             steps: const [],
           ),
         );
@@ -1367,7 +1361,7 @@ void main() {
       testWidgets('when aborted during standalone verification with preview '
           'disabled, then the solver is cancelled, the dialog closes, and '
           'puzzle status stays unchanged', (tester) async {
-        final savedSolution = solutionPlacingFirstCharacterAt(0);
+        final savedSolution = solutionPlacingFirstPersonAt(0);
         const savedDifficulty = 17;
         controller = PuzzleEditorController(
           repository: repository,
@@ -1408,7 +1402,7 @@ void main() {
       testWidgets('when aborted while attached to an in-flight preview solve, '
           'then the dialog closes without cancelling the preview and puzzle '
           'status stays unchanged', (tester) async {
-        final savedSolution = solutionPlacingFirstCharacterAt(0);
+        final savedSolution = solutionPlacingFirstPersonAt(0);
         const savedDifficulty = 17;
         controller = PuzzleEditorController(
           repository: repository,
@@ -1839,7 +1833,7 @@ void main() {
           repository: repository,
           solver: solver.solve,
           skinPicker: createTestSkinPicker(),
-          nameGenerator: CharacterNameGenerator(
+          nameGenerator: PersonNameGenerator(
             random: RandomStub(0),
             nameSource: const NameSourceFake(),
           ),
@@ -2136,19 +2130,19 @@ void main() {
       (tester) async {
         await showEditor(tester);
         final initialTool = controller.selectedTool;
-        final firstCharacter = controller.puzzle.characters.first;
+        final firstPerson = controller.puzzle.persons.first;
 
-        await tester.tap(find.text('${firstCharacter.name} (Er)'));
+        await tester.tap(find.text('${firstPerson.name} (Er)'));
         await tester.pumpAndSettle();
         await tester.tapAt(centerOf(tester, topLeft));
         await tester.pumpAndSettle();
 
         expect(controller.selectedTool, initialTool);
-        expect(controller.puzzle.cellAt(topLeft).draftCharacterId, isNull);
+        expect(controller.puzzle.cellAt(topLeft).draftPersonId, isNull);
         expect(
           find.descendant(
             of: find.byType(PuzzleGridView),
-            matching: find.text(firstCharacter.initial),
+            matching: find.text(firstPerson.initial),
           ),
           findsNothing,
         );
@@ -2165,9 +2159,9 @@ void main() {
         isNegated: false,
       );
 
-      Finder tileFor(Character character) => find.ancestor(
-        of: find.textContaining(character.name),
-        matching: find.byType(CharacterListTile),
+      Finder tileFor(Person person) => find.ancestor(
+        of: find.textContaining(person.name),
+        matching: find.byType(PersonListTile),
       );
 
       testWidgets(
@@ -2175,7 +2169,7 @@ void main() {
         'conflict indicator without changing tile height and opening their '
         'clue dialog highlights the conflicting row',
         (tester) async {
-          final [first, second, ..._] = controller.puzzle.characters;
+          final [first, second, ..._] = controller.puzzle.persons;
           controller.changeClue(
             first.id,
             const Clue([areaEdgeCondition, areaCornerCondition]),
@@ -2185,7 +2179,7 @@ void main() {
             solutions: const [],
             steps: const [],
             conflictingConditions: {
-              ConditionReference(characterId: first.id, conditionIndex: 1),
+              ConditionReference(personId: first.id, conditionIndex: 1),
             },
           );
           await showEditor(tester);
@@ -2242,20 +2236,19 @@ void main() {
         'tiles show the redundancy indicator without changing tile height and '
         'opening their clue dialog highlights the redundant row',
         (tester) async {
-          final [first, second, ..._] = controller.puzzle.characters;
+          final [first, second, ..._] = controller.puzzle.persons;
           controller.changeClue(first.id, const Clue([areaEdgeCondition]));
           solver.result = SolverResult(
             status: SolverStatus.unique,
             solutions: [
               Solution({
-                for (final (index, character)
-                    in controller.puzzle.characters.indexed)
-                  character.id: CellPosition(column: index, row: index),
+                for (final (index, person) in controller.puzzle.persons.indexed)
+                  person.id: CellPosition(column: index, row: index),
               }),
             ],
             steps: const [],
             redundantConditions: {
-              ConditionReference(characterId: first.id, conditionIndex: 0),
+              ConditionReference(personId: first.id, conditionIndex: 0),
             },
           );
           await showEditor(tester);
@@ -2312,13 +2305,13 @@ void main() {
         'visible, and when Vorschau is disabled or recomputing, then '
         'indicators are hidden',
         (tester) async {
-          final [first, ..._] = controller.puzzle.characters;
+          final [first, ..._] = controller.puzzle.persons;
           final conflictResult = SolverResult(
             status: SolverStatus.none,
             solutions: const [],
             steps: const [],
             conflictingConditions: {
-              ConditionReference(characterId: first.id, conditionIndex: 0),
+              ConditionReference(personId: first.id, conditionIndex: 0),
             },
           );
           solver.result = conflictResult;
@@ -2328,10 +2321,7 @@ void main() {
 
           await tester.tap(find.text('${first.name} (Er)'));
           await tester.pumpAndSettle();
-          expect(
-            controller.solutionPreview.isCharacterVisible(first.id),
-            isFalse,
-          );
+          expect(controller.solutionPreview.isPersonVisible(first.id), isFalse);
           expect(find.byTooltip('Widerspruch'), findsOneWidget);
 
           await tester.tap(find.text('Vorschau'));

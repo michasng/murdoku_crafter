@@ -16,7 +16,7 @@ void main() {
       buildTestPuzzle(
         roomRows: ['aa', 'aa'],
         objects: {chairCell: ObjectType.flower},
-        characters: [anton(antonClue), bianka(), otto],
+        persons: [anton(antonClue), bianka(), otto],
       ),
     );
 
@@ -35,7 +35,7 @@ void main() {
       final deductions = rule.deduce(context, options);
 
       expect(deductions, hasLength(1));
-      expect(deductions.single.excludedCellsByCharacterId, {
+      expect(deductions.single.excludedCellsByPersonId, {
         biankaId: {chairCell},
         ottoId: {chairCell},
       });

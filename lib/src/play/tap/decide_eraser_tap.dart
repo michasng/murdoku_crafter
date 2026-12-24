@@ -1,19 +1,18 @@
 import 'play_tap_effect.dart';
 
 List<PlayTapEffect> decideEraserTap({
-  required int? placedCharacterId,
+  required int? placedPersonId,
   required bool hasExclusionMark,
-  required Set<int> candidateCharacterIds,
+  required Set<int> candidatePersonIds,
 }) {
-  if (placedCharacterId != null) {
+  if (placedPersonId != null) {
     return [
-      RemovePlacement(placedCharacterId),
+      RemovePlacement(placedPersonId),
       if (hasExclusionMark) const RemoveExclusionMark(),
     ];
   }
   if (hasExclusionMark) return const [RemoveExclusionMark()];
   return [
-    for (final characterId in candidateCharacterIds)
-      RemoveCandidateMark(characterId),
+    for (final personId in candidatePersonIds) RemoveCandidateMark(personId),
   ];
 }

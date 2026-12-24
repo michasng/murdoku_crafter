@@ -5,7 +5,7 @@ import 'package:murdoku_crafter/src/internal/clue_text.dart';
 
 void main() {
   group('ClueText', () {
-    const manVictim = Character(
+    const manVictim = Person(
       id: 0,
       name: 'Chris',
       gender: Gender.man,
@@ -18,7 +18,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: ClueText(clue: Clue.victim, owner: manVictim, characters: []),
+          home: ClueText(clue: Clue.victim, owner: manVictim, persons: []),
         ),
       );
 
@@ -49,14 +49,14 @@ void main() {
         const MaterialApp(
           home: ClueText(
             clue: Clue.victim,
-            owner: Character(
+            owner: Person(
               id: 1,
               name: 'Eva',
               gender: Gender.woman,
               skin: Skin.defaultSkin,
               isVictim: true,
             ),
-            characters: [],
+            persons: [],
           ),
         ),
       );
@@ -75,7 +75,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: ClueText(clue: Clue.none, owner: manVictim, characters: []),
+          home: ClueText(clue: Clue.none, owner: manVictim, persons: []),
         ),
       );
 

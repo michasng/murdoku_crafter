@@ -13,18 +13,17 @@ final class UniqueRule implements DeductionRule {
   int get difficultyWeight => 2;
 
   @override
-  List<Deduction> deduce(SolverContext context, CharacterOptions options) => [
-    for (final character in context.characters)
-      for (final (conditionIndex, condition)
-          in character.clue.conditions.indexed)
+  List<Deduction> deduce(SolverContext context, PersonOptions options) => [
+    for (final person in context.persons)
+      for (final (conditionIndex, condition) in person.clue.conditions.indexed)
         if (condition.isUnique)
           ..._deduceFromCondition(
             context,
             options,
-            character,
+            person,
             condition,
             ConditionReference(
-              characterId: character.id,
+              personId: person.id,
               conditionIndex: conditionIndex,
             ),
           ),
@@ -32,15 +31,15 @@ final class UniqueRule implements DeductionRule {
 
   List<Deduction> _deduceFromCondition(
     SolverContext context,
-    CharacterOptions options,
-    Character character,
+    PersonOptions options,
+    Person person,
     Condition condition,
     ConditionReference conditionReference,
   ) {
-    final excludedCellsByCharacterId = <int, Set<CellPosition>>{};
-    final readCharacterIds = <int>{};
-    for (final other in context.characters) {
-      if (other.id == character.id) continue;
+    final excludedCellsByPersonId = <int, Set<CellPosition>>{};
+    final readPersonIds = <int>{};
+    for (final other in context.persons) {
+      if (other.id == person.id) continue;
       final trackedOptions = ReadTrackingOptions(options);
       final ruledOut = {
         for (final cell in options[other.id] ?? const <CellPosition>{})
@@ -54,24 +53,20 @@ final class UniqueRule implements DeductionRule {
             cell,
       };
       if (ruledOut.isEmpty) continue;
-      excludedCellsByCharacterId[other.id] = ruledOut;
-      readCharacterIds.addAll(trackedOptions.readCharacterIds);
+      excludedCellsByPersonId[other.id] = ruledOut;
+      readPersonIds.addAll(trackedOptions.readPersonIds);
     }
-    if (excludedCellsByCharacterId.isEmpty) return const [];
+    if (excludedCellsByPersonId.isEmpty) return const [];
     return [
       Deduction(
-        excludedCellsByCharacterId: excludedCellsByCharacterId,
-        title: describePersonCondition(
-          character,
-          condition,
-          context.characters,
-        ),
+        excludedCellsByPersonId: excludedCellsByPersonId,
+        title: describePersonCondition(person, condition, context.persons),
         subtitle: [
           const TextSegment.plain('Niemand außer '),
-          TextSegment.bold(character.name),
+          TextSegment.bold(person.name),
           const TextSegment.plain(' kann diese Bedingung erfüllen.'),
         ],
-        readCharacterIds: readCharacterIds,
+        readPersonIds: readPersonIds,
         sourceConditions: {conditionReference},
       ),
     ];

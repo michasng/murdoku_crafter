@@ -62,14 +62,14 @@ class _VerificationDialogState extends State<VerificationDialog> {
     if (mounted) setState(() {});
   }
 
-  Map<CellPosition, Character> _placementsFor(
+  Map<CellPosition, Person> _placementsFor(
     Puzzle puzzle,
     SolverProgress? progress,
   ) => {
-    for (final MapEntry(key: characterId, value: position)
-        in (progress?.positionsByCharacterId ?? const {}).entries)
-      position: ?puzzle.characters.firstWhereOrNull(
-        (character) => character.id == characterId,
+    for (final MapEntry(key: personId, value: position)
+        in (progress?.positionsByPersonId ?? const {}).entries)
+      position: ?puzzle.persons.firstWhereOrNull(
+        (person) => person.id == personId,
       ),
   };
 

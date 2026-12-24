@@ -3,30 +3,30 @@ import '../../solver/condition_reference.dart';
 
 final class Deduction {
   const Deduction({
-    required this.excludedCellsByCharacterId,
+    required this.excludedCellsByPersonId,
     required this.title,
     required this.subtitle,
-    required this.readCharacterIds,
+    required this.readPersonIds,
     this.sourceConditions = const {},
   });
 
-  final Map<int, Set<CellPosition>> excludedCellsByCharacterId;
+  final Map<int, Set<CellPosition>> excludedCellsByPersonId;
 
   final List<TextSegment> title;
 
   final List<TextSegment> subtitle;
 
-  final Set<int> readCharacterIds;
+  final Set<int> readPersonIds;
 
   final Set<ConditionReference> sourceConditions;
 
-  Map<int, Set<CellPosition>> effectiveExclusions(CharacterOptions options) => {
-    for (final MapEntry(key: characterId, value: excludedCells)
-        in excludedCellsByCharacterId.entries)
-      if ((options[characterId] ?? const <CellPosition>{}).intersection(
+  Map<int, Set<CellPosition>> effectiveExclusions(PersonOptions options) => {
+    for (final MapEntry(key: personId, value: excludedCells)
+        in excludedCellsByPersonId.entries)
+      if ((options[personId] ?? const <CellPosition>{}).intersection(
             excludedCells,
           )
           case final effective when effective.isNotEmpty)
-        characterId: effective,
+        personId: effective,
   };
 }

@@ -11,7 +11,7 @@ const carlaId = 3;
 
 const doraId = 4;
 
-Character anton([Clue clue = Clue.none]) => Character(
+Person anton([Clue clue = Clue.none]) => Person(
   id: antonId,
   name: 'Anton',
   gender: Gender.man,
@@ -20,7 +20,7 @@ Character anton([Clue clue = Clue.none]) => Character(
   clue: clue,
 );
 
-Character bianka([Clue clue = Clue.none]) => Character(
+Person bianka([Clue clue = Clue.none]) => Person(
   id: biankaId,
   name: 'Bianka',
   gender: Gender.woman,
@@ -29,7 +29,7 @@ Character bianka([Clue clue = Clue.none]) => Character(
   clue: clue,
 );
 
-Character carla([Clue clue = Clue.none]) => Character(
+Person carla([Clue clue = Clue.none]) => Person(
   id: carlaId,
   name: 'Carla',
   gender: Gender.woman,
@@ -38,7 +38,7 @@ Character carla([Clue clue = Clue.none]) => Character(
   clue: clue,
 );
 
-Character dora([Clue clue = Clue.none]) => Character(
+Person dora([Clue clue = Clue.none]) => Person(
   id: doraId,
   name: 'Dora',
   gender: Gender.woman,
@@ -47,7 +47,7 @@ Character dora([Clue clue = Clue.none]) => Character(
   clue: clue,
 );
 
-const otto = Character(
+const otto = Person(
   id: ottoId,
   name: 'Otto',
   gender: Gender.man,
@@ -79,12 +79,12 @@ Clue inColumnClue(int column) =>
 
 Clue directionClue(
   CardinalDirection direction,
-  int characterId, {
+  int personId, {
   bool isUnique = false,
 }) => Clue([
   DirectionCondition(
     directions: {direction},
-    person: NamedPerson(characterId),
+    person: NamedPerson(personId),
     isUnique: isUnique,
   ),
 ]);
@@ -121,8 +121,8 @@ Clue aloneClue() => Clue([
   AloneWithCountCondition(count: 0, isUnique: false, isNegated: false),
 ]);
 
-Clue aloneWithClue(int characterId) => Clue([
-  AloneWithCondition(persons: [NamedPerson(characterId)], isNegated: false),
+Clue aloneWithClue(int personId) => Clue([
+  AloneWithCondition(persons: [NamedPerson(personId)], isNegated: false),
 ]);
 
 Clue aloneWithGenderClue(Gender gender, {bool isNegated = false}) => Clue([
@@ -135,7 +135,7 @@ Clue aloneWithGenderClue(Gender gender, {bool isNegated = false}) => Clue([
 Puzzle buildTestPuzzle({
   required List<String> roomRows,
   Map<CellPosition, ObjectType> objects = const {},
-  required List<Character> characters,
+  required List<Person> persons,
 }) {
   const emptyCellSymbol = '.';
   final symbols = roomRows.join().split('').toSet()..remove(emptyCellSymbol);
@@ -166,7 +166,7 @@ Puzzle buildTestPuzzle({
             texture: RoomTexture.defaultTexture,
           ),
       ],
-      characters: characters,
+      persons: persons,
       status: PuzzleStatus.unchecked,
     ),
   );

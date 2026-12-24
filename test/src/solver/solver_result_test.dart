@@ -4,11 +4,11 @@ import 'package:murdoku_crafter/src/solver/index.dart';
 
 SolverStep _step(SolverStepKind kind) => SolverStep(
   kind: kind,
-  characterId: 0,
+  personId: 0,
   cells: const {},
   title: const [TextSegment.plain('Schritt')],
   subtitle: const [TextSegment.plain('Grund')],
-  optionsByCharacterId: const {},
+  optionsByPersonId: const {},
 );
 
 void main() {

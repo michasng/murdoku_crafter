@@ -5,7 +5,7 @@ import 'exclusion_collector.dart';
 import 'line_axis.dart';
 import 'solver_context.dart';
 
-// Pigeonhole: if characters and candidate lines are equally many, each line
+// Pigeonhole: if persons and candidate lines are equally many, each line
 // needs one.
 final class LastCandidateLineRule implements DeductionRule {
   const LastCandidateLineRule(this.axis);
@@ -16,7 +16,7 @@ final class LastCandidateLineRule implements DeductionRule {
   int get difficultyWeight => 3;
 
   @override
-  List<Deduction> deduce(SolverContext context, CharacterOptions options) {
+  List<Deduction> deduce(SolverContext context, PersonOptions options) {
     final lineIndices = context.mapFacts.occupiableCells
         .map(axis.indexOf)
         .toSet();
@@ -24,8 +24,8 @@ final class LastCandidateLineRule implements DeductionRule {
     final collector = ExclusionCollector(options);
     for (final lineIndex in lineIndices) {
       final candidateIds = [
-        for (final MapEntry(key: characterId, value: cells) in options.entries)
-          if (cells.any((cell) => axis.indexOf(cell) == lineIndex)) characterId,
+        for (final MapEntry(key: personId, value: cells) in options.entries)
+          if (cells.any((cell) => axis.indexOf(cell) == lineIndex)) personId,
       ];
       if (candidateIds.length != 1) continue;
       final candidateId = candidateIds.single;
@@ -46,7 +46,7 @@ final class LastCandidateLineRule implements DeductionRule {
           TextSegment.bold(candidateName),
           TextSegment.plain(' kann in $lineName sein.'),
         ],
-        readCharacterIds: options.keys,
+        readPersonIds: options.keys,
       );
     }
     return collector.toDeductions();

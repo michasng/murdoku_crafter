@@ -54,7 +54,7 @@ void main() {
               repository: repository,
               puzzleFactory: PuzzleFactory(
                 skinPicker: createTestSkinPicker(),
-                nameGenerator: CharacterNameGenerator(
+                nameGenerator: PersonNameGenerator(
                   random: RandomStub(0),
                   nameSource: const NameSourceFake(),
                 ),
@@ -72,7 +72,7 @@ void main() {
             createEditorController: (puzzle) => PuzzleEditorController(
               repository: repository,
               skinPicker: createTestSkinPicker(),
-              nameGenerator: CharacterNameGenerator(
+              nameGenerator: PersonNameGenerator(
                 random: RandomStub(0),
                 nameSource: const NameSourceFake(),
               ),
@@ -760,7 +760,7 @@ void main() {
             id: 'broken-1',
             name: 'Kaputtes Haus',
             rawJson: '{bad',
-            errorMessage: 'Unexpected character',
+            errorMessage: 'Unexpected person',
           ),
         );
         await showMenu(tester, codec: migratingCodec);
@@ -768,7 +768,7 @@ void main() {
         expect(
           find.descendant(
             of: find.widgetWithText(ListTile, 'Kaputtes Haus'),
-            matching: find.text('Beschädigt: Unexpected character'),
+            matching: find.text('Beschädigt: Unexpected person'),
           ),
           findsOneWidget,
         );
@@ -868,7 +868,7 @@ void main() {
                   id: 'broken-id',
                   name: 'broken-id',
                   rawJson: '{bad',
-                  errorMessage: 'Unexpected character',
+                  errorMessage: 'Unexpected person',
                 ),
                 'broken-id.json',
                 '{bad',
@@ -1077,7 +1077,7 @@ void main() {
               id: 'broken-1',
               name: 'Kaputtes Haus',
               rawJson: '{bad',
-              errorMessage: 'Unexpected character',
+              errorMessage: 'Unexpected person',
             ),
           );
           await showMenu(tester);

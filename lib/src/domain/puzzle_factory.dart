@@ -1,9 +1,9 @@
 import 'dart:math';
 
 import 'cell.dart';
-import 'character.dart';
-import 'character_name_generator.dart';
 import 'grammatical_gender.dart';
+import 'person.dart';
+import 'person_name_generator.dart';
 import 'puzzle.dart';
 import 'puzzle_status.dart';
 import 'room_definition.dart';
@@ -23,7 +23,7 @@ final class PuzzleFactory {
 
   static const maximumCanvasSize = 12;
 
-  final CharacterNameGenerator nameGenerator;
+  final PersonNameGenerator nameGenerator;
 
   final SkinPicker skinPicker;
 
@@ -65,29 +65,29 @@ final class PuzzleFactory {
           gender: GrammaticalGender.masculine,
         ),
       ],
-      characters: _createCharacters(suspectCount),
+      persons: _createPersons(suspectCount),
       status: PuzzleStatus.unchecked,
     );
   }
 
-  List<Character> _createCharacters(int suspectCount) {
-    final characters = <Character>[];
+  List<Person> _createPersons(int suspectCount) {
+    final persons = <Person>[];
     for (var id = 0; id <= suspectCount; id++) {
       final isVictim = id == suspectCount;
       final initial = isVictim ? victimInitial : suspectInitials[id];
-      final person = nameGenerator.pickPerson(initial);
-      characters.add(
-        Character(
+      final identity = nameGenerator.pickPerson(initial);
+      persons.add(
+        Person(
           id: id,
-          name: person.name,
-          gender: person.gender,
+          name: identity.name,
+          gender: identity.gender,
           skin: skinPicker.pick(
-            unavailable: characters.map((character) => character.skin),
+            unavailable: persons.map((person) => person.skin),
           ),
           isVictim: isVictim,
         ),
       );
     }
-    return characters;
+    return persons;
   }
 }

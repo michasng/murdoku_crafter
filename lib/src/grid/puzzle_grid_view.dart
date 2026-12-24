@@ -9,18 +9,18 @@ import '../internal/cell_edge_pointer_listener.dart';
 import '../internal/cell_gesture_detector.dart';
 import '../internal/cell_hover_listener.dart';
 import '../internal/cell_pointer_listener.dart';
-import '../internal/character_token.dart';
 import '../internal/grid_painter.dart';
+import '../internal/person_token.dart';
 import '../internal/room_label.dart';
 import '../internal/room_texture_image.dart';
-import '../internal/standing_character_token.dart';
+import '../internal/standing_person_token.dart';
 import 'blood_splash_picture.dart';
-import 'build_placed_character_layer.dart';
+import 'build_placed_person_layer.dart';
 import 'cell_brightness_scope.dart';
 import 'cell_cursor_preview.dart';
 import 'cursor_preview.dart';
 import 'cursor_preview_visual.dart';
-import 'decorate_placed_character.dart';
+import 'decorate_placed_person.dart';
 import 'exclusion_mark.dart';
 import 'object_part_picture.dart';
 import 'object_picture.dart';
@@ -48,9 +48,9 @@ class PuzzleGridView extends StatelessWidget {
     this.onCellHeld,
     this.onHoveredCell,
     this.onHoveredCellEdge,
-    this.decoratePlacedCharacter,
-    this.buildPlacedCharacterUnderlay,
-    this.buildPlacedCharacterOverlay,
+    this.decoratePlacedPerson,
+    this.buildPlacedPersonUnderlay,
+    this.buildPlacedPersonOverlay,
     this.alignment = Alignment.center,
   });
 
@@ -60,9 +60,9 @@ class PuzzleGridView extends StatelessWidget {
 
   final Puzzle puzzle;
 
-  final Map<CellPosition, Character> placements;
+  final Map<CellPosition, Person> placements;
 
-  final Map<CellPosition, List<Character>> candidateMarks;
+  final Map<CellPosition, List<Person>> candidateMarks;
 
   final Set<CellPosition> blockedCells;
 
@@ -93,11 +93,11 @@ class PuzzleGridView extends StatelessWidget {
 
   final ValueChanged<CellEdge?>? onHoveredCellEdge;
 
-  final DecoratePlacedCharacter? decoratePlacedCharacter;
+  final DecoratePlacedPerson? decoratePlacedPerson;
 
-  final BuildPlacedCharacterLayer? buildPlacedCharacterUnderlay;
+  final BuildPlacedPersonLayer? buildPlacedPersonUnderlay;
 
-  final BuildPlacedCharacterLayer? buildPlacedCharacterOverlay;
+  final BuildPlacedPersonLayer? buildPlacedPersonOverlay;
 
   final AlignmentGeometry alignment;
 
@@ -142,27 +142,26 @@ class PuzzleGridView extends StatelessWidget {
 
       bool isSuppressed(CellPosition position, CursorPreviewVisual visual) =>
           cursorPreview.cells[position]?.erased.contains(visual) ?? false;
-      Iterable<Widget> buildPlacedCharacterLayer(
-        BuildPlacedCharacterLayer? buildLayer,
+      Iterable<Widget> buildPlacedPersonLayer(
+        BuildPlacedPersonLayer? buildLayer,
       ) {
         if (buildLayer == null) return const [];
         return [
-          for (final MapEntry(key: position, value: character)
-              in placementsByRow)
-            if (!isSuppressed(position, PersonTokenVisual(character.id)))
-              if (buildLayer(character, cellSize) case final layer?)
+          for (final MapEntry(key: position, value: person) in placementsByRow)
+            if (!isSuppressed(position, PersonTokenVisual(person.id)))
+              if (buildLayer(person, cellSize) case final layer?)
                 _buildCellPositioned(position, cellSize, layer),
         ];
       }
 
-      Widget candidateMark(CellPosition position, Character character) {
+      Widget candidateMark(CellPosition position, Person person) {
         final mark = _buildCandidateMarkText(
-          character.initial,
+          person.initial,
           cellSize: cellSize,
           backgroundBrightness: resolveCellBrightnessAt(position),
           colorScheme: colorScheme,
         );
-        return isSuppressed(position, CandidateInitialVisual(character.id))
+        return isSuppressed(position, CandidateInitialVisual(person.id))
             ? Opacity(opacity: _previewOpacity, child: mark)
             : mark;
       }
@@ -294,14 +293,14 @@ class PuzzleGridView extends StatelessWidget {
                     child: const SizedBox.expand(),
                   ),
                 ),
-              for (final MapEntry(key: position, value: characters)
+              for (final MapEntry(key: position, value: persons)
                   in candidateMarks.entries)
                 _buildCandidateMarksCell(
                   position,
                   cellSize,
                   marks: [
-                    for (final character in characters)
-                      candidateMark(position, character),
+                    for (final person in persons)
+                      candidateMark(position, person),
                     for (final visual in placedCandidateVisualsAt(position))
                       previewCandidateMark(position, visual),
                   ],
@@ -331,18 +330,18 @@ class PuzzleGridView extends StatelessWidget {
                       ),
                     ),
                   ),
-              ...buildPlacedCharacterLayer(buildPlacedCharacterUnderlay),
-              for (final MapEntry(key: position, value: character)
+              ...buildPlacedPersonLayer(buildPlacedPersonUnderlay),
+              for (final MapEntry(key: position, value: person)
                   in placementsByRow)
-                if (!isSuppressed(position, PersonTokenVisual(character.id)))
+                if (!isSuppressed(position, PersonTokenVisual(person.id)))
                   _buildCellPositioned(
                     position,
                     cellSize,
                     _decorate(
-                      character,
+                      person,
                       cellSize,
-                      StandingCharacterToken(
-                        character: character,
+                      StandingPersonToken(
+                        person: person,
                         cellSizePixels: cellSize,
                       ),
                     ),
@@ -358,7 +357,7 @@ class PuzzleGridView extends StatelessWidget {
                   height: cellSize,
                   child: RoomLabel(text: room.label, fontSize: cellSize * 0.25),
                 ),
-              ...buildPlacedCharacterLayer(buildPlacedCharacterOverlay),
+              ...buildPlacedPersonLayer(buildPlacedPersonOverlay),
               for (final MapEntry(key: edge, value: edgePreview)
                   in cursorPreview.cellEdges.entries)
                 if ((edgePreview.placed ?? edgePreview.erased) != null)
@@ -486,8 +485,8 @@ class PuzzleGridView extends StatelessWidget {
     },
   );
 
-  Widget _decorate(Character character, double cellSize, Widget token) =>
-      decoratePlacedCharacter?.call(character, cellSize, token) ?? token;
+  Widget _decorate(Person person, double cellSize, Widget token) =>
+      decoratePlacedPerson?.call(person, cellSize, token) ?? token;
 
   Widget _buildCandidateMarksCell(
     CellPosition position,
@@ -543,19 +542,16 @@ class PuzzleGridView extends StatelessWidget {
                 partIndex,
                 cellSize,
               ),
-      PersonTokenVisual(:final characterId) => switch (puzzle.characters
-          .firstWhereOrNull((character) => character.id == characterId)) {
+      PersonTokenVisual(:final personId) => switch (puzzle.persons
+          .firstWhereOrNull((person) => person.id == personId)) {
         null => const SizedBox.shrink(),
-        final character => CharacterToken(
-          character: character,
-          cellSizePixels: cellSize,
-        ),
+        final person => PersonToken(person: person, cellSizePixels: cellSize),
       },
-      CandidateInitialVisual(:final characterId) => switch (puzzle.characters
-          .firstWhereOrNull((character) => character.id == characterId)) {
+      CandidateInitialVisual(:final personId) => switch (puzzle.persons
+          .firstWhereOrNull((person) => person.id == personId)) {
         null => const SizedBox.shrink(),
-        final character => _buildCandidateMarkText(
-          character.initial,
+        final person => _buildCandidateMarkText(
+          person.initial,
           cellSize: cellSize,
           backgroundBrightness: backgroundBrightness,
           colorScheme: colorScheme,

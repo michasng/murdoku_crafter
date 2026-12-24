@@ -91,7 +91,7 @@ final class AloneWithConditionStrategy implements ConditionStrategy {
         isNegated: state.isNegated,
       );
     }
-    final maxCount = context.otherCharacters.length;
+    final maxCount = context.otherPersons.length;
     final count = state.otherPersonCount.clamp(0, maxCount);
     return AloneWithCountCondition(
       count: count,

@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 
 void main() {
-  group('formatCharacterName', () {
-    const anton = Character(
+  group('formatPersonName', () {
+    const anton = Person(
       id: 0,
       name: 'Anton',
       gender: Gender.man,
@@ -13,12 +13,12 @@ void main() {
 
     test('given a man without conditions, then the pronoun is shown in '
         'parentheses', () {
-      expect(formatCharacterName(anton), 'Anton (Er)');
+      expect(formatPersonName(anton), 'Anton (Er)');
     });
 
     test('given a woman without conditions, then the pronoun is shown in '
         'parentheses', () {
-      const bianka = Character(
+      const bianka = Person(
         id: 1,
         name: 'Bianka',
         gender: Gender.woman,
@@ -26,7 +26,7 @@ void main() {
         isVictim: false,
       );
 
-      expect(formatCharacterName(bianka), 'Bianka (Sie)');
+      expect(formatPersonName(bianka), 'Bianka (Sie)');
     });
 
     test('given a person with conditions, then the name is plain', () {
@@ -34,11 +34,11 @@ void main() {
         clue: const Clue([InRowCondition(row: 0, isNegated: false)]),
       );
 
-      expect(formatCharacterName(withClue), 'Anton');
+      expect(formatPersonName(withClue), 'Anton');
     });
 
     test('given the victim, then the name is plain', () {
-      const chris = Character(
+      const chris = Person(
         id: 2,
         name: 'Chris',
         gender: Gender.man,
@@ -46,7 +46,7 @@ void main() {
         isVictim: true,
       );
 
-      expect(formatCharacterName(chris), 'Chris');
+      expect(formatPersonName(chris), 'Chris');
     });
   });
 }

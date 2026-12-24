@@ -36,7 +36,7 @@ final class PuzzleEditorController extends ChangeNotifier {
 
   final PuzzleRepository repository;
 
-  final CharacterNameGenerator nameGenerator;
+  final PersonNameGenerator nameGenerator;
 
   final SkinPicker skinPicker;
 
@@ -83,97 +83,89 @@ final class PuzzleEditorController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void changeCharacter(Character edited) {
-    final editedCharacters = [
-      for (final character in _puzzle.characters)
-        character.id == edited.id ? edited : character,
+  void changePerson(Person edited) {
+    final editedPersons = [
+      for (final person in _puzzle.persons)
+        person.id == edited.id ? edited : person,
     ];
-    if (const ListEquality<Character>().equals(
-      editedCharacters,
-      _puzzle.characters,
-    )) {
+    if (const ListEquality<Person>().equals(editedPersons, _puzzle.persons)) {
       return;
     }
-    _applyEdit(_puzzle.copyWith(characters: editedCharacters));
+    _applyEdit(_puzzle.copyWith(persons: editedPersons));
   }
 
-  Character rerolledCharacter(Character character) {
-    final person = nameGenerator.pickOtherPerson(
-      character.name,
-      character.gender,
-    );
+  Person rerolledPerson(Person person) {
+    final identity = nameGenerator.pickOtherPerson(person.name, person.gender);
     final skin = skinPicker.pick(
       unavailable: [
-        for (final other in _puzzle.characters)
-          if (other.id != character.id) other.skin,
+        for (final other in _puzzle.persons)
+          if (other.id != person.id) other.skin,
       ],
     );
-    return character.copyWith(
-      name: person.name,
-      gender: person.gender,
+    return person.copyWith(
+      name: identity.name,
+      gender: identity.gender,
       skin: skin,
     );
   }
 
-  void changeClue(int characterId, Clue clue) {
-    if (clue.referencedCharacterIds.contains(characterId)) return;
+  void changeClue(int personId, Clue clue) {
+    if (clue.referencedPersonIds.contains(personId)) return;
     _applyEdit(
       _puzzle.copyWith(
-        characters: [
-          for (final character in _puzzle.characters)
-            character.id == characterId && !character.isVictim
-                ? character.copyWith(clue: clue)
-                : character,
+        persons: [
+          for (final person in _puzzle.persons)
+            person.id == personId && !person.isVictim
+                ? person.copyWith(clue: clue)
+                : person,
         ],
       ),
     );
   }
 
-  bool get canAddCharacter =>
-      _puzzle.characters.length < min(_puzzle.columnCount, _puzzle.rowCount);
+  bool get canAddPerson =>
+      _puzzle.persons.length < min(_puzzle.columnCount, _puzzle.rowCount);
 
   // Only this suspect may be removed.
-  Character? get lastSuspect =>
-      _puzzle.characters.where((character) => !character.isVictim).lastOrNull;
+  Person? get lastSuspect =>
+      _puzzle.persons.where((person) => !person.isVictim).lastOrNull;
 
   String? get lastSuspectRemovalBlockReason {
     final suspect = lastSuspect;
     if (suspect == null) return null;
-    final suspectCount = _puzzle.characters.where((c) => !c.isVictim).length;
+    final suspectCount = _puzzle.persons.where((c) => !c.isVictim).length;
     if (suspectCount == 1) return 'Mindestens ein Verdächtiger ist nötig';
-    final namingCharacter = _puzzle.characters.firstWhereOrNull(
-      (character) => character.clue.referencedCharacterIds.contains(suspect.id),
+    final namingPerson = _puzzle.persons.firstWhereOrNull(
+      (person) => person.clue.referencedPersonIds.contains(suspect.id),
     );
-    if (namingCharacter == null) return null;
-    return 'Wird im Hinweis von ${namingCharacter.name} erwähnt';
+    if (namingPerson == null) return null;
+    return 'Wird im Hinweis von ${namingPerson.name} erwähnt';
   }
 
-  void addCharacter() {
-    if (!canAddCharacter) return;
-    final characters = _puzzle.characters;
-    final usedInitials = characters.map((character) => character.initial);
+  void addPerson() {
+    if (!canAddPerson) return;
+    final persons = _puzzle.persons;
+    final usedInitials = persons.map((person) => person.initial);
     final initial = suspectInitials
         .split('')
         .firstWhere(
           (candidate) => !usedInitials.contains(candidate),
           orElse: () => suspectInitials.substring(0, 1),
         );
-    final person = nameGenerator.pickPerson(initial);
-    final newCharacter = Character(
-      id: characters.map((character) => character.id).max + 1,
-      name: person.name,
-      gender: person.gender,
-      skin: skinPicker.pick(
-        unavailable: characters.map((character) => character.skin),
-      ),
+    final identity = nameGenerator.pickPerson(initial);
+    final newPerson = Person(
+      id: persons.map((person) => person.id).max + 1,
+      name: identity.name,
+      gender: identity.gender,
+      skin: skinPicker.pick(unavailable: persons.map((person) => person.skin)),
       isVictim: false,
     );
     _applyEdit(
       _puzzle.copyWith(
-        characters: [
-          ...characters.where((character) => !character.isVictim),
-          newCharacter,
-          ...characters.where((character) => character.isVictim),
+        persons: [
+          ...persons.where((person) => !person.isVictim),
+          newPerson,
+          ...persons.where((person) => person.isVictim),
         ],
       ),
     );
@@ -184,9 +176,9 @@ final class PuzzleEditorController extends ChangeNotifier {
     if (suspect == null || lastSuspectRemovalBlockReason != null) return;
     _applyEdit(
       _puzzle.copyWith(
-        characters: [
-          for (final character in _puzzle.characters)
-            if (character.id != suspect.id) character,
+        persons: [
+          for (final person in _puzzle.persons)
+            if (person.id != suspect.id) person,
         ],
       ),
     );
@@ -372,9 +364,9 @@ final class PuzzleEditorController extends ChangeNotifier {
     final normalizedPuzzle = normalizeRoomIds(editedPuzzle);
     final rooms = computeRooms(normalizedPuzzle);
     _puzzle = normalizedPuzzle.copyWith(
-      characters: [
-        for (final character in normalizedPuzzle.characters)
-          character.copyWith(clue: character.clue.withRoomsSynced(rooms)),
+      persons: [
+        for (final person in normalizedPuzzle.persons)
+          person.copyWith(clue: person.clue.withRoomsSynced(rooms)),
       ],
       status: PuzzleStatus.unchecked,
       solution: () => null,

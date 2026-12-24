@@ -5,16 +5,16 @@ import '../grid/index.dart';
 import '../theme/index.dart';
 import 'clue_text.dart';
 
-class PrintedCharacterCell extends StatelessWidget {
-  const PrintedCharacterCell({
+class PrintedPersonCell extends StatelessWidget {
+  const PrintedPersonCell({
     super.key,
-    required this.character,
-    required this.characters,
+    required this.person,
+    required this.persons,
   });
 
-  final Character character;
+  final Person person;
 
-  final List<Character> characters;
+  final List<Person> persons;
 
   @override
   Widget build(BuildContext context) {
@@ -26,9 +26,9 @@ class PrintedCharacterCell extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 2.0,
         children: [
-          SkinPicture(skin: character.skin, sizePixels: 48.0),
+          SkinPicture(skin: person.skin, sizePixels: 48.0),
           Text(
-            formatCharacterName(character),
+            formatPersonName(person),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: pixelFontFamily,
@@ -39,9 +39,9 @@ class PrintedCharacterCell extends StatelessWidget {
             ),
           ),
           ClueText(
-            clue: character.clue,
-            owner: character,
-            characters: characters,
+            clue: person.clue,
+            owner: person,
+            persons: persons,
             textAlign: TextAlign.center,
             style: textTheme.bodySmall?.copyWith(color: color),
           ),

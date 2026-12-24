@@ -5,20 +5,18 @@ import 'package:murdoku_crafter/src/solver/index.dart';
 import 'build_test_puzzle.dart';
 
 void main() {
-  group('findCorrectCharacterIds', () {
+  group('findCorrectPersonIds', () {
     const topLeft = CellPosition(column: 0, row: 0);
     const middle = CellPosition(column: 1, row: 1);
     const bottomRight = CellPosition(column: 2, row: 2);
 
-    Puzzle puzzleOf(List<Character> characters) => buildTestPuzzle(
-      roomRows: ['aab', 'aab', 'ccc'],
-      characters: characters,
-    );
+    Puzzle puzzleOf(List<Person> persons) =>
+        buildTestPuzzle(roomRows: ['aab', 'aab', 'ccc'], persons: persons);
 
     test('given every clue holds, then everyone is correct', () {
       final puzzle = puzzleOf([anton(inRowClue(1)), bianka(), otto]);
 
-      final correct = findCorrectCharacterIds(puzzle, {
+      final correct = findCorrectPersonIds(puzzle, {
         antonId: middle,
         biankaId: bottomRight,
         ottoId: topLeft,
@@ -30,7 +28,7 @@ void main() {
     test('given a clue fails, then only its owner is incorrect', () {
       final puzzle = puzzleOf([anton(inRowClue(0)), bianka(), otto]);
 
-      final correct = findCorrectCharacterIds(puzzle, {
+      final correct = findCorrectPersonIds(puzzle, {
         antonId: middle,
         biankaId: bottomRight,
         ottoId: topLeft,
@@ -44,14 +42,14 @@ void main() {
       final puzzle = buildTestPuzzle(
         roomRows: ['aab', 'aab', 'ccc'],
         objects: {middle: ObjectType.flower, bottomRight: ObjectType.flower},
-        characters: [
+        persons: [
           anton(onObjectClue(ObjectType.flower, isUnique: true)),
           bianka(),
           otto,
         ],
       );
 
-      final correct = findCorrectCharacterIds(puzzle, {
+      final correct = findCorrectPersonIds(puzzle, {
         antonId: middle,
         biankaId: bottomRight,
         ottoId: topLeft,
@@ -63,7 +61,7 @@ void main() {
     test('given two people share a row, then both are incorrect', () {
       final puzzle = puzzleOf([anton(), bianka(), otto]);
 
-      final correct = findCorrectCharacterIds(puzzle, {
+      final correct = findCorrectPersonIds(puzzle, {
         antonId: middle,
         biankaId: const CellPosition(column: 2, row: 1),
         ottoId: topLeft,
@@ -76,7 +74,7 @@ void main() {
         'room, then the owner is correct', () {
       final puzzle = buildTestPuzzle(
         roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
-        characters: [
+        persons: [
           anton(
             Clue([
               AloneWithCondition(
@@ -92,7 +90,7 @@ void main() {
         ],
       );
 
-      final correct = findCorrectCharacterIds(puzzle, {
+      final correct = findCorrectPersonIds(puzzle, {
         antonId: const CellPosition(column: 0, row: 0),
         biankaId: const CellPosition(column: 1, row: 1),
         carlaId: const CellPosition(column: 2, row: 2),
@@ -107,7 +105,7 @@ void main() {
         'the owner is incorrect', () {
       final puzzle = buildTestPuzzle(
         roomRows: ['aaaaa', 'aaaaa', 'bbbbb', 'bbbbb', 'bbbbb'],
-        characters: [
+        persons: [
           anton(
             Clue([
               AloneWithCondition(
@@ -122,7 +120,7 @@ void main() {
         ],
       );
 
-      final correct = findCorrectCharacterIds(puzzle, {
+      final correct = findCorrectPersonIds(puzzle, {
         antonId: const CellPosition(column: 0, row: 0),
         biankaId: const CellPosition(column: 1, row: 1),
         carlaId: const CellPosition(column: 2, row: 2),
@@ -144,7 +142,7 @@ void main() {
           }),
         );
 
-        final correct = findCorrectCharacterIds(puzzle, {
+        final correct = findCorrectPersonIds(puzzle, {
           antonId: middle,
           biankaId: bottomRight,
           ottoId: topLeft,
@@ -164,7 +162,7 @@ void main() {
           }),
         );
 
-        final correct = findCorrectCharacterIds(puzzle, {
+        final correct = findCorrectPersonIds(puzzle, {
           antonId: bottomRight,
           biankaId: middle,
           ottoId: topLeft,
@@ -190,7 +188,7 @@ void main() {
               }),
             );
 
-        final correct = findCorrectCharacterIds(puzzle, {
+        final correct = findCorrectPersonIds(puzzle, {
           antonId: middle,
           biankaId: bottomRight,
           ottoId: topLeft,
@@ -209,7 +207,7 @@ void main() {
           }),
         );
 
-        final correct = findCorrectCharacterIds(puzzle, {
+        final correct = findCorrectPersonIds(puzzle, {
           antonId: middle,
           ottoId: topLeft,
         });

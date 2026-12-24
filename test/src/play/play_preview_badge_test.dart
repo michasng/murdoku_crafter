@@ -8,7 +8,7 @@ import '../solver/build_test_puzzle.dart';
 
 final _puzzle = buildTestPuzzle(
   roomRows: ['aaaa', 'aaaa', 'aaaa', 'aaaa'],
-  characters: [anton(inRowClue(1)), bianka(), otto],
+  persons: [anton(inRowClue(1)), bianka(), otto],
 );
 
 void main() {
@@ -53,7 +53,7 @@ void main() {
       await showBadge(tester);
       expect(find.text('Anton'), findsOneWidget);
 
-      controller.selectTool(const PlayCharacterTool(1));
+      controller.selectTool(const PlayPersonTool(1));
       await tester.pump();
 
       expect(find.text('Bianka (Sie)'), findsOneWidget);
@@ -63,7 +63,7 @@ void main() {
     testWidgets('then the selection is announced as "Ausgewählt: <name>"', (
       tester,
     ) async {
-      controller.selectTool(const PlayCharacterTool(1));
+      controller.selectTool(const PlayPersonTool(1));
       await showBadge(tester);
 
       expect(find.bySemanticsLabel('Ausgewählt: Bianka (Sie)'), findsOneWidget);

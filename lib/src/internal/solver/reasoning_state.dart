@@ -7,105 +7,101 @@ final class ReasoningState {
   ReasoningState({
     required this.options,
     required this.occupiableCells,
-    Map<int, Map<CellPosition, Set<SolverStep>>>? exclusionOriginsByCharacterId,
+    Map<int, Map<CellPosition, Set<SolverStep>>>? exclusionOriginsByPersonId,
     Map<int, Map<CellPosition, Set<ConditionReference>>>?
-    conditionOriginsByCharacterId,
-    Set<int>? placedCharacterIds,
-  }) : _exclusionOriginsByCharacterId = exclusionOriginsByCharacterId ?? {},
-       _conditionOriginsByCharacterId = conditionOriginsByCharacterId ?? {},
-       _placedCharacterIds = placedCharacterIds ?? {};
+    conditionOriginsByPersonId,
+    Set<int>? placedPersonIds,
+  }) : _exclusionOriginsByPersonId = exclusionOriginsByPersonId ?? {},
+       _conditionOriginsByPersonId = conditionOriginsByPersonId ?? {},
+       _placedPersonIds = placedPersonIds ?? {};
 
-  final CharacterOptions options;
+  final PersonOptions options;
 
   final List<CellPosition> occupiableCells;
 
   final Map<int, Map<CellPosition, Set<SolverStep>>>
-  _exclusionOriginsByCharacterId;
+  _exclusionOriginsByPersonId;
 
   final Map<int, Map<CellPosition, Set<ConditionReference>>>
-  _conditionOriginsByCharacterId;
+  _conditionOriginsByPersonId;
 
-  final Set<int> _placedCharacterIds;
+  final Set<int> _placedPersonIds;
 
   ReasoningState copy() => ReasoningState(
     options: {
       for (final MapEntry(:key, :value) in options.entries) key: {...value},
     },
     occupiableCells: occupiableCells,
-    exclusionOriginsByCharacterId: {
-      for (final MapEntry(:key, :value)
-          in _exclusionOriginsByCharacterId.entries)
+    exclusionOriginsByPersonId: {
+      for (final MapEntry(:key, :value) in _exclusionOriginsByPersonId.entries)
         key: {
           for (final MapEntry(key: cell, value: steps) in value.entries)
             cell: {...steps},
         },
     },
-    conditionOriginsByCharacterId: {
-      for (final MapEntry(:key, :value)
-          in _conditionOriginsByCharacterId.entries)
+    conditionOriginsByPersonId: {
+      for (final MapEntry(:key, :value) in _conditionOriginsByPersonId.entries)
         key: {
           for (final MapEntry(key: cell, value: conditions) in value.entries)
             cell: {...conditions},
         },
     },
-    placedCharacterIds: {..._placedCharacterIds},
+    placedPersonIds: {..._placedPersonIds},
   );
 
-  int? get stuckCharacterId {
+  int? get stuckPersonId {
     for (final MapEntry(:key, :value) in options.entries) {
       if (value.isEmpty) return key;
     }
     return null;
   }
 
-  List<int> get undecidedCharacterIds => [
+  List<int> get undecidedPersonIds => [
     for (final MapEntry(:key, :value) in options.entries)
       if (value.length > 1) key,
   ];
 
-  Set<SolverStep> originsOf(Iterable<int> characterIds) => {
-    for (final characterId in characterIds)
+  Set<SolverStep> originsOf(Iterable<int> personIds) => {
+    for (final personId in personIds)
       for (final steps
-          in (_exclusionOriginsByCharacterId[characterId] ?? const {}).values)
+          in (_exclusionOriginsByPersonId[personId] ?? const {}).values)
         ...steps,
   };
 
-  Set<ConditionReference> conditionOriginsOf(Iterable<int> characterIds) => {
-    for (final characterId in characterIds)
+  Set<ConditionReference> conditionOriginsOf(Iterable<int> personIds) => {
+    for (final personId in personIds)
       for (final conditions
-          in (_conditionOriginsByCharacterId[characterId] ?? const {}).values)
+          in (_conditionOriginsByPersonId[personId] ?? const {}).values)
         ...conditions,
   };
 
-  CharacterOptions optionsRestoringPremises(Set<SolverStep> droppedPremises) =>
-      {
-        for (final MapEntry(key: characterId, value: cells) in options.entries)
-          characterId: {
-            ...cells,
-            for (final MapEntry(key: cell, value: origins)
-                in (_exclusionOriginsByCharacterId[characterId] ?? const {})
-                    .entries)
-              if (origins.any(droppedPremises.contains)) cell,
-          },
-      };
+  PersonOptions optionsRestoringPremises(Set<SolverStep> droppedPremises) => {
+    for (final MapEntry(key: personId, value: cells) in options.entries)
+      personId: {
+        ...cells,
+        for (final MapEntry(key: cell, value: origins)
+            in (_exclusionOriginsByPersonId[personId] ?? const {}).entries)
+          if (origins.any(droppedPremises.contains)) cell,
+      },
+  };
 
   void excludeCells(
-    int characterId,
+    int personId,
     Set<CellPosition> cells,
     Set<SolverStep> origins, {
     Set<ConditionReference> conditionOrigins = const {},
   }) {
-    final currentOptions = options[characterId];
+    final currentOptions = options[personId];
     if (currentOptions == null) return;
     final newlyExcluded = currentOptions.intersection(cells);
     if (newlyExcluded.isEmpty) return;
     currentOptions.removeAll(newlyExcluded);
-    final originsByCell = _exclusionOriginsByCharacterId.putIfAbsent(
-      characterId,
+    final originsByCell = _exclusionOriginsByPersonId.putIfAbsent(
+      personId,
       () => {},
     );
-    final conditionOriginsByCell = _conditionOriginsByCharacterId.putIfAbsent(
-      characterId,
+    final conditionOriginsByCell = _conditionOriginsByPersonId.putIfAbsent(
+      personId,
       () => {},
     );
     for (final cell in newlyExcluded) {
@@ -117,16 +113,16 @@ final class ReasoningState {
   }
 
   void propagatePlacement(
-    int placedCharacterId,
+    int placedPersonId,
     Set<SolverStep> origins, {
     Set<ConditionReference> conditionOrigins = const {},
   }) {
-    final cells = options[placedCharacterId];
+    final cells = options[placedPersonId];
     if (cells == null || cells.length != 1) return;
-    if (!_placedCharacterIds.add(placedCharacterId)) return;
+    if (!_placedPersonIds.add(placedPersonId)) return;
     final blockedCells = findCellsBlockedByEveryOption(occupiableCells, cells);
     for (final otherId in options.keys) {
-      if (otherId == placedCharacterId) continue;
+      if (otherId == placedPersonId) continue;
       excludeCells(
         otherId,
         blockedCells,
@@ -141,7 +137,7 @@ final class ReasoningState {
     while (hasChanged) {
       hasChanged = false;
       for (final MapEntry(key: placedId, value: cells) in options.entries) {
-        if (cells.length != 1 || _placedCharacterIds.contains(placedId)) {
+        if (cells.length != 1 || _placedPersonIds.contains(placedId)) {
           continue;
         }
         hasChanged = true;
@@ -154,10 +150,10 @@ final class ReasoningState {
     }
   }
 
-  void assume(int characterId, CellPosition cell) {
-    options[characterId] = {cell};
-    _exclusionOriginsByCharacterId.remove(characterId);
-    _conditionOriginsByCharacterId.remove(characterId);
+  void assume(int personId, CellPosition cell) {
+    options[personId] = {cell};
+    _exclusionOriginsByPersonId.remove(personId);
+    _conditionOriginsByPersonId.remove(personId);
     propagatePlacements();
   }
 }

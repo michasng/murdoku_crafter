@@ -1,8 +1,8 @@
 import '../../internal/condition/evaluate_in_room_of.dart';
 import '../cell_position.dart';
-import '../character.dart';
-import '../character_options.dart';
 import '../grid_facts.dart';
+import '../person.dart';
+import '../person_options.dart';
 import 'condition.dart';
 import 'text_segment.dart';
 import 'truth.dart';
@@ -48,20 +48,20 @@ final class AloneWithCountCondition extends Condition {
 
   @override
   Truth evaluateAffirmative({
-    required Character owner,
+    required Person owner,
     required CellPosition cell,
     required GridFacts mapFacts,
-    required CharacterOptions options,
+    required PersonOptions options,
   }) => Truth.countEquals([
-    for (final other in mapFacts.puzzle.characters)
+    for (final other in mapFacts.puzzle.persons)
       if (other.id != owner.id)
         evaluateInRoomOf(cell, other, mapFacts, options),
   ], target: count);
 
   @override
   List<TextSegment> describe({
-    required Character owner,
-    required List<Character> characters,
+    required Person owner,
+    required List<Person> persons,
   }) {
     final withCount = count == 0
         ? const <TextSegment>[]

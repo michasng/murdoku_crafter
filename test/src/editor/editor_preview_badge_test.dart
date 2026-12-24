@@ -24,7 +24,7 @@ void main() {
         repository: PuzzleRepositoryFake(),
         solver: PuzzleSolverStub().solve,
         skinPicker: createTestSkinPicker(),
-        nameGenerator: CharacterNameGenerator(
+        nameGenerator: PersonNameGenerator(
           random: RandomStub(0),
           nameSource: const NameSourceFake(),
         ),

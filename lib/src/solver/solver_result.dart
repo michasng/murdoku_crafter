@@ -10,7 +10,7 @@ final class SolverResult {
     required this.solutions,
     required this.steps,
     this.difficulty,
-    this.deducedOptionsByCharacterId = const {},
+    this.deducedOptionsByPersonId = const {},
     this.conflictingConditions = const {},
     this.redundantConditions = const {},
   });
@@ -24,7 +24,7 @@ final class SolverResult {
 
   final int? difficulty;
 
-  final Map<int, Set<CellPosition>> deducedOptionsByCharacterId;
+  final Map<int, Set<CellPosition>> deducedOptionsByPersonId;
 
   final Set<ConditionReference> conflictingConditions;
 

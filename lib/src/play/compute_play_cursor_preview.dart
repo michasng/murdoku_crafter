@@ -8,8 +8,8 @@ CursorPreview computePlayCursorPreview({
   required PlayTool tool,
   required CellPosition position,
   required Puzzle puzzle,
-  required Map<int, CellPosition> positionsByCharacterId,
-  required Map<CellPosition, Set<int>> candidateCharacterIdsByPosition,
+  required Map<int, CellPosition> positionsByPersonId,
+  required Map<CellPosition, Set<int>> candidatePersonIdsByPosition,
   required Set<CellPosition> manualExclusionMarks,
   required bool isSubmitted,
 }) => _previewOf(
@@ -18,8 +18,8 @@ CursorPreview computePlayCursorPreview({
     tool: tool,
     position: position,
     puzzle: puzzle,
-    positionsByCharacterId: positionsByCharacterId,
-    candidateCharacterIdsByPosition: candidateCharacterIdsByPosition,
+    positionsByPersonId: positionsByPersonId,
+    candidatePersonIdsByPosition: candidatePersonIdsByPosition,
     manualExclusionMarks: manualExclusionMarks,
     isSubmitted: isSubmitted,
   ),
@@ -31,16 +31,16 @@ CursorPreview _previewOf(CellPosition position, List<PlayTapEffect> effects) {
   final erased = <CursorPreviewVisual>{};
   for (final effect in effects) {
     switch (effect) {
-      case AddCandidateMark(:final characterId):
-        placed.add(CandidateInitialVisual(characterId));
+      case AddCandidateMark(:final personId):
+        placed.add(CandidateInitialVisual(personId));
       case AddExclusionMark():
         placed.add(const ExclusionIconVisual());
-      case RemoveCandidateMark(:final characterId):
-        erased.add(CandidateInitialVisual(characterId));
+      case RemoveCandidateMark(:final personId):
+        erased.add(CandidateInitialVisual(personId));
       case RemoveExclusionMark():
         erased.add(const ExclusionIconVisual());
-      case RemovePlacement(:final characterId):
-        erased.add(PersonTokenVisual(characterId));
+      case RemovePlacement(:final personId):
+        erased.add(PersonTokenVisual(personId));
     }
   }
   return CursorPreview({

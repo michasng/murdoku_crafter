@@ -20,7 +20,7 @@ void main() {
           final context = SolverContext(
             buildTestPuzzle(
               roomRows: ['aaa', 'aaa', 'aaa'],
-              characters: [
+              persons: [
                 anton(directionClue(CardinalDirection.south, biankaId)),
                 bianka(),
               ],
@@ -33,10 +33,10 @@ void main() {
           });
 
           expect(deductions, hasLength(1));
-          expect(deductions.single.excludedCellsByCharacterId, {
+          expect(deductions.single.excludedCellsByPersonId, {
             biankaId: {middleCenter, bottomRight},
           });
-          expect(deductions.single.readCharacterIds, {antonId, biankaId});
+          expect(deductions.single.readPersonIds, {antonId, biankaId});
           expect(
             segmentsAsText(deductions.single.title),
             'Anton: Er war südlich von Bianka',
@@ -57,7 +57,7 @@ void main() {
           final context = SolverContext(
             buildTestPuzzle(
               roomRows: ['aaa', 'aaa', 'aaa'],
-              characters: [
+              persons: [
                 anton(directionClue(CardinalDirection.south, biankaId)),
                 bianka(),
               ],
@@ -70,7 +70,7 @@ void main() {
           });
 
           expect(deductions, hasLength(1));
-          expect(deductions.single.excludedCellsByCharacterId, {
+          expect(deductions.single.excludedCellsByPersonId, {
             biankaId: {topCenter},
           });
         },
@@ -83,7 +83,7 @@ void main() {
         final context = SolverContext(
           buildTestPuzzle(
             roomRows: ['aaa', 'aaa', 'aaa'],
-            characters: [
+            persons: [
               anton(
                 Clue([
                   DirectionCondition(
@@ -107,7 +107,7 @@ void main() {
         });
 
         expect(deductions, hasLength(1));
-        expect(deductions.single.excludedCellsByCharacterId, {
+        expect(deductions.single.excludedCellsByPersonId, {
           biankaId: {bottomRight},
         });
       });
@@ -119,7 +119,7 @@ void main() {
         final context = SolverContext(
           buildTestPuzzle(
             roomRows: ['aaa', 'aaa', 'aaa'],
-            characters: [
+            persons: [
               anton(directionClue(CardinalDirection.south, biankaId)),
               bianka(),
             ],
@@ -142,7 +142,7 @@ void main() {
         final context = SolverContext(
           buildTestPuzzle(
             roomRows: ['aaa', 'aaa', 'aaa'],
-            characters: [
+            persons: [
               anton(directionToSuspectClue(CardinalDirection.south)),
               bianka(),
               otto,
@@ -166,7 +166,7 @@ void main() {
           buildTestPuzzle(
             roomRows: ['aaa', 'aaa', 'aaa'],
             objects: {topLeft: ObjectType.flower},
-            characters: [
+            persons: [
               anton(
                 objectDirectionClue({
                   CardinalDirection.south,
@@ -199,7 +199,7 @@ void main() {
           final context = SolverContext(
             buildTestPuzzle(
               roomRows: ['aaaa', 'aaaa', 'bbbb', 'bbbb'],
-              characters: [
+              persons: [
                 anton(
                   Clue([
                     AloneWithCondition(
@@ -226,15 +226,11 @@ void main() {
           });
 
           expect(deductions, hasLength(1));
-          expect(deductions.single.excludedCellsByCharacterId, {
+          expect(deductions.single.excludedCellsByPersonId, {
             antonId: {roomBCell1},
             carlaId: {roomBCell2},
           });
-          expect(deductions.single.readCharacterIds, {
-            antonId,
-            biankaId,
-            carlaId,
-          });
+          expect(deductions.single.readPersonIds, {antonId, biankaId, carlaId});
           expect(
             segmentsAsText(deductions.single.title),
             'Anton: Er war allein mit Bianka und Carla',
@@ -253,7 +249,7 @@ void main() {
           final context = SolverContext(
             buildTestPuzzle(
               roomRows: ['aaaa', 'aaaa', 'bbbb', 'bbbb'],
-              characters: [
+              persons: [
                 anton(aloneWithClue(biankaId)),
                 bianka(),
                 carla(),
@@ -270,15 +266,11 @@ void main() {
           });
 
           expect(deductions, hasLength(1));
-          expect(deductions.single.excludedCellsByCharacterId, {
+          expect(deductions.single.excludedCellsByPersonId, {
             antonId: {roomACell1},
             biankaId: {roomACell2},
           });
-          expect(deductions.single.readCharacterIds, {
-            carlaId,
-            antonId,
-            biankaId,
-          });
+          expect(deductions.single.readPersonIds, {carlaId, antonId, biankaId});
           expect(
             segmentsAsText(deductions.single.title),
             'Anton: Er war allein mit Bianka',
@@ -296,12 +288,7 @@ void main() {
         final context = SolverContext(
           buildTestPuzzle(
             roomRows: ['aaaa', 'aaaa', 'bbbb', 'bbbb'],
-            characters: [
-              anton(aloneWithClue(biankaId)),
-              bianka(),
-              carla(),
-              otto,
-            ],
+            persons: [anton(aloneWithClue(biankaId)), bianka(), carla(), otto],
           ),
         );
 
@@ -313,11 +300,11 @@ void main() {
         });
 
         expect(deductions, hasLength(1));
-        expect(deductions.single.excludedCellsByCharacterId, {
+        expect(deductions.single.excludedCellsByPersonId, {
           antonId: {roomACell1},
           biankaId: {roomACell2},
         });
-        expect(deductions.single.readCharacterIds, {
+        expect(deductions.single.readPersonIds, {
           carlaId,
           ottoId,
           antonId,
@@ -337,7 +324,7 @@ void main() {
           final context = SolverContext(
             buildTestPuzzle(
               roomRows: ['aaaa', 'aaaa', 'bbbb', 'bbbb'],
-              characters: [
+              persons: [
                 anton(aloneWithClue(biankaId)),
                 bianka(),
                 carla(),
@@ -356,11 +343,11 @@ void main() {
           });
 
           expect(deductions, hasLength(1));
-          expect(deductions.single.excludedCellsByCharacterId, {
+          expect(deductions.single.excludedCellsByPersonId, {
             carlaId: {roomACell1},
             ottoId: {roomACell2},
           });
-          expect(deductions.single.readCharacterIds, {
+          expect(deductions.single.readPersonIds, {
             antonId,
             biankaId,
             carlaId,
@@ -387,7 +374,7 @@ void main() {
         final context = SolverContext(
           buildTestPuzzle(
             roomRows: ['aa', 'aa', 'bb', 'bb'],
-            characters: [
+            persons: [
               anton(
                 Clue([
                   AloneWithCondition(
@@ -413,7 +400,7 @@ void main() {
         final context = SolverContext(
           buildTestPuzzle(
             roomRows: ['aa', 'aa', 'bb', 'bb'],
-            characters: [anton(aloneWithGenderClue(Gender.woman)), bianka()],
+            persons: [anton(aloneWithGenderClue(Gender.woman)), bianka()],
           ),
         );
 

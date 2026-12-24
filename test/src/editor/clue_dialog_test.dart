@@ -33,21 +33,21 @@ final _hallRoom = Room(
 
 void main() {
   group('ClueDialog', () {
-    const anton = Character(
+    const anton = Person(
       id: 0,
       name: 'Anton',
       gender: Gender.man,
       skin: Skin.defaultSkin,
       isVictim: false,
     );
-    const bianka = Character(
+    const bianka = Person(
       id: 1,
       name: 'Bianka',
       gender: Gender.woman,
       skin: Skin.defaultSkin,
       isVictim: false,
     );
-    const otto = Character(
+    const otto = Person(
       id: 2,
       name: 'Otto',
       gender: Gender.man,
@@ -74,7 +74,7 @@ void main() {
               onPressed: () => editedClue = showDialog<EditedClue>(
                 context: context,
                 builder: (context) => ClueDialog(
-                  character: Character(
+                  person: Person(
                     id: anton.id,
                     name: anton.name,
                     gender: anton.gender,
@@ -82,7 +82,7 @@ void main() {
                     isVictim: false,
                     clue: clue,
                   ),
-                  characters: const [anton, bianka, otto],
+                  persons: const [anton, bianka, otto],
                   columnCount: 5,
                   rowCount: 4,
                   rooms: rooms ?? [_kitchenRoom, _hallRoom],
@@ -481,7 +481,7 @@ void main() {
 
     testWidgets(
       'when a persons multi-select field is used, then Verdächtiger replaces '
-      'named persons and the edited character is excluded',
+      'named persons and the edited person is excluded',
       (tester) async {
         final strategy = FakeConditionStrategy(
           label: 'Personentest',
@@ -857,7 +857,7 @@ void main() {
                   onPressed: () => editedClue = showDialog<EditedClue>(
                     context: context,
                     builder: (context) => ClueDialog(
-                      character: Character(
+                      person: Person(
                         id: anton.id,
                         name: anton.name,
                         gender: anton.gender,
@@ -865,7 +865,7 @@ void main() {
                         isVictim: false,
                         clue: Clue([condition]),
                       ),
-                      characters: const [anton, bianka, otto],
+                      persons: const [anton, bianka, otto],
                       columnCount: 5,
                       rowCount: 4,
                       rooms: [_kitchenRoom, _hallRoom],
@@ -907,8 +907,8 @@ void main() {
                 onPressed: () => editedClue = showDialog<EditedClue>(
                   context: context,
                   builder: (context) => ClueDialog(
-                    character: anton,
-                    characters: const [anton, bianka, otto],
+                    person: anton,
+                    persons: const [anton, bianka, otto],
                     columnCount: 5,
                     rowCount: 4,
                     rooms: [_kitchenRoom, _hallRoom],
@@ -988,8 +988,8 @@ void main() {
               onPressed: () => editedClue = showDialog<EditedClue>(
                 context: context,
                 builder: (context) => ClueDialog(
-                  character: anton,
-                  characters: const [anton, bianka, otto],
+                  person: anton,
+                  persons: const [anton, bianka, otto],
                   columnCount: 5,
                   rowCount: 4,
                   rooms: [_kitchenRoom, _hallRoom],

@@ -6,16 +6,13 @@ import 'package:murdoku_crafter/src/internal/solver/solver_context.dart';
 final class DeductionRuleFake implements DeductionRule {
   const DeductionRuleFake(this.onDeduce, {this.difficultyWeight = 1});
 
-  final List<Deduction> Function(
-    SolverContext context,
-    CharacterOptions options,
-  )
+  final List<Deduction> Function(SolverContext context, PersonOptions options)
   onDeduce;
 
   @override
   final int difficultyWeight;
 
   @override
-  List<Deduction> deduce(SolverContext context, CharacterOptions options) =>
+  List<Deduction> deduce(SolverContext context, PersonOptions options) =>
       onDeduce(context, options);
 }

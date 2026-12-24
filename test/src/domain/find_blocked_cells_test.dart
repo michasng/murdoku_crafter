@@ -12,7 +12,7 @@ final _puzzle = Puzzle(
   roomDefinitions: [
     const RoomDefinition(id: 0, name: 'Raum', texture: RoomTexture('sand')),
   ],
-  characters: [],
+  persons: [],
   status: PuzzleStatus.unchecked,
 );
 

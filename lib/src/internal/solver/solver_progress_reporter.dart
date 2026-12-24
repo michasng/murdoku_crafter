@@ -18,10 +18,10 @@ final class SolverProgressReporter {
 
   void report({
     required SolverPhase phase,
-    required Map<int, CellPosition> Function() positionsByCharacterId,
+    required Map<int, CellPosition> Function() positionsByPersonId,
     int? placedPersonCount,
     int? totalPersonCount,
-    Map<int, Set<CellPosition>>? deducedOptionsByCharacterId,
+    Map<int, Set<CellPosition>>? deducedOptionsByPersonId,
     bool force = false,
   }) {
     final callback = onProgress;
@@ -40,10 +40,10 @@ final class SolverProgressReporter {
     callback(
       SolverProgress(
         phase: phase,
-        positionsByCharacterId: Map.unmodifiable(positionsByCharacterId()),
+        positionsByPersonId: Map.unmodifiable(positionsByPersonId()),
         placedPersonCount: placedPersonCount,
         totalPersonCount: totalPersonCount,
-        deducedOptionsByCharacterId: deducedOptionsByCharacterId,
+        deducedOptionsByPersonId: deducedOptionsByPersonId,
       ),
     );
   }

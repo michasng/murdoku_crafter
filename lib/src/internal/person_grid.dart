@@ -1,28 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
-import 'printed_character_cell.dart';
+import 'printed_person_cell.dart';
 
 const cardCornerRadiusPoints = 12.0;
 
-class CharacterGrid extends StatelessWidget {
-  const CharacterGrid({super.key, required this.puzzle});
+class PersonGrid extends StatelessWidget {
+  const PersonGrid({super.key, required this.puzzle});
 
   final Puzzle puzzle;
 
   @override
   Widget build(BuildContext context) {
     const columnCount = 4;
-    final characters = puzzle.characters;
+    final persons = puzzle.persons;
     return Column(
       children: [
-        for (var start = 0; start < characters.length; start += columnCount)
+        for (var start = 0; start < persons.length; start += columnCount)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (var index = start; index < start + columnCount; index++)
                 Expanded(
-                  child: index < characters.length
+                  child: index < persons.length
                       ? Padding(
                           padding: const EdgeInsets.all(3.0),
                           child: DecoratedBox(
@@ -34,9 +34,9 @@ class CharacterGrid extends StatelessWidget {
                                 cardCornerRadiusPoints,
                               ),
                             ),
-                            child: PrintedCharacterCell(
-                              character: characters[index],
-                              characters: characters,
+                            child: PrintedPersonCell(
+                              person: persons[index],
+                              persons: persons,
                             ),
                           ),
                         )

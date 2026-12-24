@@ -72,9 +72,7 @@ final class PuzzleJsonCodec {
       for (final definition in puzzle.roomDefinitions)
         _encodeRoomDefinition(definition),
     ],
-    'characters': [
-      for (final character in puzzle.characters) _encodeCharacter(character),
-    ],
+    'characters': [for (final person in puzzle.persons) _encodePerson(person)],
     'status': puzzle.status.name,
     'solution': switch (puzzle.solution) {
       null => null,
@@ -168,7 +166,7 @@ final class PuzzleJsonCodec {
           'rowCount': final int rowCount,
           'cells': final List<Object?> cells,
           'roomDefinitions': final List<Object?> roomDefinitions,
-          'characters': final List<Object?> characters,
+          'characters': final List<Object?> persons,
           'status': final String status,
           'solution': final Object? solution,
           'difficulty': final int? difficulty,
@@ -194,7 +192,7 @@ final class PuzzleJsonCodec {
         rowCount: rowCount,
         cells: cells.map(_decodeCell).toList(),
         roomDefinitions: roomDefinitions.map(_decodeRoomDefinition).toList(),
-        characters: characters.map(_decodeCharacter).toList(),
+        persons: persons.map(_decodePerson).toList(),
         status: decodedStatus,
         solution: solution == null ? null : _decodeSolution(solution),
         difficulty: difficulty,
@@ -295,7 +293,7 @@ final class PuzzleJsonCodec {
     if (cell.objectOrientation case final orientation?)
       'orientation': orientation.name,
     'partIndex': ?cell.objectPartIndex,
-    'draftCharacterId': cell.draftCharacterId,
+    'draftCharacterId': cell.draftPersonId,
   };
 
   Cell _decodeCell(Object? json) {
@@ -303,7 +301,7 @@ final class PuzzleJsonCodec {
       'roomDefinitionId': final int? roomDefinitionId,
       'roomId': final int? roomId,
       'objectType': final String? objectType,
-      'draftCharacterId': final int? draftCharacterId,
+      'draftCharacterId': final int? draftPersonId,
     }) {
       if ((roomDefinitionId == null) != (roomId == null)) {
         throw const FormatException(
@@ -326,7 +324,7 @@ final class PuzzleJsonCodec {
           roomId: roomId,
           objectType: decodedObjectType,
           objectVariant: objectVariant,
-          draftCharacterId: draftCharacterId,
+          draftPersonId: draftPersonId,
         );
       }
       final (:orientation, :partIndex) = _decodeMultiCellMetadata(
@@ -341,7 +339,7 @@ final class PuzzleJsonCodec {
         objectVariant: objectVariant,
         objectOrientation: orientation,
         objectPartIndex: partIndex,
-        draftCharacterId: draftCharacterId,
+        draftPersonId: draftPersonId,
       );
     }
     throw const FormatException('Not a cell');
@@ -411,18 +409,16 @@ final class PuzzleJsonCodec {
     throw const FormatException('Not a room definition');
   }
 
-  Map<String, Object?> _encodeCharacter(Character character) => {
-    'id': character.id,
-    'name': character.name,
-    'gender': character.gender.name,
-    'skin': character.skin.fileName,
-    'isVictim': character.isVictim,
-    'clue': character.isVictim
-        ? const <Object?>[]
-        : _encodeClue(character.clue),
+  Map<String, Object?> _encodePerson(Person person) => {
+    'id': person.id,
+    'name': person.name,
+    'gender': person.gender.name,
+    'skin': person.skin.fileName,
+    'isVictim': person.isVictim,
+    'clue': person.isVictim ? const <Object?>[] : _encodeClue(person.clue),
   };
 
-  Character _decodeCharacter(Object? json) {
+  Person _decodePerson(Object? json) {
     if (json
         case {
           'id': final int id,
@@ -432,7 +428,7 @@ final class PuzzleJsonCodec {
           'clue': final Object? clue,
         }
         when name.isNotEmpty) {
-      return Character(
+      return Person(
         id: id,
         name: name,
         gender: decodeEnum(Gender.values, gender),
@@ -441,10 +437,10 @@ final class PuzzleJsonCodec {
         clue: isVictim ? Clue.victim : _decodeClue(clue),
       );
     }
-    throw const FormatException('Not a character');
+    throw const FormatException('Not a person');
   }
 
-  Skin _decodeSkin(Object? characterJson) => switch (characterJson) {
+  Skin _decodeSkin(Object? personJson) => switch (personJson) {
     {'skin': final String fileName} => Skin(fileName),
     _ => Skin.defaultSkin,
   };
@@ -468,13 +464,9 @@ final class PuzzleJsonCodec {
   }
 
   List<Map<String, Object?>> _encodeSolution(Solution solution) => [
-    for (final MapEntry(key: characterId, value: position)
-        in solution.positionsByCharacterId.entries)
-      {
-        'characterId': characterId,
-        'column': position.column,
-        'row': position.row,
-      },
+    for (final MapEntry(key: personId, value: position)
+        in solution.positionsByPersonId.entries)
+      {'characterId': personId, 'column': position.column, 'row': position.row},
   ];
 
   Solution _decodeSolution(Object json) {
@@ -484,11 +476,11 @@ final class PuzzleJsonCodec {
 
   MapEntry<int, CellPosition> _decodeSolutionEntry(Object? json) {
     if (json case {
-      'characterId': final int characterId,
+      'characterId': final int personId,
       'column': final int column,
       'row': final int row,
     }) {
-      return MapEntry(characterId, CellPosition(column: column, row: row));
+      return MapEntry(personId, CellPosition(column: column, row: row));
     }
     throw const FormatException('Not a solution entry');
   }
