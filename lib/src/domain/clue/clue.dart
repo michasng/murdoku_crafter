@@ -33,14 +33,14 @@ final class Clue {
   Truth evaluate({
     required Person owner,
     required CellPosition cell,
-    required GridFacts mapFacts,
+    required GridFacts gridFacts,
     required PersonOptions options,
   }) => Truth.all([
     for (final condition in conditions)
       condition.evaluate(
         owner: owner,
         cell: cell,
-        mapFacts: mapFacts,
+        gridFacts: gridFacts,
         options: options,
       ),
   ]);

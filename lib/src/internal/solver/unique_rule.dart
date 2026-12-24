@@ -46,7 +46,7 @@ final class UniqueRule implements DeductionRule {
           if (condition.evaluate(
                 owner: other,
                 cell: cell,
-                mapFacts: context.mapFacts,
+                gridFacts: context.gridFacts,
                 options: trackedOptions,
               ) ==
               Truth.yes)

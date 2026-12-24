@@ -33,9 +33,9 @@ final class InAreaCornerCondition extends Condition {
   Truth evaluateAffirmative({
     required Person owner,
     required CellPosition cell,
-    required GridFacts mapFacts,
+    required GridFacts gridFacts,
     required PersonOptions options,
-  }) => Truth.of(mapFacts.isAreaCorner(cell));
+  }) => Truth.of(gridFacts.isAreaCorner(cell));
 
   @override
   List<TextSegment> describe({

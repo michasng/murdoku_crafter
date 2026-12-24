@@ -22,7 +22,7 @@ final class AreaHeadcountRule implements DeductionRule {
   @override
   List<Deduction> deduce(SolverContext context, PersonOptions options) {
     if (options.values.any((cells) => cells.isEmpty)) return const [];
-    final areas = context.mapFacts.areas;
+    final areas = context.gridFacts.areas;
     final singleAreaLinesByAxis = {
       for (final axis in LineAxis.values)
         axis: _singleAreaLinesByArea(areas, options, axis),

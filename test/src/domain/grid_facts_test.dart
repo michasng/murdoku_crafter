@@ -468,7 +468,7 @@ void main() {
           const AtAreaEdgeCondition(isUnique: false, isNegated: false).evaluate(
             owner: owner,
             cell: _at(0, 0),
-            mapFacts: facts,
+            gridFacts: facts,
             options: const {},
           ),
           Truth.yes,
@@ -480,7 +480,7 @@ void main() {
           ).evaluate(
             owner: owner,
             cell: _at(0, 0),
-            mapFacts: facts,
+            gridFacts: facts,
             options: const {},
           ),
           Truth.yes,
@@ -491,12 +491,12 @@ void main() {
           'objects accurately', () {
         Truth evaluate(
           Condition condition,
-          GridFacts mapFacts,
+          GridFacts gridFacts,
           CellPosition cell,
         ) => condition.evaluate(
           owner: owner,
           cell: cell,
-          mapFacts: mapFacts,
+          gridFacts: gridFacts,
           options: const {},
         );
         const withObjects = WithObjectsCondition(

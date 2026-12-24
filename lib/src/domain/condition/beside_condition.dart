@@ -49,20 +49,20 @@ final class BesideCondition extends Condition {
   Truth evaluate({
     required Person owner,
     required CellPosition cell,
-    required GridFacts mapFacts,
+    required GridFacts gridFacts,
     required PersonOptions options,
   }) {
     if (!isNegated) {
       return evaluateAffirmative(
         owner: owner,
         cell: cell,
-        mapFacts: mapFacts,
+        gridFacts: gridFacts,
         options: options,
       );
     }
     return Truth.of(
       objectTypes.none(
-        (objectType) => mapFacts.isBesideObject(cell, objectType),
+        (objectType) => gridFacts.isBesideObject(cell, objectType),
       ),
     );
   }
@@ -71,11 +71,11 @@ final class BesideCondition extends Condition {
   Truth evaluateAffirmative({
     required Person owner,
     required CellPosition cell,
-    required GridFacts mapFacts,
+    required GridFacts gridFacts,
     required PersonOptions options,
   }) => Truth.of(
     objectTypes.every(
-      (objectType) => mapFacts.isBesideObject(cell, objectType),
+      (objectType) => gridFacts.isBesideObject(cell, objectType),
     ),
   );
 

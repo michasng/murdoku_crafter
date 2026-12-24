@@ -50,12 +50,12 @@ final class AloneWithCountCondition extends Condition {
   Truth evaluateAffirmative({
     required Person owner,
     required CellPosition cell,
-    required GridFacts mapFacts,
+    required GridFacts gridFacts,
     required PersonOptions options,
   }) => Truth.countEquals([
-    for (final other in mapFacts.puzzle.persons)
+    for (final other in gridFacts.puzzle.persons)
       if (other.id != owner.id)
-        evaluateInAreaOf(cell, other, mapFacts, options),
+        evaluateInAreaOf(cell, other, gridFacts, options),
   ], target: count);
 
   @override

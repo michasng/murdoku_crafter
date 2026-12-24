@@ -9,9 +9,9 @@ import 'truth_of_cells.dart';
 Truth evaluateInAreaOf(
   CellPosition cell,
   Person person,
-  GridFacts mapFacts,
+  GridFacts gridFacts,
   PersonOptions options,
 ) => truthOfCells(
   candidateCells(options, person.id, cell),
-  (candidate) => mapFacts.areInSameArea(cell, candidate),
+  (candidate) => gridFacts.areInSameArea(cell, candidate),
 );

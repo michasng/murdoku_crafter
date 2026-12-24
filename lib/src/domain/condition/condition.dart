@@ -24,13 +24,13 @@ abstract class Condition {
   Truth evaluate({
     required Person owner,
     required CellPosition cell,
-    required GridFacts mapFacts,
+    required GridFacts gridFacts,
     required PersonOptions options,
   }) {
     final truth = evaluateAffirmative(
       owner: owner,
       cell: cell,
-      mapFacts: mapFacts,
+      gridFacts: gridFacts,
       options: options,
     );
     return isNegated ? truth.negated : truth;
@@ -39,7 +39,7 @@ abstract class Condition {
   Truth evaluateAffirmative({
     required Person owner,
     required CellPosition cell,
-    required GridFacts mapFacts,
+    required GridFacts gridFacts,
     required PersonOptions options,
   });
 

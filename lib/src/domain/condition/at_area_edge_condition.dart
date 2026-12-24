@@ -33,9 +33,9 @@ final class AtAreaEdgeCondition extends Condition {
   Truth evaluateAffirmative({
     required Person owner,
     required CellPosition cell,
-    required GridFacts mapFacts,
+    required GridFacts gridFacts,
     required PersonOptions options,
-  }) => Truth.of(mapFacts.areaEdgeSidesAt(cell).isNotEmpty);
+  }) => Truth.of(gridFacts.areaEdgeSidesAt(cell).isNotEmpty);
 
   @override
   List<TextSegment> describe({

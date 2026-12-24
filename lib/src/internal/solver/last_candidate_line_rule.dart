@@ -17,7 +17,7 @@ final class LastCandidateLineRule implements DeductionRule {
 
   @override
   List<Deduction> deduce(SolverContext context, PersonOptions options) {
-    final lineIndices = context.mapFacts.occupiableCells
+    final lineIndices = context.gridFacts.occupiableCells
         .map(axis.indexOf)
         .toSet();
     if (options.length != lineIndices.length) return const [];

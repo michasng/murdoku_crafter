@@ -14,7 +14,7 @@ final class SharedBlockingRule implements DeductionRule {
   @override
   List<Deduction> deduce(SolverContext context, PersonOptions options) {
     final collector = ExclusionCollector(options);
-    final occupiableCells = context.mapFacts.occupiableCells;
+    final occupiableCells = context.gridFacts.occupiableCells;
     for (final MapEntry(key: personId, value: cells) in options.entries) {
       if (cells.length < 2) continue;
       final blockedCells = findCellsBlockedByEveryOption(

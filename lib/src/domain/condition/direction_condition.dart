@@ -90,7 +90,7 @@ final class DirectionCondition extends Condition {
   Truth evaluateAffirmative({
     required Person owner,
     required CellPosition cell,
-    required GridFacts mapFacts,
+    required GridFacts gridFacts,
     required PersonOptions options,
   }) {
     bool holdsFrom(CellPosition referencedCell) =>
@@ -101,7 +101,7 @@ final class DirectionCondition extends Condition {
         final cellCenterColumn = cell.column + 0.5;
         final cellCenterRow = cell.row + 0.5;
         return Truth.of(
-          mapFacts.cellEdgesOfObject(referencedObjectType).any((edge) {
+          gridFacts.cellEdgesOfObject(referencedObjectType).any((edge) {
             final midpoint = edge.midpoint;
             return directions.every(
               (direction) => switch (direction) {
@@ -114,9 +114,9 @@ final class DirectionCondition extends Condition {
           }),
         );
       }
-      final sameInstance = objectInstancePositions(mapFacts.puzzle, cell);
+      final sameInstance = objectInstancePositions(gridFacts.puzzle, cell);
       return Truth.of(
-        mapFacts
+        gridFacts
             .positionsOfObject(referencedObjectType)
             .any(
               (position) =>
@@ -127,7 +127,7 @@ final class DirectionCondition extends Condition {
     final referencedIds = switch (person) {
       null => const <int>[],
       final PersonReference reference => [
-        for (final person in mapFacts.puzzle.persons)
+        for (final person in gridFacts.puzzle.persons)
           if (reference.matches(person)) person.id,
       ],
     };

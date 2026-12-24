@@ -44,7 +44,7 @@ final class BacktrackingSearch {
   Set<ConditionReference> get conflictingConditions => _conflictingConditions;
 
   Future<void> run() async {
-    final occupiableCells = context.mapFacts.occupiableCells;
+    final occupiableCells = context.gridFacts.occupiableCells;
     final initialOptions = {
       for (final person in context.persons) person.id: {...occupiableCells},
     };

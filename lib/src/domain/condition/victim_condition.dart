@@ -24,12 +24,12 @@ final class VictimCondition extends Condition {
   Truth evaluateAffirmative({
     required Person owner,
     required CellPosition cell,
-    required GridFacts mapFacts,
+    required GridFacts gridFacts,
     required PersonOptions options,
   }) => _aloneWithSuspect.evaluateAffirmative(
     owner: owner,
     cell: cell,
-    mapFacts: mapFacts,
+    gridFacts: gridFacts,
     options: options,
   );
 

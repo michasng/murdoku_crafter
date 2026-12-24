@@ -45,7 +45,7 @@ final class ConditionRule implements DeductionRule {
           if (condition.evaluate(
                 owner: person,
                 cell: cell,
-                mapFacts: context.mapFacts,
+                gridFacts: context.gridFacts,
                 options: trackedOptions,
               ) ==
               Truth.no)

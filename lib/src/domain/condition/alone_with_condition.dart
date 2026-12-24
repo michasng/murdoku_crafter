@@ -52,12 +52,12 @@ final class AloneWithCondition extends Condition {
   Truth evaluateAffirmative({
     required Person owner,
     required CellPosition cell,
-    required GridFacts mapFacts,
+    required GridFacts gridFacts,
     required PersonOptions options,
   }) {
     Truth inAreaOf(Person other) =>
-        evaluateInAreaOf(cell, other, mapFacts, options);
-    final others = mapFacts.puzzle.persons.where(
+        evaluateInAreaOf(cell, other, gridFacts, options);
+    final others = gridFacts.puzzle.persons.where(
       (person) => person.id != owner.id,
     );
     final roleReference = _roleReference;

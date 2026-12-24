@@ -49,20 +49,20 @@ final class RowWithCondition extends Condition {
   Truth evaluate({
     required Person owner,
     required CellPosition cell,
-    required GridFacts mapFacts,
+    required GridFacts gridFacts,
     required PersonOptions options,
   }) {
     if (!isNegated) {
       return evaluateAffirmative(
         owner: owner,
         cell: cell,
-        mapFacts: mapFacts,
+        gridFacts: gridFacts,
         options: options,
       );
     }
     return Truth.of(
       objectTypes.none(
-        (objectType) => mapFacts.rowContainsObject(cell, objectType),
+        (objectType) => gridFacts.rowContainsObject(cell, objectType),
       ),
     );
   }
@@ -71,11 +71,11 @@ final class RowWithCondition extends Condition {
   Truth evaluateAffirmative({
     required Person owner,
     required CellPosition cell,
-    required GridFacts mapFacts,
+    required GridFacts gridFacts,
     required PersonOptions options,
   }) => Truth.of(
     objectTypes.every(
-      (objectType) => mapFacts.rowContainsObject(cell, objectType),
+      (objectType) => gridFacts.rowContainsObject(cell, objectType),
     ),
   );
 

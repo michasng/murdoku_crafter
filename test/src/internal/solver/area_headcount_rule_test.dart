@@ -71,7 +71,7 @@ void main() {
               ],
             ),
           );
-          final allCells = context.mapFacts.occupiableCells.toSet();
+          final allCells = context.gridFacts.occupiableCells.toSet();
           final options = {
             antonId: {...allCells},
             biankaId: {...allCells},
@@ -79,7 +79,7 @@ void main() {
             doraId: {...allCells},
             ottoId: {...allCells},
           };
-          final areaACells = context.mapFacts.areas
+          final areaACells = context.gridFacts.areas
               .firstWhere((area) => area.label == 'a')
               .cells;
 
@@ -108,7 +108,7 @@ void main() {
             persons: [anton(), bianka(), carla(aloneWithClue(antonId)), dora()],
           ),
         );
-        final allCells = context.mapFacts.occupiableCells.toSet();
+        final allCells = context.gridFacts.occupiableCells.toSet();
         const forcedCell = CellPosition(column: 0, row: 2);
         const otherForcedCell = CellPosition(column: 1, row: 2);
         final options = {
@@ -117,7 +117,7 @@ void main() {
           carlaId: {...allCells},
           doraId: {...allCells},
         };
-        final areaACells = context.mapFacts.areas
+        final areaACells = context.gridFacts.areas
             .firstWhere((area) => area.label == 'a')
             .cells;
 
@@ -140,7 +140,7 @@ void main() {
             persons: [anton(), carla(aloneClue())],
           ),
         );
-        final allCells = context.mapFacts.occupiableCells.toSet();
+        final allCells = context.gridFacts.occupiableCells.toSet();
         final options = {
           antonId: {...allCells},
           carlaId: {...allCells},
@@ -166,7 +166,7 @@ void main() {
               ],
             ),
           );
-          final allCells = context.mapFacts.occupiableCells.toSet();
+          final allCells = context.gridFacts.occupiableCells.toSet();
           final options = {
             antonId: {...allCells},
             biankaId: {...allCells},
@@ -174,7 +174,7 @@ void main() {
             doraId: {...allCells},
             ottoId: {...allCells},
           };
-          final areaACells = context.mapFacts.areas
+          final areaACells = context.gridFacts.areas
               .firstWhere((area) => area.label == 'a')
               .cells;
 
@@ -213,8 +213,8 @@ void main() {
             ],
           ),
         );
-        final allCells = context.mapFacts.occupiableCells.toSet();
-        final areaACells = context.mapFacts.areas
+        final allCells = context.gridFacts.occupiableCells.toSet();
+        final areaACells = context.gridFacts.areas
             .firstWhere((area) => area.label == 'a')
             .cells;
         final options = {
@@ -244,8 +244,8 @@ void main() {
             persons: [anton(), carla(aloneClue()), otto],
           ),
         );
-        final allCells = context.mapFacts.occupiableCells.toSet();
-        final areaACells = context.mapFacts.areas
+        final allCells = context.gridFacts.occupiableCells.toSet();
+        final areaACells = context.gridFacts.areas
             .firstWhere((area) => area.label == 'a')
             .cells;
         final options = {
@@ -282,8 +282,8 @@ void main() {
             ],
           ),
         );
-        final allCells = context.mapFacts.occupiableCells.toSet();
-        final areaACells = context.mapFacts.areas
+        final allCells = context.gridFacts.occupiableCells.toSet();
+        final areaACells = context.gridFacts.areas
             .firstWhere((area) => area.label == 'a')
             .cells;
         final options = {
@@ -321,10 +321,10 @@ void main() {
             ],
           ),
         );
-        final areaACells = context.mapFacts.areas
+        final areaACells = context.gridFacts.areas
             .firstWhere((area) => area.label == 'a')
             .cells;
-        final areaBCells = context.mapFacts.areas
+        final areaBCells = context.gridFacts.areas
             .firstWhere((area) => area.label == 'b')
             .cells;
         final options = {
@@ -368,8 +368,8 @@ void main() {
             ],
           ),
         );
-        final allCells = context.mapFacts.occupiableCells.toSet();
-        final areaACells = context.mapFacts.areas
+        final allCells = context.gridFacts.occupiableCells.toSet();
+        final areaACells = context.gridFacts.areas
             .firstWhere((area) => area.label == 'a')
             .cells;
         final options = {
@@ -400,8 +400,8 @@ void main() {
               persons: [anton(aloneWithClue(biankaId)), bianka(), carla()],
             ),
           );
-          final allCells = context.mapFacts.occupiableCells.toSet();
-          final areaACells = context.mapFacts.areas
+          final allCells = context.gridFacts.occupiableCells.toSet();
+          final areaACells = context.gridFacts.areas
               .firstWhere((area) => area.label == 'a')
               .cells;
           final options = {
@@ -436,8 +436,8 @@ void main() {
             ],
           ),
         );
-        final allCells = context.mapFacts.occupiableCells.toSet();
-        final areaACells = context.mapFacts.areas
+        final allCells = context.gridFacts.occupiableCells.toSet();
+        final areaACells = context.gridFacts.areas
             .firstWhere((area) => area.label == 'a')
             .cells;
         final options = {
@@ -484,8 +484,8 @@ void main() {
             ],
           ),
         );
-        final allCells = context.mapFacts.occupiableCells.toSet();
-        final areaACells = context.mapFacts.areas
+        final allCells = context.gridFacts.occupiableCells.toSet();
+        final areaACells = context.gridFacts.areas
             .firstWhere((area) => area.label == 'a')
             .cells;
         final options = {
@@ -524,8 +524,8 @@ void main() {
             ],
           ),
         );
-        final allCells = context.mapFacts.occupiableCells.toSet();
-        final areaACells = context.mapFacts.areas
+        final allCells = context.gridFacts.occupiableCells.toSet();
+        final areaACells = context.gridFacts.areas
             .firstWhere((area) => area.label == 'a')
             .cells;
         final options = {
@@ -566,8 +566,8 @@ void main() {
               ],
             ),
           );
-          final allCells = context.mapFacts.occupiableCells.toSet();
-          final areaACells = context.mapFacts.areas
+          final allCells = context.gridFacts.occupiableCells.toSet();
+          final areaACells = context.gridFacts.areas
               .firstWhere((area) => area.label == 'a')
               .cells;
           final options = {
@@ -598,10 +598,10 @@ void main() {
               persons: [anton(), bianka(), carla(), dora()],
             ),
           );
-          final areaACells = context.mapFacts.areas
+          final areaACells = context.gridFacts.areas
               .firstWhere((area) => area.label == 'a')
               .cells;
-          final otherCells = context.mapFacts.occupiableCells
+          final otherCells = context.gridFacts.occupiableCells
               .toSet()
               .difference(areaACells);
           final options = {
@@ -638,10 +638,10 @@ void main() {
             persons: [anton(), bianka(), carla(), dora()],
           ),
         );
-        final areaACells = context.mapFacts.areas
+        final areaACells = context.gridFacts.areas
             .firstWhere((area) => area.label == 'a')
             .cells;
-        final otherCells = context.mapFacts.occupiableCells.toSet().difference(
+        final otherCells = context.gridFacts.occupiableCells.toSet().difference(
           areaACells,
         );
         final options = {

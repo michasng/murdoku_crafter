@@ -25,7 +25,8 @@ final class GroupMenuItem extends TopLevelMenuItem {
       const ListEquality<Puzzle>().equals(other.puzzles, puzzles);
 
   @override
-  int get hashCode => Object.hash(GroupMenuItem, group, Object.hashAll(puzzles));
+  int get hashCode =>
+      Object.hash(GroupMenuItem, group, Object.hashAll(puzzles));
 }
 
 final class PuzzleMenuItem extends TopLevelMenuItem {

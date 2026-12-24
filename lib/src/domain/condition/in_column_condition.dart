@@ -33,7 +33,7 @@ final class InColumnCondition extends Condition {
   Truth evaluateAffirmative({
     required Person owner,
     required CellPosition cell,
-    required GridFacts mapFacts,
+    required GridFacts gridFacts,
     required PersonOptions options,
   }) => Truth.of(cell.column == column);
 

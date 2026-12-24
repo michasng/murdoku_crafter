@@ -63,9 +63,10 @@ final class OnCondition extends Condition {
   Truth evaluateAffirmative({
     required Person owner,
     required CellPosition cell,
-    required GridFacts mapFacts,
+    required GridFacts gridFacts,
     required PersonOptions options,
-  }) => Truth.of(objectTypes.contains(mapFacts.puzzle.cellAt(cell).objectType));
+  }) =>
+      Truth.of(objectTypes.contains(gridFacts.puzzle.cellAt(cell).objectType));
 
   @override
   List<TextSegment> describe({

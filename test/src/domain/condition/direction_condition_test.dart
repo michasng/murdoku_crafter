@@ -5,7 +5,7 @@ import '../../solver/build_test_puzzle.dart';
 
 void main() {
   group('DirectionCondition', () {
-    final mapFacts = GridFacts(
+    final gridFacts = GridFacts(
       buildTestPuzzle(
         areaRows: ['aaaaa', 'aaaaa', 'aaaaa', 'aaaaa', 'aaaaa'],
         persons: [anton(), bianka(), carla(), dora(), otto],
@@ -30,7 +30,7 @@ void main() {
         ).evaluate(
           owner: anton(),
           cell: ownerCell,
-          mapFacts: mapFacts,
+          gridFacts: gridFacts,
           options: {
             antonId: ?antonCells,
             biankaId: ?biankaCells,
@@ -138,7 +138,7 @@ void main() {
           ).evaluate(
             owner: anton(),
             cell: cell,
-            mapFacts: facts,
+            gridFacts: facts,
             options: const {},
           );
 
@@ -326,7 +326,7 @@ void main() {
           ).evaluate(
             owner: anton(),
             cell: cell,
-            mapFacts: facts,
+            gridFacts: facts,
             options: const {},
           );
 

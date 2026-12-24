@@ -53,9 +53,9 @@ final class HumanLogBuilder {
     final state = ReasoningState(
       options: {
         for (final person in context.persons)
-          person.id: {...context.mapFacts.occupiableCells},
+          person.id: {...context.gridFacts.occupiableCells},
       },
-      occupiableCells: context.mapFacts.occupiableCells,
+      occupiableCells: context.gridFacts.occupiableCells,
     );
     _logPendingPlacements(state);
     _reportProgress(state, force: true);
@@ -423,9 +423,9 @@ final class HumanLogBuilder {
     final replayState = ReasoningState(
       options: {
         for (final person in context.persons)
-          person.id: {...context.mapFacts.occupiableCells},
+          person.id: {...context.gridFacts.occupiableCells},
       },
-      occupiableCells: context.mapFacts.occupiableCells,
+      occupiableCells: context.gridFacts.occupiableCells,
     );
     final placedPersonIds = <int>{};
     final shownOptionsByPersonId = <int, Set<CellPosition>>{};

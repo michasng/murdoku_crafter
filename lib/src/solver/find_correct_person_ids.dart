@@ -14,7 +14,7 @@ Set<int> findCorrectPersonIds(
           person.id,
     };
   }
-  final mapFacts = GridFacts(puzzle);
+  final gridFacts = GridFacts(puzzle);
   final options = <int, Set<CellPosition>>{
     for (final MapEntry(:key, :value) in positionsByPersonId.entries)
       key: {value},
@@ -23,7 +23,7 @@ Set<int> findCorrectPersonIds(
       condition.evaluate(
         owner: person,
         cell: cell,
-        mapFacts: mapFacts,
+        gridFacts: gridFacts,
         options: options,
       ) ==
       Truth.yes;

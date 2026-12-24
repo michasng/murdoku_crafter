@@ -49,8 +49,10 @@ void main() {
       ) async {
         await showCard(
           tester,
-          puzzle: createTestPuzzle(id: '1', name: 'Villa')
-              .copyWith(status: status),
+          puzzle: createTestPuzzle(
+            id: '1',
+            name: 'Villa',
+          ).copyWith(status: status),
         );
 
         await tester.tap(find.byType(Checkbox));
@@ -66,7 +68,9 @@ void main() {
         puzzle: createTestPuzzle(id: '1', name: 'Villa'),
       );
 
-      final dragHandleLeft = tester.getTopLeft(find.byIcon(Icons.drag_handle)).dx;
+      final dragHandleLeft = tester
+          .getTopLeft(find.byIcon(Icons.drag_handle))
+          .dx;
       final titleLeft = tester.getTopLeft(find.text('Villa')).dx;
       final checkboxLeft = tester.getTopLeft(find.byType(Checkbox)).dx;
 

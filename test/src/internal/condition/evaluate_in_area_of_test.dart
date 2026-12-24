@@ -6,7 +6,7 @@ import '../../solver/build_test_puzzle.dart';
 
 void main() {
   group('evaluateInAreaOf', () {
-    final mapFacts = GridFacts(
+    final gridFacts = GridFacts(
       buildTestPuzzle(
         areaRows: ['aabb', 'aabb', 'ccdd', 'ccdd'],
         persons: [anton(), bianka(), otto],
@@ -18,7 +18,7 @@ void main() {
     const otherAreaCellInOtherLine = CellPosition(column: 3, row: 3);
 
     Truth evaluate(Set<CellPosition> biankaCells) =>
-        evaluateInAreaOf(cell, bianka(), mapFacts, {biankaId: biankaCells});
+        evaluateInAreaOf(cell, bianka(), gridFacts, {biankaId: biankaCells});
 
     test('given Bianka can only be in the area, then it certainly holds', () {
       expect(evaluate({sameAreaCell}), Truth.yes);

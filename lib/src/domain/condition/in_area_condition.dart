@@ -63,10 +63,11 @@ final class InAreaCondition extends Condition {
   Truth evaluateAffirmative({
     required Person owner,
     required CellPosition cell,
-    required GridFacts mapFacts,
+    required GridFacts gridFacts,
     required PersonOptions options,
-  }) =>
-      Truth.of(referencedAreaIds.contains(mapFacts.puzzle.cellAt(cell).areaId));
+  }) => Truth.of(
+    referencedAreaIds.contains(gridFacts.puzzle.cellAt(cell).areaId),
+  );
 
   @override
   List<TextSegment> describe({

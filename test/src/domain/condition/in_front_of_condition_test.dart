@@ -20,11 +20,11 @@ void main() {
     Truth evaluate(
       InFrontOfCondition condition, {
       required CellPosition cell,
-      required GridFacts mapFacts,
+      required GridFacts gridFacts,
     }) => condition.evaluate(
       owner: owner,
       cell: cell,
-      mapFacts: mapFacts,
+      gridFacts: gridFacts,
       options: const {},
     );
 
@@ -74,7 +74,7 @@ void main() {
             evaluate(
               condition,
               cell: const CellPosition(column: 0, row: 0),
-              mapFacts: innerFacts,
+              gridFacts: innerFacts,
             ),
             Truth.yes,
           );
@@ -82,7 +82,7 @@ void main() {
             evaluate(
               condition,
               cell: const CellPosition(column: 1, row: 0),
-              mapFacts: innerFacts,
+              gridFacts: innerFacts,
             ),
             Truth.yes,
           );
@@ -90,7 +90,7 @@ void main() {
             evaluate(
               condition,
               cell: const CellPosition(column: 0, row: 1),
-              mapFacts: innerFacts,
+              gridFacts: innerFacts,
             ),
             Truth.no,
           );
@@ -109,7 +109,7 @@ void main() {
           evaluate(
             condition,
             cell: const CellPosition(column: 0, row: 0),
-            mapFacts: outerFacts,
+            gridFacts: outerFacts,
           ),
           Truth.yes,
         );
@@ -117,7 +117,7 @@ void main() {
           evaluate(
             condition,
             cell: const CellPosition(column: 1, row: 0),
-            mapFacts: outerFacts,
+            gridFacts: outerFacts,
           ),
           Truth.no,
         );
@@ -135,7 +135,7 @@ void main() {
           evaluate(
             condition,
             cell: const CellPosition(column: 0, row: 0),
-            mapFacts: facts,
+            gridFacts: facts,
           ),
           Truth.no,
         );
@@ -143,7 +143,7 @@ void main() {
           evaluate(
             condition,
             cell: const CellPosition(column: 1, row: 0),
-            mapFacts: facts,
+            gridFacts: facts,
           ),
           Truth.no,
         );
@@ -151,7 +151,7 @@ void main() {
           evaluate(
             condition,
             cell: const CellPosition(column: 0, row: 1),
-            mapFacts: facts,
+            gridFacts: facts,
           ),
           Truth.yes,
         );

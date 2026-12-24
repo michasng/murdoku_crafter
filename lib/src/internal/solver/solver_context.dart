@@ -1,11 +1,11 @@
 import '../../domain/index.dart';
 
 final class SolverContext {
-  SolverContext(this.puzzle) : mapFacts = GridFacts(puzzle);
+  SolverContext(this.puzzle) : gridFacts = GridFacts(puzzle);
 
   final Puzzle puzzle;
 
-  final GridFacts mapFacts;
+  final GridFacts gridFacts;
 
   List<Person> get persons => puzzle.persons;
 

@@ -202,7 +202,9 @@ final class PuzzleMenuController extends ChangeNotifier {
     }
     if (targetGroup != null) {
       await repository.saveGroup(
-        targetGroup.copyWith(puzzleIds: [...targetGroup.puzzleIds, ...copiedIds]),
+        targetGroup.copyWith(
+          puzzleIds: [...targetGroup.puzzleIds, ...copiedIds],
+        ),
       );
     } else {
       await _appendToTopLevelOrder(copiedIds);

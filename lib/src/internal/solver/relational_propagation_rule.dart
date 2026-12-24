@@ -170,7 +170,7 @@ final class RelationalPropagationRule implements DeductionRule {
     Set<int>? commonAreaIndices;
     for (final memberId in groupIds) {
       final memberAreas = _possibleAreaIndices(
-        context.mapFacts,
+        context.gridFacts,
         trackedOptions[memberId] ?? const <CellPosition>{},
       );
       commonAreaIndices = commonAreaIndices == null
@@ -182,7 +182,7 @@ final class RelationalPropagationRule implements DeductionRule {
     for (final memberId in groupIds) {
       final excluded = {
         for (final cell in trackedOptions[memberId] ?? const <CellPosition>{})
-          if (!allowedAreas.contains(context.mapFacts.areaIndexOf(cell))) cell,
+          if (!allowedAreas.contains(context.gridFacts.areaIndexOf(cell))) cell,
       };
       if (excluded.isNotEmpty) excludedCellsByPersonId[memberId] = excluded;
     }
@@ -199,12 +199,12 @@ final class RelationalPropagationRule implements DeductionRule {
     );
   }
 
-  Set<int> _possibleAreaIndices(GridFacts mapFacts, Set<CellPosition> cells) =>
-      {for (final cell in cells) ?mapFacts.areaIndexOf(cell)};
+  Set<int> _possibleAreaIndices(GridFacts gridFacts, Set<CellPosition> cells) =>
+      {for (final cell in cells) ?gridFacts.areaIndexOf(cell)};
 
-  int? _forcedAreaIndex(GridFacts mapFacts, Set<CellPosition> cells) {
+  int? _forcedAreaIndex(GridFacts gridFacts, Set<CellPosition> cells) {
     if (cells.isEmpty) return null;
-    return _possibleAreaIndices(mapFacts, cells).singleOrNull;
+    return _possibleAreaIndices(gridFacts, cells).singleOrNull;
   }
 
   List<Deduction> _deduceAreasBlockedByThirdParties(
@@ -219,7 +219,7 @@ final class RelationalPropagationRule implements DeductionRule {
     final forcedThirdPartiesByArea = <int, List<int>>{};
     for (final thirdPartyId in thirdPartyIds) {
       final areaIndex = _forcedAreaIndex(
-        context.mapFacts,
+        context.gridFacts,
         options[thirdPartyId] ?? const <CellPosition>{},
       );
       if (areaIndex == null) continue;
@@ -230,7 +230,7 @@ final class RelationalPropagationRule implements DeductionRule {
     final deductions = <Deduction>[];
     for (final MapEntry(key: areaIndex, value: forcedThirdPartyIds)
         in forcedThirdPartiesByArea.entries) {
-      final area = context.mapFacts.areas[areaIndex];
+      final area = context.gridFacts.areas[areaIndex];
       final excludedCellsByPersonId = <int, Set<CellPosition>>{};
       for (final memberId in groupIds) {
         final excluded = (options[memberId] ?? const <CellPosition>{})
@@ -278,13 +278,13 @@ final class RelationalPropagationRule implements DeductionRule {
     final forcedAreaIndices = {
       for (final memberId in groupIds)
         _forcedAreaIndex(
-          context.mapFacts,
+          context.gridFacts,
           options[memberId] ?? const <CellPosition>{},
         ),
     };
     final areaIndex = forcedAreaIndices.singleOrNull;
     if (areaIndex == null) return null;
-    final area = context.mapFacts.areas[areaIndex];
+    final area = context.gridFacts.areas[areaIndex];
     final excludedCellsByPersonId = <int, Set<CellPosition>>{};
     for (final thirdPartyId in thirdPartyIds) {
       final excluded = (options[thirdPartyId] ?? const <CellPosition>{})
