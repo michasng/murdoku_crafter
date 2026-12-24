@@ -16,9 +16,29 @@ String _formatCentimeters(double centimeters) =>
     '${centimeters.toStringAsFixed(1).replaceAll('.', ',')} cm';
 
 class PrintPreviewDialog extends StatefulWidget {
-  const PrintPreviewDialog({super.key, required this.puzzles});
+  const PrintPreviewDialog({
+    super.key,
+    required this.buildPages,
+    this.title = 'Druckvorschau',
+  });
 
-  final List<Puzzle> puzzles;
+  factory PrintPreviewDialog.puzzles({
+    Key? key,
+    required List<Puzzle> puzzles,
+    String title = 'Druckvorschau',
+  }) => PrintPreviewDialog(
+    key: key,
+    title: title,
+    buildPages: (horizontalMargins) => assembleBatchPrintPages(
+      puzzles,
+      horizontalMargins: horizontalMargins,
+    ),
+  );
+
+  final List<PrintPage> Function(PrintHorizontalMargins horizontalMargins)
+  buildPages;
+
+  final String title;
 
   @override
   State<PrintPreviewDialog> createState() => _PrintPreviewDialogState();
@@ -32,18 +52,14 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
   late List<PrintPage> _pages = _assemblePages();
   var _pageIndex = 0;
 
-  List<PrintPage> _assemblePages() => assembleBatchPrintPages(
-    widget.puzzles,
-    horizontalMargins: _horizontalMargins,
-  );
+  List<PrintPage> _assemblePages() => widget.buildPages(_horizontalMargins);
 
   @override
   void didUpdateWidget(PrintPreviewDialog oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.puzzles != oldWidget.puzzles) {
+    if (widget.buildPages != oldWidget.buildPages) {
       _pages = _assemblePages();
       _pageIndex = _pageIndex.clamp(0, _pages.length - 1);
-      _transformController.value = defaultViewTransform;
     }
   }
 
@@ -104,7 +120,7 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
                 spacing: 12,
                 runSpacing: 8,
                 children: [
-                  Text('Druckvorschau', style: theme.textTheme.headlineSmall),
+                  Text(widget.title, style: theme.textTheme.headlineSmall),
                   Tooltip(
                     message: page.adjustableMargins
                         ? ''
@@ -171,27 +187,28 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
                   ),
                 ),
               ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 8,
-                children: [
-                  IconButton(
-                    tooltip: 'Vorherige Seite',
-                    onPressed: _pageIndex > 0
-                        ? () => _goToPage(_pageIndex - 1)
-                        : null,
-                    icon: const Icon(Icons.chevron_left),
-                  ),
-                  Text('${_pageIndex + 1} / ${_pages.length}'),
-                  IconButton(
-                    tooltip: 'Nächste Seite',
-                    onPressed: _pageIndex < _pages.length - 1
-                        ? () => _goToPage(_pageIndex + 1)
-                        : null,
-                    icon: const Icon(Icons.chevron_right),
-                  ),
-                ],
-              ),
+              if (_pages.length > 1)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 8,
+                  children: [
+                    IconButton(
+                      tooltip: 'Vorherige Seite',
+                      onPressed: _pageIndex > 0
+                          ? () => _goToPage(_pageIndex - 1)
+                          : null,
+                      icon: const Icon(Icons.chevron_left),
+                    ),
+                    Text('${_pageIndex + 1} / ${_pages.length}'),
+                    IconButton(
+                      tooltip: 'Nächste Seite',
+                      onPressed: _pageIndex < _pages.length - 1
+                          ? () => _goToPage(_pageIndex + 1)
+                          : null,
+                      icon: const Icon(Icons.chevron_right),
+                    ),
+                  ],
+                ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 spacing: 8,

@@ -148,7 +148,7 @@ class _MenuScreenState extends State<MenuScreen> {
     final puzzles = widget.controller.selectedPuzzles;
     final horizontalMargins = await showDialog<PrintHorizontalMargins>(
       context: context,
-      builder: (context) => PrintPreviewDialog(puzzles: puzzles),
+      builder: (context) => PrintPreviewDialog.puzzles(puzzles: puzzles),
     );
     if (horizontalMargins == null || !mounted) return;
     try {
