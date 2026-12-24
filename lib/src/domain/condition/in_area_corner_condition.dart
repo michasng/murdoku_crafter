@@ -1,4 +1,4 @@
-import '../../internal/condition/describe_sentence.dart';
+import '../../internal/condition/describe_area_part_sentence.dart';
 import '../cell_position.dart';
 import '../grid_facts.dart';
 import '../person.dart';
@@ -41,14 +41,11 @@ final class InAreaCornerCondition extends Condition {
   List<TextSegment> describe({
     required Person owner,
     required List<Person> persons,
-  }) => describeSentence(
+  }) => describeAreaPartSentence(
     ownerGender: owner.gender,
     isUnique: isUnique,
     isNegated: isNegated,
-    predicate: [
-      const TextSegment.plain('in einer '),
-      const TextSegment.bold('Ecke'),
-    ],
+    areaPart: const [TextSegment.plain('in einer '), TextSegment.bold('Ecke')],
   );
 
   @override
