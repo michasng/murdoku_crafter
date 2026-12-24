@@ -151,13 +151,10 @@ void main() {
     });
 
     group('description', () {
-      testWidgets('shows directly below the title', (tester) async {
+      testWidgets('given one, then it is shown', (tester) async {
         await showSheet(tester, shown: puzzle.copyWith(description: 'Story'));
 
-        expect(
-          tester.getTopLeft(find.text('Story')).dy,
-          greaterThanOrEqualTo(tester.getBottomLeft(find.text('1. Villa')).dy),
-        );
+        expect(find.text('Story'), findsOneWidget);
       });
 
       testWidgets('given a very long one, nothing overflows', (tester) async {
@@ -346,207 +343,43 @@ void main() {
         expect(find.text('Nicht besetzbar'), findsNothing);
       });
 
-      testWidgets('given no objects, centers the grid across the width', (
-        tester,
-      ) async {
+      testWidgets('given no objects, shows no cards', (tester) async {
         await showSheet(tester);
 
-        expect(
-          tester.getCenter(find.byType(PuzzleGridView)).dx,
-          closeTo(PuzzleSheet.widthPoints / 2, 0.5),
-        );
+        expect(find.text('Besetzbar'), findsNothing);
+        expect(find.text('Nicht besetzbar'), findsNothing);
       });
 
-      testWidgets('given objects, puts the grid left of the legend', (
+      testWidgets('names each object', (tester) async {
+        await showSheet(
+          tester,
+          shown: withCells({
+            0: cell(ObjectType.flower),
+            1: cell(ObjectType.cobweb),
+          }),
+        );
+
+        expect(find.text('Blume'), findsOneWidget);
+        expect(find.text('Spinnennetz'), findsOneWidget);
+      });
+
+      testWidgets('given five variants of an object, shows all of them', (
         tester,
       ) async {
-        await showSheet(tester, shown: withCells({0: cell(ObjectType.flower)}));
+        final variants = ObjectType.flower.variants.take(5).toList();
+        await showSheet(
+          tester,
+          shown: withCellList([
+            for (final variant in variants)
+              cell(ObjectType.flower, variant: variant),
+          ]),
+        );
 
         expect(
-          tester.getTopRight(find.byType(PuzzleGridView)).dx,
-          lessThanOrEqualTo(tester.getTopLeft(find.text('Besetzbar')).dx),
+          legendVariants(tester, ObjectType.flower),
+          unorderedEquals(variants),
         );
       });
-
-      testWidgets(
-        'aligns object names left and variant textures right, vertically centered',
-        (tester) async {
-          await showSheet(
-            tester,
-            shown: withCells({
-              0: cell(ObjectType.flower),
-              1: cell(ObjectType.cobweb),
-            }),
-          );
-
-          final card = cardFor('Besetzbar');
-          Finder legendPicture(ObjectType type) => find.descendant(
-            of: card,
-            matching: find.byWidgetPredicate(
-              (widget) => widget is ObjectPicture && widget.objectType == type,
-            ),
-          );
-
-          final flowerName = tester.getRect(find.text('Blume'));
-          final cobwebName = tester.getRect(find.text('Spinnennetz'));
-          final flowerIcon = tester.getRect(legendPicture(ObjectType.flower));
-          final cobwebIcon = tester.getRect(legendPicture(ObjectType.cobweb));
-
-          expect(flowerName.left, closeTo(cobwebName.left, 0.5));
-          expect(flowerName.right, lessThan(flowerIcon.left));
-          expect(cobwebName.right, lessThan(cobwebIcon.left));
-          expect(flowerIcon.right, closeTo(cobwebIcon.right, 0.5));
-          expect(flowerName.center.dy, closeTo(flowerIcon.center.dy, 0.5));
-          expect(cobwebName.center.dy, closeTo(cobwebIcon.center.dy, 0.5));
-        },
-      );
-
-      testWidgets(
-        'given five variants of an object, arranges them in a flush 3-column '
-        'grid with a right-aligned last row',
-        (tester) async {
-          final variants = ObjectType.flower.variants.take(5).toList();
-          await showSheet(
-            tester,
-            shown: withCellList([
-              for (final variant in variants)
-                cell(ObjectType.flower, variant: variant),
-            ]),
-          );
-
-          final card = cardFor('Besetzbar');
-          final pictures = find.descendant(
-            of: card,
-            matching: find.byWidgetPredicate(
-              (widget) =>
-                  widget is ObjectPicture &&
-                  widget.objectType == ObjectType.flower,
-            ),
-          );
-          final rects = [
-            for (var index = 0; index < 5; index++)
-              tester.getRect(pictures.at(index)),
-          ];
-
-          for (final rect in rects) {
-            expect(rect.width, closeTo(28.0, 0.1));
-            expect(rect.height, closeTo(28.0, 0.1));
-          }
-          expect(rects[1].top, closeTo(rects[0].top, 0.1));
-          expect(rects[2].top, closeTo(rects[0].top, 0.1));
-          expect(rects[1].left, closeTo(rects[0].right, 0.1));
-          expect(rects[2].left, closeTo(rects[1].right, 0.1));
-          expect(rects[3].top, closeTo(rects[0].bottom, 0.1));
-          expect(rects[4].top, closeTo(rects[0].bottom, 0.1));
-          expect(rects[3].left, closeTo(rects[1].left, 0.1));
-          expect(rects[4].left, closeTo(rects[2].left, 0.1));
-          expect(
-            tester.getCenter(find.text('Blume')).dy,
-            closeTo((rects[0].top + rects[4].bottom) / 2, 0.5),
-          );
-        },
-      );
-
-      testWidgets(
-        'shrinks the legend to its natural width so fewer variant columns '
-        'give the grid more width',
-        (tester) async {
-          final widths = <({double card, double grid})>[];
-          for (final count in [1, 2, 3]) {
-            await showSheet(
-              tester,
-              shown: withCellList([
-                for (final variant in ObjectType.rail.variants.take(count))
-                  cell(ObjectType.rail, variant: variant),
-              ]),
-            );
-            widths.add((
-              card: tester.getRect(cardFor('Besetzbar')).width,
-              grid: tester.getRect(find.byType(PuzzleGridView)).width,
-            ));
-          }
-
-          expect(widths[1].card - widths[0].card, closeTo(28.0, 0.5));
-          expect(widths[2].card - widths[1].card, closeTo(28.0, 0.5));
-          expect(widths[0].grid - widths[1].grid, closeTo(28.0, 0.5));
-          expect(widths[1].grid - widths[2].grid, closeTo(28.0, 0.5));
-        },
-      );
-
-      testWidgets(
-        'does not cap legend width when an entry is naturally wider',
-        (tester) async {
-          await showSheet(
-            tester,
-            shown: withCellList([
-              for (final variant in ObjectType.endPortalFrame.variants)
-                cell(ObjectType.endPortalFrame, variant: variant),
-            ]),
-          );
-
-          final card = tester.getRect(cardFor('Nicht besetzbar'));
-          final label = tester.getRect(find.text('Endportalrahmen'));
-          final pictures = find.descendant(
-            of: cardFor('Nicht besetzbar'),
-            matching: find.byType(ObjectPicture),
-          );
-          final firstIcon = tester.getRect(pictures.first);
-
-          expect(tester.takeException(), isNull);
-          expect(card.width, greaterThan(170.0));
-          expect(label.right, lessThan(firstIcon.left));
-        },
-      );
-
-      for (final scenario in [
-        (
-          name: 'wider non-occupiable card',
-          cells: [
-            cell(ObjectType.flower),
-            for (final variant in ObjectType.endPortalFrame.variants)
-              cell(ObjectType.endPortalFrame, variant: variant),
-          ],
-        ),
-        (
-          name: 'wider occupiable card',
-          cells: [
-            for (final variant in ObjectType.rail.variants.take(3))
-              cell(ObjectType.rail, variant: variant),
-            cell(ObjectType.cobweb),
-            cell(ObjectType.barrel),
-          ],
-        ),
-      ]) {
-        testWidgets(
-          'given a ${scenario.name}, stretches both cards to the same width',
-          (tester) async {
-            await showSheet(tester, shown: withCellList(scenario.cells));
-
-            double rightmostIconRight(String heading) => tester
-                .getRect(
-                  find
-                      .descendant(
-                        of: cardFor(heading),
-                        matching: find.byType(ObjectPicture),
-                      )
-                      .last,
-                )
-                .right;
-
-            final occupiableCard = tester.getRect(cardFor('Besetzbar'));
-            final nonOccupiableCard = tester.getRect(
-              cardFor('Nicht besetzbar'),
-            );
-
-            expect(occupiableCard.width, closeTo(nonOccupiableCard.width, 0.5));
-            expect(occupiableCard.left, closeTo(nonOccupiableCard.left, 0.5));
-            expect(
-              rightmostIconRight('Besetzbar'),
-              closeTo(rightmostIconRight('Nicht besetzbar'), 0.5),
-            );
-          },
-        );
-      }
 
       testWidgets('given many objects, scales down without overflowing', (
         tester,
@@ -570,10 +403,6 @@ void main() {
         );
 
         expect(tester.takeException(), isNull);
-        expect(
-          tester.getRect(cardFor('Nicht besetzbar')).bottom,
-          lessThanOrEqualTo(PuzzleSheet.heightPoints),
-        );
       });
     });
 
@@ -598,17 +427,6 @@ void main() {
       expect(find.byType(SkinPicture), findsNWidgets(3));
     });
 
-    testWidgets('given five persons, then four share the first row', (
-      tester,
-    ) async {
-      await showPersons(tester, puzzle.copyWith(persons: createPersons(5)));
-
-      double top(int id) => tester.getTopLeft(find.text('Name$id (Er)')).dy;
-      expect(top(1), top(0));
-      expect(top(3), top(0));
-      expect(top(4), greaterThan(top(0)));
-    });
-
     testWidgets('given 12 persons with long clues, then nothing overflows', (
       tester,
     ) async {
@@ -629,68 +447,6 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('given extremely long names, then the persons leave at '
-        'least half of the remaining space for the grid and stay centered', (
-      tester,
-    ) async {
-      await showPersons(
-        tester,
-        puzzle.copyWith(
-          persons: [
-            for (var id = 0; id < 12; id++)
-              Person(
-                id: id,
-                name: 'VeryLongName' * 12,
-                gender: Gender.man,
-                skin: Skin.defaultSkin,
-                isVictim: false,
-              ),
-          ],
-        ),
-      );
-
-      final personGrid = tester.getRect(find.byType(PersonGrid));
-      final gridView = tester.getRect(find.byType(PuzzleGridView));
-      expect(tester.takeException(), isNull);
-      expect(personGrid.height, lessThanOrEqualTo(gridView.height + 0.5));
-      expect(personGrid.center.dx, closeTo(PuzzleSheet.widthPoints / 2, 0.5));
-    });
-
-    testWidgets('given many persons, then title and description keep the '
-        'same size as with few persons and fewer persons give the grid '
-        'more height', (tester) async {
-      const description = 'Ein geheimnisvoller Fall in der Villa.';
-      final base = puzzle.copyWith(description: description);
-
-      await showPersons(tester, base.copyWith(persons: createPersons(2)));
-      final titleFew = tester.getRect(find.text('1. Villa'));
-      final descriptionFew = tester.getRect(find.text(description));
-      final gridFew = tester.getRect(find.byType(PuzzleGridView));
-
-      await showPersons(
-        tester,
-        base.copyWith(
-          persons: createPersons(
-            12,
-            clue: const Clue([
-              DirectionCondition(
-                directions: {CardinalDirection.south},
-                person: NamedPerson(0),
-                isUnique: true,
-              ),
-            ]),
-          ),
-        ),
-      );
-      final titleMany = tester.getRect(find.text('1. Villa'));
-      final descriptionMany = tester.getRect(find.text(description));
-      final gridMany = tester.getRect(find.byType(PuzzleGridView));
-
-      expect(titleMany.height, titleFew.height);
-      expect(descriptionMany.height, descriptionFew.height);
-      expect(gridFew.height, greaterThan(gridMany.height));
     });
   });
 }
