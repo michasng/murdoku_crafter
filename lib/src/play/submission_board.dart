@@ -252,7 +252,7 @@ class _SubmissionBoardState extends State<SubmissionBoard>
                 children: [
                   TransformableView(
                     controller: widget.viewTransformController,
-                    contentSizeFor: (slotSize) => mapViewContentSize(
+                    contentSizeFor: (slotSize) => gridViewContentSize(
                       slotSize,
                       columnCount: controller.puzzle.columnCount,
                       rowCount: controller.puzzle.rowCount,

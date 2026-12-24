@@ -252,7 +252,7 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
                       listenable: controller,
                       builder: (context, _) => TransformableView(
                         controller: _viewTransformController,
-                        contentSizeFor: (slotSize) => mapViewContentSize(
+                        contentSizeFor: (slotSize) => gridViewContentSize(
                           slotSize,
                           columnCount: controller.puzzle.columnCount,
                           rowCount: controller.puzzle.rowCount,

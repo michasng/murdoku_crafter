@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:murdoku_crafter/src/grid/index.dart';
 
-int mapPaintOrderOf(WidgetTester tester, Finder finder) {
+int gridPaintOrderOf(WidgetTester tester, Finder finder) {
   final target = tester.renderObject(finder);
   var index = 0;
   int? found;

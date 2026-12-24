@@ -116,13 +116,13 @@ void main() {
     testWidgets('given a wide space, then cells stay square', (tester) async {
       await showGrid(tester, size: const Size(500, 300));
 
-      final mapSize = tester.getSize(
+      final gridSize = tester.getSize(
         find.descendant(
           of: find.byType(PuzzleGridView),
           matching: find.byType(CustomPaint),
         ),
       );
-      expect(mapSize, const Size(300, 150));
+      expect(gridSize, const Size(300, 150));
     });
 
     testWidgets('then the cells are centered in the view', (tester) async {
@@ -158,11 +158,11 @@ void main() {
             ),
           ),
         );
-        final mapFinder = find.descendant(
+        final gridFinder = find.descendant(
           of: find.byType(PuzzleGridView),
           matching: find.byType(CustomPaint),
         );
-        return tester.getRect(mapFinder);
+        return tester.getRect(gridFinder);
       }
 
       testWidgets('when aligned top-center, then the grid touches the top and '
@@ -435,7 +435,7 @@ void main() {
           ),
         );
 
-        final blockedOrder = mapPaintOrderOf(
+        final blockedOrder = gridPaintOrderOf(
           tester,
           find
               .descendant(
@@ -444,20 +444,20 @@ void main() {
               )
               .first,
         );
-        final candidateOrder = mapPaintOrderOf(tester, find.text('B'));
-        final exclusionOrder = mapPaintOrderOf(
+        final candidateOrder = gridPaintOrderOf(tester, find.text('B'));
+        final exclusionOrder = gridPaintOrderOf(
           tester,
           find.byType(ExclusionMark).first,
         );
-        final personOrder = mapPaintOrderOf(
+        final personOrder = gridPaintOrderOf(
           tester,
           find.byType(StandingSkinPicture),
         );
-        final areaNameOrder = mapPaintOrderOf(
+        final areaNameOrder = gridPaintOrderOf(
           tester,
           find.text('Schlafzimmer 1'),
         );
-        final cursorPreviewOrder = mapPaintOrderOf(
+        final cursorPreviewOrder = gridPaintOrderOf(
           tester,
           find.descendant(
             of: find.byType(Opacity),
@@ -511,21 +511,21 @@ void main() {
           ),
         );
 
-        final exclusionOrder = mapPaintOrderOf(
+        final exclusionOrder = gridPaintOrderOf(
           tester,
           find.byType(ExclusionMark).first,
         );
-        final underlayOrder = mapPaintOrderOf(tester, find.text('Underlay'));
-        final personOrder = mapPaintOrderOf(
+        final underlayOrder = gridPaintOrderOf(tester, find.text('Underlay'));
+        final personOrder = gridPaintOrderOf(
           tester,
           find.byType(StandingSkinPicture),
         );
-        final areaNameOrder = mapPaintOrderOf(
+        final areaNameOrder = gridPaintOrderOf(
           tester,
           find.text('Schlafzimmer 1'),
         );
-        final overlayOrder = mapPaintOrderOf(tester, find.text('Overlay'));
-        final cursorPreviewOrder = mapPaintOrderOf(
+        final overlayOrder = gridPaintOrderOf(tester, find.text('Overlay'));
+        final cursorPreviewOrder = gridPaintOrderOf(
           tester,
           find.descendant(
             of: find.byType(Opacity),
@@ -787,17 +787,17 @@ void main() {
             .widgetList<Opacity>(find.byType(Opacity))
             .map((opacity) => opacity.opacity);
         expect(opacities, [0.5, 0.5]);
-        final mapRect = tester.getRect(
+        final gridRect = tester.getRect(
           find.descendant(
             of: find.byType(PuzzleGridView),
             matching: find.byType(CustomPaint),
           ),
         );
         Offset centerOf(CellPosition position) =>
-            mapRect.topLeft +
+            gridRect.topLeft +
             Offset(
-              (position.column + 0.5) * mapRect.width / 3,
-              (position.row + 0.5) * mapRect.height / 3,
+              (position.column + 0.5) * gridRect.width / 3,
+              (position.row + 0.5) * gridRect.height / 3,
             );
         String assetNameAt(CellPosition position) => _assetNameOf(
           tester
@@ -959,14 +959,14 @@ void main() {
       );
 
       Offset centerOf(WidgetTester tester, CellPosition position) {
-        final mapTopLeft = tester.getTopLeft(
+        final gridTopLeft = tester.getTopLeft(
           find.descendant(
             of: find.byType(PuzzleGridView),
             matching: find.byType(CustomPaint),
           ),
         );
         const cellSizePixels = 100.0;
-        return mapTopLeft +
+        return gridTopLeft +
             Offset(
               (position.column + 0.5) * cellSizePixels,
               (position.row + 0.5) * cellSizePixels,
@@ -1358,13 +1358,13 @@ void main() {
           ),
         );
 
-        final mapRect = tester.getRect(
+        final gridRect = tester.getRect(
           find.descendant(
             of: find.byType(PuzzleGridView),
             matching: find.byType(CustomPaint),
           ),
         );
-        final cellSize = mapRect.width / puzzle.columnCount;
+        final cellSize = gridRect.width / puzzle.columnCount;
 
         expect(_horizontalWindowFinder, findsOneWidget);
         expect(_verticalWindowFinder, findsOneWidget);
@@ -1372,17 +1372,17 @@ void main() {
         final horizontalRect = tester.getRect(_horizontalWindowFinder);
         expect(
           horizontalRect.center.dx,
-          closeTo(mapRect.left + 0.5 * cellSize, 0.1),
+          closeTo(gridRect.left + 0.5 * cellSize, 0.1),
         );
-        expect(horizontalRect.center.dy, closeTo(mapRect.top, 0.1));
+        expect(horizontalRect.center.dy, closeTo(gridRect.top, 0.1));
         expect(horizontalRect.width, closeTo(cellSize, 0.1));
         expect(horizontalRect.height, closeTo(cellSize / 8, 0.1));
 
         final verticalRect = tester.getRect(_verticalWindowFinder);
-        expect(verticalRect.center.dx, closeTo(mapRect.left + cellSize, 0.1));
+        expect(verticalRect.center.dx, closeTo(gridRect.left + cellSize, 0.1));
         expect(
           verticalRect.center.dy,
-          closeTo(mapRect.top + 0.5 * cellSize, 0.1),
+          closeTo(gridRect.top + 0.5 * cellSize, 0.1),
         );
         expect(verticalRect.width, closeTo(cellSize / 8, 0.1));
         expect(verticalRect.height, closeTo(cellSize, 0.1));
@@ -1567,15 +1567,15 @@ void main() {
           ),
         );
 
-        final mapTopLeft = tester.getTopLeft(
+        final gridTopLeft = tester.getTopLeft(
           find.descendant(
             of: find.byType(PuzzleGridView),
             matching: find.byType(CustomPaint),
           ),
         );
         const cellSize = 100.0;
-        final outsideTopAreaEdge = mapTopLeft + const Offset(50, -15);
-        final innerVerticalAreaEdge = mapTopLeft + const Offset(cellSize, 50);
+        final outsideTopAreaEdge = gridTopLeft + const Offset(50, -15);
+        final innerVerticalAreaEdge = gridTopLeft + const Offset(cellSize, 50);
 
         final gesture = await tester.startGesture(outsideTopAreaEdge);
         await gesture.moveTo(innerVerticalAreaEdge);
@@ -1607,7 +1607,7 @@ void main() {
             ),
           );
 
-          final mapTopLeft = tester.getTopLeft(
+          final gridTopLeft = tester.getTopLeft(
             find.descendant(
               of: find.byType(PuzzleGridView),
               matching: find.byType(CustomPaint),
@@ -1619,9 +1619,9 @@ void main() {
           await mouse.addPointer();
           addTearDown(mouse.removePointer);
 
-          await mouse.moveTo(mapTopLeft + const Offset(50, -15));
+          await mouse.moveTo(gridTopLeft + const Offset(50, -15));
           await tester.pump();
-          await mouse.moveTo(mapTopLeft + const Offset(50, 50));
+          await mouse.moveTo(gridTopLeft + const Offset(50, 50));
           await tester.pump();
 
           expect(hoveredEdges, [
@@ -1718,7 +1718,7 @@ void main() {
           ),
         );
 
-        final mapTopLeft = tester.getTopLeft(
+        final gridTopLeft = tester.getTopLeft(
           find.descendant(
             of: find.byType(PuzzleGridView),
             matching: find.byType(CustomPaint),
@@ -1729,10 +1729,10 @@ void main() {
         addTearDown(mouse.removePointer);
 
         // Hover within narrow zone of occupied edge (x = 92, y = 50)
-        await mouse.moveTo(mapTopLeft + const Offset(92, 50));
+        await mouse.moveTo(gridTopLeft + const Offset(92, 50));
         await tester.pump();
         // Hover cell interior (x = 50, y = 50)
-        await mouse.moveTo(mapTopLeft + const Offset(50, 50));
+        await mouse.moveTo(gridTopLeft + const Offset(50, 50));
         await tester.pump();
 
         expect(hoveredEdges, [innerWindowEdge, null]);
@@ -1741,9 +1741,9 @@ void main() {
         // Click on the occupied edge and drag into the cell interior: only the
         // edge is reported.
         final edgeDrag = await tester.startGesture(
-          mapTopLeft + const Offset(95, 50),
+          gridTopLeft + const Offset(95, 50),
         );
-        await edgeDrag.moveTo(mapTopLeft + const Offset(50, 50));
+        await edgeDrag.moveTo(gridTopLeft + const Offset(50, 50));
         await edgeDrag.up();
 
         expect(pointedEdges, [innerWindowEdge]);
@@ -1752,9 +1752,9 @@ void main() {
         // Click in cell interior and drag to neighboring cell: cells are
         // reported, not cell edges.
         final cellDrag = await tester.startGesture(
-          mapTopLeft + const Offset(50, 50),
+          gridTopLeft + const Offset(50, 50),
         );
-        await cellDrag.moveTo(mapTopLeft + const Offset(150, 50));
+        await cellDrag.moveTo(gridTopLeft + const Offset(150, 50));
         await cellDrag.up();
 
         expect(pointedEdges, [innerWindowEdge]);

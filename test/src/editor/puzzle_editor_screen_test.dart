@@ -110,9 +110,9 @@ void main() {
     });
 
     Offset centerOf(WidgetTester tester, CellPosition position) {
-      final mapRect = mapRectOf(tester);
-      final cellSizePixels = mapRect.width / controller.puzzle.columnCount;
-      return mapRect.topLeft +
+      final gridRect = gridRectOf(tester);
+      final cellSizePixels = gridRect.width / controller.puzzle.columnCount;
+      return gridRect.topLeft +
           Offset(
             (position.column + 0.5) * cellSizePixels,
             (position.row + 0.5) * cellSizePixels,
@@ -895,14 +895,14 @@ void main() {
 
     group('view transform', () {
       double cellWidth(WidgetTester tester) =>
-          mapRectOf(tester).width / controller.puzzle.columnCount;
+          gridRectOf(tester).width / controller.puzzle.columnCount;
 
       Future<void> panWithRightButton(
         WidgetTester tester,
         Offset movement,
       ) async {
         final gesture = await tester.startGesture(
-          mapRectOf(tester).topLeft,
+          gridRectOf(tester).topLeft,
           kind: PointerDeviceKind.mouse,
           buttons: kSecondaryButton,
         );
@@ -939,11 +939,11 @@ void main() {
         await createArea(tester, 'Küche');
         final kitchenId = controller.puzzle.areaDefinitions.last.id;
         final topLeftCenter = centerOf(tester, topLeft);
-        final rectBefore = mapRectOf(tester);
+        final rectBefore = gridRectOf(tester);
 
         await panWithRightButton(tester, Offset(-cellWidth(tester), 0));
 
-        expect(mapRectOf(tester).left, rectBefore.left - cellWidth(tester));
+        expect(gridRectOf(tester).left, rectBefore.left - cellWidth(tester));
         expect(
           controller.puzzle.cells.map((cell) => cell.areaDefinitionId),
           everyElement(isNot(kitchenId)),
@@ -964,7 +964,7 @@ void main() {
         await showEditor(tester);
         await tester.tap(find.text('Radierer'));
         await tester.pumpAndSettle();
-        final rectBefore = mapRectOf(tester);
+        final rectBefore = gridRectOf(tester);
 
         final first = await tester.startGesture(
           centerOf(tester, topLeft),
@@ -992,7 +992,7 @@ void main() {
           controller.puzzle.cells.skip(1),
           everyElement(isNot(Cell.empty)),
         );
-        expect(mapRectOf(tester), isNot(rectBefore));
+        expect(gridRectOf(tester), isNot(rectBefore));
       });
 
       testWidgets('when the editor is reopened, then the view starts at the '
@@ -1028,16 +1028,16 @@ void main() {
         }
 
         await openEditor();
-        final rectBefore = mapRectOf(tester);
+        final rectBefore = gridRectOf(tester);
 
         await panWithRightButton(tester, const Offset(-120, 0));
-        expect(mapRectOf(tester).left, rectBefore.left - 120);
+        expect(gridRectOf(tester).left, rectBefore.left - 120);
 
         await tester.tap(find.byType(BackButton));
         await tester.pumpAndSettle();
         await openEditor();
 
-        expect(mapRectOf(tester), rectBefore);
+        expect(gridRectOf(tester), rectBefore);
       });
     });
 
@@ -1870,9 +1870,9 @@ void main() {
         required double columnOffset,
         required double rowOffset,
       }) {
-        final mapRect = mapRectOf(tester);
-        final cellSize = mapRect.width / controller.puzzle.columnCount;
-        return mapRect.topLeft +
+        final gridRect = gridRectOf(tester);
+        final cellSize = gridRect.width / controller.puzzle.columnCount;
+        return gridRect.topLeft +
             Offset(columnOffset * cellSize, rowOffset * cellSize);
       }
 
@@ -1996,7 +1996,7 @@ void main() {
         await hover.moveTo(onTopAreaEdge);
         await tester.pumpAndSettle();
 
-        final mapWindowFinder = find.descendant(
+        final gridWindowFinder = find.descendant(
           of: find.byType(PuzzleGridView),
           matching: find.image(AssetImage(_horizontalWindowAsset)),
         );
@@ -2006,9 +2006,9 @@ void main() {
             (widget) => widget is Opacity && widget.opacity == 0.5,
           ),
         );
-        expect(mapWindowFinder, findsOneWidget);
+        expect(gridWindowFinder, findsOneWidget);
         expect(
-          find.descendant(of: halfOpacity, matching: mapWindowFinder),
+          find.descendant(of: halfOpacity, matching: gridWindowFinder),
           findsOneWidget,
         );
 

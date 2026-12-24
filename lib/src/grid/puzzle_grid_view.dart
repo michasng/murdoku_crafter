@@ -105,7 +105,7 @@ class PuzzleGridView extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final available = constraints.biggest;
-      final cellSize = mapViewCellSize(
+      final cellSize = gridViewCellSize(
         available,
         columnCount: puzzle.columnCount,
         rowCount: puzzle.rowCount,
@@ -200,7 +200,7 @@ class PuzzleGridView extends StatelessWidget {
       return Align(
         alignment: alignment,
         child: SizedBox.fromSize(
-          size: mapViewContentSize(
+          size: gridViewContentSize(
             available,
             columnCount: puzzle.columnCount,
             rowCount: puzzle.rowCount,

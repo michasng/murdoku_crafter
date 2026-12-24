@@ -9,7 +9,7 @@ void main() {
     final woman = bianka();
     final persons = [owner, woman, otto];
 
-    GridFacts mapFactsWithEdgeObjects(
+    GridFacts gridFactsWithEdgeObjects(
       Map<CellEdge, ObjectType> edgeObjects, {
       List<String> areaRows = const ['ab', 'ab'],
     }) {
@@ -49,14 +49,14 @@ void main() {
         columnIndex: 0,
         nextRowIndex: 0,
       );
-      final facts = mapFactsWithEdgeObjects({
+      final facts = gridFactsWithEdgeObjects({
         innerAreaEdge: ObjectType.window,
         outerAreaEdge: ObjectType.window,
       });
-      final innerFacts = mapFactsWithEdgeObjects({
+      final innerFacts = gridFactsWithEdgeObjects({
         innerAreaEdge: ObjectType.window,
       });
-      final outerFacts = mapFactsWithEdgeObjects({
+      final outerFacts = gridFactsWithEdgeObjects({
         outerAreaEdge: ObjectType.window,
       });
 

@@ -44,9 +44,9 @@ void main() {
     }
 
     Offset centerOf(WidgetTester tester, CellPosition position) {
-      final mapRect = mapRectOf(tester);
-      final cellSizePixels = mapRect.width / _puzzle.columnCount;
-      return mapRect.topLeft +
+      final gridRect = gridRectOf(tester);
+      final cellSizePixels = gridRect.width / _puzzle.columnCount;
+      return gridRect.topLeft +
           Offset(
             (position.column + 0.5) * cellSizePixels,
             (position.row + 0.5) * cellSizePixels,
@@ -183,7 +183,7 @@ void main() {
         Offset movement,
       ) async {
         final gesture = await tester.startGesture(
-          mapRectOf(tester).topLeft,
+          gridRectOf(tester).topLeft,
           kind: PointerDeviceKind.mouse,
           buttons: kSecondaryButton,
         );
@@ -215,7 +215,7 @@ void main() {
       ) async {
         await showPlayScreen(tester, size: wideSize);
         final topLeftCenter = centerOf(tester, topLeft);
-        final cellWidth = mapRectOf(tester).width / _puzzle.columnCount;
+        final cellWidth = gridRectOf(tester).width / _puzzle.columnCount;
 
         await panWithRightButton(tester, Offset(-cellWidth, 0));
 
@@ -603,11 +603,11 @@ void main() {
             await tester.pump(victimFallDuration ~/ 2);
 
             final cellSizePixels =
-                mapRectOf(tester).width / solvedTestPuzzle.columnCount;
+                gridRectOf(tester).width / solvedTestPuzzle.columnCount;
             // Otto is west of Anton at (1, 1), so Anton uses the left hand:
             // 1/8 cell from the left edge and 1/16 cell above the top edge.
             final murdererLeftHand =
-                mapRectOf(tester).topLeft +
+                gridRectOf(tester).topLeft +
                 const Offset(1.125, 0.9375) * cellSizePixels;
             final ironSword = find.byType(IronSwordPicture);
             expect(
@@ -677,9 +677,9 @@ void main() {
             expect(ironSwordTurns(tester), closeTo(0.1528, 0.001));
 
             final cellSizePixels =
-                mapRectOf(tester).width / eastVictimPuzzle.columnCount;
+                gridRectOf(tester).width / eastVictimPuzzle.columnCount;
             final murdererRightHand =
-                mapRectOf(tester).topLeft +
+                gridRectOf(tester).topLeft +
                 const Offset(0.875, 0.9375) * cellSizePixels;
             final swingPicture = tester.widget<IronSwordSwingPicture>(
               find.byType(IronSwordSwingPicture),
@@ -716,8 +716,8 @@ void main() {
           await tester.pump(ironSwordSweepDuration);
           expect(find.byType(BloodSplashPicture), findsWidgets);
 
-          final mapRect = mapRectOf(tester);
-          final cellSizePixels = mapRect.width / solvedTestPuzzle.columnCount;
+          final gridRect = gridRectOf(tester);
+          final cellSizePixels = gridRect.width / solvedTestPuzzle.columnCount;
           // Otto stands mid-grid, so the victim's cell plus the picked
           // adjacent cells are always splashed, whatever the seed.
           expect(
@@ -739,7 +739,7 @@ void main() {
           );
           // The blood is grid furniture: it is painted beneath the
           // person tokens, never over them.
-          final mapWidgetOrder = tester
+          final gridWidgetOrder = tester
               .widgetList(
                 find.descendant(
                   of: find.byType(PuzzleGridView),
@@ -752,9 +752,11 @@ void main() {
               )
               .toList();
           expect(
-            mapWidgetOrder.indexWhere((widget) => widget is BloodSplashPicture),
+            gridWidgetOrder.indexWhere(
+              (widget) => widget is BloodSplashPicture,
+            ),
             lessThan(
-              mapWidgetOrder.indexWhere(
+              gridWidgetOrder.indexWhere(
                 (widget) => widget is StandingSkinPicture,
               ),
             ),
@@ -830,20 +832,20 @@ void main() {
 
             final correctVerdictOrders = [
               for (final element in find.bySemanticsLabel('Richtig').evaluate())
-                mapPaintOrderOf(tester, find.byWidget(element.widget)),
+                gridPaintOrderOf(tester, find.byWidget(element.widget)),
             ];
             final personOrders = [
               for (final element in find.byType(StandingSkinPicture).evaluate())
-                mapPaintOrderOf(tester, find.byWidget(element.widget)),
+                gridPaintOrderOf(tester, find.byWidget(element.widget)),
             ];
-            final areaNameOrder = mapPaintOrderOf(
+            final areaNameOrder = gridPaintOrderOf(
               tester,
               find.descendant(
                 of: find.byType(PuzzleGridView),
                 matching: find.text('a'),
               ),
             );
-            final ironSwordOrder = mapPaintOrderOf(
+            final ironSwordOrder = gridPaintOrderOf(
               tester,
               find.byType(IronSwordPicture),
             );
@@ -946,19 +948,19 @@ void main() {
           (tester) async {
             await submitAndRevealVerdicts(tester);
 
-            final correctVerdictOrder = mapPaintOrderOf(
+            final correctVerdictOrder = gridPaintOrderOf(
               tester,
               find.bySemanticsLabel('Richtig'),
             );
             final incorrectVerdictOrders = [
               for (final element in find.bySemanticsLabel('Falsch').evaluate())
-                mapPaintOrderOf(tester, find.byWidget(element.widget)),
+                gridPaintOrderOf(tester, find.byWidget(element.widget)),
             ];
             final personOrders = [
               for (final element in find.byType(StandingSkinPicture).evaluate())
-                mapPaintOrderOf(tester, find.byWidget(element.widget)),
+                gridPaintOrderOf(tester, find.byWidget(element.widget)),
             ];
-            final areaNameOrder = mapPaintOrderOf(
+            final areaNameOrder = gridPaintOrderOf(
               tester,
               find.descendant(
                 of: find.byType(PuzzleGridView),

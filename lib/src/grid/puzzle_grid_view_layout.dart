@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 const _surroundingBandCount = 2;
 
-double mapViewAspectRatio({required int columnCount, required int rowCount}) =>
+double gridViewAspectRatio({required int columnCount, required int rowCount}) =>
     (columnCount + _surroundingBandCount) / (rowCount + _surroundingBandCount);
 
-double mapViewCellSize(
+double gridViewCellSize(
   Size available, {
   required int columnCount,
   required int rowCount,
@@ -16,12 +16,12 @@ double mapViewCellSize(
   available.height / (rowCount + _surroundingBandCount),
 );
 
-Size mapViewContentSize(
+Size gridViewContentSize(
   Size available, {
   required int columnCount,
   required int rowCount,
 }) {
-  final cellSize = mapViewCellSize(
+  final cellSize = gridViewCellSize(
     available,
     columnCount: columnCount,
     rowCount: rowCount,

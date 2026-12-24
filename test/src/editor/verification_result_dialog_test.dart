@@ -67,9 +67,9 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
-      final mapSize = tester.getSize(find.byType(PuzzleGridView));
-      expect(mapSize.width, lessThanOrEqualTo(narrowWidthPixels));
-      expect(mapSize.width, mapSize.height);
+      final gridSize = tester.getSize(find.byType(PuzzleGridView));
+      expect(gridSize.width, lessThanOrEqualTo(narrowWidthPixels));
+      expect(gridSize.width, gridSize.height);
     });
 
     testWidgets(

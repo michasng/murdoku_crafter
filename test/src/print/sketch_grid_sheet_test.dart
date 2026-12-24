@@ -29,7 +29,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Finder mapFinder() => find.byWidgetPredicate(
+    Finder gridFinder() => find.byWidgetPredicate(
       (widget) => widget is CustomPaint && widget.painter != null,
     );
 
@@ -40,7 +40,7 @@ void main() {
         expect(find.text('1. Villa'), findsOneWidget);
         expect(
           tester.getBottomLeft(find.text('1. Villa')).dy,
-          lessThanOrEqualTo(tester.getTopLeft(mapFinder()).dy),
+          lessThanOrEqualTo(tester.getTopLeft(gridFinder()).dy),
         );
       });
     });
@@ -54,7 +54,7 @@ void main() {
             (ordinal: ordinal, puzzle: puzzle.copyWith(name: 'P$ordinal')),
         ]);
 
-        expect(mapFinder(), findsNWidgets(4));
+        expect(gridFinder(), findsNWidgets(4));
         final first = tester.getTopLeft(find.text('1. P1'));
         final second = tester.getTopLeft(find.text('2. P2'));
         final third = tester.getTopLeft(find.text('3. P3'));

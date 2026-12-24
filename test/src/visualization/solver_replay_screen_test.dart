@@ -60,7 +60,7 @@ void main() {
       );
     }
 
-    PuzzleGridView mapView(WidgetTester tester) =>
+    PuzzleGridView gridView(WidgetTester tester) =>
         tester.widget<PuzzleGridView>(find.byType(PuzzleGridView));
 
     testWidgets('when opened, then every step is listed and the first one '
@@ -79,7 +79,7 @@ void main() {
         find.text('Annahme zurückgenommen', findRichText: true),
         findsOneWidget,
       );
-      expect(mapView(tester).placements, {topLeft: firstPerson});
+      expect(gridView(tester).placements, {topLeft: firstPerson});
       expect(find.text('Ergebnis: Keine Lösung'), findsOneWidget);
     });
 
@@ -90,7 +90,7 @@ void main() {
       await tester.tap(find.text('Kein Feld mehr möglich', findRichText: true));
       await tester.pump();
 
-      expect(mapView(tester).placements, isEmpty);
+      expect(gridView(tester).placements, isEmpty);
     });
 
     testWidgets('when opened, then person names in step texts are bold', (
@@ -120,7 +120,7 @@ void main() {
         'it ruled out', (tester) async {
       await showReplay(tester);
 
-      expect(mapView(tester).highlightedCells, {topLeft});
+      expect(gridView(tester).highlightedCells, {topLeft});
     });
 
     testWidgets('given a narrow window, then the steps are in a sheet', (

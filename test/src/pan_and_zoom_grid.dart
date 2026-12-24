@@ -6,10 +6,10 @@ import 'grid_rect_of.dart';
 Future<void> panAndZoomGrid(WidgetTester tester, Finder staysFixed) async {
   const panByPixels = Offset(-100, 0);
   final fixedTopRight = tester.getTopRight(staysFixed);
-  final rectBeforePan = mapRectOf(tester);
+  final rectBeforePan = gridRectOf(tester);
 
   final pan = await tester.startGesture(
-    mapRectOf(tester).topLeft,
+    gridRectOf(tester).topLeft,
     kind: PointerDeviceKind.mouse,
     buttons: kSecondaryButton,
   );
@@ -18,20 +18,20 @@ Future<void> panAndZoomGrid(WidgetTester tester, Finder staysFixed) async {
   await tester.pump();
 
   expect(
-    mapRectOf(tester).left,
+    gridRectOf(tester).left,
     closeTo(rectBeforePan.left + panByPixels.dx, 0.01),
   );
   expect(tester.getTopRight(staysFixed), fixedTopRight);
 
-  final rectAfterPan = mapRectOf(tester);
+  final rectAfterPan = gridRectOf(tester);
   await tester.sendEventToBinding(
     PointerScrollEvent(
-      position: mapRectOf(tester).center,
+      position: gridRectOf(tester).center,
       scrollDelta: const Offset(0, -100),
     ),
   );
   await tester.pump();
 
-  expect(mapRectOf(tester), isNot(rectAfterPan));
+  expect(gridRectOf(tester), isNot(rectAfterPan));
   expect(tester.getTopRight(staysFixed), fixedTopRight);
 }

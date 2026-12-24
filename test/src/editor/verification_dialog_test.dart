@@ -78,10 +78,10 @@ void main() {
 
           expect(find.text('Suche nach Lösungen…'), findsOneWidget);
           expect(find.textContaining('Personen platziert'), findsNothing);
-          final mapView = tester.widget<PuzzleGridView>(
+          final gridView = tester.widget<PuzzleGridView>(
             find.byType(PuzzleGridView),
           );
-          expect(mapView.placements, {topLeft: person});
+          expect(gridView.placements, {topLeft: person});
 
           pendingResult.complete(null);
           await tester.pump();
@@ -117,10 +117,10 @@ void main() {
             ),
             findsOneWidget,
           );
-          final mapView = tester.widget<PuzzleGridView>(
+          final gridView = tester.widget<PuzzleGridView>(
             find.byType(PuzzleGridView),
           );
-          expect(mapView.placements, {topLeft: first, secondCell: second});
+          expect(gridView.placements, {topLeft: first, secondCell: second});
 
           pendingResult.complete(null);
           await tester.pump();

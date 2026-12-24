@@ -100,7 +100,7 @@ class PuzzleSheet extends StatelessWidget {
                                     children: [
                                       Expanded(
                                         child: AspectRatio(
-                                          aspectRatio: mapViewAspectRatio(
+                                          aspectRatio: gridViewAspectRatio(
                                             columnCount: puzzle.columnCount,
                                             rowCount: puzzle.rowCount,
                                           ),
