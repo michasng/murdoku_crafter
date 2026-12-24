@@ -469,7 +469,7 @@ void main() {
         expect(find.text('Alle davon'), findsNWidgets(2));
 
         await choose(tester, 'Bedingung', 'Eines-Modus');
-        expect(find.widgetWithText(InputDecorator, 'Räume'), findsOneWidget);
+        expect(find.widgetWithText(InputDecorator, 'Bereiche'), findsOneWidget);
         expect(find.text('Eines davon'), findsOneWidget);
 
         await tester.tap(find.text('Nicht'));
@@ -742,7 +742,7 @@ void main() {
       'dialog size is kept and changes apply only on confirm',
       (tester) async {
         final strategy = FakeConditionStrategy(
-          label: 'Wand',
+          label: 'Rand',
           acceptsCondition: (condition) => condition is AtAreaEdgeCondition,
           readCondition: (_) => const ConditionFormState(),
           buildCondition: (_, _) =>
@@ -925,7 +925,7 @@ void main() {
         await addCondition(tester);
         await choose(tester, 'Bedingung', 'Mit Objekten');
 
-        // Im gleichen Raum: includes cell objects and edge objects.
+        // Im gleichen Bereich: includes cell objects and edge objects.
         expect(find.widgetWithText(FilterChip, flower), findsOneWidget);
         expect(find.widgetWithText(FilterChip, cactus), findsOneWidget);
         expect(find.widgetWithText(FilterChip, window), findsOneWidget);
@@ -976,7 +976,7 @@ void main() {
     );
 
     testWidgets('when adding conditions in the default dialog, then windows '
-        'are selectable for Im gleichen Raum, Zeile / Spalte, and '
+        'are selectable for Im gleichen Bereich, Zeile / Spalte, and '
         'Himmelsrichtung', (tester) async {
       tester.view.physicalSize = const Size(800, 1600);
       tester.view.devicePixelRatio = 1;
@@ -1094,7 +1094,7 @@ void main() {
           labelCells: const [],
         );
         final areaStrategy = FakeConditionStrategy(
-          label: 'In Räumen',
+          label: 'In Bereichen',
           acceptsCondition: (condition) => condition is InAreaCondition,
           fields: (_, _) => const [
             AreasField(selectionMode: MultiSelectMode.one),
@@ -1116,7 +1116,7 @@ void main() {
         );
         await addCondition(tester);
 
-        await choose(tester, 'Bedingung', 'In Räumen');
+        await choose(tester, 'Bedingung', 'In Bereichen');
         await tester.tap(find.text('Küche 1'));
         await tester.tap(find.text('Küche 2'));
         await tester.pumpAndSettle();

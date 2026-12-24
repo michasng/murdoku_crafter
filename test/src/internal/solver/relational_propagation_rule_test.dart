@@ -237,7 +237,7 @@ void main() {
           );
           expect(
             segmentsAsText(deductions.single.subtitle),
-            'Anton, Bianka und Carla müssen im selben Raum sein.',
+            'Anton, Bianka und Carla müssen im selben Bereich sein.',
           );
         },
       );
@@ -278,7 +278,7 @@ void main() {
           expect(
             segmentsAsText(deductions.single.subtitle),
             'Carla muss in der a sein, also können Anton und Bianka nicht in '
-            'diesem Raum sein.',
+            'diesem Bereich sein.',
           );
         },
       );
@@ -313,7 +313,7 @@ void main() {
         expect(
           segmentsAsText(deductions.single.subtitle),
           'Carla und Otto müssen in der a sein, also können Anton und '
-          'Bianka nicht in diesem Raum sein.',
+          'Bianka nicht in diesem Bereich sein.',
         );
       });
 
@@ -360,7 +360,7 @@ void main() {
           expect(
             segmentsAsText(deductions.single.subtitle),
             'Anton und Bianka müssen in der a sein, also kann keine andere '
-            'Person in diesem Raum sein.',
+            'Person in diesem Bereich sein.',
           );
         },
       );

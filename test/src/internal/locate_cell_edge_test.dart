@@ -18,10 +18,10 @@ final _puzzle = Puzzle(
   areaDefinitions: const [
     AreaDefinition(
       id: 1,
-      name: 'Raum A',
+      name: 'Bereich A',
       texture: AreaTexture('bretter_eiche'),
     ),
-    AreaDefinition(id: 2, name: 'Raum B', texture: AreaTexture('sand')),
+    AreaDefinition(id: 2, name: 'Bereich B', texture: AreaTexture('sand')),
   ],
   persons: const [],
   status: PuzzleStatus.unchecked,

@@ -360,7 +360,7 @@ void main() {
         expect(sliderByLabel(tester, 'Links').onChanged, isNotNull);
         expect(sliderByLabel(tester, 'Rechts').onChanged, isNotNull);
         expect(
-          find.byTooltip('Skizzenkarten nutzen immer den Standardrand'),
+          find.byTooltip('Skizzenraster nutzen immer den Standardrand'),
           findsNothing,
         );
 
@@ -373,7 +373,7 @@ void main() {
         expect(sliderByLabel(tester, 'Links').onChanged, isNull);
         expect(sliderByLabel(tester, 'Rechts').onChanged, isNull);
         expect(
-          find.byTooltip('Skizzenkarten nutzen immer den Standardrand'),
+          find.byTooltip('Skizzenraster nutzen immer den Standardrand'),
           findsOneWidget,
         );
       });

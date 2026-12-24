@@ -131,7 +131,7 @@ final class AreaHeadcountRule implements DeductionRule {
       title: _minimumTitle(area, minBound.count),
       subtitle: [
         TextSegment.plain(
-          'Personen mit einem Hinweis auf eine kleinere Raumgröße können '
+          'Personen mit einem Hinweis auf eine kleinere Bereichsgröße können '
           'nicht ${area.definition.gender.locativePreposition} ',
         ),
         TextSegment.bold(area.label),
@@ -202,7 +202,7 @@ final class AreaHeadcountRule implements DeductionRule {
       title: _maximumTitle(area, maxBound.count),
       subtitle: [
         TextSegment.plain(
-          'Personen mit einem Hinweis auf eine größere Raumgröße können '
+          'Personen mit einem Hinweis auf eine größere Bereichsgröße können '
           'nicht ${area.definition.gender.locativePreposition} ',
         ),
         TextSegment.bold(area.label),

@@ -1448,7 +1448,7 @@ void main() {
           expectSolvedWithoutGuessBy(
             result,
             'Anton und Bianka müssen in der a sein, also kann keine andere '
-            'Person in diesem Raum sein.',
+            'Person in diesem Bereich sein.',
           );
           expect(result.solutions, [
             const Solution({
@@ -1502,7 +1502,7 @@ void main() {
           expectSolvedWithoutGuessBy(
             result,
             'Carla muss in der a sein, also können Anton und Bianka nicht in '
-            'diesem Raum sein.',
+            'diesem Bereich sein.',
           );
           expect(result.solutions, [
             const Solution({

@@ -122,7 +122,7 @@ void main() {
 
       expect(find.bySemanticsLabel(RegExp('Ausgewählt: .*')), findsOneWidget);
       expect(find.bySemanticsLabel('Ausgewählt: Radierer'), findsOneWidget);
-      expect(find.bySemanticsLabel('Ausgewählt: Raum'), findsNothing);
+      expect(find.bySemanticsLabel('Ausgewählt: Bereich'), findsNothing);
     });
 
     testWidgets('when the badge is tapped, then the tap reaches the widget '

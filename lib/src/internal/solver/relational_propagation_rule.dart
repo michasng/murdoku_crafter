@@ -192,7 +192,7 @@ final class RelationalPropagationRule implements DeductionRule {
       title: describePersonCondition(owner, condition, context.persons),
       subtitle: mergeTextSegments([
         ..._joinPersonNames(context, groupIds),
-        const TextSegment.plain(' müssen im selben Raum sein.'),
+        const TextSegment.plain(' müssen im selben Bereich sein.'),
       ]),
       readPersonIds: trackedOptions.readPersonIds,
       sourceConditions: {conditionReference},
@@ -253,7 +253,7 @@ final class RelationalPropagationRule implements DeductionRule {
             TextSegment.bold(area.label),
             const TextSegment.plain(' sein, also können '),
             ..._joinPersonNames(context, groupIds),
-            const TextSegment.plain(' nicht in diesem Raum sein.'),
+            const TextSegment.plain(' nicht in diesem Bereich sein.'),
           ]),
           readPersonIds: {
             ...forcedThirdPartyIds,
@@ -304,7 +304,7 @@ final class RelationalPropagationRule implements DeductionRule {
         ),
         TextSegment.bold(area.label),
         const TextSegment.plain(
-          ' sein, also kann keine andere Person in diesem Raum sein.',
+          ' sein, also kann keine andere Person in diesem Bereich sein.',
         ),
       ]),
       readPersonIds: {...groupIds, ...excludedCellsByPersonId.keys},

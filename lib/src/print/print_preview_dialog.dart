@@ -108,7 +108,7 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
                   Tooltip(
                     message: page.adjustableMargins
                         ? ''
-                        : 'Skizzenkarten nutzen immer den Standardrand',
+                        : 'Skizzenraster nutzen immer den Standardrand',
                     child: Wrap(
                       crossAxisAlignment: WrapCrossAlignment.center,
                       spacing: 12,

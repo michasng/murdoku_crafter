@@ -120,7 +120,7 @@ void main() {
     }
 
     Future<void> createArea(WidgetTester tester, String name) async {
-      await tester.tap(find.text('Neuer Raum'));
+      await tester.tap(find.text('Neuer Bereich'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), name);
       await tester.ensureVisible(
@@ -135,7 +135,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.widgetWithText(ListTile, areaName),
-          matching: find.byTooltip('Raum bearbeiten'),
+          matching: find.byTooltip('Bereich bearbeiten'),
         ),
       );
       await tester.pumpAndSettle();
@@ -170,9 +170,9 @@ void main() {
         await showEditor(tester, size: const Size(400, 700));
         await tester.drag(find.byType(EditorToolPanel), const Offset(0, -300));
         await tester.pumpAndSettle();
-        await tester.ensureVisible(find.text('Neuer Raum'));
+        await tester.ensureVisible(find.text('Neuer Bereich'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Neuer Raum'));
+        await tester.tap(find.text('Neuer Bereich'));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextFormField), 'Keller');
         final lastTexture = find.byKey(ValueKey(_textures.last));

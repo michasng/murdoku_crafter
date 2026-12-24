@@ -20,14 +20,14 @@ const List<ConditionStrategy> conditionStrategies = [
     objectsFlags: ConditionFlags(canBeUnique: true, canBeNegated: true),
   ),
   InAreaConditionStrategy(
-    label: 'In Räumen',
-    areasLabel: 'Räume',
+    label: 'In Bereichen',
+    areasLabel: 'Bereiche',
     selectionMode: MultiSelectMode.one,
     flags: ConditionFlags(canBeUnique: true, canBeNegated: true),
   ),
   WithObjectsConditionStrategy(
     label: 'Mit Objekten',
-    sameAreaLabel: 'Im gleichen Raum',
+    sameAreaLabel: 'Im gleichen Bereich',
     besideLabel: 'Neben',
     onLabel: 'Auf',
     inFrontOfLabel: 'Vor',
@@ -59,11 +59,11 @@ const List<ConditionStrategy> conditionStrategies = [
     flags: ConditionFlags(canBeUnique: true, canBeNegated: false),
   ),
   AtAreaEdgeConditionStrategy(
-    label: 'An einer Wand',
+    label: 'Am Rand eines Bereichs',
     flags: ConditionFlags(canBeUnique: true, canBeNegated: true),
   ),
   InAreaCornerConditionStrategy(
-    label: 'In einer Ecke',
+    label: 'In einer Ecke eines Bereichs',
     flags: ConditionFlags(canBeUnique: true, canBeNegated: true),
   ),
 ];

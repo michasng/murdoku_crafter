@@ -10,7 +10,7 @@ final _puzzle = Puzzle(
   rowCount: 3,
   cells: [_area, _area, Cell.empty, _area, _area, _area, _area, _area, _area],
   areaDefinitions: [
-    const AreaDefinition(id: 0, name: 'Raum', texture: AreaTexture('sand')),
+    const AreaDefinition(id: 0, name: 'Bereich', texture: AreaTexture('sand')),
   ],
   persons: [],
   status: PuzzleStatus.unchecked,

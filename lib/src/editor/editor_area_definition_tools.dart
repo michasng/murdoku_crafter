@@ -49,7 +49,7 @@ class EditorAreaDefinitionTools extends StatelessWidget {
 
   String? _deleteBlockReason(int id) {
     if (controller.isAreaDefinitionDeletable(id)) return null;
-    return 'Wird auf der Karte verwendet';
+    return 'Wird im Raster verwendet';
   }
 
   Widget _buildTile(BuildContext context, AreaDefinition definition) {
@@ -62,7 +62,7 @@ class EditorAreaDefinitionTools extends StatelessWidget {
       selected: controller.selectedTool == tool,
       onTap: () => controller.selectTool(tool),
       trailing: IconButton(
-        tooltip: 'Raum bearbeiten',
+        tooltip: 'Bereich bearbeiten',
         icon: const Icon(Icons.edit_outlined),
         onPressed: () => _editAreaDefinition(context, definition),
       ),
@@ -77,7 +77,7 @@ class EditorAreaDefinitionTools extends StatelessWidget {
         _buildTile(context, definition),
       ListTile(
         leading: const TileLeading(child: Icon(Icons.add)),
-        title: const Text('Neuer Raum'),
+        title: const Text('Neuer Bereich'),
         onTap: () => _createAreaDefinition(context),
       ),
     ],

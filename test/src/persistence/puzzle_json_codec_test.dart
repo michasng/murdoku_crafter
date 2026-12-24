@@ -29,7 +29,7 @@ void main() {
       areaDefinitions: const [
         AreaDefinition(
           id: 0,
-          name: 'Raum',
+          name: 'Bereich',
           texture: AreaTexture('bretter_eiche'),
         ),
         AreaDefinition(
@@ -257,7 +257,7 @@ void main() {
       ]) {
         final textured = puzzle.copyWith(
           areaDefinitions: [
-            AreaDefinition(id: 0, name: 'Raum', texture: texture),
+            AreaDefinition(id: 0, name: 'Bereich', texture: texture),
             puzzle.areaDefinitions.last,
           ],
         );
@@ -273,7 +273,7 @@ void main() {
         areaDefinitions: [
           const AreaDefinition(
             id: 0,
-            name: 'Raum',
+            name: 'Bereich',
             texture: AreaTexture('bruchstein_bemoost'),
           ),
           puzzle.areaDefinitions.last,

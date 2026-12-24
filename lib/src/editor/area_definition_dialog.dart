@@ -71,7 +71,7 @@ class _AreaDefinitionDialogState extends State<AreaDefinitionDialog> {
     const swatchSpacingPixels = 8.0;
     return AlertDialog(
       scrollable: true,
-      title: Text(_isEditing ? 'Raum bearbeiten' : 'Neuer Raum'),
+      title: Text(_isEditing ? 'Bereich bearbeiten' : 'Neuer Bereich'),
       content: Form(
         key: _formKey,
         child: Column(
