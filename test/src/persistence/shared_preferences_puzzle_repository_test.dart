@@ -104,7 +104,7 @@ void main() {
         await preferences.setString('puzzle.garbage', 'not json');
         await preferences.setString(
           'puzzle.namedBroken',
-          '{"schemaVersion":5,"name":"Kaputt"}',
+          '{"schemaVersion":6,"name":"Kaputt"}',
         );
         await repository.savePuzzle(createTestPuzzle(id: '1', name: 'Villa'));
 

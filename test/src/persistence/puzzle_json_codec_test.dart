@@ -204,7 +204,7 @@ void main() {
     test('when a puzzle is encoded, then it includes the schema version', () {
       final json = jsonDecode(codec.encode(puzzle));
 
-      expect(json, containsPair('schemaVersion', 5));
+      expect(json, containsPair('schemaVersion', 6));
     });
 
     test(
@@ -212,7 +212,7 @@ void main() {
       () {
         final json = codec
             .encode(puzzle)
-            .replaceFirst('"schemaVersion":5', '"schemaVersion":99');
+            .replaceFirst('"schemaVersion":6', '"schemaVersion":99');
 
         expect(() => codec.decode(json), throwsFormatException);
       },
@@ -221,7 +221,7 @@ void main() {
     test('given a version 3 puzzle, when decoded, then it fails', () {
       final json = codec
           .encode(puzzle)
-          .replaceFirst('"schemaVersion":5', '"schemaVersion":3');
+          .replaceFirst('"schemaVersion":6', '"schemaVersion":3');
 
       expect(() => codec.decode(json), throwsFormatException);
     });
@@ -377,8 +377,8 @@ void main() {
     test('when a puzzle is encoded, then the victim stores no condition', () {
       final json = _decodeJsonObject(codec.encode(puzzle));
 
-      expect(json, containsPair('characters', anything));
-      final persons = _jsonList(json['characters']);
+      expect(json, containsPair('persons', anything));
+      final persons = _jsonList(json['persons']);
       expect(persons.last, containsPair('clue', isEmpty));
     });
 
@@ -396,7 +396,7 @@ void main() {
     });
 
     test('given malformed puzzle JSON, when decoded, then it fails', () {
-      expect(() => codec.decode('{"schemaVersion":5}'), throwsFormatException);
+      expect(() => codec.decode('{"schemaVersion":6}'), throwsFormatException);
       expect(() => codec.decode('not json'), throwsFormatException);
     });
 
@@ -640,7 +640,7 @@ void main() {
         'then they default to empty and unset', () {
       final json = _decodeJsonObject(codec.encode(puzzle))
         ..remove('description')
-        ..remove('palette');
+        ..remove('colorScheme');
 
       final decoded = codec.decode(jsonEncode(json));
 
@@ -651,7 +651,7 @@ void main() {
     test('given an unknown color scheme name, when decoded, then the color '
         'scheme is unset', () {
       final json = _decodeJsonObject(codec.encode(puzzle))
-        ..['palette'] = 'neonPink';
+        ..['colorScheme'] = 'neonPink';
 
       expect(codec.decode(jsonEncode(json)).colorScheme, isNull);
     });
@@ -661,7 +661,7 @@ void main() {
       final encoded = codec.encode(puzzle);
       final decodedMap = _decodeJsonObject(encoded);
 
-      expect(decodedMap, isNot(contains('borderObjects')));
+      expect(decodedMap, isNot(contains('edgeObjects')));
       expect(codec.decode(encoded).edgeObjects, isEmpty);
     });
 
@@ -678,9 +678,9 @@ void main() {
 
       final encoded = codec.encode(withEdgeObjects);
       final decodedMap = _decodeJsonObject(encoded);
-      expect(decodedMap, containsPair('schemaVersion', 5));
+      expect(decodedMap, containsPair('schemaVersion', 6));
       expect(
-        decodedMap['borderObjects'],
+        decodedMap['edgeObjects'],
         unorderedEquals([
           {
             'orientation': 'horizontal',
@@ -703,7 +703,7 @@ void main() {
         'then extra fields are ignored', () {
       final decodedMap = _decodeJsonObject(codec.encode(puzzle));
       decodedMap['unexpectedTopLevel'] = 'ignored';
-      decodedMap['borderObjects'] = [
+      decodedMap['edgeObjects'] = [
         {
           'orientation': 'horizontal',
           'columnIndex': 0,
@@ -724,7 +724,7 @@ void main() {
     test('given invalid edgeObjects entries, when decoded, then it fails', () {
       String withEdgeObjects(Object? value) {
         final map = _decodeJsonObject(codec.encode(puzzle));
-        map['borderObjects'] = value;
+        map['edgeObjects'] = value;
         return jsonEncode(map);
       }
 
@@ -844,7 +844,7 @@ void main() {
         'it fails', () {
       final json = codec
           .encode(puzzle)
-          .replaceFirst('"roomId":0,', '"roomId":null,');
+          .replaceFirst('"areaId":0,', '"areaId":null,');
 
       expect(() => codec.decode(json), throwsFormatException);
     });
@@ -854,7 +854,7 @@ void main() {
       () {
         final json = codec
             .encode(puzzle)
-            .replaceFirst('"schemaVersion":5', '"schemaVersion":4');
+            .replaceFirst('"schemaVersion":6', '"schemaVersion":4');
 
         final result = codec.decodeEntry(id: 'storage-1', rawJson: json);
 
@@ -1035,7 +1035,7 @@ void main() {
       });
 
       test('with current schema and readable name, then name is kept', () {
-        const rawJson = '{"schemaVersion":5,"name":"Kaputte Villa"}';
+        const rawJson = '{"schemaVersion":6,"name":"Kaputte Villa"}';
 
         final result = codec.decodeEntry(id: 'broken-2', rawJson: rawJson);
 

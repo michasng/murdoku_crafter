@@ -14,7 +14,7 @@ final class InAreaCornerCondition extends Condition {
   });
 
   // Stable, because saved puzzles store this key.
-  static const typeKey = 'inCorner';
+  static const typeKey = 'inAreaCorner';
 
   factory InAreaCornerCondition.fromJson(Map<String, Object?> json) {
     if (json case {

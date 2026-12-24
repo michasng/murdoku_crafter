@@ -5,6 +5,7 @@ import '../internal/decode_enum.dart';
 import '../theme/app_color_scheme.dart';
 import 'condition_decoders.dart';
 import 'migrate_v4_to_v5.dart';
+import 'migrate_v5_to_v6.dart';
 import 'schema_migration_registry.dart';
 import 'unreadable_puzzle.dart';
 
@@ -42,11 +43,11 @@ final class PuzzleJsonCodec {
   const PuzzleJsonCodec({
     this.migrations = const SchemaMigrationRegistry(
       latestVersion: schemaVersion,
-      steps: {4: migrateV4ToV5},
+      steps: {4: migrateV4ToV5, 5: migrateV5ToV6},
     ),
   });
 
-  static const schemaVersion = 5;
+  static const schemaVersion = 6;
 
   final SchemaMigrationRegistry migrations;
 
@@ -57,22 +58,22 @@ final class PuzzleJsonCodec {
     'id': puzzle.id,
     'name': puzzle.name,
     if (puzzle.description.isNotEmpty) 'description': puzzle.description,
-    // Kept as "palette" for backwards compatibility with saved puzzles.
-    if (puzzle.colorScheme case final colorScheme?) 'palette': colorScheme.name,
+    if (puzzle.colorScheme case final colorScheme?)
+      'colorScheme': colorScheme.name,
     'columnCount': puzzle.columnCount,
     'rowCount': puzzle.rowCount,
     'cells': [for (final cell in puzzle.cells) _encodeCell(cell)],
     if (puzzle.edgeObjects.isNotEmpty)
-      'borderObjects': [
+      'edgeObjects': [
         for (final MapEntry(key: edge, value: objectType)
             in puzzle.edgeObjects.entries)
           _encodeEdgeObject(edge, objectType),
       ],
-    'roomDefinitions': [
+    'areaDefinitions': [
       for (final definition in puzzle.areaDefinitions)
         _encodeAreaDefinition(definition),
     ],
-    'characters': [for (final person in puzzle.persons) _encodePerson(person)],
+    'persons': [for (final person in puzzle.persons) _encodePerson(person)],
     'status': puzzle.status.name,
     'solution': switch (puzzle.solution) {
       null => null,
@@ -165,8 +166,8 @@ final class PuzzleJsonCodec {
           'columnCount': final int columnCount,
           'rowCount': final int rowCount,
           'cells': final List<Object?> cells,
-          'roomDefinitions': final List<Object?> areaDefinitions,
-          'characters': final List<Object?> persons,
+          'areaDefinitions': final List<Object?> areaDefinitions,
+          'persons': final List<Object?> persons,
           'status': final String status,
           'solution': final Object? solution,
           'difficulty': final int? difficulty,
@@ -184,7 +185,7 @@ final class PuzzleJsonCodec {
           _ => '',
         },
         colorScheme: switch (decoded) {
-          {'palette': final String colorSchemeName} =>
+          {'colorScheme': final String colorSchemeName} =>
             AppColorScheme.values.asNameMap()[colorSchemeName],
           _ => null,
         },
@@ -197,7 +198,7 @@ final class PuzzleJsonCodec {
         solution: solution == null ? null : _decodeSolution(solution),
         difficulty: difficulty,
       );
-      if (decoded case {'borderObjects': final Object? edgeObjects}) {
+      if (decoded case {'edgeObjects': final Object? edgeObjects}) {
         return puzzle.copyWith(
           edgeObjects: _decodeEdgeObjects(edgeObjects, puzzle),
         );
@@ -286,22 +287,22 @@ final class PuzzleJsonCodec {
   }
 
   Map<String, Object?> _encodeCell(Cell cell) => {
-    'roomDefinitionId': cell.areaDefinitionId,
-    'roomId': cell.areaId,
+    'areaDefinitionId': cell.areaDefinitionId,
+    'areaId': cell.areaId,
     'objectType': cell.objectType?.name,
     if (cell.objectVariant case final variant?) 'objectVariant': variant.id,
     if (cell.objectOrientation case final orientation?)
       'orientation': orientation.name,
     'partIndex': ?cell.objectPartIndex,
-    'draftCharacterId': cell.draftPersonId,
+    'draftPersonId': cell.draftPersonId,
   };
 
   Cell _decodeCell(Object? json) {
     if (json case {
-      'roomDefinitionId': final int? areaDefinitionId,
-      'roomId': final int? areaId,
+      'areaDefinitionId': final int? areaDefinitionId,
+      'areaId': final int? areaId,
       'objectType': final String? objectType,
-      'draftCharacterId': final int? draftPersonId,
+      'draftPersonId': final int? draftPersonId,
     }) {
       if ((areaDefinitionId == null) != (areaId == null)) {
         throw const FormatException(
@@ -466,7 +467,7 @@ final class PuzzleJsonCodec {
   List<Map<String, Object?>> _encodeSolution(Solution solution) => [
     for (final MapEntry(key: personId, value: position)
         in solution.positionsByPersonId.entries)
-      {'characterId': personId, 'column': position.column, 'row': position.row},
+      {'personId': personId, 'column': position.column, 'row': position.row},
   ];
 
   Solution _decodeSolution(Object json) {
@@ -476,7 +477,7 @@ final class PuzzleJsonCodec {
 
   MapEntry<int, CellPosition> _decodeSolutionEntry(Object? json) {
     if (json case {
-      'characterId': final int personId,
+      'personId': final int personId,
       'column': final int column,
       'row': final int row,
     }) {

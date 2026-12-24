@@ -594,7 +594,7 @@ void main() {
           'a future version',
           encodeAtVersion('file', 'Zukunft', PuzzleJsonCodec.schemaVersion + 1),
         ),
-        ('a broken current-schema puzzle', '{"schemaVersion":5,"name":"X"}'),
+        ('a broken current-schema puzzle', '{"schemaVersion":6,"name":"X"}'),
         (
           'a broken upgradeable-schema puzzle',
           '{"schemaVersion":$supportedVersion}',

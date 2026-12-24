@@ -20,11 +20,11 @@ final class InAreaCondition extends Condition {
   });
 
   // Stable, because saved puzzles store this key.
-  static const typeKey = 'inRoom';
+  static const typeKey = 'inArea';
 
   factory InAreaCondition.fromJson(Map<String, Object?> json) {
     if (json case {
-      'rooms': final List<Object?> areas,
+      'areas': final List<Object?> areas,
       'isUnique': final bool isUnique,
       'isNegated': final bool isNegated,
     }) {
@@ -88,7 +88,7 @@ final class InAreaCondition extends Condition {
   @override
   Map<String, Object?> toJson() => {
     'type': typeKey,
-    'rooms': [for (final area in areas) area.toJson()],
+    'areas': [for (final area in areas) area.toJson()],
     'isUnique': isUnique,
     'isNegated': isNegated,
   };

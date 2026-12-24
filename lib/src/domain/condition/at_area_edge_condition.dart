@@ -14,7 +14,7 @@ final class AtAreaEdgeCondition extends Condition {
   });
 
   // Stable, because saved puzzles store this key.
-  static const typeKey = 'atWall';
+  static const typeKey = 'atAreaEdge';
 
   factory AtAreaEdgeCondition.fromJson(Map<String, Object?> json) {
     if (json case {
