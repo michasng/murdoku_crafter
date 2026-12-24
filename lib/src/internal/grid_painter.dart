@@ -4,31 +4,31 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import 'area_texture_image.dart';
 import 'collect_area_edges.dart';
-import 'room_texture_image.dart';
 
 class GridPainter extends CustomPainter {
   const GridPainter({
     required this.puzzle,
-    required this.rooms,
+    required this.areas,
     required this.textureImages,
     required this.fallbackFillColor,
     required this.lineColor,
-    this.omittedRoomFillCells = const {},
+    this.omittedAreaFillCells = const {},
   });
 
   final Puzzle puzzle;
 
-  final List<Room> rooms;
+  final List<Area> areas;
 
-  final Map<RoomTexture, ui.Image> textureImages;
+  final Map<AreaTexture, ui.Image> textureImages;
 
   final Color fallbackFillColor;
 
   final Color lineColor;
 
-  // The preview draws over these cells, so their room fill is skipped.
-  final Set<CellPosition> omittedRoomFillCells;
+  // The preview draws over these cells, so their area fill is skipped.
+  final Set<CellPosition> omittedAreaFillCells;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -43,19 +43,19 @@ class GridPainter extends CustomPainter {
       null,
       Paint()..color = Colors.white.withValues(alpha: 0.85),
     );
-    for (final room in rooms) {
+    for (final area in areas) {
       final path = Path();
-      for (final cell in room.cells) {
-        if (omittedRoomFillCells.contains(cell)) continue;
+      for (final cell in area.cells) {
+        if (omittedAreaFillCells.contains(cell)) continue;
         path.addRect(_cellRect(cell, cellSize));
       }
-      canvas.drawPath(path, _texturePaint(room.definition.texture, cellSize));
+      canvas.drawPath(path, _texturePaint(area.definition.texture, cellSize));
     }
     canvas.restore();
   }
 
-  Paint _texturePaint(RoomTexture texture, double cellSize) {
-    final image = roomTextureImage(textureImages, texture);
+  Paint _texturePaint(AreaTexture texture, double cellSize) {
+    final image = areaTextureImage(textureImages, texture);
     if (image == null) return Paint()..color = fallbackFillColor;
     final scale = cellSize / image.width;
     return Paint()
@@ -73,8 +73,8 @@ class GridPainter extends CustomPainter {
       ..color = lineColor.withValues(alpha: 0.15)
       ..style = PaintingStyle.stroke
       ..strokeWidth = cellSize * 0.02;
-    for (final room in rooms) {
-      for (final cell in room.cells) {
+    for (final area in areas) {
+      for (final cell in area.cells) {
         canvas.drawRect(_cellRect(cell, cellSize), paint);
       }
     }
@@ -85,7 +85,7 @@ class GridPainter extends CustomPainter {
       ..color = lineColor
       ..strokeWidth = cellSize * 0.08
       ..strokeCap = StrokeCap.square;
-    for (final (start, end) in collectAreaEdges(puzzle, rooms)) {
+    for (final (start, end) in collectAreaEdges(puzzle, areas)) {
       canvas.drawLine(start * cellSize, end * cellSize, paint);
     }
   }
@@ -104,7 +104,7 @@ class GridPainter extends CustomPainter {
       oldDelegate.fallbackFillColor != fallbackFillColor ||
       oldDelegate.lineColor != lineColor ||
       !const SetEquality<CellPosition>().equals(
-        oldDelegate.omittedRoomFillCells,
-        omittedRoomFillCells,
+        oldDelegate.omittedAreaFillCells,
+        omittedAreaFillCells,
       );
 }

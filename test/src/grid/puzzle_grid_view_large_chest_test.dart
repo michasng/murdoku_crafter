@@ -7,8 +7,8 @@ import 'package:murdoku_crafter/src/internal/object_part_asset_path.dart';
 import '../multi_cell_variant_of.dart';
 
 Cell _part(ObjectType type, int partIndex) => Cell(
-  roomDefinitionId: 1,
-  roomId: 1,
+  areaDefinitionId: 1,
+  areaId: 1,
   objectType: type,
   objectVariant: multiCellVariantOf(type),
   objectOrientation: ObjectType.defaultOrientation,
@@ -30,11 +30,11 @@ void main() {
             for (var partIndex = 0; partIndex < 2; partIndex++)
               _part(type, partIndex),
         ],
-        roomDefinitions: const [
-          RoomDefinition(
+        areaDefinitions: const [
+          AreaDefinition(
             id: 1,
             name: 'Schlafzimmer',
-            texture: RoomTexture('bretter_eiche'),
+            texture: AreaTexture('bretter_eiche'),
           ),
         ],
         persons: [],

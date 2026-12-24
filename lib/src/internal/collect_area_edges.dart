@@ -2,13 +2,13 @@ import 'dart:ui';
 
 import '../domain/index.dart';
 
-Set<(Offset, Offset)> collectAreaEdges(Puzzle puzzle, List<Room> rooms) {
-  final roomByCell = {
-    for (final room in rooms)
-      for (final cell in room.cells) cell: room,
+Set<(Offset, Offset)> collectAreaEdges(Puzzle puzzle, List<Area> areas) {
+  final areaByCell = {
+    for (final area in areas)
+      for (final cell in area.cells) cell: area,
   };
   final edges = <(Offset, Offset)>{};
-  for (final MapEntry(key: cell, value: room) in roomByCell.entries) {
+  for (final MapEntry(key: cell, value: area) in areaByCell.entries) {
     final left = cell.column.toDouble();
     final top = cell.row.toDouble();
     final right = left + 1;
@@ -25,7 +25,7 @@ Set<(Offset, Offset)> collectAreaEdges(Puzzle puzzle, List<Room> rooms) {
     ];
     for (final (column, row, edge) in sides) {
       final neighbor = CellPosition(column: column, row: row);
-      if (!identical(roomByCell[neighbor], room)) edges.add(edge);
+      if (!identical(areaByCell[neighbor], area)) edges.add(edge);
     }
   }
   return edges;

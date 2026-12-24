@@ -1,7 +1,7 @@
 import 'multi_select_mode.dart';
 import 'object_type_filter.dart';
 
-part 'rooms_field.dart';
+part 'areas_field.dart';
 part 'directions_field.dart';
 part 'line_number_field.dart';
 part 'object_field.dart';

@@ -19,7 +19,7 @@ void main() {
           const bottomRight = CellPosition(column: 2, row: 2);
           final context = SolverContext(
             buildTestPuzzle(
-              roomRows: ['aaa', 'aaa', 'aaa'],
+              areaRows: ['aaa', 'aaa', 'aaa'],
               persons: [
                 anton(directionClue(CardinalDirection.south, biankaId)),
                 bianka(),
@@ -56,7 +56,7 @@ void main() {
           const bottomCenter = CellPosition(column: 1, row: 2);
           final context = SolverContext(
             buildTestPuzzle(
-              roomRows: ['aaa', 'aaa', 'aaa'],
+              areaRows: ['aaa', 'aaa', 'aaa'],
               persons: [
                 anton(directionClue(CardinalDirection.south, biankaId)),
                 bianka(),
@@ -82,7 +82,7 @@ void main() {
         const bottomRight = CellPosition(column: 2, row: 2);
         final context = SolverContext(
           buildTestPuzzle(
-            roomRows: ['aaa', 'aaa', 'aaa'],
+            areaRows: ['aaa', 'aaa', 'aaa'],
             persons: [
               anton(
                 Clue([
@@ -118,7 +118,7 @@ void main() {
         const bottomRight = CellPosition(column: 2, row: 2);
         final context = SolverContext(
           buildTestPuzzle(
-            roomRows: ['aaa', 'aaa', 'aaa'],
+            areaRows: ['aaa', 'aaa', 'aaa'],
             persons: [
               anton(directionClue(CardinalDirection.south, biankaId)),
               bianka(),
@@ -141,7 +141,7 @@ void main() {
         const bottomRight = CellPosition(column: 2, row: 2);
         final context = SolverContext(
           buildTestPuzzle(
-            roomRows: ['aaa', 'aaa', 'aaa'],
+            areaRows: ['aaa', 'aaa', 'aaa'],
             persons: [
               anton(directionToSuspectClue(CardinalDirection.south)),
               bianka(),
@@ -164,7 +164,7 @@ void main() {
         const bottomRight = CellPosition(column: 2, row: 2);
         final context = SolverContext(
           buildTestPuzzle(
-            roomRows: ['aaa', 'aaa', 'aaa'],
+            areaRows: ['aaa', 'aaa', 'aaa'],
             objects: {topLeft: ObjectType.flower},
             persons: [
               anton(
@@ -187,18 +187,18 @@ void main() {
     });
 
     group('given an affirmative alone-with clue referencing named persons', () {
-      const roomACell1 = CellPosition(column: 0, row: 0);
-      const roomACell2 = CellPosition(column: 1, row: 1);
-      const roomBCell1 = CellPosition(column: 0, row: 2);
-      const roomBCell2 = CellPosition(column: 1, row: 3);
+      const areaACell1 = CellPosition(column: 0, row: 0);
+      const areaACell2 = CellPosition(column: 1, row: 1);
+      const areaBCell1 = CellPosition(column: 0, row: 2);
+      const areaBCell2 = CellPosition(column: 1, row: 3);
 
       test(
-        'restricts referenced persons and owner to rooms every member of the '
+        'restricts referenced persons and owner to areas every member of the '
         'group can still occupy in one multi-person step',
         () {
           final context = SolverContext(
             buildTestPuzzle(
-              roomRows: ['aaaa', 'aaaa', 'bbbb', 'bbbb'],
+              areaRows: ['aaaa', 'aaaa', 'bbbb', 'bbbb'],
               persons: [
                 anton(
                   Clue([
@@ -219,16 +219,16 @@ void main() {
           );
 
           final deductions = rule.deduce(context, {
-            antonId: {roomACell1, roomBCell1},
-            biankaId: {roomACell2},
-            carlaId: {roomACell1, roomBCell2},
-            ottoId: {roomACell2, roomBCell2},
+            antonId: {areaACell1, areaBCell1},
+            biankaId: {areaACell2},
+            carlaId: {areaACell1, areaBCell2},
+            ottoId: {areaACell2, areaBCell2},
           });
 
           expect(deductions, hasLength(1));
           expect(deductions.single.excludedCellsByPersonId, {
-            antonId: {roomBCell1},
-            carlaId: {roomBCell2},
+            antonId: {areaBCell1},
+            carlaId: {areaBCell2},
           });
           expect(deductions.single.readPersonIds, {antonId, biankaId, carlaId});
           expect(
@@ -243,12 +243,12 @@ void main() {
       );
 
       test(
-        'excludes a room for owner and referenced persons in one multi-person '
-        'step when an unmentioned third person is forced into that room',
+        'excludes an area for owner and referenced persons in one multi-person '
+        'step when an unmentioned third person is forced into that area',
         () {
           final context = SolverContext(
             buildTestPuzzle(
-              roomRows: ['aaaa', 'aaaa', 'bbbb', 'bbbb'],
+              areaRows: ['aaaa', 'aaaa', 'bbbb', 'bbbb'],
               persons: [
                 anton(aloneWithClue(biankaId)),
                 bianka(),
@@ -259,16 +259,16 @@ void main() {
           );
 
           final deductions = rule.deduce(context, {
-            antonId: {roomACell1, roomBCell1},
-            biankaId: {roomACell2, roomBCell2},
-            carlaId: {roomACell1},
-            ottoId: {roomACell2, roomBCell2},
+            antonId: {areaACell1, areaBCell1},
+            biankaId: {areaACell2, areaBCell2},
+            carlaId: {areaACell1},
+            ottoId: {areaACell2, areaBCell2},
           });
 
           expect(deductions, hasLength(1));
           expect(deductions.single.excludedCellsByPersonId, {
-            antonId: {roomACell1},
-            biankaId: {roomACell2},
+            antonId: {areaACell1},
+            biankaId: {areaACell2},
           });
           expect(deductions.single.readPersonIds, {carlaId, antonId, biankaId});
           expect(
@@ -283,26 +283,26 @@ void main() {
         },
       );
 
-      test('bundles multiple third persons forced into the same room into one '
+      test('bundles multiple third persons forced into the same area into one '
           'deduction and records all of them as read', () {
         final context = SolverContext(
           buildTestPuzzle(
-            roomRows: ['aaaa', 'aaaa', 'bbbb', 'bbbb'],
+            areaRows: ['aaaa', 'aaaa', 'bbbb', 'bbbb'],
             persons: [anton(aloneWithClue(biankaId)), bianka(), carla(), otto],
           ),
         );
 
         final deductions = rule.deduce(context, {
-          antonId: {roomACell1, roomBCell1},
-          biankaId: {roomACell2, roomBCell2},
-          carlaId: {roomACell1},
-          ottoId: {roomACell2},
+          antonId: {areaACell1, areaBCell1},
+          biankaId: {areaACell2, areaBCell2},
+          carlaId: {areaACell1},
+          ottoId: {areaACell2},
         });
 
         expect(deductions, hasLength(1));
         expect(deductions.single.excludedCellsByPersonId, {
-          antonId: {roomACell1},
-          biankaId: {roomACell2},
+          antonId: {areaACell1},
+          biankaId: {areaACell2},
         });
         expect(deductions.single.readPersonIds, {
           carlaId,
@@ -318,12 +318,12 @@ void main() {
       });
 
       test(
-        'excludes a room for all unmentioned third persons in one multi-person '
-        'step when owner and all referenced persons are forced into that room',
+        'excludes an area for all unmentioned third persons in one multi-person '
+        'step when owner and all referenced persons are forced into that area',
         () {
           final context = SolverContext(
             buildTestPuzzle(
-              roomRows: ['aaaa', 'aaaa', 'bbbb', 'bbbb'],
+              areaRows: ['aaaa', 'aaaa', 'bbbb', 'bbbb'],
               persons: [
                 anton(aloneWithClue(biankaId)),
                 bianka(),
@@ -335,17 +335,17 @@ void main() {
           );
 
           final deductions = rule.deduce(context, {
-            antonId: {roomACell1},
-            biankaId: {roomACell2},
-            carlaId: {roomACell1, roomBCell1},
-            doraId: {roomBCell2},
-            ottoId: {roomACell2, roomBCell2},
+            antonId: {areaACell1},
+            biankaId: {areaACell2},
+            carlaId: {areaACell1, areaBCell1},
+            doraId: {areaBCell2},
+            ottoId: {areaACell2, areaBCell2},
           });
 
           expect(deductions, hasLength(1));
           expect(deductions.single.excludedCellsByPersonId, {
-            carlaId: {roomACell1},
-            ottoId: {roomACell2},
+            carlaId: {areaACell1},
+            ottoId: {areaACell2},
           });
           expect(deductions.single.readPersonIds, {
             antonId,
@@ -367,13 +367,13 @@ void main() {
     });
 
     group('given an alone-with clue that is negated or role-based', () {
-      const roomACell = CellPosition(column: 0, row: 0);
-      const roomBCell = CellPosition(column: 0, row: 2);
+      const areaACell = CellPosition(column: 0, row: 0);
+      const areaBCell = CellPosition(column: 0, row: 2);
 
       test('ignores negated alone-with clues', () {
         final context = SolverContext(
           buildTestPuzzle(
-            roomRows: ['aa', 'aa', 'bb', 'bb'],
+            areaRows: ['aa', 'aa', 'bb', 'bb'],
             persons: [
               anton(
                 Clue([
@@ -389,8 +389,8 @@ void main() {
         );
 
         final deductions = rule.deduce(context, {
-          antonId: {roomACell},
-          biankaId: {roomACell, roomBCell},
+          antonId: {areaACell},
+          biankaId: {areaACell, areaBCell},
         });
 
         expect(deductions, isEmpty);
@@ -399,14 +399,14 @@ void main() {
       test('ignores role-based alone-with clues', () {
         final context = SolverContext(
           buildTestPuzzle(
-            roomRows: ['aa', 'aa', 'bb', 'bb'],
+            areaRows: ['aa', 'aa', 'bb', 'bb'],
             persons: [anton(aloneWithGenderClue(Gender.woman)), bianka()],
           ),
         );
 
         final deductions = rule.deduce(context, {
-          antonId: {roomACell},
-          biankaId: {roomACell, roomBCell},
+          antonId: {areaACell},
+          biankaId: {areaACell, areaBCell},
         });
 
         expect(deductions, isEmpty);

@@ -33,10 +33,10 @@ void main() {
         final binaryBytes = Uint8List.fromList([0x89, 0x50, 0x4E, 0x47, 0x00]);
         final emptyBytes = Uint8List(0);
         final entries = {
-          'assets/rooms/sand.png': binaryBytes,
+          'assets/areas/sand.png': binaryBytes,
           'assets/names/a_f.txt': textBytes,
           'assets/reveal/empty.bin': emptyBytes,
-          'assets/rooms/küche.png': Uint8List.fromList([1, 2, 3]),
+          'assets/areas/küche.png': Uint8List.fromList([1, 2, 3]),
         };
 
         final decoded = codec.decode(codec.encode(entries));

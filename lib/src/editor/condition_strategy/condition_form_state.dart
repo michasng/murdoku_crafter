@@ -4,7 +4,7 @@ final class ConditionFormState {
   const ConditionFormState({
     this.toggles = const {},
     this.objectTypes = const {},
-    this.roomIds = const {},
+    this.areaIds = const {},
     this.directions = const {},
     this.persons = const {},
     this.person,
@@ -19,7 +19,7 @@ final class ConditionFormState {
 
   final Set<ObjectType> objectTypes;
 
-  final Set<int> roomIds;
+  final Set<int> areaIds;
 
   final Set<CardinalDirection> directions;
 
@@ -46,7 +46,7 @@ final class ConditionFormState {
   ConditionFormState copyWith({
     Map<String, String>? toggles,
     Set<ObjectType>? objectTypes,
-    Set<int>? roomIds,
+    Set<int>? areaIds,
     Set<CardinalDirection>? directions,
     Set<PersonReference>? persons,
     PersonReference? person,
@@ -59,7 +59,7 @@ final class ConditionFormState {
   }) => ConditionFormState(
     toggles: toggles ?? this.toggles,
     objectTypes: objectTypes ?? this.objectTypes,
-    roomIds: roomIds ?? this.roomIds,
+    areaIds: areaIds ?? this.areaIds,
     directions: directions ?? this.directions,
     persons: persons ?? this.persons,
     person: person ?? this.person,

@@ -12,7 +12,7 @@ class PrintPageView extends StatelessWidget {
     super.key,
     required this.page,
     required this.activeTheme,
-    required this.roomTextures,
+    required this.areaTextures,
     this.elevation = 0,
   });
 
@@ -20,7 +20,7 @@ class PrintPageView extends StatelessWidget {
 
   final ThemeData activeTheme;
 
-  final Map<RoomTexture, ui.Image> roomTextures;
+  final Map<AreaTexture, ui.Image> areaTextures;
 
   final double elevation;
 
@@ -30,8 +30,8 @@ class PrintPageView extends StatelessWidget {
     final theme = colorScheme == null ? activeTheme : buildTheme(colorScheme);
     return Theme(
       data: theme,
-      child: RoomTextureScope(
-        images: roomTextures,
+      child: AreaTextureScope(
+        images: areaTextures,
         child: Material(
           elevation: elevation,
           color: theme.scaffoldBackgroundColor,

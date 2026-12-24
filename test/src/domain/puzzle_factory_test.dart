@@ -33,18 +33,18 @@ void main() {
         expect(puzzle.cells, hasLength(35));
       });
 
-      test('then every cell is in the default room "Wald"', () {
-        expect(puzzle.roomDefinitions, const [
-          RoomDefinition(
+      test('then every cell is in the default area "Wald"', () {
+        expect(puzzle.areaDefinitions, const [
+          AreaDefinition(
             id: 0,
             name: 'Wald',
-            texture: RoomTexture.defaultTexture,
+            texture: AreaTexture.defaultTexture,
             gender: GrammaticalGender.masculine,
           ),
         ]);
         expect(
           puzzle.cells,
-          everyElement(const Cell(roomDefinitionId: 0, roomId: 0)),
+          everyElement(const Cell(areaDefinitionId: 0, areaId: 0)),
         );
       });
 

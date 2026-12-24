@@ -1,6 +1,6 @@
 const packedAssetDirectories = [
   'names',
-  'rooms',
+  'areas',
   'persons',
   'objects',
   'reveal',

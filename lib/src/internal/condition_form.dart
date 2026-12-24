@@ -17,7 +17,7 @@ class ConditionForm extends StatefulWidget {
     required this.persons,
     required this.columnCount,
     required this.rowCount,
-    this.rooms = const [],
+    this.areas = const [],
   });
 
   final Person person;
@@ -28,7 +28,7 @@ class ConditionForm extends StatefulWidget {
 
   final int rowCount;
 
-  final List<Room> rooms;
+  final List<Area> areas;
 
   final ValueChanged<Condition> onApply;
 
@@ -51,7 +51,7 @@ class _ConditionFormState extends State<ConditionForm> {
     persons: widget.persons,
     columnCount: widget.columnCount,
     rowCount: widget.rowCount,
-    rooms: widget.rooms,
+    areas: widget.areas,
   );
 
   @override
@@ -118,7 +118,7 @@ class _ConditionFormState extends State<ConditionForm> {
               _context.otherPersons.length,
             ),
           );
-        case RoomsField() ||
+        case AreasField() ||
             PersonsField() ||
             DirectionsField() ||
             PersonField() ||
@@ -205,19 +205,19 @@ class _ConditionFormState extends State<ConditionForm> {
           ),
         ),
       ),
-    RoomsField(:final label, :final selectionMode) => ClueChipSelection<int>(
+    AreasField(:final label, :final selectionMode) => ClueChipSelection<int>(
       label: label,
       selectionHint: _selectionHint(selectionMode, isNegated),
       selected: {
-        for (final room in _context.rooms)
-          if (_state.roomIds.contains(room.id)) room.id,
+        for (final area in _context.areas)
+          if (_state.areaIds.contains(area.id)) area.id,
       },
-      options: [for (final room in _context.rooms) room.id],
-      labelOf: (roomId) =>
-          _context.rooms.firstWhere((room) => room.id == roomId).label,
-      onToggled: (roomId) => setState(
+      options: [for (final area in _context.areas) area.id],
+      labelOf: (areaId) =>
+          _context.areas.firstWhere((area) => area.id == areaId).label,
+      onToggled: (areaId) => setState(
         () =>
-            _state = _state.copyWith(roomIds: _toggled(_state.roomIds, roomId)),
+            _state = _state.copyWith(areaIds: _toggled(_state.areaIds, areaId)),
       ),
     ),
     PersonsField(:final label, :final selectionMode) =>

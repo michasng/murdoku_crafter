@@ -22,7 +22,7 @@ class EditorCastTools extends StatelessWidget {
         persons: puzzle.persons,
         columnCount: puzzle.columnCount,
         rowCount: puzzle.rowCount,
-        rooms: computeRooms(puzzle),
+        areas: computeAreas(puzzle),
         conflictingConditionIndices: preview.conflictingConditionIndices(
           person.id,
         ),

@@ -21,7 +21,7 @@ void main() {
       bundle = PackedAssetBundle(
         entries: {
           'assets/names/a_f.txt': Uint8List.fromList(utf8.encode('Alice\nBob')),
-          'assets/rooms/sand.png': Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]),
+          'assets/areas/sand.png': Uint8List.fromList([0x89, 0x50, 0x4E, 0x47]),
         },
         fallback: fallback,
       );
@@ -29,7 +29,7 @@ void main() {
 
     group('given a key present in the packed archive', () {
       test('loads bytes from memory without querying fallback', () async {
-        final data = await bundle.load('assets/rooms/sand.png');
+        final data = await bundle.load('assets/areas/sand.png');
 
         expect(
           data.buffer.asUint8List(),
@@ -48,7 +48,7 @@ void main() {
       test(
         'loads immutable buffer from memory without querying fallback',
         () async {
-          final buffer = await bundle.loadBuffer('assets/rooms/sand.png');
+          final buffer = await bundle.loadBuffer('assets/areas/sand.png');
 
           expect(buffer.length, 4);
           buffer.dispose();

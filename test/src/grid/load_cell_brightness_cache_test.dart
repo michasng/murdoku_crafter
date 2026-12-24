@@ -23,24 +23,24 @@ Future<ui.Image> _solidImage(int red, int green, int blue) {
 
 void main() {
   group('loadCellBrightnessCache', () {
-    testWidgets('classifies real bundled room textures and composited objects '
+    testWidgets('classifies real bundled area textures and composited objects '
         'from rendered pixels', (tester) async {
-      const snow = RoomTexture('schnee');
-      const obsidian = RoomTexture('obsidian');
+      const snow = AreaTexture('schnee');
+      const obsidian = AreaTexture('obsidian');
 
       final cache = await tester.runAsync(() async {
-        final frames = await loadRoomTextureImages(const [snow, obsidian]);
-        return loadCellBrightnessCache(roomTextureFrames: frames);
+        final frames = await loadAreaTextureImages(const [snow, obsidian]);
+        return loadCellBrightnessCache(areaTextureFrames: frames);
       });
 
-      expect(cache?.resolveBrightness(roomTexture: snow), ui.Brightness.light);
+      expect(cache?.resolveBrightness(areaTexture: snow), ui.Brightness.light);
       expect(
-        cache?.resolveBrightness(roomTexture: obsidian),
+        cache?.resolveBrightness(areaTexture: obsidian),
         ui.Brightness.dark,
       );
       expect(
         cache?.resolveBrightness(
-          roomTexture: snow,
+          areaTexture: snow,
           objectType: ObjectType.ore,
           objectVariant: ObjectType.ore.variantWithId('deepslate_coal_ore'),
         ),
@@ -48,7 +48,7 @@ void main() {
       );
       expect(
         cache?.resolveBrightness(
-          roomTexture: obsidian,
+          areaTexture: obsidian,
           objectType: ObjectType.bed,
           objectOrientation: CardinalDirection.south,
           objectPartIndex: 0,
@@ -57,7 +57,7 @@ void main() {
       );
       expect(
         cache?.resolveBrightness(
-          roomTexture: obsidian,
+          areaTexture: obsidian,
           objectType: ObjectType.chest,
           objectVariant: ObjectType.chest.variantWithId('large_chest'),
           objectPartIndex: 1,
@@ -66,22 +66,22 @@ void main() {
       );
     });
 
-    testWidgets('uses the first frame of an animated room texture', (
+    testWidgets('uses the first frame of an animated area texture', (
       tester,
     ) async {
-      const animated = RoomTexture('animated');
+      const animated = AreaTexture('animated');
 
       final brightness = await tester.runAsync(() async {
         final darkFrame = await _solidImage(15, 15, 20);
         final lightFrame = await _solidImage(250, 250, 250);
         final cache = await loadCellBrightnessCache(
-          roomTextureFrames: {
+          areaTextureFrames: {
             animated: [darkFrame, lightFrame],
           },
         );
         darkFrame.dispose();
         lightFrame.dispose();
-        return cache.resolveBrightness(roomTexture: animated);
+        return cache.resolveBrightness(areaTexture: animated);
       });
 
       expect(brightness, ui.Brightness.dark);

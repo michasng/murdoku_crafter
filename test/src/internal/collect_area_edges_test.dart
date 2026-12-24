@@ -2,17 +2,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/internal/collect_area_edges.dart';
 
-Puzzle _rowPuzzle(List<int?> roomDefinitionIds) => Puzzle(
+Puzzle _rowPuzzle(List<int?> areaDefinitionIds) => Puzzle(
   id: 'id',
   name: 'Villa',
-  columnCount: roomDefinitionIds.length,
+  columnCount: areaDefinitionIds.length,
   rowCount: 1,
   cells: [
-    for (final id in roomDefinitionIds) Cell(roomDefinitionId: id, roomId: id),
+    for (final id in areaDefinitionIds) Cell(areaDefinitionId: id, areaId: id),
   ],
-  roomDefinitions: const [
-    RoomDefinition(id: 1, name: 'Flur', texture: RoomTexture('sand')),
-    RoomDefinition(id: 2, name: 'Küche', texture: RoomTexture('sand')),
+  areaDefinitions: const [
+    AreaDefinition(id: 1, name: 'Flur', texture: AreaTexture('sand')),
+    AreaDefinition(id: 2, name: 'Küche', texture: AreaTexture('sand')),
   ],
   persons: const [],
   status: PuzzleStatus.unchecked,
@@ -20,10 +20,10 @@ Puzzle _rowPuzzle(List<int?> roomDefinitionIds) => Puzzle(
 
 void main() {
   group('collectAreaEdges', () {
-    test('given one room, then only the grid edge is an area edge', () {
+    test('given one area, then only the grid edge is an area edge', () {
       final puzzle = _rowPuzzle([1, 1]);
 
-      final edges = collectAreaEdges(puzzle, computeRooms(puzzle));
+      final edges = collectAreaEdges(puzzle, computeAreas(puzzle));
 
       expect(edges, {
         (const Offset(0, 0), const Offset(1, 0)),
@@ -35,11 +35,11 @@ void main() {
       });
     });
 
-    test('given two rooms with the same texture, then an area edge separates '
+    test('given two areas with the same texture, then an area edge separates '
         'them', () {
       final puzzle = _rowPuzzle([1, 2]);
 
-      final edges = collectAreaEdges(puzzle, computeRooms(puzzle));
+      final edges = collectAreaEdges(puzzle, computeAreas(puzzle));
 
       expect(edges, contains((const Offset(1, 0), const Offset(1, 1))));
     });
@@ -47,7 +47,7 @@ void main() {
     test('given an empty cell, then the grid edge runs around it', () {
       final puzzle = _rowPuzzle([1, null]);
 
-      final edges = collectAreaEdges(puzzle, computeRooms(puzzle));
+      final edges = collectAreaEdges(puzzle, computeAreas(puzzle));
 
       expect(edges, contains((const Offset(1, 0), const Offset(1, 1))));
       expect(edges, isNot(contains((const Offset(1, 0), const Offset(2, 0)))));

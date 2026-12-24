@@ -221,8 +221,8 @@ void main() {
     group('legend', () {
       Cell cell(ObjectType type, {ObjectVariant? variant, int? partIndex}) =>
           Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: type,
             objectVariant: variant,
             objectOrientation: partIndex == null

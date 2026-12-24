@@ -14,7 +14,7 @@ void main() {
 
     SolverContext contextOf(List<Person> persons) => SolverContext(
       buildTestPuzzle(
-        roomRows: ['aa', 'aa'],
+        areaRows: ['aa', 'aa'],
         objects: {chairCell: ObjectType.flower},
         persons: persons,
       ),
@@ -102,7 +102,7 @@ void main() {
         'elsewhere, then nothing is ruled out', () {
       final context = SolverContext(
         buildTestPuzzle(
-          roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
+          areaRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
           persons: [
             anton(
               Clue([
@@ -136,7 +136,7 @@ void main() {
         'certainly alone with him, then those cells are ruled out', () {
       final context = SolverContext(
         buildTestPuzzle(
-          roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
+          areaRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
           persons: [
             anton(
               Clue([

@@ -5,26 +5,26 @@ import 'package:murdoku_crafter/src/editor/index.dart';
 
 import 'fake_condition_strategy.dart';
 
-const _kitchen = RoomDefinition(
+const _kitchen = AreaDefinition(
   id: 1,
   name: 'Küche',
   gender: GrammaticalGender.feminine,
-  texture: RoomTexture('steinziegel'),
+  texture: AreaTexture('steinziegel'),
 );
-final _kitchenRoom = Room(
+final _kitchenArea = Area(
   id: 1,
   definition: _kitchen,
   cells: const {},
   label: 'Küche',
   labelCells: const [],
 );
-final _hallRoom = Room(
+final _hallArea = Area(
   id: 2,
-  definition: const RoomDefinition(
+  definition: const AreaDefinition(
     id: 2,
     name: 'Flur',
     gender: GrammaticalGender.masculine,
-    texture: RoomTexture('bretter_eiche'),
+    texture: AreaTexture('bretter_eiche'),
   ),
   cells: const {},
   label: 'Flur',
@@ -60,7 +60,7 @@ void main() {
       WidgetTester tester, {
       required List<ConditionStrategy> strategies,
       Clue clue = Clue.none,
-      List<Room>? rooms,
+      List<Area>? areas,
       Set<int> conflictingConditionIndices = const {},
       Set<int> redundantConditionIndices = const {},
     }) async {
@@ -85,7 +85,7 @@ void main() {
                   persons: const [anton, bianka, otto],
                   columnCount: 5,
                   rowCount: 4,
-                  rooms: rooms ?? [_kitchenRoom, _hallRoom],
+                  areas: areas ?? [_kitchenArea, _hallArea],
                   strategies: strategies,
                   conflictingConditionIndices: conflictingConditionIndices,
                   redundantConditionIndices: redundantConditionIndices,
@@ -445,7 +445,7 @@ void main() {
         final oneStrategy = FakeConditionStrategy(
           label: 'Eines-Modus',
           fields: (_, _) => const [
-            RoomsField(selectionMode: MultiSelectMode.one),
+            AreasField(selectionMode: MultiSelectMode.one),
           ],
           flags: (_) => const ConditionFlags(canBeNegated: true),
           buildCondition: (_, _) => null,
@@ -796,8 +796,8 @@ void main() {
             isUnique: false,
             isNegated: true,
           ),
-          InRoomCondition(
-            rooms: {RoomReference.of(_kitchenRoom)},
+          InAreaCondition(
+            areas: {AreaReference.of(_kitchenArea)},
             isUnique: true,
             isNegated: false,
           ),
@@ -868,7 +868,7 @@ void main() {
                       persons: const [anton, bianka, otto],
                       columnCount: 5,
                       rowCount: 4,
-                      rooms: [_kitchenRoom, _hallRoom],
+                      areas: [_kitchenArea, _hallArea],
                     ),
                   ),
                   child: const Text('Öffnen'),
@@ -911,7 +911,7 @@ void main() {
                     persons: const [anton, bianka, otto],
                     columnCount: 5,
                     rowCount: 4,
-                    rooms: [_kitchenRoom, _hallRoom],
+                    areas: [_kitchenArea, _hallArea],
                   ),
                 ),
                 child: const Text('Öffnen'),
@@ -992,7 +992,7 @@ void main() {
                   persons: const [anton, bianka, otto],
                   columnCount: 5,
                   rowCount: 4,
-                  rooms: [_kitchenRoom, _hallRoom],
+                  areas: [_kitchenArea, _hallArea],
                 ),
               ),
               child: const Text('Öffnen'),
@@ -1075,35 +1075,35 @@ void main() {
     });
 
     testWidgets(
-      'given several rooms of one definition, when a room field is used, '
+      'given several areas of one definition, when an area field is used, '
       'then they are offered by their numbered labels and several can be '
       'selected',
       (tester) async {
-        final firstKitchen = Room(
+        final firstKitchen = Area(
           id: 4,
           definition: _kitchen,
           cells: const {},
           label: 'Küche 1',
           labelCells: const [],
         );
-        final secondKitchen = Room(
+        final secondKitchen = Area(
           id: 9,
           definition: _kitchen,
           cells: const {},
           label: 'Küche 2',
           labelCells: const [],
         );
-        final roomStrategy = FakeConditionStrategy(
+        final areaStrategy = FakeConditionStrategy(
           label: 'In Räumen',
-          acceptsCondition: (condition) => condition is InRoomCondition,
+          acceptsCondition: (condition) => condition is InAreaCondition,
           fields: (_, _) => const [
-            RoomsField(selectionMode: MultiSelectMode.one),
+            AreasField(selectionMode: MultiSelectMode.one),
           ],
           flags: (_) => const ConditionFlags(),
-          buildCondition: (state, context) => InRoomCondition(
-            rooms: {
-              for (final room in context.rooms)
-                if (state.roomIds.contains(room.id)) RoomReference.of(room),
+          buildCondition: (state, context) => InAreaCondition(
+            areas: {
+              for (final area in context.areas)
+                if (state.areaIds.contains(area.id)) AreaReference.of(area),
             },
             isUnique: false,
             isNegated: false,
@@ -1111,8 +1111,8 @@ void main() {
         );
         await openDialog(
           tester,
-          strategies: [roomStrategy],
-          rooms: [firstKitchen, secondKitchen],
+          strategies: [areaStrategy],
+          areas: [firstKitchen, secondKitchen],
         );
         await addCondition(tester);
 
@@ -1127,10 +1127,10 @@ void main() {
         final condition = (await editedClue)?.clue.conditions.single;
         expect(
           condition,
-          InRoomCondition(
-            rooms: {
-              RoomReference.of(firstKitchen),
-              RoomReference.of(secondKitchen),
+          InAreaCondition(
+            areas: {
+              AreaReference.of(firstKitchen),
+              AreaReference.of(secondKitchen),
             },
             isUnique: false,
             isNegated: false,

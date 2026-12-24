@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 import 'package:murdoku_crafter/src/persistence/index.dart';
 
-Map<String, Object?> _cell(int? roomDefinitionId) => {
-  'roomDefinitionId': roomDefinitionId,
+Map<String, Object?> _cell(int? areaDefinitionId) => {
+  'roomDefinitionId': areaDefinitionId,
   'objectType': null,
   'draftCharacterId': null,
 };
@@ -17,15 +17,15 @@ Map<String, Object?> _definition(int id, String name) => {
   'gender': 'feminine',
 };
 
-Map<String, Object?> _roomReference(int id, String name) => {
+Map<String, Object?> _areaReference(int id, String name) => {
   'id': id,
   'name': name,
   'gender': 'feminine',
 };
 
-Map<String, Object?> _inRoom(List<Map<String, Object?>> rooms) => {
+Map<String, Object?> _inArea(List<Map<String, Object?>> areas) => {
   'type': 'inRoom',
-  'rooms': rooms,
+  'rooms': areas,
   'isUnique': false,
   'isNegated': false,
 };
@@ -82,21 +82,21 @@ void main() {
       ),
     );
 
-    InRoomCondition conditionOf(Puzzle puzzle) =>
-        puzzle.persons.first.clue.conditions.single as InRoomCondition;
+    InAreaCondition conditionOf(Puzzle puzzle) =>
+        puzzle.persons.first.clue.conditions.single as InAreaCondition;
 
-    test('assigns one room id per connected region', () {
+    test('assigns one area id per connected region', () {
       final puzzle = upgrade([]);
 
-      expect(puzzle.cells.map((cell) => cell.roomId), [0, 1, 2, 0, 1, null]);
+      expect(puzzle.cells.map((cell) => cell.areaId), [0, 1, 2, 0, 1, null]);
     });
 
-    test('maps a definition reference to all its painted rooms', () {
+    test('maps a definition reference to all its painted areas', () {
       final puzzle = upgrade([
-        _inRoom([_roomReference(0, 'Zimmer')]),
+        _inArea([_areaReference(0, 'Zimmer')]),
       ]);
 
-      expect(conditionOf(puzzle).rooms.map((room) => (room.id, room.name)), [
+      expect(conditionOf(puzzle).areas.map((area) => (area.id, area.name)), [
         (0, 'Zimmer 1'),
         (2, 'Zimmer 2'),
       ]);
@@ -104,7 +104,7 @@ void main() {
 
     test('keeps the verified status when no reference is dropped', () {
       final puzzle = upgrade([
-        _inRoom([_roomReference(1, 'Bad')]),
+        _inArea([_areaReference(1, 'Bad')]),
       ]);
 
       expect(puzzle.status, PuzzleStatus.valid);
@@ -114,18 +114,18 @@ void main() {
     test('drops references to unpainted definitions and resets the '
         'verification', () {
       final puzzle = upgrade([
-        _inRoom([_roomReference(1, 'Bad'), _roomReference(2, 'Keller')]),
+        _inArea([_areaReference(1, 'Bad'), _areaReference(2, 'Keller')]),
       ]);
 
-      expect(conditionOf(puzzle).rooms.map((room) => room.name), ['Bad']);
+      expect(conditionOf(puzzle).areas.map((area) => area.name), ['Bad']);
       expect(puzzle.status, PuzzleStatus.unchecked);
       expect(puzzle.solution, isNull);
       expect(puzzle.difficulty, isNull);
     });
 
-    test('drops a condition left without rooms', () {
+    test('drops a condition left without areas', () {
       final puzzle = upgrade([
-        _inRoom([_roomReference(2, 'Keller')]),
+        _inArea([_areaReference(2, 'Keller')]),
       ]);
 
       expect(puzzle.persons.first.clue, Clue.none);

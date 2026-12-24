@@ -5,13 +5,13 @@ import '../grid/index.dart';
 import 'editor_tool_visual.dart';
 import 'tool/index.dart';
 
-// The tool must reference a room definition of the puzzle; its image and label
+// The tool must reference an area definition of the puzzle; its image and label
 // serve both the tool panel and the selection preview.
 EditorToolVisual resolveEditorToolVisual(EditorTool tool, Puzzle puzzle) =>
     switch (tool) {
-      RoomTool(:final roomDefinitionId) => _roomToolVisual(
+      AreaTool(:final areaDefinitionId) => _areaToolVisual(
         puzzle,
-        roomDefinitionId,
+        areaDefinitionId,
       ),
       ObjectTool(:final objectType, :final variant, :final orientation) =>
         EditorToolPictureVisual(
@@ -29,13 +29,13 @@ EditorToolVisual resolveEditorToolVisual(EditorTool tool, Puzzle puzzle) =>
       ),
     };
 
-EditorToolVisual _roomToolVisual(Puzzle puzzle, int roomDefinitionId) {
-  final definition = puzzle.roomDefinitions.firstWhere(
-    (definition) => definition.id == roomDefinitionId,
+EditorToolVisual _areaToolVisual(Puzzle puzzle, int areaDefinitionId) {
+  final definition = puzzle.areaDefinitions.firstWhere(
+    (definition) => definition.id == areaDefinitionId,
   );
   return EditorToolPictureVisual(
     picture: (sizePixels) =>
-        RoomTextureSwatch(texture: definition.texture, sizePixels: sizePixels),
+        AreaTextureSwatch(texture: definition.texture, sizePixels: sizePixels),
     label: definition.name,
   );
 }

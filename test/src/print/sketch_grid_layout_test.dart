@@ -13,8 +13,8 @@ Cell _createCell({
   CardinalDirection? orientation,
   int? partIndex,
 }) => Cell(
-  roomDefinitionId: 0,
-  roomId: 0,
+  areaDefinitionId: 0,
+  areaId: 0,
   objectType: type,
   objectVariant: variant,
   objectOrientation: orientation,
@@ -25,8 +25,8 @@ void main() {
   group('SketchGridLayout', () {
     final puzzle = createTestPuzzle(id: '1', name: 'Villa');
 
-    group('given cells inside and outside rooms', () {
-      test('includes only cells that belong to a room in roomCells', () {
+    group('given cells inside and outside areas', () {
+      test('includes only cells that belong to an area in areaCells', () {
         final withGap = puzzle.withCellAt(
           const CellPosition(column: 0, row: 0),
           const Cell(),
@@ -34,33 +34,33 @@ void main() {
 
         final layout = SketchGridLayout.fromPuzzle(withGap);
 
-        expect(layout.roomCells, hasLength(15));
+        expect(layout.areaCells, hasLength(15));
         expect(
-          layout.roomCells,
+          layout.areaCells,
           isNot(contains(const CellPosition(column: 0, row: 0))),
         );
       });
     });
 
-    group('given two rooms', () {
-      test('includes outer grid boundaries and edges between rooms', () {
-        final twoRooms = puzzle
+    group('given two areas', () {
+      test('includes outer grid boundaries and edges between areas', () {
+        final twoAreas = puzzle
             .copyWith(
-              roomDefinitions: [
-                ...puzzle.roomDefinitions,
-                const RoomDefinition(
+              areaDefinitions: [
+                ...puzzle.areaDefinitions,
+                const AreaDefinition(
                   id: 1,
                   name: 'Keller',
-                  texture: RoomTexture.defaultTexture,
+                  texture: AreaTexture.defaultTexture,
                 ),
               ],
             )
             .withCellAt(
               const CellPosition(column: 3, row: 3),
-              const Cell(roomDefinitionId: 1, roomId: 1),
+              const Cell(areaDefinitionId: 1, areaId: 1),
             );
 
-        final layout = SketchGridLayout.fromPuzzle(twoRooms);
+        final layout = SketchGridLayout.fromPuzzle(twoAreas);
 
         expect(
           layout.areaEdges,

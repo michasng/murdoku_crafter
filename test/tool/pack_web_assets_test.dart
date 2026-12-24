@@ -48,7 +48,7 @@ void main() {
           'assets/assets/names/a_f.txt',
           utf8.encode('Alice\n'),
         );
-        _writeFile(buildDirectory, 'assets/assets/rooms/sand.png', [10, 11]);
+        _writeFile(buildDirectory, 'assets/assets/areas/sand.png', [10, 11]);
         _writeFile(buildDirectory, 'assets/assets/persons/steve.png', [12, 13]);
         _writeFile(buildDirectory, 'assets/assets/objects/nested/chest.png', [
           14,
@@ -66,7 +66,7 @@ void main() {
           decoded.keys,
           unorderedEquals([
             'assets/names/a_f.txt',
-            'assets/rooms/sand.png',
+            'assets/areas/sand.png',
             'assets/persons/steve.png',
             'assets/objects/nested/chest.png',
             'assets/reveal/hint.svg',
@@ -76,7 +76,7 @@ void main() {
           decoded['assets/names/a_f.txt'],
           Uint8List.fromList(utf8.encode('Alice\n')),
         );
-        expect(decoded['assets/rooms/sand.png'], Uint8List.fromList([10, 11]));
+        expect(decoded['assets/areas/sand.png'], Uint8List.fromList([10, 11]));
         expect(
           decoded['assets/objects/nested/chest.png'],
           Uint8List.fromList([14, 15]),

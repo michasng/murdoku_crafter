@@ -1,5 +1,5 @@
 import 'package:murdoku_crafter/src/domain/index.dart';
-import 'package:murdoku_crafter/src/editor/normalize_room_ids.dart';
+import 'package:murdoku_crafter/src/editor/normalize_area_ids.dart';
 
 const antonId = 0;
 
@@ -133,37 +133,37 @@ Clue aloneWithGenderClue(Gender gender, {bool isNegated = false}) => Clue([
 ]);
 
 Puzzle buildTestPuzzle({
-  required List<String> roomRows,
+  required List<String> areaRows,
   Map<CellPosition, ObjectType> objects = const {},
   required List<Person> persons,
 }) {
   const emptyCellSymbol = '.';
-  final symbols = roomRows.join().split('').toSet()..remove(emptyCellSymbol);
-  return normalizeRoomIds(
+  final symbols = areaRows.join().split('').toSet()..remove(emptyCellSymbol);
+  return normalizeAreaIds(
     Puzzle(
       id: 'test',
       name: 'Test',
-      columnCount: roomRows.first.length,
-      rowCount: roomRows.length,
+      columnCount: areaRows.first.length,
+      rowCount: areaRows.length,
       cells: [
-        for (final (row, roomRow) in roomRows.indexed)
-          for (final (column, symbol) in roomRow.split('').indexed)
+        for (final (row, areaRow) in areaRows.indexed)
+          for (final (column, symbol) in areaRow.split('').indexed)
             Cell(
-              roomDefinitionId: symbol == emptyCellSymbol
+              areaDefinitionId: symbol == emptyCellSymbol
                   ? null
-                  : _roomDefinitionIdOf(symbol),
-              roomId: symbol == emptyCellSymbol
+                  : _areaDefinitionIdOf(symbol),
+              areaId: symbol == emptyCellSymbol
                   ? null
-                  : _roomDefinitionIdOf(symbol),
+                  : _areaDefinitionIdOf(symbol),
               objectType: objects[CellPosition(column: column, row: row)],
             ),
       ],
-      roomDefinitions: [
+      areaDefinitions: [
         for (final symbol in symbols)
-          RoomDefinition(
-            id: _roomDefinitionIdOf(symbol),
+          AreaDefinition(
+            id: _areaDefinitionIdOf(symbol),
             name: symbol,
-            texture: RoomTexture.defaultTexture,
+            texture: AreaTexture.defaultTexture,
           ),
       ],
       persons: persons,
@@ -172,5 +172,5 @@ Puzzle buildTestPuzzle({
   );
 }
 
-int _roomDefinitionIdOf(String symbol) =>
+int _areaDefinitionIdOf(String symbol) =>
     symbol.codeUnitAt(0) - 'a'.codeUnitAt(0);

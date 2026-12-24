@@ -115,7 +115,7 @@ class _SketchGridPainter extends CustomPainter {
 
   void _paintGridLines(Canvas canvas, double cellSize) {
     final paint = _gridPaint(cellSize);
-    for (final cell in layout.roomCells) {
+    for (final cell in layout.areaCells) {
       canvas.drawRect(_cellRect(cell, cellSize), paint);
     }
   }

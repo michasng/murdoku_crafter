@@ -69,8 +69,8 @@ final class PuzzleJsonCodec {
           _encodeEdgeObject(edge, objectType),
       ],
     'roomDefinitions': [
-      for (final definition in puzzle.roomDefinitions)
-        _encodeRoomDefinition(definition),
+      for (final definition in puzzle.areaDefinitions)
+        _encodeAreaDefinition(definition),
     ],
     'characters': [for (final person in puzzle.persons) _encodePerson(person)],
     'status': puzzle.status.name,
@@ -165,7 +165,7 @@ final class PuzzleJsonCodec {
           'columnCount': final int columnCount,
           'rowCount': final int rowCount,
           'cells': final List<Object?> cells,
-          'roomDefinitions': final List<Object?> roomDefinitions,
+          'roomDefinitions': final List<Object?> areaDefinitions,
           'characters': final List<Object?> persons,
           'status': final String status,
           'solution': final Object? solution,
@@ -191,7 +191,7 @@ final class PuzzleJsonCodec {
         columnCount: columnCount,
         rowCount: rowCount,
         cells: cells.map(_decodeCell).toList(),
-        roomDefinitions: roomDefinitions.map(_decodeRoomDefinition).toList(),
+        areaDefinitions: areaDefinitions.map(_decodeAreaDefinition).toList(),
         persons: persons.map(_decodePerson).toList(),
         status: decodedStatus,
         solution: solution == null ? null : _decodeSolution(solution),
@@ -286,8 +286,8 @@ final class PuzzleJsonCodec {
   }
 
   Map<String, Object?> _encodeCell(Cell cell) => {
-    'roomDefinitionId': cell.roomDefinitionId,
-    'roomId': cell.roomId,
+    'roomDefinitionId': cell.areaDefinitionId,
+    'roomId': cell.areaId,
     'objectType': cell.objectType?.name,
     if (cell.objectVariant case final variant?) 'objectVariant': variant.id,
     if (cell.objectOrientation case final orientation?)
@@ -298,14 +298,14 @@ final class PuzzleJsonCodec {
 
   Cell _decodeCell(Object? json) {
     if (json case {
-      'roomDefinitionId': final int? roomDefinitionId,
-      'roomId': final int? roomId,
+      'roomDefinitionId': final int? areaDefinitionId,
+      'roomId': final int? areaId,
       'objectType': final String? objectType,
       'draftCharacterId': final int? draftPersonId,
     }) {
-      if ((roomDefinitionId == null) != (roomId == null)) {
+      if ((areaDefinitionId == null) != (areaId == null)) {
         throw const FormatException(
-          'A cell has a room definition and a room, or neither',
+          'A cell has an area definition and an area, or neither',
         );
       }
       final decodedObjectType = objectType == null
@@ -320,8 +320,8 @@ final class PuzzleJsonCodec {
       if (decodedObjectType == null ||
           !(objectVariant ?? decodedObjectType.defaultVariant).isMultiCell) {
         return Cell(
-          roomDefinitionId: roomDefinitionId,
-          roomId: roomId,
+          areaDefinitionId: areaDefinitionId,
+          areaId: areaId,
           objectType: decodedObjectType,
           objectVariant: objectVariant,
           draftPersonId: draftPersonId,
@@ -333,8 +333,8 @@ final class PuzzleJsonCodec {
         objectVariant ?? decodedObjectType.defaultVariant,
       );
       return Cell(
-        roomDefinitionId: roomDefinitionId,
-        roomId: roomId,
+        areaDefinitionId: areaDefinitionId,
+        areaId: areaId,
         objectType: decodedObjectType,
         objectVariant: objectVariant,
         objectOrientation: orientation,
@@ -385,28 +385,28 @@ final class PuzzleJsonCodec {
     );
   }
 
-  Map<String, Object?> _encodeRoomDefinition(RoomDefinition definition) => {
+  Map<String, Object?> _encodeAreaDefinition(AreaDefinition definition) => {
     'id': definition.id,
     'name': definition.name,
     'texture': definition.texture.fileName,
     'gender': definition.gender.name,
   };
 
-  RoomDefinition _decodeRoomDefinition(Object? json) {
+  AreaDefinition _decodeAreaDefinition(Object? json) {
     if (json case {
       'id': final int id,
       'name': final String name,
       'texture': final String texture,
       'gender': final String gender,
     }) {
-      return RoomDefinition(
+      return AreaDefinition(
         id: id,
         name: name,
-        texture: RoomTexture(texture),
+        texture: AreaTexture(texture),
         gender: decodeEnum(GrammaticalGender.values, gender),
       );
     }
-    throw const FormatException('Not a room definition');
+    throw const FormatException('Not an area definition');
   }
 
   Map<String, Object?> _encodePerson(Person person) => {

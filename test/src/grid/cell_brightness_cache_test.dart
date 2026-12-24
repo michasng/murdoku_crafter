@@ -27,14 +27,14 @@ RgbaPixels _solidPixels(
 void main() {
   group('CellBrightnessCache', () {
     group('given cells without an object', () {
-      const snow = RoomTexture('schnee');
-      const obsidian = RoomTexture('obsidian');
+      const snow = AreaTexture('schnee');
+      const obsidian = AreaTexture('obsidian');
 
       test(
-        'returns light for a bright room texture and dark for a dark one',
+        'returns light for a bright area texture and dark for a dark one',
         () {
           final cache = CellBrightnessCache(
-            roomTexturePixels: {
+            areaTexturePixels: {
               snow: _solidPixels(245, 250, 250),
               obsidian: _solidPixels(20, 18, 29),
             },
@@ -42,58 +42,58 @@ void main() {
           );
 
           expect(
-            cache.resolveBrightness(roomTexture: snow),
+            cache.resolveBrightness(areaTexture: snow),
             ui.Brightness.light,
           );
           expect(
-            cache.resolveBrightness(roomTexture: obsidian),
+            cache.resolveBrightness(areaTexture: obsidian),
             ui.Brightness.dark,
           );
         },
       );
 
-      test('falls back to the default room texture when missing and returns '
+      test('falls back to the default area texture when missing and returns '
           'null when neither is present', () {
-        const missing = RoomTexture('unknown');
+        const missing = AreaTexture('unknown');
         final withDefault = CellBrightnessCache(
-          roomTexturePixels: {
-            RoomTexture.defaultTexture: _solidPixels(20, 18, 29),
+          areaTexturePixels: {
+            AreaTexture.defaultTexture: _solidPixels(20, 18, 29),
           },
           objectPixelsByAssetPath: const {},
         );
         final empty = CellBrightnessCache.empty();
 
         expect(
-          withDefault.resolveBrightness(roomTexture: missing),
+          withDefault.resolveBrightness(areaTexture: missing),
           ui.Brightness.dark,
         );
-        expect(empty.resolveBrightness(roomTexture: missing), isNull);
+        expect(empty.resolveBrightness(areaTexture: missing), isNull);
       });
 
-      test('caches room texture brightness without recomputing', () {
-        final roomPixels = <RoomTexture, RgbaPixels>{
+      test('caches area texture brightness without recomputing', () {
+        final areaPixels = <AreaTexture, RgbaPixels>{
           snow: _solidPixels(245, 250, 250),
         };
         final cache = CellBrightnessCache(
-          roomTexturePixels: roomPixels,
+          areaTexturePixels: areaPixels,
           objectPixelsByAssetPath: const {},
         );
 
-        expect(cache.resolveBrightness(roomTexture: snow), ui.Brightness.light);
+        expect(cache.resolveBrightness(areaTexture: snow), ui.Brightness.light);
 
-        roomPixels[snow] = _solidPixels(10, 10, 10);
+        areaPixels[snow] = _solidPixels(10, 10, 10);
 
-        expect(cache.resolveBrightness(roomTexture: snow), ui.Brightness.light);
+        expect(cache.resolveBrightness(areaTexture: snow), ui.Brightness.light);
       });
     });
 
     group('given cells with a single-cell object', () {
-      const snow = RoomTexture('schnee');
-      const obsidian = RoomTexture('obsidian');
+      const snow = AreaTexture('schnee');
+      const obsidian = AreaTexture('obsidian');
 
-      test('composites opaque object pixels over the room texture', () {
+      test('composites opaque object pixels over the area texture', () {
         final cache = CellBrightnessCache(
-          roomTexturePixels: {
+          areaTexturePixels: {
             snow: _solidPixels(245, 250, 250),
             obsidian: _solidPixels(20, 18, 29),
           },
@@ -113,21 +113,21 @@ void main() {
 
         expect(
           cache.resolveBrightness(
-            roomTexture: obsidian,
+            areaTexture: obsidian,
             objectType: ObjectType.glowstone,
           ),
           ui.Brightness.light,
         );
         expect(
           cache.resolveBrightness(
-            roomTexture: snow,
+            areaTexture: snow,
             objectType: ObjectType.enderChest,
           ),
           ui.Brightness.dark,
         );
       });
 
-      test('lets room texture show through transparent object pixels', () {
+      test('lets area texture show through transparent object pixels', () {
         final bytes = Uint8List(4 * 4 * 4);
         bytes[0] = 255;
         bytes[1] = 255;
@@ -135,7 +135,7 @@ void main() {
         bytes[3] = 255;
         final mostlyTransparent = RgbaPixels(width: 4, height: 4, bytes: bytes);
         final cache = CellBrightnessCache(
-          roomTexturePixels: {
+          areaTexturePixels: {
             snow: _solidPixels(245, 250, 250),
             obsidian: _solidPixels(20, 18, 29),
           },
@@ -147,14 +147,14 @@ void main() {
 
         expect(
           cache.resolveBrightness(
-            roomTexture: obsidian,
+            areaTexture: obsidian,
             objectType: ObjectType.flower,
           ),
           ui.Brightness.dark,
         );
         expect(
           cache.resolveBrightness(
-            roomTexture: snow,
+            areaTexture: snow,
             objectType: ObjectType.flower,
           ),
           ui.Brightness.light,
@@ -167,7 +167,7 @@ void main() {
           (variant) => variant.id == 'deepslate_coal_ore',
         );
         final cache = CellBrightnessCache(
-          roomTexturePixels: {obsidian: _solidPixels(20, 18, 29)},
+          areaTexturePixels: {obsidian: _solidPixels(20, 18, 29)},
           objectPixelsByAssetPath: {
             objectAssetPath(lightOre): _solidPixels(220, 220, 220),
             objectAssetPath(darkOre): _solidPixels(40, 40, 45),
@@ -176,7 +176,7 @@ void main() {
 
         expect(
           cache.resolveBrightness(
-            roomTexture: obsidian,
+            areaTexture: obsidian,
             objectType: ObjectType.ore,
             objectVariant: lightOre,
           ),
@@ -184,7 +184,7 @@ void main() {
         );
         expect(
           cache.resolveBrightness(
-            roomTexture: obsidian,
+            areaTexture: obsidian,
             objectType: ObjectType.ore,
             objectVariant: darkOre,
           ),
@@ -192,9 +192,9 @@ void main() {
         );
       });
 
-      test('composites object and room textures of different sizes', () {
+      test('composites object and area textures of different sizes', () {
         final cache = CellBrightnessCache(
-          roomTexturePixels: {obsidian: _solidPixels(20, 18, 29, size: 2)},
+          areaTexturePixels: {obsidian: _solidPixels(20, 18, 29, size: 2)},
           objectPixelsByAssetPath: {
             objectAssetPath(ObjectType.glowstone.defaultVariant): _solidPixels(
               240,
@@ -207,7 +207,7 @@ void main() {
 
         expect(
           cache.resolveBrightness(
-            roomTexture: obsidian,
+            areaTexture: obsidian,
             objectType: ObjectType.glowstone,
           ),
           ui.Brightness.light,
@@ -216,14 +216,14 @@ void main() {
     });
 
     group('given cells with a multi-cell object', () {
-      const obsidian = RoomTexture('obsidian');
+      const obsidian = AreaTexture('obsidian');
 
       test('caches brightness per part index for a multi-cell object', () {
         final largeChest = ObjectType.chest.variants.firstWhere(
           (variant) => variant.id == 'large_chest',
         );
         final cache = CellBrightnessCache(
-          roomTexturePixels: {obsidian: _solidPixels(20, 18, 29)},
+          areaTexturePixels: {obsidian: _solidPixels(20, 18, 29)},
           objectPixelsByAssetPath: {
             objectPartAssetPath(
               ObjectType.chest,
@@ -250,7 +250,7 @@ void main() {
 
         expect(
           cache.resolveBrightness(
-            roomTexture: obsidian,
+            areaTexture: obsidian,
             objectType: ObjectType.chest,
             objectVariant: largeChest,
             objectPartIndex: 0,
@@ -259,7 +259,7 @@ void main() {
         );
         expect(
           cache.resolveBrightness(
-            roomTexture: obsidian,
+            areaTexture: obsidian,
             objectType: ObjectType.chest,
             objectVariant: largeChest,
             objectPartIndex: 1,
@@ -293,13 +293,13 @@ void main() {
           ),
         };
         final cache = CellBrightnessCache(
-          roomTexturePixels: {obsidian: _solidPixels(20, 18, 29)},
+          areaTexturePixels: {obsidian: _solidPixels(20, 18, 29)},
           objectPixelsByAssetPath: objectPixels,
         );
 
         expect(
           cache.resolveBrightness(
-            roomTexture: obsidian,
+            areaTexture: obsidian,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.west,
             objectPartIndex: 0,
@@ -308,7 +308,7 @@ void main() {
         );
         expect(
           cache.resolveBrightness(
-            roomTexture: obsidian,
+            areaTexture: obsidian,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.west,
             objectPartIndex: 1,
@@ -329,7 +329,7 @@ void main() {
 
         expect(
           cache.resolveBrightness(
-            roomTexture: obsidian,
+            areaTexture: obsidian,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.west,
             objectPartIndex: 0,

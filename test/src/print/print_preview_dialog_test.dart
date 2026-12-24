@@ -26,7 +26,7 @@ void main() {
       WidgetTester tester, {
       required List<Puzzle> puzzles,
       ThemeData? theme,
-      Map<RoomTexture, List<ui.Image>>? textureFrames,
+      Map<AreaTexture, List<ui.Image>>? textureFrames,
       Map<Skin, ui.Image> skinImages = const {},
       Size surfaceSize = const Size(1280, 900),
       void Function(PrintHorizontalMargins? result)? onResult,
@@ -51,7 +51,7 @@ void main() {
         ),
       );
       if (textureFrames != null) {
-        app = AnimatedRoomTextureScope(frames: textureFrames, child: app);
+        app = AnimatedAreaTextureScope(frames: textureFrames, child: app);
       }
       if (skinImages.isNotEmpty) {
         app = SkinScope(images: skinImages, child: app);
@@ -165,9 +165,9 @@ void main() {
       );
     });
 
-    group('given animated room textures and skins', () {
+    group('given animated area textures and skins', () {
       testWidgets('uses static first-frame textures and skins', (tester) async {
-        const waterTexture = RoomTexture('wasser');
+        const waterTexture = AreaTexture('wasser');
         final waterFrames = [
           await _createTestImage(),
           await _createTestImage(),
@@ -186,7 +186,7 @@ void main() {
 
         final sheetContext = tester.element(find.byType(PuzzleSheet));
         expect(
-          RoomTextureScope.imagesOf(sheetContext)[waterTexture],
+          AreaTextureScope.imagesOf(sheetContext)[waterTexture],
           same(waterFrames[0]),
         );
         expect(

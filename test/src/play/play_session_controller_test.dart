@@ -9,7 +9,7 @@ import 'solved_test_puzzle.dart';
 const _table = CellPosition(column: 2, row: 2);
 
 final _puzzle = buildTestPuzzle(
-  roomRows: ['aaaa', 'aab.', 'aaaa'],
+  areaRows: ['aaaa', 'aab.', 'aaaa'],
   objects: {_table: ObjectType.cactus},
   persons: [anton(), bianka(), otto],
 );
@@ -607,7 +607,7 @@ void main() {
           'satisfies their clue, then both swapped persons are incorrect', () {
         final puzzle =
             buildTestPuzzle(
-              roomRows: ['aab', 'aab', 'ccc'],
+              areaRows: ['aab', 'aab', 'ccc'],
               persons: [anton(inRowClue(1)), bianka(), otto],
             ).copyWith(
               status: PuzzleStatus.valid,

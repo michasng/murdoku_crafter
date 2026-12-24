@@ -72,10 +72,10 @@ final class CellEdge {
       return false;
     }
     final (firstPosition, secondPosition) = _adjacentPair;
-    final firstRoomId = _roomIdAt(firstPosition, puzzle);
-    final secondRoomId = _roomIdAt(secondPosition, puzzle);
-    return (firstRoomId != null || secondRoomId != null) &&
-        firstRoomId != secondRoomId;
+    final firstAreaId = _areaIdAt(firstPosition, puzzle);
+    final secondAreaId = _areaIdAt(secondPosition, puzzle);
+    return (firstAreaId != null || secondAreaId != null) &&
+        firstAreaId != secondAreaId;
   }
 
   (CellPosition, CellPosition) get _adjacentPair => switch (orientation) {
@@ -100,9 +100,9 @@ final class CellEdge {
       position.row >= 0 &&
       position.row < puzzle.rowCount;
 
-  int? _roomIdAt(CellPosition position, Puzzle puzzle) =>
+  int? _areaIdAt(CellPosition position, Puzzle puzzle) =>
       _isInPuzzle(position, puzzle)
-      ? puzzle.cellAt(position).roomDefinitionId
+      ? puzzle.cellAt(position).areaDefinitionId
       : null;
 
   @override

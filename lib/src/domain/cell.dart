@@ -4,24 +4,24 @@ import 'object_variant.dart';
 
 final class Cell {
   const Cell({
-    this.roomDefinitionId,
-    this.roomId,
+    this.areaDefinitionId,
+    this.areaId,
     this.objectType,
     this.objectVariant,
     this.objectOrientation,
     this.objectPartIndex,
     this.draftPersonId,
   }) : assert(
-         (roomDefinitionId == null) == (roomId == null),
-         'A cell has a room definition and a room, or neither',
+         (areaDefinitionId == null) == (areaId == null),
+         'A cell has an area definition and an area, or neither',
        );
 
   static const empty = Cell();
 
-  final int? roomDefinitionId;
+  final int? areaDefinitionId;
 
-  // Stable across edits, unlike the room's displayed label.
-  final int? roomId;
+  // Stable across edits, unlike the area's displayed label.
+  final int? areaId;
 
   final ObjectType? objectType;
 
@@ -35,18 +35,18 @@ final class Cell {
 
   // Function-typed so that nullable fields can be cleared to null.
   Cell copyWith({
-    int? Function()? roomDefinitionId,
-    int? Function()? roomId,
+    int? Function()? areaDefinitionId,
+    int? Function()? areaId,
     ObjectType? Function()? objectType,
     ObjectVariant? Function()? objectVariant,
     CardinalDirection? Function()? objectOrientation,
     int? Function()? objectPartIndex,
     int? Function()? draftPersonId,
   }) => Cell(
-    roomDefinitionId: roomDefinitionId == null
-        ? this.roomDefinitionId
-        : roomDefinitionId(),
-    roomId: roomId == null ? this.roomId : roomId(),
+    areaDefinitionId: areaDefinitionId == null
+        ? this.areaDefinitionId
+        : areaDefinitionId(),
+    areaId: areaId == null ? this.areaId : areaId(),
     objectType: objectType == null ? this.objectType : objectType(),
     objectVariant: objectVariant == null ? this.objectVariant : objectVariant(),
     objectOrientation: objectOrientation == null
@@ -58,7 +58,7 @@ final class Cell {
     draftPersonId: draftPersonId == null ? this.draftPersonId : draftPersonId(),
   );
 
-  bool get isEmpty => roomDefinitionId == null;
+  bool get isEmpty => areaDefinitionId == null;
 
   ObjectVariant? get resolvedObjectVariant =>
       objectVariant ?? objectType?.defaultVariant;
@@ -66,8 +66,8 @@ final class Cell {
   @override
   bool operator ==(Object other) =>
       other is Cell &&
-      other.roomDefinitionId == roomDefinitionId &&
-      other.roomId == roomId &&
+      other.areaDefinitionId == areaDefinitionId &&
+      other.areaId == areaId &&
       other.objectType == objectType &&
       other.objectVariant == objectVariant &&
       other.objectOrientation == objectOrientation &&
@@ -76,8 +76,8 @@ final class Cell {
 
   @override
   int get hashCode => Object.hash(
-    roomDefinitionId,
-    roomId,
+    areaDefinitionId,
+    areaId,
     objectType,
     objectVariant,
     objectOrientation,

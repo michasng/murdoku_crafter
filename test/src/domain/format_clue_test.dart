@@ -155,7 +155,7 @@ void main() {
       );
     });
 
-    test('given with objects conditions, then the room is described', () {
+    test('given with objects conditions, then the area is described', () {
       expect(
         format(
           _clue(
@@ -575,18 +575,18 @@ void main() {
       );
     });
 
-    test('given rooms, then each is introduced by its own article', () {
-      const kitchen = RoomReference(
+    test('given areas, then each is introduced by its own article', () {
+      const kitchen = AreaReference(
         id: 0,
         name: 'Küche',
         gender: GrammaticalGender.feminine,
       );
-      const bath = RoomReference(
+      const bath = AreaReference(
         id: 1,
         name: 'Bad',
         gender: GrammaticalGender.neuter,
       );
-      const cellar = RoomReference(
+      const cellar = AreaReference(
         id: 2,
         name: 'Keller',
         gender: GrammaticalGender.masculine,
@@ -595,8 +595,8 @@ void main() {
       expect(
         format(
           _clue(
-            InRoomCondition(
-              rooms: {kitchen, bath},
+            InAreaCondition(
+              areas: {kitchen, bath},
               isUnique: false,
               isNegated: false,
             ),
@@ -607,7 +607,7 @@ void main() {
       expect(
         format(
           _clue(
-            InRoomCondition(rooms: {cellar}, isUnique: true, isNegated: false),
+            InAreaCondition(areas: {cellar}, isUnique: true, isNegated: false),
           ),
         ),
         'Er war die einzige Person im Keller.',
@@ -615,8 +615,8 @@ void main() {
       expect(
         format(
           _clue(
-            InRoomCondition(
-              rooms: {kitchen, bath},
+            InAreaCondition(
+              areas: {kitchen, bath},
               isUnique: false,
               isNegated: true,
             ),
@@ -627,8 +627,8 @@ void main() {
       expect(
         format(
           _clue(
-            InRoomCondition(
-              rooms: {kitchen, bath},
+            InAreaCondition(
+              areas: {kitchen, bath},
               isUnique: true,
               isNegated: true,
             ),
@@ -638,11 +638,11 @@ void main() {
       );
     });
 
-    test('given a room, then its name is bold', () {
+    test('given an area, then its name is bold', () {
       final clue = _clue(
-        InRoomCondition(
-          rooms: {
-            const RoomReference(
+        InAreaCondition(
+          areas: {
+            const AreaReference(
               id: 0,
               name: 'Küche',
               gender: GrammaticalGender.feminine,

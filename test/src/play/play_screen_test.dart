@@ -13,7 +13,7 @@ import '../solver/build_test_puzzle.dart';
 import 'solved_test_puzzle.dart';
 
 final _puzzle = buildTestPuzzle(
-  roomRows: ['aaaa', 'aaaa', 'aaaa', 'aaaa'],
+  areaRows: ['aaaa', 'aaaa', 'aaaa', 'aaaa'],
   persons: [anton(inRowClue(1)), bianka(), otto],
 );
 
@@ -649,7 +649,7 @@ void main() {
             const westAntonCell = CellPosition(column: 0, row: 1);
             final eastVictimPuzzle =
                 buildTestPuzzle(
-                  roomRows: ['aab', 'aab', 'ccc'],
+                  areaRows: ['aab', 'aab', 'ccc'],
                   persons: [anton(inRowClue(1)), bianka(inRowClue(2)), otto],
                 ).copyWith(
                   status: PuzzleStatus.valid,
@@ -820,8 +820,8 @@ void main() {
 
         testWidgets(
           'when verdicts and the ironSword are shown, then correct verdict '
-          'circles sit behind persons, room names over persons, and the '
-          'ironSword over room names',
+          'circles sit behind persons, area names over persons, and the '
+          'ironSword over area names',
           (tester) async {
             await showPlayScreen(tester, size: wideSize);
             await submit(tester);
@@ -836,7 +836,7 @@ void main() {
               for (final element in find.byType(StandingSkinPicture).evaluate())
                 mapPaintOrderOf(tester, find.byWidget(element.widget)),
             ];
-            final roomNameOrder = mapPaintOrderOf(
+            final areaNameOrder = mapPaintOrderOf(
               tester,
               find.descendant(
                 of: find.byType(PuzzleGridView),
@@ -856,9 +856,9 @@ void main() {
             );
             expect(
               personOrders.reduce((a, b) => a > b ? a : b),
-              lessThan(roomNameOrder),
+              lessThan(areaNameOrder),
             );
-            expect(roomNameOrder, lessThan(ironSwordOrder));
+            expect(areaNameOrder, lessThan(ironSwordOrder));
           },
         );
 
@@ -942,7 +942,7 @@ void main() {
 
         testWidgets(
           'then correct verdict circles sit behind persons and incorrect '
-          'verdict crosses sit over persons and room names',
+          'verdict crosses sit over persons and area names',
           (tester) async {
             await submitAndRevealVerdicts(tester);
 
@@ -958,7 +958,7 @@ void main() {
               for (final element in find.byType(StandingSkinPicture).evaluate())
                 mapPaintOrderOf(tester, find.byWidget(element.widget)),
             ];
-            final roomNameOrder = mapPaintOrderOf(
+            final areaNameOrder = mapPaintOrderOf(
               tester,
               find.descendant(
                 of: find.byType(PuzzleGridView),
@@ -974,10 +974,10 @@ void main() {
             );
             expect(
               personOrders.reduce((a, b) => a > b ? a : b),
-              lessThan(roomNameOrder),
+              lessThan(areaNameOrder),
             );
             expect(
-              roomNameOrder,
+              areaNameOrder,
               lessThan(incorrectVerdictOrders.reduce((a, b) => a < b ? a : b)),
             );
           },

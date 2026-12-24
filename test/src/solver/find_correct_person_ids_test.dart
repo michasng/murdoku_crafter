@@ -11,7 +11,7 @@ void main() {
     const bottomRight = CellPosition(column: 2, row: 2);
 
     Puzzle puzzleOf(List<Person> persons) =>
-        buildTestPuzzle(roomRows: ['aab', 'aab', 'ccc'], persons: persons);
+        buildTestPuzzle(areaRows: ['aab', 'aab', 'ccc'], persons: persons);
 
     test('given every clue holds, then everyone is correct', () {
       final puzzle = puzzleOf([anton(inRowClue(1)), bianka(), otto]);
@@ -40,7 +40,7 @@ void main() {
     test('given a unique condition also holds for another person, then both '
         'are incorrect', () {
       final puzzle = buildTestPuzzle(
-        roomRows: ['aab', 'aab', 'ccc'],
+        areaRows: ['aab', 'aab', 'ccc'],
         objects: {middle: ObjectType.flower, bottomRight: ObjectType.flower},
         persons: [
           anton(onObjectClue(ObjectType.flower, isUnique: true)),
@@ -71,9 +71,9 @@ void main() {
     });
 
     test('given the referenced person and an extra person share the owner\'s '
-        'room, then the owner is correct', () {
+        'area, then the owner is correct', () {
       final puzzle = buildTestPuzzle(
-        roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
+        areaRows: ['aaaaa', 'aaaaa', 'aaaaa', 'bbbbb', 'bbbbb'],
         persons: [
           anton(
             Clue([
@@ -101,10 +101,10 @@ void main() {
       expect(correct, {antonId, biankaId, carlaId, ottoId, doraId});
     });
 
-    test('given only the referenced person shares the owner\'s room, then '
+    test('given only the referenced person shares the owner\'s area, then '
         'the owner is incorrect', () {
       final puzzle = buildTestPuzzle(
-        roomRows: ['aaaaa', 'aaaaa', 'bbbbb', 'bbbbb', 'bbbbb'],
+        areaRows: ['aaaaa', 'aaaaa', 'bbbbb', 'bbbbb', 'bbbbb'],
         persons: [
           anton(
             Clue([

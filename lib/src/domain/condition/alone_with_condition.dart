@@ -1,7 +1,7 @@
 import 'package:collection/collection.dart';
 
 import '../../internal/condition/describe_sentence.dart';
-import '../../internal/condition/evaluate_in_room_of.dart';
+import '../../internal/condition/evaluate_in_area_of.dart';
 import '../../internal/condition/find_person_name.dart';
 import '../../internal/condition/join_german_segments.dart';
 import '../cell_position.dart';
@@ -55,8 +55,8 @@ final class AloneWithCondition extends Condition {
     required GridFacts mapFacts,
     required PersonOptions options,
   }) {
-    Truth inRoomOf(Person other) =>
-        evaluateInRoomOf(cell, other, mapFacts, options);
+    Truth inAreaOf(Person other) =>
+        evaluateInAreaOf(cell, other, mapFacts, options);
     final others = mapFacts.puzzle.persons.where(
       (person) => person.id != owner.id,
     );
@@ -64,19 +64,19 @@ final class AloneWithCondition extends Condition {
     if (roleReference != null) {
       return Truth.all([
         for (final other in others)
-          if (!roleReference.matches(other)) inRoomOf(other).negated,
+          if (!roleReference.matches(other)) inAreaOf(other).negated,
         Truth.countEquals([
           for (final other in others)
-            if (roleReference.matches(other)) inRoomOf(other),
+            if (roleReference.matches(other)) inAreaOf(other),
         ], target: 1),
       ]);
     }
     return Truth.all([
       for (final other in others)
         if (referencedPersonIds.contains(other.id))
-          inRoomOf(other)
+          inAreaOf(other)
         else
-          inRoomOf(other).negated,
+          inAreaOf(other).negated,
     ]);
   }
 

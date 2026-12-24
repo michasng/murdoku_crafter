@@ -40,47 +40,47 @@ void main() {
       );
     });
 
-    group('when a room definition is created', () {
+    group('when an area definition is created', () {
       setUp(() {
-        controller.createRoomDefinition(
+        controller.createAreaDefinition(
           name: 'Küche',
-          texture: RoomTexture('wasser'),
+          texture: AreaTexture('wasser'),
         );
       });
 
       test('then it is added and selected as the tool', () {
-        final kitchen = controller.puzzle.roomDefinitions.last;
+        final kitchen = controller.puzzle.areaDefinitions.last;
         expect(kitchen.name, 'Küche');
-        expect(kitchen.texture, RoomTexture('wasser'));
-        expect(controller.selectedTool, RoomTool(kitchen.id));
+        expect(kitchen.texture, AreaTexture('wasser'));
+        expect(controller.selectedTool, AreaTool(kitchen.id));
       });
 
-      test('then its ID differs from every other room definition', () {
-        controller.createRoomDefinition(
+      test('then its ID differs from every other area definition', () {
+        controller.createAreaDefinition(
           name: 'Bad',
-          texture: RoomTexture('wasser'),
+          texture: AreaTexture('wasser'),
         );
 
-        final ids = controller.puzzle.roomDefinitions.map((room) => room.id);
+        final ids = controller.puzzle.areaDefinitions.map((area) => area.id);
         expect(ids.toSet(), hasLength(3));
       });
 
-      test('when a cell is painted, then it belongs to that room', () {
+      test('when a cell is painted, then it belongs to that area', () {
         controller.applySelectedToolAt(topLeft);
 
-        final rooms = computeRooms(controller.puzzle);
-        expect(rooms.map((room) => room.label), ['Küche', 'Wald']);
-        expect(rooms.first.cells, {topLeft});
+        final areas = computeAreas(controller.puzzle);
+        expect(areas.map((area) => area.label), ['Küche', 'Wald']);
+        expect(areas.first.cells, {topLeft});
       });
 
       test(
-        'when two unconnected cells are painted, then the rooms are numbered',
+        'when two unconnected cells are painted, then the areas are numbered',
         () {
           controller
             ..applySelectedToolAt(topLeft)
             ..applySelectedToolAt(const CellPosition(column: 3, row: 0));
 
-          expect(computeRooms(controller.puzzle).map((room) => room.label), [
+          expect(computeAreas(controller.puzzle).map((area) => area.label), [
             'Küche 1',
             'Wald',
             'Küche 2',
@@ -89,19 +89,19 @@ void main() {
       );
 
       test(
-        'when a cell of another room is hovered, then the room\'s texture is '
+        'when a cell of another area is hovered, then the area\'s texture is '
         'previewed',
         () {
           expect(
             controller.cursorPreviewAt(topLeft),
             CursorPreview({
-              topLeft: CellCursorPreview(placed: {const RoomTextureVisual(1)}),
+              topLeft: CellCursorPreview(placed: {const AreaTextureVisual(1)}),
             }),
           );
         },
       );
 
-      test('when a cell of the selected room is hovered, then nothing is '
+      test('when a cell of the selected area is hovered, then nothing is '
           'previewed', () {
         controller.applySelectedToolAt(topLeft);
 
@@ -135,8 +135,8 @@ void main() {
         () {
           givenTopLeftCell(
             const Cell(
-              roomDefinitionId: 0,
-              roomId: 0,
+              areaDefinitionId: 0,
+              areaId: 0,
               objectType: ObjectType.flower,
             ),
           );
@@ -147,7 +147,7 @@ void main() {
           ];
 
           expect(erasedCells, [
-            const Cell(roomDefinitionId: 0, roomId: 0),
+            const Cell(areaDefinitionId: 0, areaId: 0),
             Cell.empty,
           ]);
         },
@@ -169,8 +169,8 @@ void main() {
         () {
           givenTopLeftCell(
             const Cell(
-              roomDefinitionId: 0,
-              roomId: 0,
+              areaDefinitionId: 0,
+              areaId: 0,
               objectType: ObjectType.flower,
             ),
           );
@@ -186,12 +186,12 @@ void main() {
         },
       );
 
-      test('given a bare cell, when it is hovered, then its room fill is '
+      test('given a bare cell, when it is hovered, then its area fill is '
           'previewed for removal', () {
         expect(
           controller.cursorPreviewAt(topLeft),
           CursorPreview({
-            topLeft: CellCursorPreview(erased: {const RoomTextureVisual(0)}),
+            topLeft: CellCursorPreview(erased: {const AreaTextureVisual(0)}),
           }),
         );
       });
@@ -215,8 +215,8 @@ void main() {
         expect(
           controller.puzzle.cellAt(topLeft),
           const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.craftingTable,
           ),
         );
@@ -292,7 +292,7 @@ void main() {
 
         expect(
           controller.puzzle.cellAt(topLeft),
-          const Cell(roomDefinitionId: 0, roomId: 0),
+          const Cell(areaDefinitionId: 0, areaId: 0),
         );
       });
 
@@ -326,8 +326,8 @@ void main() {
           expect(
             controller.puzzle.cellAt(topLeft),
             const Cell(
-              roomDefinitionId: 0,
-              roomId: 0,
+              areaDefinitionId: 0,
+              areaId: 0,
               objectType: ObjectType.flower,
               objectVariant: poppy,
             ),
@@ -357,7 +357,7 @@ void main() {
 
           expect(
             controller.puzzle.cellAt(topLeft),
-            const Cell(roomDefinitionId: 0, roomId: 0),
+            const Cell(areaDefinitionId: 0, areaId: 0),
           );
         });
 
@@ -371,8 +371,8 @@ void main() {
           expect(
             controller.puzzle.cellAt(topLeft),
             const Cell(
-              roomDefinitionId: 0,
-              roomId: 0,
+              areaDefinitionId: 0,
+              areaId: 0,
               objectType: ObjectType.flower,
             ),
           );
@@ -437,7 +437,7 @@ void main() {
           );
         });
 
-        test('given the stroke starts on a no-room cell, then it locks on the '
+        test('given the stroke starts on a no-area cell, then it locks on the '
             'first actionable cell', () {
           controller
             ..selectTool(const EraserTool())
@@ -455,48 +455,48 @@ void main() {
       });
     });
 
-    group('given an unused room definition', () {
+    group('given an unused area definition', () {
       setUp(() {
-        controller.createRoomDefinition(
+        controller.createAreaDefinition(
           name: 'Küche',
-          texture: RoomTexture('wasser'),
+          texture: AreaTexture('wasser'),
         );
       });
 
       test('when it is updated, then its properties change in place', () {
-        final kitchenId = controller.puzzle.roomDefinitions.last.id;
+        final kitchenId = controller.puzzle.areaDefinitions.last.id;
 
-        controller.updateRoomDefinition(
+        controller.updateAreaDefinition(
           kitchenId,
           name: 'Keller',
-          texture: RoomTexture('lava'),
+          texture: AreaTexture('lava'),
           gender: GrammaticalGender.masculine,
         );
 
         expect(
-          controller.puzzle.roomDefinitions.last,
-          RoomDefinition(
+          controller.puzzle.areaDefinitions.last,
+          AreaDefinition(
             id: kitchenId,
             name: 'Keller',
-            texture: RoomTexture('lava'),
+            texture: AreaTexture('lava'),
             gender: GrammaticalGender.masculine,
           ),
         );
-        expect(controller.puzzle.roomDefinitions, hasLength(2));
+        expect(controller.puzzle.areaDefinitions, hasLength(2));
       });
 
       test('then it can be deleted', () {
-        final kitchenId = controller.puzzle.roomDefinitions.last.id;
+        final kitchenId = controller.puzzle.areaDefinitions.last.id;
 
-        expect(controller.isRoomDefinitionDeletable(kitchenId), isTrue);
+        expect(controller.isAreaDefinitionDeletable(kitchenId), isTrue);
       });
 
       test('when it is deleted, then it is removed', () {
-        final kitchenId = controller.puzzle.roomDefinitions.last.id;
+        final kitchenId = controller.puzzle.areaDefinitions.last.id;
 
-        controller.deleteRoomDefinition(kitchenId);
+        controller.deleteAreaDefinition(kitchenId);
 
-        expect(controller.puzzle.roomDefinitions.map((room) => room.name), [
+        expect(controller.puzzle.areaDefinitions.map((area) => area.name), [
           'Wald',
         ]);
       });
@@ -504,51 +504,51 @@ void main() {
       test(
         'when it is deleted while selected, then the eraser is selected',
         () {
-          final kitchenId = controller.puzzle.roomDefinitions.last.id;
+          final kitchenId = controller.puzzle.areaDefinitions.last.id;
 
-          controller.deleteRoomDefinition(kitchenId);
+          controller.deleteAreaDefinition(kitchenId);
 
           expect(controller.selectedTool, const EraserTool());
         },
       );
     });
 
-    group('when painting rooms of one definition', () {
+    group('when painting areas of one definition', () {
       const bottomRight = CellPosition(column: 3, row: 3);
       const nextToBottomRight = CellPosition(column: 2, row: 3);
 
-      List<int?> roomIdsAt(List<CellPosition> positions) => [
+      List<int?> areaIdsAt(List<CellPosition> positions) => [
         for (final position in positions)
-          controller.puzzle.cellAt(position).roomId,
+          controller.puzzle.cellAt(position).areaId,
       ];
 
       setUp(() {
-        controller.createRoomDefinition(
+        controller.createAreaDefinition(
           name: 'Küche',
-          texture: RoomTexture('wasser'),
+          texture: AreaTexture('wasser'),
         );
         controller.applySelectedToolAt(bottomRight);
       });
 
-      test('given a disconnected cell, then it gets a fresh room id', () {
+      test('given a disconnected cell, then it gets a fresh area id', () {
         controller.applySelectedToolAt(topLeft);
 
-        expect(roomIdsAt([topLeft, bottomRight]), [2, 1]);
+        expect(areaIdsAt([topLeft, bottomRight]), [2, 1]);
       });
 
-      test('given an adjacent cell, then it inherits the room id', () {
+      test('given an adjacent cell, then it inherits the area id', () {
         controller.applySelectedToolAt(nextToBottomRight);
 
-        expect(roomIdsAt([nextToBottomRight, bottomRight]), [1, 1]);
+        expect(areaIdsAt([nextToBottomRight, bottomRight]), [1, 1]);
       });
 
-      test('given a bridging cell, then the rooms merge into one id', () {
+      test('given a bridging cell, then the areas merge into one id', () {
         const leftOfBridge = CellPosition(column: 1, row: 3);
         controller.applySelectedToolAt(leftOfBridge);
 
         controller.applySelectedToolAt(nextToBottomRight);
 
-        expect(roomIdsAt([leftOfBridge, bottomRight]), [1, 1]);
+        expect(areaIdsAt([leftOfBridge, bottomRight]), [1, 1]);
       });
 
       test('given an erased bridge, then the split-off part is renumbered', () {
@@ -559,36 +559,36 @@ void main() {
         controller.applySelectedToolAt(nextToBottomRight);
 
         expect(
-          roomIdsAt([const CellPosition(column: 1, row: 3), bottomRight]),
+          areaIdsAt([const CellPosition(column: 1, row: 3), bottomRight]),
           [1, 2],
         );
       });
     });
 
-    group('given a room named in a clue', () {
+    group('given an area named in a clue', () {
       const bottomRight = CellPosition(column: 3, row: 3);
-      late RoomDefinition kitchen;
+      late AreaDefinition kitchen;
 
-      InRoomCondition clueCondition() =>
+      InAreaCondition clueCondition() =>
           controller.puzzle.persons.first.clue.conditions.single
-              as InRoomCondition;
+              as InAreaCondition;
 
       setUp(() {
-        controller.createRoomDefinition(
+        controller.createAreaDefinition(
           name: 'Küche',
-          texture: RoomTexture('wasser'),
+          texture: AreaTexture('wasser'),
           gender: GrammaticalGender.feminine,
         );
-        kitchen = controller.puzzle.roomDefinitions.last;
+        kitchen = controller.puzzle.areaDefinitions.last;
         controller.applySelectedToolAt(bottomRight);
         controller.changeClue(
           0,
           Clue([
-            InRoomCondition(
-              rooms: {
-                RoomReference.of(
-                  computeRooms(controller.puzzle)
-                      .firstWhere((room) => room.definition == kitchen),
+            InAreaCondition(
+              areas: {
+                AreaReference.of(
+                  computeAreas(controller.puzzle)
+                      .firstWhere((area) => area.definition == kitchen),
                 ),
               },
               isUnique: false,
@@ -599,39 +599,39 @@ void main() {
       });
 
       test('when its definition is renamed, then the clue names it anew', () {
-        controller.updateRoomDefinition(
+        controller.updateAreaDefinition(
           kitchen.id,
           name: 'Keller',
           texture: kitchen.texture,
           gender: GrammaticalGender.masculine,
         );
 
-        expect(clueCondition().rooms.single.name, 'Keller');
+        expect(clueCondition().areas.single.name, 'Keller');
         expect(
-          clueCondition().rooms.single.gender,
+          clueCondition().areas.single.gender,
           GrammaticalGender.masculine,
         );
       });
 
       test(
-        'when a sibling room is painted above it, then the clue is renumbered',
+        'when a sibling area is painted above it, then the clue is renumbered',
         () {
-          final roomId = clueCondition().rooms.single.id;
+          final areaId = clueCondition().areas.single.id;
 
           controller.applySelectedToolAt(topLeft);
 
-          expect(clueCondition().rooms.single.id, roomId);
-          expect(clueCondition().rooms.single.name, 'Küche 2');
+          expect(clueCondition().areas.single.id, areaId);
+          expect(clueCondition().areas.single.name, 'Küche 2');
         },
       );
 
-      test('when the room grows, then the clue still points to it', () {
-        final roomId = clueCondition().rooms.single.id;
+      test('when the area grows, then the clue still points to it', () {
+        final areaId = clueCondition().areas.single.id;
 
         controller.applySelectedToolAt(const CellPosition(column: 3, row: 2));
 
-        expect(clueCondition().rooms.single.id, roomId);
-        expect(clueCondition().rooms.single.name, 'Küche');
+        expect(clueCondition().areas.single.id, areaId);
+        expect(clueCondition().areas.single.name, 'Küche');
       });
 
       group('when an edit would split it', () {
@@ -655,16 +655,16 @@ void main() {
           expect(controller.puzzle, before);
         });
 
-        test('given a different room definition, then it is blocked', () {
+        test('given a different area definition, then it is blocked', () {
           controller.selectTool(
-            RoomTool(controller.puzzle.roomDefinitions.first.id),
+            AreaTool(controller.puzzle.areaDefinitions.first.id),
           );
 
           expect(controller.cursorPreviewAt(middle), CursorPreview.none);
         });
       });
 
-      group('when an edit would merge it with another room', () {
+      group('when an edit would merge it with another area', () {
         const bridge = CellPosition(column: 3, row: 2);
 
         setUp(() {
@@ -675,17 +675,17 @@ void main() {
           expect(controller.cursorPreviewAt(bridge), CursorPreview.none);
         });
 
-        test('given the clue names the room with the higher id, then it is '
+        test('given the clue names the area with the higher id, then it is '
             'blocked', () {
-          final otherRoom = computeRooms(controller.puzzle).firstWhere(
-            (room) =>
-                room.cells.contains(const CellPosition(column: 3, row: 1)),
+          final otherArea = computeAreas(controller.puzzle).firstWhere(
+            (area) =>
+                area.cells.contains(const CellPosition(column: 3, row: 1)),
           );
           controller.changeClue(
             0,
             Clue([
-              InRoomCondition(
-                rooms: {RoomReference.of(otherRoom)},
+              InAreaCondition(
+                areas: {AreaReference.of(otherArea)},
                 isUnique: false,
                 isNegated: false,
               ),
@@ -703,14 +703,14 @@ void main() {
       });
 
       test('when it shrinks but stays connected, then its id is kept', () {
-        final roomId = clueCondition().rooms.single.id;
+        final areaId = clueCondition().areas.single.id;
         controller.applySelectedToolAt(const CellPosition(column: 2, row: 3));
         controller.selectTool(const EraserTool());
 
         controller.applySelectedToolAt(const CellPosition(column: 2, row: 3));
 
-        expect(clueCondition().rooms.single.id, roomId);
-        expect(controller.puzzle.cellAt(bottomRight).roomId, roomId);
+        expect(clueCondition().areas.single.id, areaId);
+        expect(controller.puzzle.cellAt(bottomRight).areaId, areaId);
         expect(
           controller.puzzle
               .cellAt(const CellPosition(column: 2, row: 3))
@@ -719,7 +719,7 @@ void main() {
         );
       });
 
-      test('when a sibling room is split, then it is renumbered', () {
+      test('when a sibling area is split, then it is renumbered', () {
         controller.applySelectedToolAt(const CellPosition(column: 0, row: 0));
         controller.applySelectedToolAt(const CellPosition(column: 1, row: 0));
         controller.applySelectedToolAt(const CellPosition(column: 2, row: 0));
@@ -727,29 +727,29 @@ void main() {
 
         controller.applySelectedToolAt(const CellPosition(column: 1, row: 0));
 
-        expect(computeRooms(controller.puzzle).map((room) => room.label), [
+        expect(computeAreas(controller.puzzle).map((area) => area.label), [
           'Küche 1',
           'Küche 2',
           'Wald',
           'Küche 3',
         ]);
-        expect(clueCondition().rooms.single.name, 'Küche 3');
+        expect(clueCondition().areas.single.name, 'Küche 3');
       });
     });
 
-    group('given a room definition in use', () {
+    group('given an area definition in use', () {
       test('then it cannot be deleted', () {
-        final roomId = controller.puzzle.roomDefinitions.single.id;
+        final areaId = controller.puzzle.areaDefinitions.single.id;
 
-        expect(controller.isRoomDefinitionDeletable(roomId), isFalse);
+        expect(controller.isAreaDefinitionDeletable(areaId), isFalse);
       });
 
       test('when it is deleted, then the deletion is refused', () {
-        final room = controller.puzzle.roomDefinitions.single;
+        final area = controller.puzzle.areaDefinitions.single;
 
-        controller.deleteRoomDefinition(room.id);
+        controller.deleteAreaDefinition(area.id);
 
-        expect(controller.puzzle.roomDefinitions, [room]);
+        expect(controller.puzzle.areaDefinitions, [area]);
       });
     });
 
@@ -794,11 +794,11 @@ void main() {
       });
 
       test(
-        'when a room definition is created, then the status is unchecked',
+        'when an area definition is created, then the status is unchecked',
         () {
-          controller.createRoomDefinition(
+          controller.createAreaDefinition(
             name: 'Bad',
-            texture: RoomTexture('sand'),
+            texture: AreaTexture('sand'),
           );
 
           expect(controller.puzzle.status, PuzzleStatus.unchecked);
@@ -1059,8 +1059,8 @@ void main() {
       final largeChest = multiCellVariantOf(ObjectType.chest);
 
       Cell part(int partIndex) => Cell(
-        roomDefinitionId: 0,
-        roomId: 0,
+        areaDefinitionId: 0,
+        areaId: 0,
         objectType: ObjectType.chest,
         objectVariant: largeChest,
         objectOrientation: ObjectType.defaultOrientation,
@@ -1119,10 +1119,10 @@ void main() {
         expect(controller.puzzle, before);
       });
 
-      test('when the second part is in a different room, then placement is '
+      test('when the second part is in a different area, then placement is '
           'refused', () {
         controller
-          ..createRoomDefinition(name: 'Flur', texture: RoomTexture('sand'))
+          ..createAreaDefinition(name: 'Flur', texture: AreaTexture('sand'))
           ..applySelectedToolAt(rightOfTopLeft)
           ..selectTool(ObjectTool(ObjectType.chest, variant: largeChest));
         final before = controller.puzzle;
@@ -1140,11 +1140,11 @@ void main() {
 
         expect(
           controller.puzzle.cellAt(topLeft),
-          const Cell(roomDefinitionId: 0, roomId: 0),
+          const Cell(areaDefinitionId: 0, areaId: 0),
         );
         expect(
           controller.puzzle.cellAt(rightOfTopLeft),
-          const Cell(roomDefinitionId: 0, roomId: 0),
+          const Cell(areaDefinitionId: 0, areaId: 0),
         );
       });
 
@@ -1157,13 +1157,13 @@ void main() {
 
         expect(
           controller.puzzle.cellAt(topLeft),
-          const Cell(roomDefinitionId: 0, roomId: 0),
+          const Cell(areaDefinitionId: 0, areaId: 0),
         );
         expect(
           controller.puzzle.cellAt(rightOfTopLeft),
           const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.chest,
           ),
         );
@@ -1224,11 +1224,11 @@ void main() {
 
           expect(
             controller.puzzle.cellAt(topLeft),
-            const Cell(roomDefinitionId: 0, roomId: 0),
+            const Cell(areaDefinitionId: 0, areaId: 0),
           );
           expect(
             controller.puzzle.cellAt(rightOfTopLeft),
-            const Cell(roomDefinitionId: 0, roomId: 0),
+            const Cell(areaDefinitionId: 0, areaId: 0),
           );
         });
       }
@@ -1243,7 +1243,7 @@ void main() {
         expect(controller.puzzle.cellAt(rightOfTopLeft), part(1));
         expect(
           controller.puzzle.cellAt(const CellPosition(column: 2, row: 0)),
-          const Cell(roomDefinitionId: 0, roomId: 0),
+          const Cell(areaDefinitionId: 0, areaId: 0),
         );
       });
     });
@@ -1290,8 +1290,8 @@ void main() {
         expect(
           controller.puzzle.cellAt(topLeft),
           const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
@@ -1300,8 +1300,8 @@ void main() {
         expect(
           controller.puzzle.cellAt(belowTopLeft),
           const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 1,
@@ -1350,11 +1350,11 @@ void main() {
 
           expect(
             controller.puzzle.cellAt(topLeft),
-            const Cell(roomDefinitionId: 0, roomId: 0),
+            const Cell(areaDefinitionId: 0, areaId: 0),
           );
           expect(
             controller.puzzle.cellAt(belowTopLeft),
-            const Cell(roomDefinitionId: 0, roomId: 0),
+            const Cell(areaDefinitionId: 0, areaId: 0),
           );
         });
       }
@@ -1368,11 +1368,11 @@ void main() {
 
         expect(
           controller.puzzle.cellAt(row2),
-          const Cell(roomDefinitionId: 0, roomId: 0),
+          const Cell(areaDefinitionId: 0, areaId: 0),
         );
         expect(
           controller.puzzle.cellAt(bottomLeft),
-          const Cell(roomDefinitionId: 0, roomId: 0),
+          const Cell(areaDefinitionId: 0, areaId: 0),
         );
       });
 
@@ -1430,8 +1430,8 @@ void main() {
         expect(
           controller.puzzle.cellAt(topLeft),
           const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.east,
             objectPartIndex: 0,
@@ -1440,8 +1440,8 @@ void main() {
         expect(
           controller.puzzle.cellAt(rightOfTopLeft),
           const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.east,
             objectPartIndex: 1,
@@ -1449,7 +1449,7 @@ void main() {
         );
         expect(
           controller.puzzle.cellAt(belowTopLeft),
-          const Cell(roomDefinitionId: 0, roomId: 0),
+          const Cell(areaDefinitionId: 0, areaId: 0),
         );
       });
 
@@ -1476,10 +1476,10 @@ void main() {
         expect(controller.puzzle, before);
       });
 
-      test('when the foot cell is in a different room, then placement is '
+      test('when the foot cell is in a different area, then placement is '
           'refused', () {
         controller
-          ..createRoomDefinition(name: 'Flur', texture: RoomTexture('sand'))
+          ..createAreaDefinition(name: 'Flur', texture: AreaTexture('sand'))
           ..applySelectedToolAt(belowTopLeft)
           ..selectTool(ObjectTool(ObjectType.bed));
         final before = controller.puzzle;
@@ -1531,8 +1531,8 @@ void main() {
           expect(
             controller.puzzle.cellAt(secondRowSecondColumn),
             Cell(
-              roomDefinitionId: 0,
-              roomId: 0,
+              areaDefinitionId: 0,
+              areaId: 0,
               objectType: ObjectType.bed,
               objectOrientation: orientation,
               objectPartIndex: 0,
@@ -1541,8 +1541,8 @@ void main() {
           expect(
             controller.puzzle.cellAt(expectedFoot),
             Cell(
-              roomDefinitionId: 0,
-              roomId: 0,
+              areaDefinitionId: 0,
+              areaId: 0,
               objectType: ObjectType.bed,
               objectOrientation: orientation,
               objectPartIndex: 1,
@@ -1617,11 +1617,11 @@ void main() {
 
             expect(
               controller.puzzle.cellAt(topLeft),
-              const Cell(roomDefinitionId: 0, roomId: 0),
+              const Cell(areaDefinitionId: 0, areaId: 0),
             );
             expect(
               controller.puzzle.cellAt(belowTopLeft),
-              const Cell(roomDefinitionId: 0, roomId: 0),
+              const Cell(areaDefinitionId: 0, areaId: 0),
             );
           },
         );
@@ -1666,14 +1666,14 @@ void main() {
         expect(
           controller.puzzle.cellAt(topLeft),
           const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.craftingTable,
           ),
         );
         expect(
           controller.puzzle.cellAt(belowTopLeft),
-          const Cell(roomDefinitionId: 0, roomId: 0),
+          const Cell(areaDefinitionId: 0, areaId: 0),
         );
       });
 
@@ -1769,8 +1769,8 @@ void main() {
         expect(
           controller.puzzle.cellAt(topLeft),
           const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
@@ -1779,8 +1779,8 @@ void main() {
         expect(
           controller.puzzle.cellAt(belowTopLeft),
           const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 1,
@@ -1788,11 +1788,11 @@ void main() {
         );
         expect(
           controller.puzzle.cellAt(rightOfTopLeft),
-          const Cell(roomDefinitionId: 0, roomId: 0),
+          const Cell(areaDefinitionId: 0, areaId: 0),
         );
         expect(
           controller.puzzle.cellAt(rightOfBelowTopLeft),
-          const Cell(roomDefinitionId: 0, roomId: 0),
+          const Cell(areaDefinitionId: 0, areaId: 0),
         );
       });
 
@@ -1800,11 +1800,11 @@ void main() {
         ('head', topLeft),
         ('foot', belowTopLeft),
       ]) {
-        test('when a different room is painted onto the $label, then it is '
+        test('when a different area is painted onto the $label, then it is '
             'refused and the bed stays intact', () {
-          controller.createRoomDefinition(
+          controller.createAreaDefinition(
             name: 'Flur',
-            texture: RoomTexture('sand'),
+            texture: AreaTexture('sand'),
           );
           final before = controller.puzzle;
 
@@ -1814,9 +1814,9 @@ void main() {
         });
       }
 
-      test('when the same room is painted onto a bed cell, then hovering '
+      test('when the same area is painted onto a bed cell, then hovering '
           'previews nothing and the bed stays intact', () {
-        controller.selectTool(const RoomTool(0));
+        controller.selectTool(const AreaTool(0));
         final before = controller.puzzle;
 
         expect(controller.cursorPreviewAt(topLeft), CursorPreview.none);
@@ -1834,22 +1834,22 @@ void main() {
         int indexOf(CellPosition position) =>
             position.row * controller.puzzle.columnCount + position.column;
         cells[indexOf(topLeft)] = const Cell(
-          roomDefinitionId: 0,
-          roomId: 0,
+          areaDefinitionId: 0,
+          areaId: 0,
           objectType: ObjectType.bed,
           objectOrientation: CardinalDirection.south,
           objectPartIndex: 0,
         );
         cells[indexOf(belowTopLeft)] = const Cell(
-          roomDefinitionId: 0,
-          roomId: 0,
+          areaDefinitionId: 0,
+          areaId: 0,
           objectType: ObjectType.bed,
           objectOrientation: CardinalDirection.south,
           objectPartIndex: 0,
         );
         cells[indexOf(row2)] = const Cell(
-          roomDefinitionId: 0,
-          roomId: 0,
+          areaDefinitionId: 0,
+          areaId: 0,
           objectType: ObjectType.bed,
           objectOrientation: CardinalDirection.south,
           objectPartIndex: 1,
@@ -1886,13 +1886,13 @@ void main() {
 
         expect(
           controller.puzzle.cellAt(topLeft),
-          const Cell(roomDefinitionId: 0, roomId: 0),
+          const Cell(areaDefinitionId: 0, areaId: 0),
         );
         expect(
           controller.puzzle.cellAt(belowTopLeft),
           const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
@@ -1901,8 +1901,8 @@ void main() {
         expect(
           controller.puzzle.cellAt(row2),
           const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 1,
@@ -1935,16 +1935,16 @@ void main() {
         expect(
           controller.puzzle.cellAt(topLeft),
           const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.craftingTable,
           ),
         );
         expect(
           controller.puzzle.cellAt(belowTopLeft),
           const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
@@ -1953,8 +1953,8 @@ void main() {
         expect(
           controller.puzzle.cellAt(row2),
           const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 1,
@@ -1962,18 +1962,18 @@ void main() {
         );
       });
 
-      test('when a different room is painted onto the broken bed, then the '
-          'room changes without removing the broken bed', () {
-        controller.createRoomDefinition(
+      test('when a different area is painted onto the broken bed, then the '
+          'area changes without removing the broken bed', () {
+        controller.createAreaDefinition(
           name: 'Flur',
-          texture: RoomTexture('sand'),
+          texture: AreaTexture('sand'),
         );
-        final hallId = controller.puzzle.roomDefinitions.last.id;
+        final hallId = controller.puzzle.areaDefinitions.last.id;
 
         expect(
           controller.cursorPreviewAt(topLeft),
           CursorPreview({
-            topLeft: CellCursorPreview(placed: {RoomTextureVisual(hallId)}),
+            topLeft: CellCursorPreview(placed: {AreaTextureVisual(hallId)}),
           }),
         );
 
@@ -1982,8 +1982,8 @@ void main() {
         expect(
           controller.puzzle.cellAt(topLeft),
           Cell(
-            roomDefinitionId: hallId,
-            roomId: hallId,
+            areaDefinitionId: hallId,
+            areaId: hallId,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
@@ -1992,8 +1992,8 @@ void main() {
         expect(
           controller.puzzle.cellAt(belowTopLeft),
           const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
@@ -2038,11 +2038,11 @@ void main() {
       );
 
       test(
-        'when applied on an inner area edge between different rooms, then the '
+        'when applied on an inner area edge between different areas, then the '
         'edge object is placed',
         () {
           controller
-            ..createRoomDefinition(name: 'Flur', texture: RoomTexture('sand'))
+            ..createAreaDefinition(name: 'Flur', texture: AreaTexture('sand'))
             ..applySelectedToolAt(topLeft)
             ..selectTool(ObjectTool(ObjectType.window))
             ..applySelectedToolAtEdge(innerEdge);
@@ -2124,7 +2124,7 @@ void main() {
 
       setUp(() {
         controller
-          ..createRoomDefinition(name: 'Flur', texture: RoomTexture('sand'))
+          ..createAreaDefinition(name: 'Flur', texture: AreaTexture('sand'))
           ..applySelectedToolAt(topLeft)
           ..selectTool(ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(outerWindowEdge)
@@ -2188,10 +2188,10 @@ void main() {
       });
 
       test(
-        'when painting a room would join two rooms across an area edge with a '
+        'when painting an area would join two areas across an area edge with a '
         'edge object, then it is blocked',
         () {
-          controller.selectTool(const RoomTool(0));
+          controller.selectTool(const AreaTool(0));
           final before = controller.puzzle;
 
           expect(controller.cursorPreviewAt(topLeft), CursorPreview.none);
@@ -2200,31 +2200,31 @@ void main() {
         },
       );
 
-      test('when painting a different room keeps every adjacent edge object '
+      test('when painting a different area keeps every adjacent edge object '
           'on an area edge, then it succeeds and keeps the edge objects', () {
-        controller.createRoomDefinition(
+        controller.createAreaDefinition(
           name: 'Küche',
-          texture: RoomTexture('ziegel'),
+          texture: AreaTexture('ziegel'),
         );
-        final kitchenId = controller.puzzle.roomDefinitions.last.id;
+        final kitchenId = controller.puzzle.areaDefinitions.last.id;
 
         expect(
           controller.cursorPreviewAt(topLeft),
           CursorPreview({
-            topLeft: CellCursorPreview(placed: {RoomTextureVisual(kitchenId)}),
+            topLeft: CellCursorPreview(placed: {AreaTextureVisual(kitchenId)}),
           }),
         );
 
         controller.applySelectedToolAt(topLeft);
 
-        expect(controller.puzzle.cellAt(topLeft).roomDefinitionId, kitchenId);
+        expect(controller.puzzle.cellAt(topLeft).areaDefinitionId, kitchenId);
         expect(controller.puzzle.edgeObjects, {
           outerWindowEdge: ObjectType.window,
           innerWindowEdge: ObjectType.window,
         });
       });
 
-      test('when erasing a cell room would leave both sides of an area edge with a '
+      test('when erasing a cell area would leave both sides of an area edge with a '
           'edge object empty or outside the grid, then it is blocked', () {
         controller.selectTool(const EraserTool());
         final before = controller.puzzle;
@@ -2246,7 +2246,7 @@ void main() {
           expect(
             controller.cursorPreviewAt(topLeft),
             CursorPreview({
-              topLeft: CellCursorPreview(erased: {const RoomTextureVisual(1)}),
+              topLeft: CellCursorPreview(erased: {const AreaTextureVisual(1)}),
             }),
           );
 
@@ -2276,14 +2276,14 @@ void main() {
 
         controller.applySelectedToolAt(topLeft);
         expect(controller.puzzle.cellAt(topLeft).objectType, isNull);
-        expect(controller.puzzle.cellAt(topLeft).roomDefinitionId, 1);
+        expect(controller.puzzle.cellAt(topLeft).areaDefinitionId, 1);
       });
     });
 
     test('when saved, then the edited puzzle is stored', () async {
-      controller.createRoomDefinition(
+      controller.createAreaDefinition(
         name: 'Bad',
-        texture: RoomTexture('sand'),
+        texture: AreaTexture('sand'),
       );
 
       await controller.savePuzzle();
@@ -2307,9 +2307,9 @@ void main() {
       );
 
       test('then the edited puzzle is solved', () async {
-        controller.createRoomDefinition(
+        controller.createAreaDefinition(
           name: 'Bad',
-          texture: RoomTexture('sand'),
+          texture: AreaTexture('sand'),
         );
         final editedPuzzle = controller.puzzle;
 
@@ -2323,9 +2323,9 @@ void main() {
         final pendingResult = solver.pendingResult = Completer();
         final verification = controller.verifyPuzzle();
 
-        controller.createRoomDefinition(
+        controller.createAreaDefinition(
           name: 'Bad',
-          texture: RoomTexture('sand'),
+          texture: AreaTexture('sand'),
         );
 
         expect(solver.cancellationTokens.single?.cancelled, isTrue);
@@ -2392,9 +2392,9 @@ void main() {
         test('when edited afterwards, then the report is cleared', () async {
           await controller.verifyPuzzle();
 
-          controller.createRoomDefinition(
+          controller.createAreaDefinition(
             name: 'Bad',
-            texture: RoomTexture('sand'),
+            texture: AreaTexture('sand'),
           );
 
           expect(controller.verificationReport, isNull);
@@ -2653,7 +2653,7 @@ void main() {
         controller
           ..selectTool(ObjectTool(ObjectType.flower, variant: poppy))
           ..selectTool(ObjectTool(ObjectType.mushroom, variant: redMushroom))
-          ..selectTool(const RoomTool(0))
+          ..selectTool(const AreaTool(0))
           ..selectTool(const EraserTool());
 
         expect(controller.selectedVariantFor(ObjectType.flower), poppy);

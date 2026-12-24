@@ -62,7 +62,7 @@ final class WithObjectsCondition extends Condition {
     }
     return Truth.of(
       objectTypes.none(
-        (objectType) => mapFacts.roomContainsObject(cell, objectType),
+        (objectType) => mapFacts.areaContainsObject(cell, objectType),
       ),
     );
   }
@@ -75,7 +75,7 @@ final class WithObjectsCondition extends Condition {
     required PersonOptions options,
   }) => Truth.of(
     objectTypes.every(
-      (objectType) => mapFacts.roomContainsObject(cell, objectType),
+      (objectType) => mapFacts.areaContainsObject(cell, objectType),
     ),
   );
 

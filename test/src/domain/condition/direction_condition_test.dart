@@ -7,7 +7,7 @@ void main() {
   group('DirectionCondition', () {
     final mapFacts = GridFacts(
       buildTestPuzzle(
-        roomRows: ['aaaaa', 'aaaaa', 'aaaaa', 'aaaaa', 'aaaaa'],
+        areaRows: ['aaaaa', 'aaaaa', 'aaaaa', 'aaaaa', 'aaaaa'],
         persons: [anton(), bianka(), carla(), dora(), otto],
       ),
     );
@@ -104,7 +104,7 @@ void main() {
     group('given the clue references a bed', () {
       Puzzle puzzleWithCells(Map<CellPosition, Cell> cellOverrides) {
         final base = buildTestPuzzle(
-          roomRows: ['aaaa', 'aaaa', 'aaaa', 'aaaa'],
+          areaRows: ['aaaa', 'aaaa', 'aaaa', 'aaaa'],
           persons: [anton(), otto],
         );
         return base.copyWith(
@@ -119,8 +119,8 @@ void main() {
         int partIndex, {
         CardinalDirection orientation = CardinalDirection.south,
       }) => Cell(
-        roomDefinitionId: 0,
-        roomId: 0,
+        areaDefinitionId: 0,
+        areaId: 0,
         objectType: ObjectType.bed,
         objectOrientation: orientation,
         objectPartIndex: partIndex,
@@ -269,8 +269,8 @@ void main() {
           final missingMetadata = GridFacts(
             puzzleWithCells({
               brokenHead: const Cell(
-                roomDefinitionId: 0,
-                roomId: 0,
+                areaDefinitionId: 0,
+                areaId: 0,
                 objectType: ObjectType.bed,
               ),
             }),
@@ -334,7 +334,7 @@ void main() {
           'including those directly in front satisfy strict directions from '
           'its midpoint', () {
         final base = buildTestPuzzle(
-          roomRows: ['aaa', 'aaa', 'bbb', 'bbb'],
+          areaRows: ['aaa', 'aaa', 'bbb', 'bbb'],
           persons: [anton(), otto],
         );
         final facts = GridFacts(
@@ -415,7 +415,7 @@ void main() {
           'including those directly in front satisfy strict directions from '
           'its midpoint', () {
         final base = buildTestPuzzle(
-          roomRows: ['aabb', 'aabb', 'aabb'],
+          areaRows: ['aabb', 'aabb', 'aabb'],
           persons: [anton(), otto],
         );
         final facts = GridFacts(
@@ -477,7 +477,7 @@ void main() {
       test('given outer edge objects, then cells inside the grid are strictly '
           'in the inward direction from them', () {
         final base = buildTestPuzzle(
-          roomRows: ['aaa', 'aaa', 'aaa'],
+          areaRows: ['aaa', 'aaa', 'aaa'],
           persons: [anton(), otto],
         );
         final facts = GridFacts(
@@ -556,7 +556,7 @@ void main() {
       test('given multiple edge objects of the same type, then the clue '
           'holds if any of them is in that direction', () {
         final base = buildTestPuzzle(
-          roomRows: ['aaa', 'aaa', 'aaa'],
+          areaRows: ['aaa', 'aaa', 'aaa'],
           persons: [anton(), otto],
         );
         final facts = GridFacts(

@@ -4,6 +4,8 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import '../internal/area_label.dart';
+import '../internal/area_texture_image.dart';
 import '../internal/cell_edge_hover_listener.dart';
 import '../internal/cell_edge_pointer_listener.dart';
 import '../internal/cell_gesture_detector.dart';
@@ -11,9 +13,8 @@ import '../internal/cell_hover_listener.dart';
 import '../internal/cell_pointer_listener.dart';
 import '../internal/grid_painter.dart';
 import '../internal/person_token.dart';
-import '../internal/room_label.dart';
-import '../internal/room_texture_image.dart';
 import '../internal/standing_person_token.dart';
+import 'area_texture_scope.dart';
 import 'blood_splash_picture.dart';
 import 'build_placed_person_layer.dart';
 import 'cell_brightness_scope.dart';
@@ -25,7 +26,6 @@ import 'exclusion_mark.dart';
 import 'object_part_picture.dart';
 import 'object_picture.dart';
 import 'puzzle_grid_view_layout.dart';
-import 'room_texture_scope.dart';
 import 'window_picture.dart';
 
 class PuzzleGridView extends StatelessWidget {
@@ -114,24 +114,24 @@ class PuzzleGridView extends StatelessWidget {
       final placementsByRow = placements.entries.sorted(
         (a, b) => a.key.row.compareTo(b.key.row),
       );
-      final rooms = computeRooms(puzzle);
-      final textureImages = RoomTextureScope.imagesOf(context);
+      final areas = computeAreas(puzzle);
+      final textureImages = AreaTextureScope.imagesOf(context);
       final brightnessCache = CellBrightnessScope.of(context);
       final fallbackFillColor = colorScheme.surfaceContainerHighest;
       final fallbackBrightness = ThemeData.estimateBrightnessForColor(
         fallbackFillColor,
       );
-      final roomTexturesByDefinitionId = {
-        for (final definition in puzzle.roomDefinitions)
+      final areaTexturesByDefinitionId = {
+        for (final definition in puzzle.areaDefinitions)
           definition.id: definition.texture,
       };
       Brightness resolveCellBrightnessAt(CellPosition position) {
         if (brightnessCache == null) return fallbackBrightness;
         final cell = puzzle.cellAt(position);
-        final roomTexture = roomTexturesByDefinitionId[cell.roomDefinitionId];
-        if (roomTexture == null) return fallbackBrightness;
+        final areaTexture = areaTexturesByDefinitionId[cell.areaDefinitionId];
+        if (areaTexture == null) return fallbackBrightness;
         return brightnessCache.resolveBrightness(
-              roomTexture: roomTexture,
+              areaTexture: areaTexture,
               objectType: cell.objectType,
               objectVariant: cell.objectVariant,
               objectOrientation: cell.objectOrientation,
@@ -191,10 +191,10 @@ class PuzzleGridView extends StatelessWidget {
         colorScheme: colorScheme,
       );
 
-      final omittedRoomFillCells = {
+      final omittedAreaFillCells = {
         for (final MapEntry(key: position, value: cellPreview)
             in cursorPreview.cells.entries)
-          if (cellPreview.erased.any((visual) => visual is RoomTextureVisual))
+          if (cellPreview.erased.any((visual) => visual is AreaTextureVisual))
             position,
       };
       return Align(
@@ -215,11 +215,11 @@ class PuzzleGridView extends StatelessWidget {
                 child: CustomPaint(
                   painter: GridPainter(
                     puzzle: puzzle,
-                    rooms: rooms,
+                    areas: areas,
                     textureImages: textureImages,
                     fallbackFillColor: fallbackFillColor,
                     lineColor: colorScheme.onSurface,
-                    omittedRoomFillCells: omittedRoomFillCells,
+                    omittedAreaFillCells: omittedAreaFillCells,
                   ),
                 ),
               ),
@@ -346,16 +346,16 @@ class PuzzleGridView extends StatelessWidget {
                       ),
                     ),
                   ),
-              for (final room in rooms)
+              for (final area in areas)
                 Positioned(
                   left:
                       cellSize *
-                      (room.labelCells.first.column + _numberBandCount),
+                      (area.labelCells.first.column + _numberBandCount),
                   top:
-                      cellSize * (room.labelCells.first.row + _numberBandCount),
-                  width: cellSize * room.labelCells.length,
+                      cellSize * (area.labelCells.first.row + _numberBandCount),
+                  width: cellSize * area.labelCells.length,
                   height: cellSize,
-                  child: RoomLabel(text: room.label, fontSize: cellSize * 0.25),
+                  child: AreaLabel(text: area.label, fontSize: cellSize * 0.25),
                 ),
               ...buildPlacedPersonLayer(buildPlacedPersonOverlay),
               for (final MapEntry(key: edge, value: edgePreview)
@@ -508,15 +508,15 @@ class PuzzleGridView extends StatelessWidget {
     double cellSize,
     CellPosition position, {
     required bool isErased,
-    required Map<RoomTexture, ui.Image> textureImages,
+    required Map<AreaTexture, ui.Image> textureImages,
     required Color fallbackFillColor,
     required Brightness backgroundBrightness,
     required ColorScheme colorScheme,
   }) => Opacity(
     opacity: _previewOpacity,
     child: switch (visual) {
-      RoomTextureVisual(:final roomDefinitionId) => _buildRoomTextureFill(
-        roomDefinitionId,
+      AreaTextureVisual(:final areaDefinitionId) => _buildAreaTextureFill(
+        areaDefinitionId,
         cellSize,
         textureImages: textureImages,
         fallbackFillColor: fallbackFillColor,
@@ -592,17 +592,17 @@ class PuzzleGridView extends StatelessWidget {
       ? Colors.white
       : colorScheme.onSurface;
 
-  Widget _buildRoomTextureFill(
-    int roomDefinitionId,
+  Widget _buildAreaTextureFill(
+    int areaDefinitionId,
     double cellSize, {
-    required Map<RoomTexture, ui.Image> textureImages,
+    required Map<AreaTexture, ui.Image> textureImages,
     required Color fallbackFillColor,
   }) {
-    final texture = puzzle.roomDefinitions
-        .firstWhereOrNull((definition) => definition.id == roomDefinitionId)
+    final texture = puzzle.areaDefinitions
+        .firstWhereOrNull((definition) => definition.id == areaDefinitionId)
         ?.texture;
     if (texture == null) return const SizedBox.shrink();
-    final image = roomTextureImage(textureImages, texture);
+    final image = areaTextureImage(textureImages, texture);
     return SizedBox.square(
       dimension: cellSize,
       child: image == null

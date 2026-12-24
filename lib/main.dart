@@ -50,19 +50,19 @@ Future<void> main() async {
     _,
   ) = await (
     AssetNameSource.load(bundle: assetBundle),
-    _loadRoomTextures(assetPathSource, assetBundle),
+    _loadAreaTextures(assetPathSource, assetBundle),
     _loadSkins(assetPathSource, assetBundle),
     themeController.loadColorScheme(),
   ).wait;
   final cellBrightnessCache = await loadCellBrightnessCache(
-    roomTextureFrames: textureFrames,
+    areaTextureFrames: textureFrames,
     bundle: assetBundle,
   );
   final skinPicker = SkinPicker(random: random, skins: skins);
   runApp(
     DefaultAssetBundle(
       bundle: assetBundle,
-      child: RoomTextureCatalogScope(
+      child: AreaTextureCatalogScope(
         textures: textures,
         child: SkinCatalogScope(
           skins: skins,
@@ -70,7 +70,7 @@ Future<void> main() async {
             images: skinImages,
             child: CellBrightnessScope(
               cache: cellBrightnessCache,
-              child: AnimatedRoomTextureScope(
+              child: AnimatedAreaTextureScope(
                 frames: textureFrames,
                 child: MurdokuApp(
                   menuController: PuzzleMenuController(
@@ -120,12 +120,12 @@ Future<void> main() async {
   );
 }
 
-Future<(List<RoomTexture>, Map<RoomTexture, List<ui.Image>>)> _loadRoomTextures(
+Future<(List<AreaTexture>, Map<AreaTexture, List<ui.Image>>)> _loadAreaTextures(
   AssetPathSource assetPathSource,
   AssetBundle assetBundle,
 ) async {
-  final textures = await listRoomTextures(assetPathSource);
-  final textureFrames = await loadRoomTextureImages(
+  final textures = await listAreaTextures(assetPathSource);
+  final textureFrames = await loadAreaTextureImages(
     textures,
     bundle: assetBundle,
   );

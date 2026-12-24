@@ -2,8 +2,8 @@ import '../../editor/condition_strategy/index.dart';
 import 'alone_with_condition_strategy.dart';
 import 'at_area_edge_condition_strategy.dart';
 import 'direction_condition_strategy.dart';
+import 'in_area_condition_strategy.dart';
 import 'in_area_corner_condition_strategy.dart';
-import 'in_room_condition_strategy.dart';
 import 'line_condition_strategy.dart';
 import 'with_objects_condition_strategy.dart';
 
@@ -19,20 +19,20 @@ const List<ConditionStrategy> conditionStrategies = [
     numberFlags: ConditionFlags(canBeUnique: false, canBeNegated: true),
     objectsFlags: ConditionFlags(canBeUnique: true, canBeNegated: true),
   ),
-  InRoomConditionStrategy(
+  InAreaConditionStrategy(
     label: 'In Räumen',
-    roomsLabel: 'Räume',
+    areasLabel: 'Räume',
     selectionMode: MultiSelectMode.one,
     flags: ConditionFlags(canBeUnique: true, canBeNegated: true),
   ),
   WithObjectsConditionStrategy(
     label: 'Mit Objekten',
-    sameRoomLabel: 'Im gleichen Raum',
+    sameAreaLabel: 'Im gleichen Raum',
     besideLabel: 'Neben',
     onLabel: 'Auf',
     inFrontOfLabel: 'Vor',
     objectsLabel: 'Objekte',
-    sameRoomSelectionMode: MultiSelectMode.all,
+    sameAreaSelectionMode: MultiSelectMode.all,
     besideSelectionMode: MultiSelectMode.all,
     onSelectionMode: MultiSelectMode.one,
     inFrontOfSelectionMode: MultiSelectMode.all,

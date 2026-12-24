@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/index.dart';
+import 'editor_area_definition_tools.dart';
 import 'editor_cast_tools.dart';
 import 'editor_icon_tools.dart';
 import 'editor_object_type_tools.dart';
-import 'editor_room_definition_tools.dart';
 import 'puzzle_editor_controller.dart';
 import 'solution_preview_status_header.dart';
 
@@ -38,7 +38,7 @@ class EditorToolPanel extends StatelessWidget {
         ],
         EditorCastTools(controller: controller),
         const Divider(),
-        EditorRoomDefinitionTools(controller: controller),
+        EditorAreaDefinitionTools(controller: controller),
         const Divider(),
         EditorObjectTypeTools(
           controller: controller,

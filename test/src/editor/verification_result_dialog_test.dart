@@ -9,7 +9,7 @@ import '../create_test_puzzle.dart';
 import '../solver/build_test_puzzle.dart';
 
 Puzzle puzzleWhoseMurdererIsAnton(Clue antonsClue) => buildTestPuzzle(
-  roomRows: ['aab', 'aab', 'ccc'],
+  areaRows: ['aab', 'aab', 'ccc'],
   persons: [anton(antonsClue), bianka(inRowClue(2)), otto],
 );
 

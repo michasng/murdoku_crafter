@@ -6,7 +6,7 @@ final Map<String, ConditionDecoder> conditionDecoders = {
   OnCondition.typeKey: OnCondition.fromJson,
   BesideCondition.typeKey: BesideCondition.fromJson,
   DirectionCondition.typeKey: DirectionCondition.fromJson,
-  InRoomCondition.typeKey: InRoomCondition.fromJson,
+  InAreaCondition.typeKey: InAreaCondition.fromJson,
   InRowCondition.typeKey: InRowCondition.fromJson,
   InColumnCondition.typeKey: InColumnCondition.fromJson,
   RowWithCondition.typeKey: RowWithCondition.fromJson,

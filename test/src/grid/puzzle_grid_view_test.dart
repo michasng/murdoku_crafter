@@ -14,10 +14,10 @@ import 'package:murdoku_crafter/src/view/index.dart';
 
 import '../grid_paint_order_of.dart';
 
-const _bedroom = RoomDefinition(
+const _bedroom = AreaDefinition(
   id: 1,
   name: 'Schlafzimmer',
-  texture: RoomTexture('bretter_eiche'),
+  texture: AreaTexture('bretter_eiche'),
 );
 
 final _horizontalWindowFinder = find.image(
@@ -50,18 +50,18 @@ final _puzzle = Puzzle(
   columnCount: 4,
   rowCount: 2,
   cells: [
-    Cell(roomDefinitionId: 1, roomId: 1),
-    Cell(roomDefinitionId: 2, roomId: 2),
-    Cell(roomDefinitionId: 1, roomId: 1),
-    Cell(roomDefinitionId: 1, roomId: 1),
-    Cell(roomDefinitionId: 1, roomId: 1),
-    Cell(roomDefinitionId: 2, roomId: 2),
-    Cell(roomDefinitionId: 1, roomId: 1),
+    Cell(areaDefinitionId: 1, areaId: 1),
+    Cell(areaDefinitionId: 2, areaId: 2),
+    Cell(areaDefinitionId: 1, areaId: 1),
+    Cell(areaDefinitionId: 1, areaId: 1),
+    Cell(areaDefinitionId: 1, areaId: 1),
+    Cell(areaDefinitionId: 2, areaId: 2),
+    Cell(areaDefinitionId: 1, areaId: 1),
     Cell.empty,
   ],
-  roomDefinitions: const [
+  areaDefinitions: const [
     _bedroom,
-    RoomDefinition(id: 2, name: 'Flur', texture: RoomTexture('sand')),
+    AreaDefinition(id: 2, name: 'Flur', texture: AreaTexture('sand')),
   ],
   persons: [],
   status: PuzzleStatus.unchecked,
@@ -105,7 +105,7 @@ void main() {
       expect(find.text('4'), findsOneWidget);
     });
 
-    testWidgets('then every room is labelled', (tester) async {
+    testWidgets('then every area is labelled', (tester) async {
       await showGrid(tester, size: const Size(500, 300));
 
       expect(find.text('Schlafzimmer 1'), findsOneWidget);
@@ -199,13 +199,13 @@ void main() {
       Future<void> showFurnishedGrid(WidgetTester tester) {
         final cells = [..._puzzle.cells];
         cells[0] = const Cell(
-          roomDefinitionId: 1,
-          roomId: 1,
+          areaDefinitionId: 1,
+          areaId: 1,
           objectType: ObjectType.flower,
         );
         cells[1] = const Cell(
-          roomDefinitionId: 2,
-          roomId: 2,
+          areaDefinitionId: 2,
+          areaId: 2,
           objectType: ObjectType.craftingTable,
         );
         return tester.pumpWidget(
@@ -237,8 +237,8 @@ void main() {
                 puzzle: _puzzle.copyWith(
                   cells: [
                     Cell(
-                      roomDefinitionId: 1,
-                      roomId: 1,
+                      areaDefinitionId: 1,
+                      areaId: 1,
                       objectType: ObjectType.flower,
                       objectVariant: _poppyVariant,
                     ),
@@ -389,9 +389,9 @@ void main() {
     });
 
     testWidgets(
-      'given marks, blocked cells, placed persons, room names and a cursor '
-      'preview, then room names sit over placed persons, placed persons sit '
-      'over marks and blocked cells, and cursor previews sit over room names',
+      'given marks, blocked cells, placed persons, area names and a cursor '
+      'preview, then area names sit over placed persons, placed persons sit '
+      'over marks and blocked cells, and cursor previews sit over area names',
       (tester) async {
         const anton = Person(
           id: 0,
@@ -453,7 +453,7 @@ void main() {
           tester,
           find.byType(StandingSkinPicture),
         );
-        final roomNameOrder = mapPaintOrderOf(
+        final areaNameOrder = mapPaintOrderOf(
           tester,
           find.text('Schlafzimmer 1'),
         );
@@ -468,14 +468,14 @@ void main() {
         expect(blockedOrder, lessThan(personOrder));
         expect(candidateOrder, lessThan(personOrder));
         expect(exclusionOrder, lessThan(personOrder));
-        expect(personOrder, lessThan(roomNameOrder));
-        expect(roomNameOrder, lessThan(cursorPreviewOrder));
+        expect(personOrder, lessThan(areaNameOrder));
+        expect(areaNameOrder, lessThan(cursorPreviewOrder));
       },
     );
 
     testWidgets(
       'given placed person underlays and overlays, then underlays sit over '
-      'marks and behind placed persons, and overlays sit over room names and '
+      'marks and behind placed persons, and overlays sit over area names and '
       'behind cursor previews',
       (tester) async {
         const anton = Person(
@@ -520,7 +520,7 @@ void main() {
           tester,
           find.byType(StandingSkinPicture),
         );
-        final roomNameOrder = mapPaintOrderOf(
+        final areaNameOrder = mapPaintOrderOf(
           tester,
           find.text('Schlafzimmer 1'),
         );
@@ -535,8 +535,8 @@ void main() {
 
         expect(exclusionOrder, lessThan(underlayOrder));
         expect(underlayOrder, lessThan(personOrder));
-        expect(personOrder, lessThan(roomNameOrder));
-        expect(roomNameOrder, lessThan(overlayOrder));
+        expect(personOrder, lessThan(areaNameOrder));
+        expect(areaNameOrder, lessThan(overlayOrder));
         expect(overlayOrder, lessThan(cursorPreviewOrder));
       },
     );
@@ -679,19 +679,19 @@ void main() {
             for (final symbol in row.split(''))
               switch (symbol) {
                 'T' => Cell(
-                  roomDefinitionId: _bedroom.id,
-                  roomId: _bedroom.id,
+                  areaDefinitionId: _bedroom.id,
+                  areaId: _bedroom.id,
                   objectType: ObjectType.cactus,
                 ),
                 'S' => Cell(
-                  roomDefinitionId: _bedroom.id,
-                  roomId: _bedroom.id,
+                  areaDefinitionId: _bedroom.id,
+                  areaId: _bedroom.id,
                   objectType: ObjectType.flower,
                 ),
-                _ => Cell(roomDefinitionId: _bedroom.id, roomId: _bedroom.id),
+                _ => Cell(areaDefinitionId: _bedroom.id, areaId: _bedroom.id),
               },
         ],
-        roomDefinitions: const [_bedroom],
+        areaDefinitions: const [_bedroom],
         persons: const [],
         status: PuzzleStatus.unchecked,
       );
@@ -1180,24 +1180,24 @@ void main() {
           final puzzle = _puzzle.copyWith(
             cells: [
               const Cell(
-                roomDefinitionId: 1,
-                roomId: 1,
+                areaDefinitionId: 1,
+                areaId: 1,
                 objectType: ObjectType.bed,
                 objectOrientation: CardinalDirection.south,
                 objectPartIndex: 0,
               ),
-              const Cell(roomDefinitionId: 1, roomId: 1),
-              const Cell(roomDefinitionId: 1, roomId: 1),
-              const Cell(roomDefinitionId: 1, roomId: 1),
+              const Cell(areaDefinitionId: 1, areaId: 1),
+              const Cell(areaDefinitionId: 1, areaId: 1),
+              const Cell(areaDefinitionId: 1, areaId: 1),
               const Cell(
-                roomDefinitionId: 1,
-                roomId: 1,
+                areaDefinitionId: 1,
+                areaId: 1,
                 objectType: ObjectType.bed,
                 objectOrientation: CardinalDirection.south,
                 objectPartIndex: 1,
               ),
-              const Cell(roomDefinitionId: 1, roomId: 1),
-              const Cell(roomDefinitionId: 1, roomId: 1),
+              const Cell(areaDefinitionId: 1, areaId: 1),
+              const Cell(areaDefinitionId: 1, areaId: 1),
               Cell.empty,
             ],
           );
@@ -1230,24 +1230,24 @@ void main() {
         final puzzle = _puzzle.copyWith(
           cells: [
             const Cell(
-              roomDefinitionId: 1,
-              roomId: 1,
+              areaDefinitionId: 1,
+              areaId: 1,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.west,
               objectPartIndex: 1,
             ),
             const Cell(
-              roomDefinitionId: 1,
-              roomId: 1,
+              areaDefinitionId: 1,
+              areaId: 1,
               objectType: ObjectType.bed,
               objectOrientation: CardinalDirection.west,
               objectPartIndex: 0,
             ),
-            const Cell(roomDefinitionId: 1, roomId: 1),
-            const Cell(roomDefinitionId: 1, roomId: 1),
-            const Cell(roomDefinitionId: 1, roomId: 1),
-            const Cell(roomDefinitionId: 1, roomId: 1),
-            const Cell(roomDefinitionId: 1, roomId: 1),
+            const Cell(areaDefinitionId: 1, areaId: 1),
+            const Cell(areaDefinitionId: 1, areaId: 1),
+            const Cell(areaDefinitionId: 1, areaId: 1),
+            const Cell(areaDefinitionId: 1, areaId: 1),
+            const Cell(areaDefinitionId: 1, areaId: 1),
             Cell.empty,
           ],
         );
@@ -1395,8 +1395,8 @@ void main() {
       ) async {
         final cells = [..._puzzle.cells];
         cells[0] = const Cell(
-          roomDefinitionId: 1,
-          roomId: 1,
+          areaDefinitionId: 1,
+          areaId: 1,
           objectType: ObjectType.flower,
         );
         final puzzle = _puzzle.copyWith(
@@ -1637,8 +1637,8 @@ void main() {
         const areaEdge = CellEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
         final cells = [..._puzzle.cells];
         cells[0] = const Cell(
-          roomDefinitionId: 1,
-          roomId: 1,
+          areaDefinitionId: 1,
+          areaId: 1,
           objectType: ObjectType.flower,
         );
         final puzzle = _puzzle.copyWith(
@@ -1766,15 +1766,15 @@ void main() {
     });
 
     group('given light and dark cell backgrounds', () {
-      const darkRoom = RoomDefinition(
+      const darkArea = AreaDefinition(
         id: 1,
         name: 'Keller',
-        texture: RoomTexture('obsidian'),
+        texture: AreaTexture('obsidian'),
       );
-      const lightRoom = RoomDefinition(
+      const lightArea = AreaDefinition(
         id: 2,
         name: 'Terrasse',
-        texture: RoomTexture('schnee'),
+        texture: AreaTexture('schnee'),
       );
       const anna = Person(
         id: 1,
@@ -1807,10 +1807,10 @@ void main() {
         columnCount: 2,
         rowCount: 1,
         cells: const [
-          Cell(roomDefinitionId: 1, roomId: 1),
-          Cell(roomDefinitionId: 2, roomId: 2),
+          Cell(areaDefinitionId: 1, areaId: 1),
+          Cell(areaDefinitionId: 2, areaId: 2),
         ],
-        roomDefinitions: const [darkRoom, lightRoom],
+        areaDefinitions: const [darkArea, lightArea],
         persons: const [anna, berta],
         status: PuzzleStatus.unchecked,
       );
@@ -1818,9 +1818,9 @@ void main() {
       CellBrightnessCache createCache({
         Map<String, RgbaPixels> objectPixels = const {},
       }) => CellBrightnessCache(
-        roomTexturePixels: {
-          darkRoom.texture: solidPixels(20, 18, 29),
-          lightRoom.texture: solidPixels(245, 250, 250),
+        areaTexturePixels: {
+          darkArea.texture: solidPixels(20, 18, 29),
+          lightArea.texture: solidPixels(245, 250, 250),
         },
         objectPixelsByAssetPath: objectPixels,
       );
@@ -1967,13 +1967,13 @@ void main() {
         final puzzleWithObjects = contrastPuzzle.copyWith(
           cells: const [
             Cell(
-              roomDefinitionId: 1,
-              roomId: 1,
+              areaDefinitionId: 1,
+              areaId: 1,
               objectType: ObjectType.glowstone,
             ),
             Cell(
-              roomDefinitionId: 2,
-              roomId: 2,
+              areaDefinitionId: 2,
+              areaId: 2,
               objectType: ObjectType.enderChest,
             ),
           ],

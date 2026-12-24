@@ -2,8 +2,8 @@ import 'schema_migration_registry.dart';
 
 // Casts are unavoidable: legacy JSON is untyped and only trusted by shape.
 
-// Room identifiers are assigned per connected region of one room definition,
-// and each reference to a definition widens to all of its painted rooms.
+// Area identifiers are assigned per connected region of one area definition,
+// and each reference to a definition widens to all of its painted areas.
 JsonObject migrateV4ToV5(JsonObject json) {
   final columnCount = json['columnCount'] as int;
   final rowCount = json['rowCount'] as int;
@@ -11,14 +11,14 @@ JsonObject migrateV4ToV5(JsonObject json) {
     for (final cell in json['cells'] as List<Object?>)
       cell as Map<String, Object?>,
   ];
-  final roomIdByIndex = _assignRoomIds(cells, columnCount, rowCount);
+  final areaIdByIndex = _assignAreaIds(cells, columnCount, rowCount);
   final definitions = [
     for (final definition in json['roomDefinitions'] as List<Object?>)
       definition as Map<String, Object?>,
   ];
-  final roomReferencesByDefinitionId = _roomReferencesByDefinitionId(
+  final areaReferencesByDefinitionId = _areaReferencesByDefinitionId(
     cells,
-    roomIdByIndex,
+    areaIdByIndex,
     definitions,
   );
   var anyConditionChanged = false;
@@ -26,7 +26,7 @@ JsonObject migrateV4ToV5(JsonObject json) {
     for (final person in json['characters'] as List<Object?>)
       _migratePerson(
         person as Map<String, Object?>,
-        roomReferencesByDefinitionId,
+        areaReferencesByDefinitionId,
         onConditionChanged: () => anyConditionChanged = true,
       ),
   ];
@@ -34,7 +34,7 @@ JsonObject migrateV4ToV5(JsonObject json) {
     ...json,
     'cells': [
       for (final (index, cell) in cells.indexed)
-        {...cell, 'roomId': roomIdByIndex[index]},
+        {...cell, 'roomId': areaIdByIndex[index]},
     ],
     'characters': persons,
     if (anyConditionChanged) ...{
@@ -45,18 +45,18 @@ JsonObject migrateV4ToV5(JsonObject json) {
   };
 }
 
-List<int?> _assignRoomIds(
+List<int?> _assignAreaIds(
   List<Map<String, Object?>> cells,
   int columnCount,
   int rowCount,
 ) {
-  final roomIdByIndex = List<int?>.filled(cells.length, null);
-  var nextRoomId = 0;
+  final areaIdByIndex = List<int?>.filled(cells.length, null);
+  var nextAreaId = 0;
   for (var start = 0; start < cells.length; start++) {
     final definitionId = cells[start]['roomDefinitionId'];
-    if (definitionId == null || roomIdByIndex[start] != null) continue;
-    final roomId = nextRoomId++;
-    roomIdByIndex[start] = roomId;
+    if (definitionId == null || areaIdByIndex[start] != null) continue;
+    final areaId = nextAreaId++;
+    areaIdByIndex[start] = areaId;
     final pending = [start];
     while (pending.isNotEmpty) {
       final index = pending.removeLast();
@@ -75,39 +75,39 @@ List<int?> _assignRoomIds(
             neighborRow < rowCount;
         if (!onGrid) continue;
         final neighbor = neighborRow * columnCount + neighborColumn;
-        if (roomIdByIndex[neighbor] != null ||
+        if (areaIdByIndex[neighbor] != null ||
             cells[neighbor]['roomDefinitionId'] != definitionId) {
           continue;
         }
-        roomIdByIndex[neighbor] = roomId;
+        areaIdByIndex[neighbor] = areaId;
         pending.add(neighbor);
       }
     }
   }
-  return roomIdByIndex;
+  return areaIdByIndex;
 }
 
-Map<int, List<Map<String, Object?>>> _roomReferencesByDefinitionId(
+Map<int, List<Map<String, Object?>>> _areaReferencesByDefinitionId(
   List<Map<String, Object?>> cells,
-  List<int?> roomIdByIndex,
+  List<int?> areaIdByIndex,
   List<Map<String, Object?>> definitions,
 ) {
-  final roomIdsByDefinitionId = <int, List<int>>{};
+  final areaIdsByDefinitionId = <int, List<int>>{};
   for (final (index, cell) in cells.indexed) {
     final definitionId = cell['roomDefinitionId'];
-    final roomId = roomIdByIndex[index];
-    if (definitionId is! int || roomId == null) continue;
-    final roomIds = roomIdsByDefinitionId.putIfAbsent(definitionId, () => []);
-    if (!roomIds.contains(roomId)) roomIds.add(roomId);
+    final areaId = areaIdByIndex[index];
+    if (definitionId is! int || areaId == null) continue;
+    final areaIds = areaIdsByDefinitionId.putIfAbsent(definitionId, () => []);
+    if (!areaIds.contains(areaId)) areaIds.add(areaId);
   }
   return {
     for (final definition in definitions)
-      if (roomIdsByDefinitionId[definition['id']] case final roomIds?)
+      if (areaIdsByDefinitionId[definition['id']] case final areaIds?)
         definition['id'] as int: [
-          for (final (position, roomId) in roomIds.indexed)
+          for (final (position, areaId) in areaIds.indexed)
             {
-              'id': roomId,
-              'name': roomIds.length == 1
+              'id': areaId,
+              'name': areaIds.length == 1
                   ? definition['name']
                   : '${definition['name']} ${position + 1}',
               'gender': definition['gender'],
@@ -118,7 +118,7 @@ Map<int, List<Map<String, Object?>>> _roomReferencesByDefinitionId(
 
 Map<String, Object?> _migratePerson(
   Map<String, Object?> person,
-  Map<int, List<Map<String, Object?>>> roomReferencesByDefinitionId, {
+  Map<int, List<Map<String, Object?>>> areaReferencesByDefinitionId, {
   required void Function() onConditionChanged,
 }) {
   final clue = person['clue'];
@@ -131,11 +131,11 @@ Map<String, Object?> _migratePerson(
     }
     final references = [
       for (final reference in condition['rooms'] as List<Object?>)
-        ...?roomReferencesByDefinitionId[(reference
+        ...?areaReferencesByDefinitionId[(reference
             as Map<String, Object?>)['id']],
     ];
     final droppedReference = (condition['rooms'] as List<Object?>).any(
-      (reference) => !roomReferencesByDefinitionId.containsKey(
+      (reference) => !areaReferencesByDefinitionId.containsKey(
         (reference as Map<String, Object?>)['id'],
       ),
     );

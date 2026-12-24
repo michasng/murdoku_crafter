@@ -11,9 +11,9 @@ void main() {
 
     GridFacts mapFactsWithEdgeObjects(
       Map<CellEdge, ObjectType> edgeObjects, {
-      List<String> roomRows = const ['ab', 'ab'],
+      List<String> areaRows = const ['ab', 'ab'],
     }) {
-      final base = buildTestPuzzle(roomRows: roomRows, persons: persons);
+      final base = buildTestPuzzle(areaRows: areaRows, persons: persons);
       return GridFacts(base.copyWith(edgeObjects: edgeObjects));
     }
 

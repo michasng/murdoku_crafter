@@ -45,7 +45,7 @@ void main() {
       'that person\'s placement step has both deductions as premises',
       () async {
         final puzzle = buildTestPuzzle(
-          roomRows: ['aa', 'aa'],
+          areaRows: ['aa', 'aa'],
           persons: [anton(), bianka()],
         );
         final builder = HumanLogBuilder(
@@ -103,7 +103,7 @@ void main() {
     test('given a placement blocks another person\'s cells, then the blocked '
         'person\'s placement relies on the blocking placement step', () async {
       final puzzle = buildTestPuzzle(
-        roomRows: ['aaa', 'aaa', 'aaa'],
+        areaRows: ['aaa', 'aaa', 'aaa'],
         persons: [anton(), bianka(), carla()],
       );
       final builder = HumanLogBuilder(
@@ -181,7 +181,7 @@ void main() {
       'then the hypothesis relies only on that person\'s prior steps',
       () async {
         final puzzle = buildTestPuzzle(
-          roomRows: ['aaa', 'aaa', 'aaa'],
+          areaRows: ['aaa', 'aaa', 'aaa'],
           persons: [anton(), bianka(), carla()],
         );
         final builder = HumanLogBuilder(
@@ -265,7 +265,7 @@ void main() {
         'reading another person, then its premises include that person\'s '
         'prior steps', () async {
       final puzzle = buildTestPuzzle(
-        roomRows: ['aaa', 'aaa', 'aaa'],
+        areaRows: ['aaa', 'aaa', 'aaa'],
         persons: [anton(), bianka(), carla()],
       );
       final builder = HumanLogBuilder(
@@ -361,7 +361,7 @@ void main() {
     test('given a deduction reads a person with an unrelated prior step, then '
         'only the required premise is kept', () async {
       final puzzle = buildTestPuzzle(
-        roomRows: ['aaa', 'aaa', 'aaa'],
+        areaRows: ['aaa', 'aaa', 'aaa'],
         persons: [anton(), bianka(), carla()],
       );
       final builder = HumanLogBuilder(
@@ -461,7 +461,7 @@ void main() {
       'transitive premises are kept while unrelated steps are dropped',
       () async {
         final puzzle = buildTestPuzzle(
-          roomRows: ['aaa', 'aaa', 'aaa'],
+          areaRows: ['aaa', 'aaa', 'aaa'],
           persons: [anton(), bianka(), carla()],
         );
         final builder = HumanLogBuilder(
@@ -575,7 +575,7 @@ void main() {
     test('given two prior steps each suffice for a deduction, then only one '
         'of them is kept as a premise', () async {
       final puzzle = buildTestPuzzle(
-        roomRows: ['aa', 'aa'],
+        areaRows: ['aa', 'aa'],
         persons: [anton(), bianka()],
       );
       final builder = HumanLogBuilder(
@@ -648,7 +648,7 @@ void main() {
         'person with an unneeded prior step, then candidate premises are '
         'propagated without minimization', () async {
       final puzzle = buildTestPuzzle(
-        roomRows: ['aaa', 'aaa', 'aaa'],
+        areaRows: ['aaa', 'aaa', 'aaa'],
         persons: [anton(), bianka(), carla()],
       );
       final builder = HumanLogBuilder(
@@ -762,7 +762,7 @@ void main() {
         'then it is logged once with its difficulty weight once, the union '
         'of excluded cells, and is a premise for both placements', () async {
       final puzzle = buildTestPuzzle(
-        roomRows: ['aaa', 'aaa', 'aaa'],
+        areaRows: ['aaa', 'aaa', 'aaa'],
         persons: [anton(), bianka(), carla()],
       );
       final builder = HumanLogBuilder(
@@ -856,7 +856,7 @@ void main() {
     test('given a deduction excludes no remaining cells, then no step is '
         'logged', () async {
       final puzzle = buildTestPuzzle(
-        roomRows: ['aa', 'aa'],
+        areaRows: ['aa', 'aa'],
         persons: [anton(), bianka()],
       );
       final builder = HumanLogBuilder(
@@ -900,7 +900,7 @@ void main() {
     test('given a multi-person deduction only excludes remaining cells for '
         'one person, then it is logged as a single-person step', () async {
       final puzzle = buildTestPuzzle(
-        roomRows: ['aa', 'aa'],
+        areaRows: ['aa', 'aa'],
         persons: [anton(), bianka()],
       );
       final builder = HumanLogBuilder(
@@ -945,7 +945,7 @@ void main() {
       final token = CancellationToken();
       var yieldCount = 0;
       final puzzle = buildTestPuzzle(
-        roomRows: ['aa', 'aa'],
+        areaRows: ['aa', 'aa'],
         persons: [anton(), bianka()],
       );
       final builder = HumanLogBuilder(
@@ -973,7 +973,7 @@ void main() {
       'person, then the person with fewer prerequisites is placed first',
       () async {
         final puzzle = buildTestPuzzle(
-          roomRows: ['aaa', 'aaa', 'aaa'],
+          areaRows: ['aaa', 'aaa', 'aaa'],
           persons: [anton(), bianka(), carla()],
         );
         final builder = HumanLogBuilder(
@@ -1046,7 +1046,7 @@ void main() {
       'person with lower total prerequisite difficulty weight is placed first',
       () async {
         final puzzle = buildTestPuzzle(
-          roomRows: ['aaa', 'aaa', 'aaa'],
+          areaRows: ['aaa', 'aaa', 'aaa'],
           persons: [anton(), bianka(), carla()],
         );
         final builder = HumanLogBuilder(
@@ -1144,7 +1144,7 @@ void main() {
       'grid state reflects only prior steps in the final order',
       () async {
         final puzzle = buildTestPuzzle(
-          roomRows: ['aaa', 'aaa', 'aaa'],
+          areaRows: ['aaa', 'aaa', 'aaa'],
           persons: [anton(), bianka(), carla()],
         );
         final allCells = puzzle.positions.toSet();
@@ -1223,7 +1223,7 @@ void main() {
       'weight, then the earlier-discovered placement is placed first',
       () async {
         final puzzle = buildTestPuzzle(
-          roomRows: ['aaa', 'aaa', 'aaa'],
+          areaRows: ['aaa', 'aaa', 'aaa'],
           persons: [anton(), bianka(), carla()],
         );
         final builder = HumanLogBuilder(
@@ -1321,7 +1321,7 @@ void main() {
       'from the returned solution path',
       () async {
         final puzzle = buildTestPuzzle(
-          roomRows: ['aaa', 'aaa', 'aaa'],
+          areaRows: ['aaa', 'aaa', 'aaa'],
           persons: [anton(), bianka(), carla()],
         );
         final builder = HumanLogBuilder(
@@ -1369,7 +1369,7 @@ void main() {
       'emitted once when first needed and not duplicated later',
       () async {
         final puzzle = buildTestPuzzle(
-          roomRows: ['aaa', 'aaa', 'aaa'],
+          areaRows: ['aaa', 'aaa', 'aaa'],
           persons: [anton(), bianka(), carla()],
         );
         final builder = HumanLogBuilder(

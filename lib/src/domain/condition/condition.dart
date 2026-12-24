@@ -1,8 +1,8 @@
+import '../area.dart';
 import '../cell_position.dart';
 import '../grid_facts.dart';
 import '../person.dart';
 import '../person_options.dart';
-import '../room.dart';
 import 'text_segment.dart';
 import 'truth.dart';
 
@@ -17,9 +17,9 @@ abstract class Condition {
 
   Set<int> get referencedPersonIds => const {};
 
-  Set<int> get referencedRoomIds => const {};
+  Set<int> get referencedAreaIds => const {};
 
-  Condition withRoomsSynced(List<Room> currentRooms) => this;
+  Condition withAreasSynced(List<Area> currentAreas) => this;
 
   Truth evaluate({
     required Person owner,

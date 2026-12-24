@@ -8,20 +8,20 @@ final _puzzle = Puzzle(
   columnCount: 3,
   rowCount: 2,
   cells: const [
-    Cell(roomDefinitionId: 1, roomId: 1),
-    Cell(roomDefinitionId: 2, roomId: 2),
-    Cell(roomDefinitionId: 2, roomId: 2),
-    Cell(roomDefinitionId: 1, roomId: 1),
-    Cell(roomDefinitionId: 2, roomId: 2),
+    Cell(areaDefinitionId: 1, areaId: 1),
+    Cell(areaDefinitionId: 2, areaId: 2),
+    Cell(areaDefinitionId: 2, areaId: 2),
+    Cell(areaDefinitionId: 1, areaId: 1),
+    Cell(areaDefinitionId: 2, areaId: 2),
     Cell.empty,
   ],
-  roomDefinitions: const [
-    RoomDefinition(
+  areaDefinitions: const [
+    AreaDefinition(
       id: 1,
       name: 'Raum A',
-      texture: RoomTexture('bretter_eiche'),
+      texture: AreaTexture('bretter_eiche'),
     ),
-    RoomDefinition(id: 2, name: 'Raum B', texture: RoomTexture('sand')),
+    AreaDefinition(id: 2, name: 'Raum B', texture: AreaTexture('sand')),
   ],
   persons: const [],
   status: PuzzleStatus.unchecked,
@@ -88,7 +88,7 @@ void main() {
       expect(locate(const Offset(50, 50)), isNull);
     });
 
-    test('given a point on a shared edge between cells of the same room, then '
+    test('given a point on a shared edge between cells of the same area, then '
         'no edge is found', () {
       expect(locate(const Offset(50, 100)), isNull);
     });

@@ -41,7 +41,7 @@ flutter:
     - assets/objects/
     - assets/persons/
     - assets/reveal/
-    - assets/rooms/
+    - assets/areas/
 
   fonts:
     - family: Nunito

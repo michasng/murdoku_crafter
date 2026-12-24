@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 
 import '../theme/app_color_scheme.dart';
+import 'area_definition.dart';
 import 'cell.dart';
 import 'cell_edge.dart';
 import 'cell_position.dart';
@@ -8,7 +9,6 @@ import 'object_type.dart';
 import 'person.dart';
 import 'puzzle_settings.dart';
 import 'puzzle_status.dart';
-import 'room_definition.dart';
 import 'solution.dart';
 
 final class Puzzle {
@@ -18,7 +18,7 @@ final class Puzzle {
     required this.columnCount,
     required this.rowCount,
     required this.cells,
-    required this.roomDefinitions,
+    required this.areaDefinitions,
     required this.persons,
     required this.status,
     this.description = '',
@@ -43,7 +43,7 @@ final class Puzzle {
 
   final List<Cell> cells;
 
-  final List<RoomDefinition> roomDefinitions;
+  final List<AreaDefinition> areaDefinitions;
 
   final List<Person> persons;
 
@@ -61,9 +61,9 @@ final class Puzzle {
         CellPosition(column: index % columnCount, row: index ~/ columnCount),
   );
 
-  int get nextRoomId {
-    final highestRoomId = cells.map((cell) => cell.roomId).nonNulls.maxOrNull;
-    return highestRoomId == null ? 0 : highestRoomId + 1;
+  int get nextAreaId {
+    final highestAreaId = cells.map((cell) => cell.areaId).nonNulls.maxOrNull;
+    return highestAreaId == null ? 0 : highestAreaId + 1;
   }
 
   bool contains(CellPosition position) =>
@@ -79,14 +79,14 @@ final class Puzzle {
     CellPosition(column: position.column, row: position.row + 1),
   ].where(contains);
 
-  // Edge-connected cells sharing the start cell's room definition.
-  Set<CellPosition> connectedRoomCellsFrom(CellPosition start) {
-    final definitionId = cellAt(start).roomDefinitionId;
+  // Edge-connected cells sharing the start cell's area definition.
+  Set<CellPosition> connectedAreaCellsFrom(CellPosition start) {
+    final definitionId = cellAt(start).areaDefinitionId;
     final region = {start};
     final pending = [start];
     while (pending.isNotEmpty) {
       for (final neighbor in neighborsOf(pending.removeLast())) {
-        if (cellAt(neighbor).roomDefinitionId != definitionId) continue;
+        if (cellAt(neighbor).areaDefinitionId != definitionId) continue;
         if (region.add(neighbor)) pending.add(neighbor);
       }
     }
@@ -122,7 +122,7 @@ final class Puzzle {
     String? description,
     AppColorScheme? Function()? colorScheme,
     List<Cell>? cells,
-    List<RoomDefinition>? roomDefinitions,
+    List<AreaDefinition>? areaDefinitions,
     List<Person>? persons,
     PuzzleStatus? status,
     Map<CellEdge, ObjectType>? edgeObjects,
@@ -136,7 +136,7 @@ final class Puzzle {
     columnCount: columnCount,
     rowCount: rowCount,
     cells: cells ?? this.cells,
-    roomDefinitions: roomDefinitions ?? this.roomDefinitions,
+    areaDefinitions: areaDefinitions ?? this.areaDefinitions,
     persons: persons ?? this.persons,
     status: status ?? this.status,
     edgeObjects: edgeObjects ?? this.edgeObjects,
@@ -154,9 +154,9 @@ final class Puzzle {
       other.columnCount == columnCount &&
       other.rowCount == rowCount &&
       const ListEquality<Cell>().equals(other.cells, cells) &&
-      const ListEquality<RoomDefinition>().equals(
-        other.roomDefinitions,
-        roomDefinitions,
+      const ListEquality<AreaDefinition>().equals(
+        other.areaDefinitions,
+        areaDefinitions,
       ) &&
       const ListEquality<Person>().equals(other.persons, persons) &&
       other.status == status &&
@@ -176,7 +176,7 @@ final class Puzzle {
     columnCount,
     rowCount,
     Object.hashAll(cells),
-    Object.hashAll(roomDefinitions),
+    Object.hashAll(areaDefinitions),
     Object.hashAll(persons),
     status,
     const MapEquality<CellEdge, ObjectType>().hash(edgeObjects),

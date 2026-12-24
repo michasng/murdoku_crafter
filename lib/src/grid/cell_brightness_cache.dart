@@ -6,46 +6,46 @@ import '../internal/object_asset_path.dart';
 import '../internal/object_part_asset_path.dart';
 import 'rgba_pixels.dart';
 
-typedef _ObjectCellCacheKey = (RoomTexture, ObjectVariant, int?);
+typedef _ObjectCellCacheKey = (AreaTexture, ObjectVariant, int?);
 
 class CellBrightnessCache {
   CellBrightnessCache({
-    required this._roomTexturePixels,
+    required this._areaTexturePixels,
     required this._objectPixelsByAssetPath,
   });
 
   CellBrightnessCache.empty()
-    : _roomTexturePixels = const {},
+    : _areaTexturePixels = const {},
       _objectPixelsByAssetPath = const {};
 
   static const _bytesPerPixel = 4;
 
   static const _maxChannelValue = 255.0;
 
-  final Map<RoomTexture, RgbaPixels> _roomTexturePixels;
+  final Map<AreaTexture, RgbaPixels> _areaTexturePixels;
 
   final Map<String, RgbaPixels> _objectPixelsByAssetPath;
 
-  final Map<RoomTexture, ui.Brightness> _roomBrightnessCache = {};
+  final Map<AreaTexture, ui.Brightness> _areaBrightnessCache = {};
 
   final Map<_ObjectCellCacheKey, ui.Brightness> _objectCellBrightnessCache = {};
 
   ui.Brightness? resolveBrightness({
-    required RoomTexture roomTexture,
+    required AreaTexture areaTexture,
     ObjectType? objectType,
     ObjectVariant? objectVariant,
     CardinalDirection? objectOrientation,
     int? objectPartIndex,
   }) {
     if (objectType == null || objectType.isEdgeObject) {
-      return _resolveRoomBrightness(roomTexture);
+      return _resolveAreaBrightness(areaTexture);
     }
     final variant = objectVariant ?? objectType.defaultVariant;
     final partIndex = variant.isMultiCell ? (objectPartIndex ?? 0) : null;
-    final cacheKey = (roomTexture, variant, partIndex);
+    final cacheKey = (areaTexture, variant, partIndex);
     final cached = _objectCellBrightnessCache[cacheKey];
     if (cached != null) return cached;
-    final roomPixels = _findRoomPixels(roomTexture);
+    final areaPixels = _findAreaPixels(areaTexture);
     final assetPath = partIndex != null
         ? objectPartAssetPath(
             objectType,
@@ -55,48 +55,48 @@ class CellBrightnessCache {
           )
         : objectAssetPath(variant);
     final objectPixels = _objectPixelsByAssetPath[assetPath];
-    if (objectPixels == null) return _resolveRoomBrightness(roomTexture);
-    final brightness = roomPixels == null
+    if (objectPixels == null) return _resolveAreaBrightness(areaTexture);
+    final brightness = areaPixels == null
         ? _computePixelsBrightness(objectPixels)
-        : _computeCompositedBrightness(roomPixels, objectPixels);
+        : _computeCompositedBrightness(areaPixels, objectPixels);
     _objectCellBrightnessCache[cacheKey] = brightness;
     return brightness;
   }
 
-  ui.Brightness? _resolveRoomBrightness(RoomTexture roomTexture) {
-    final cached = _roomBrightnessCache[roomTexture];
+  ui.Brightness? _resolveAreaBrightness(AreaTexture areaTexture) {
+    final cached = _areaBrightnessCache[areaTexture];
     if (cached != null) return cached;
-    final roomPixels = _findRoomPixels(roomTexture);
-    if (roomPixels == null) return null;
-    final brightness = _computePixelsBrightness(roomPixels);
-    _roomBrightnessCache[roomTexture] = brightness;
+    final areaPixels = _findAreaPixels(areaTexture);
+    if (areaPixels == null) return null;
+    final brightness = _computePixelsBrightness(areaPixels);
+    _areaBrightnessCache[areaTexture] = brightness;
     return brightness;
   }
 
-  RgbaPixels? _findRoomPixels(RoomTexture roomTexture) =>
-      _roomTexturePixels[roomTexture] ??
-      _roomTexturePixels[RoomTexture.defaultTexture];
+  RgbaPixels? _findAreaPixels(AreaTexture areaTexture) =>
+      _areaTexturePixels[areaTexture] ??
+      _areaTexturePixels[AreaTexture.defaultTexture];
 
   ui.Brightness _computeCompositedBrightness(
-    RgbaPixels roomPixels,
+    RgbaPixels areaPixels,
     RgbaPixels objectPixels,
   ) {
-    final width = max(roomPixels.width, objectPixels.width);
-    final height = max(roomPixels.height, objectPixels.height);
+    final width = max(areaPixels.width, objectPixels.width);
+    final height = max(areaPixels.height, objectPixels.height);
     var lumaSum = 0.0;
     for (var y = 0; y < height; y++) {
-      final roomRow = y * roomPixels.height ~/ height;
+      final areaRow = y * areaPixels.height ~/ height;
       final objectRow = y * objectPixels.height ~/ height;
       for (var x = 0; x < width; x++) {
-        final roomColumn = x * roomPixels.width ~/ width;
+        final areaColumn = x * areaPixels.width ~/ width;
         final objectColumn = x * objectPixels.width ~/ width;
-        final roomOffset =
-            (roomRow * roomPixels.width + roomColumn) * _bytesPerPixel;
-        final (roomRed, roomGreen, roomBlue) = _blendOverWhite(
-          roomPixels.bytes[roomOffset],
-          roomPixels.bytes[roomOffset + 1],
-          roomPixels.bytes[roomOffset + 2],
-          roomPixels.bytes[roomOffset + 3],
+        final areaOffset =
+            (areaRow * areaPixels.width + areaColumn) * _bytesPerPixel;
+        final (areaRed, areaGreen, areaBlue) = _blendOverWhite(
+          areaPixels.bytes[areaOffset],
+          areaPixels.bytes[areaOffset + 1],
+          areaPixels.bytes[areaOffset + 2],
+          areaPixels.bytes[areaOffset + 3],
         );
         final objectOffset =
             (objectRow * objectPixels.width + objectColumn) * _bytesPerPixel;
@@ -104,13 +104,13 @@ class CellBrightnessCache {
             objectPixels.bytes[objectOffset + 3] / _maxChannelValue;
         final red =
             objectPixels.bytes[objectOffset] * objectOpacity +
-            roomRed * (1 - objectOpacity);
+            areaRed * (1 - objectOpacity);
         final green =
             objectPixels.bytes[objectOffset + 1] * objectOpacity +
-            roomGreen * (1 - objectOpacity);
+            areaGreen * (1 - objectOpacity);
         final blue =
             objectPixels.bytes[objectOffset + 2] * objectOpacity +
-            roomBlue * (1 - objectOpacity);
+            areaBlue * (1 - objectOpacity);
         lumaSum += _computePerceivedLuma(red, green, blue);
       }
     }

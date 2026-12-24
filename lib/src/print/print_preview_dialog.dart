@@ -85,7 +85,7 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
     final insetPadding = EdgeInsets.all(screenWidth < 600 ? 12 : 24);
     final theme = Theme.of(context);
     final page = _pages[_pageIndex];
-    final firstFrames = AnimatedRoomTextureScope.firstFramesOf(context);
+    final firstFrames = AnimatedAreaTextureScope.firstFramesOf(context);
 
     return Dialog(
       insetPadding: insetPadding,
@@ -161,7 +161,7 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
                             child: PrintPageView(
                               page: page,
                               activeTheme: theme,
-                              roomTextures: firstFrames,
+                              areaTextures: firstFrames,
                               elevation: 2,
                             ),
                           ),

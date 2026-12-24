@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 
+import '../area.dart';
 import '../cell_position.dart';
 import '../condition/condition.dart';
 import '../condition/truth.dart';
@@ -7,7 +8,6 @@ import '../condition/victim_condition.dart';
 import '../grid_facts.dart';
 import '../person.dart';
 import '../person_options.dart';
-import '../room.dart';
 
 final class Clue {
   const Clue(this.conditions);
@@ -22,12 +22,12 @@ final class Clue {
     for (final condition in conditions) ...condition.referencedPersonIds,
   };
 
-  Set<int> get referencedRoomIds => {
-    for (final condition in conditions) ...condition.referencedRoomIds,
+  Set<int> get referencedAreaIds => {
+    for (final condition in conditions) ...condition.referencedAreaIds,
   };
 
-  Clue withRoomsSynced(List<Room> currentRooms) => Clue([
-    for (final condition in conditions) condition.withRoomsSynced(currentRooms),
+  Clue withAreasSynced(List<Area> currentAreas) => Clue([
+    for (final condition in conditions) condition.withAreasSynced(currentAreas),
   ]);
 
   Truth evaluate({

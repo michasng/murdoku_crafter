@@ -10,7 +10,7 @@ const ottoSolvedCell = CellPosition(column: 0, row: 0);
 
 final solvedTestPuzzle =
     buildTestPuzzle(
-      roomRows: ['aab', 'aab', 'ccc'],
+      areaRows: ['aab', 'aab', 'ccc'],
       persons: [anton(inRowClue(1)), bianka(inRowClue(2)), otto],
     ).copyWith(
       status: PuzzleStatus.valid,

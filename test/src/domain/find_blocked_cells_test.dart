@@ -1,16 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:murdoku_crafter/src/domain/index.dart';
 
-const _room = Cell(roomDefinitionId: 0, roomId: 0);
+const _area = Cell(areaDefinitionId: 0, areaId: 0);
 
 final _puzzle = Puzzle(
   id: 'id',
   name: 'Villa',
   columnCount: 3,
   rowCount: 3,
-  cells: [_room, _room, Cell.empty, _room, _room, _room, _room, _room, _room],
-  roomDefinitions: [
-    const RoomDefinition(id: 0, name: 'Raum', texture: RoomTexture('sand')),
+  cells: [_area, _area, Cell.empty, _area, _area, _area, _area, _area, _area],
+  areaDefinitions: [
+    const AreaDefinition(id: 0, name: 'Raum', texture: AreaTexture('sand')),
   ],
   persons: [],
   status: PuzzleStatus.unchecked,

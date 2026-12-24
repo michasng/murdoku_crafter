@@ -1,13 +1,13 @@
 import 'dart:math';
 
+import 'area_definition.dart';
+import 'area_texture.dart';
 import 'cell.dart';
 import 'grammatical_gender.dart';
 import 'person.dart';
 import 'person_name_generator.dart';
 import 'puzzle.dart';
 import 'puzzle_status.dart';
-import 'room_definition.dart';
-import 'room_texture.dart';
 import 'skin_picker.dart';
 import 'suspect_initials.dart';
 import 'victim_initial.dart';
@@ -46,7 +46,7 @@ final class PuzzleFactory {
       maximumCanvasSize,
       'rowCount',
     );
-    const defaultRoomDefinitionId = 0;
+    const defaultAreaDefinitionId = 0;
     final suspectCount = min(columnCount, rowCount) - 1;
     return Puzzle(
       id: generatePuzzleId(),
@@ -55,13 +55,13 @@ final class PuzzleFactory {
       rowCount: rowCount,
       cells: List.filled(
         columnCount * rowCount,
-        const Cell(roomDefinitionId: defaultRoomDefinitionId, roomId: 0),
+        const Cell(areaDefinitionId: defaultAreaDefinitionId, areaId: 0),
       ),
-      roomDefinitions: [
-        RoomDefinition(
-          id: defaultRoomDefinitionId,
+      areaDefinitions: [
+        AreaDefinition(
+          id: defaultAreaDefinitionId,
           name: 'Wald',
-          texture: RoomTexture.defaultTexture,
+          texture: AreaTexture.defaultTexture,
           gender: GrammaticalGender.masculine,
         ),
       ],

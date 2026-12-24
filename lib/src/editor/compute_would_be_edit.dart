@@ -1,7 +1,7 @@
 import 'package:collection/collection.dart';
 
 import '../domain/index.dart';
-import 'normalize_room_ids.dart';
+import 'normalize_area_ids.dart';
 import 'tool/index.dart';
 
 enum ObjectStrokeMode { place, erase }
@@ -18,22 +18,22 @@ Map<CellPosition, Cell> computeWouldBeEdit(
     position,
     objectStrokeMode: objectStrokeMode,
   );
-  if (_wouldBreakReferencedRoom(puzzle, wouldBeEdit)) return const {};
+  if (_wouldBreakReferencedArea(puzzle, wouldBeEdit)) return const {};
   return wouldBeEdit;
 }
 
-// Clues point to rooms by id, so a referenced room must stay one room and keep
+// Clues point to areas by id, so a referenced area must stay one area and keep
 // at least one cell.
-bool _wouldBreakReferencedRoom(
+bool _wouldBreakReferencedArea(
   Puzzle puzzle,
   Map<CellPosition, Cell> wouldBeEdit,
 ) {
   if (wouldBeEdit.isEmpty) return false;
-  final referencedRoomIds = {
-    for (final person in puzzle.persons) ...person.clue.referencedRoomIds,
+  final referencedAreaIds = {
+    for (final person in puzzle.persons) ...person.clue.referencedAreaIds,
   };
-  if (referencedRoomIds.isEmpty) return false;
-  final editedPuzzle = normalizeRoomIds(
+  if (referencedAreaIds.isEmpty) return false;
+  final editedPuzzle = normalizeAreaIds(
     puzzle.copyWith(
       cells: [
         for (final position in puzzle.positions)
@@ -41,34 +41,34 @@ bool _wouldBreakReferencedRoom(
       ],
     ),
   );
-  return _losesReferencedRoom(editedPuzzle, referencedRoomIds) ||
-      _reassignsReferencedRoom(puzzle, editedPuzzle, referencedRoomIds);
+  return _losesReferencedArea(editedPuzzle, referencedAreaIds) ||
+      _reassignsReferencedArea(puzzle, editedPuzzle, referencedAreaIds);
 }
 
-bool _losesReferencedRoom(Puzzle editedPuzzle, Set<int> referencedRoomIds) {
-  final remainingRoomIds = {
+bool _losesReferencedArea(Puzzle editedPuzzle, Set<int> referencedAreaIds) {
+  final remainingAreaIds = {
     for (final position in editedPuzzle.positions)
-      editedPuzzle.cellAt(position).roomId,
+      editedPuzzle.cellAt(position).areaId,
   };
-  return !remainingRoomIds.containsAll(referencedRoomIds);
+  return !remainingAreaIds.containsAll(referencedAreaIds);
 }
 
-// A cell keeping its room definition but switching between room ids means the
-// edit split or merged a room involving a referenced id.
-bool _reassignsReferencedRoom(
+// A cell keeping its area definition but switching between area ids means the
+// edit split or merged an area involving a referenced id.
+bool _reassignsReferencedArea(
   Puzzle puzzle,
   Puzzle editedPuzzle,
-  Set<int> referencedRoomIds,
+  Set<int> referencedAreaIds,
 ) => puzzle.positions.any((position) {
   final cell = puzzle.cellAt(position);
   final editedCell = editedPuzzle.cellAt(position);
   final keptDefinition =
-      cell.roomDefinitionId != null &&
-      cell.roomDefinitionId == editedCell.roomDefinitionId;
+      cell.areaDefinitionId != null &&
+      cell.areaDefinitionId == editedCell.areaDefinitionId;
   return keptDefinition &&
-      cell.roomId != editedCell.roomId &&
-      (referencedRoomIds.contains(cell.roomId) ||
-          referencedRoomIds.contains(editedCell.roomId));
+      cell.areaId != editedCell.areaId &&
+      (referencedAreaIds.contains(cell.areaId) ||
+          referencedAreaIds.contains(editedCell.areaId));
 });
 
 Map<CellPosition, Cell> _computeToolEdit(
@@ -77,10 +77,10 @@ Map<CellPosition, Cell> _computeToolEdit(
   CellPosition position, {
   ObjectStrokeMode? objectStrokeMode,
 }) => _changedCells(puzzle, switch (tool) {
-  RoomTool(:final roomDefinitionId) => _wouldBeCellsAfterPaintingRoom(
+  AreaTool(:final areaDefinitionId) => _wouldBeCellsAfterPaintingArea(
     puzzle,
     position,
-    roomDefinitionId,
+    areaDefinitionId,
   ),
   ObjectTool(:final objectType, :final variant, :final orientation) =>
     _wouldBeCellsAfterPlacingObject(
@@ -102,23 +102,23 @@ Map<CellPosition, Cell> _changedCells(
     if (entry.value != puzzle.cellAt(entry.key)) entry.key: entry.value,
 };
 
-Map<CellPosition, Cell> _wouldBeCellsAfterPaintingRoom(
+Map<CellPosition, Cell> _wouldBeCellsAfterPaintingArea(
   Puzzle puzzle,
   CellPosition position,
-  int roomDefinitionId,
+  int areaDefinitionId,
 ) {
   final cell = puzzle.cellAt(position);
-  if (cell.roomDefinitionId == roomDefinitionId) return const {};
+  if (cell.areaDefinitionId == areaDefinitionId) return const {};
   if (objectInstancePositions(puzzle, position).length > 1) return const {};
-  final roomId = _roomIdForPainting(puzzle, position, roomDefinitionId);
-  final paintedCell = Cell(roomDefinitionId: roomDefinitionId, roomId: roomId);
+  final areaId = _areaIdForPainting(puzzle, position, areaDefinitionId);
+  final paintedCell = Cell(areaDefinitionId: areaDefinitionId, areaId: areaId);
   if (_wouldRemoveAreaEdgeWithEdgeObject(puzzle, position, paintedCell)) {
     return const {};
   }
   return {
     position: cell.copyWith(
-      roomDefinitionId: () => roomDefinitionId,
-      roomId: () => roomId,
+      areaDefinitionId: () => areaDefinitionId,
+      areaId: () => areaId,
     ),
   };
 }
@@ -164,7 +164,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
     if (!puzzle.contains(partPosition)) return const {};
     final partCell = puzzle.cellAt(partPosition);
     if (partCell.isEmpty ||
-        partCell.roomDefinitionId != cell.roomDefinitionId) {
+        partCell.areaDefinitionId != cell.areaDefinitionId) {
       return const {};
     }
   }
@@ -250,16 +250,16 @@ Cell _cellWithoutObject(Cell cell) => cell.copyWith(
   objectPartIndex: () => null,
 );
 
-int _roomIdForPainting(
+int _areaIdForPainting(
   Puzzle puzzle,
   CellPosition position,
-  int roomDefinitionId,
+  int areaDefinitionId,
 ) {
-  final neighboringRoomId = puzzle
+  final neighboringAreaId = puzzle
       .neighborsOf(position)
       .map(puzzle.cellAt)
-      .where((cell) => cell.roomDefinitionId == roomDefinitionId)
-      .map((cell) => cell.roomId)
+      .where((cell) => cell.areaDefinitionId == areaDefinitionId)
+      .map((cell) => cell.areaId)
       .firstOrNull;
-  return neighboringRoomId ?? puzzle.nextRoomId;
+  return neighboringAreaId ?? puzzle.nextAreaId;
 }

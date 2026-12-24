@@ -49,5 +49,5 @@ bool _isVacant(Puzzle puzzle, CellPosition position) {
     return false;
   }
   final cell = puzzle.cellAt(position);
-  return cell.roomDefinitionId != null && cell.objectType == null;
+  return cell.areaDefinitionId != null && cell.objectType == null;
 }

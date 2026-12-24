@@ -16,7 +16,7 @@ void main() {
         final token = CancellationToken();
         var yieldCount = 0;
         final puzzle = buildTestPuzzle(
-          roomRows: ['aaa', 'aaa', 'aaa'],
+          areaRows: ['aaa', 'aaa', 'aaa'],
           persons: [anton(), bianka(), otto],
         );
         final search = BacktrackingSearch(
@@ -43,7 +43,7 @@ void main() {
       test('reports current placements during search', () async {
         final updates = <SolverProgress>[];
         final puzzle = buildTestPuzzle(
-          roomRows: ['aa', 'aa'],
+          areaRows: ['aa', 'aa'],
           persons: [anton(inRowClue(0)), otto],
         );
         final search = BacktrackingSearch(

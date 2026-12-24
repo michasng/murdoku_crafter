@@ -34,7 +34,7 @@ Set<CellPosition> objectInstancePositions(
       if (_matchesInstancePart(
         puzzle,
         candidatePosition,
-        roomDefinitionId: cell.roomDefinitionId,
+        areaDefinitionId: cell.areaDefinitionId,
         objectType: objectType,
         variant: variant,
         orientation: orientation,
@@ -47,7 +47,7 @@ Set<CellPosition> objectInstancePositions(
 bool _matchesInstancePart(
   Puzzle puzzle,
   CellPosition position, {
-  required int? roomDefinitionId,
+  required int? areaDefinitionId,
   required ObjectType objectType,
   required ObjectVariant variant,
   required CardinalDirection orientation,
@@ -60,7 +60,7 @@ bool _matchesInstancePart(
     return false;
   }
   final candidate = puzzle.cellAt(position);
-  return candidate.roomDefinitionId == roomDefinitionId &&
+  return candidate.areaDefinitionId == areaDefinitionId &&
       candidate.objectType == objectType &&
       candidate.resolvedObjectVariant == variant &&
       candidate.objectOrientation == orientation &&

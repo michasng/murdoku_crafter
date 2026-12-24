@@ -126,7 +126,7 @@ final class RelationalPropagationRule implements DeductionRule {
       for (final person in context.persons)
         if (!groupIdSet.contains(person.id)) person.id,
     ];
-    final sharedRoomDeduction = _deduceSharedGroupRooms(
+    final sharedAreaDeduction = _deduceSharedGroupAreas(
       context,
       options,
       owner,
@@ -134,7 +134,7 @@ final class RelationalPropagationRule implements DeductionRule {
       groupIds,
       conditionReference,
     );
-    final groupForcedRoomDeduction = _deduceThirdPartiesExcludedFromGroupRoom(
+    final groupForcedAreaDeduction = _deduceThirdPartiesExcludedFromGroupArea(
       context,
       options,
       owner,
@@ -144,8 +144,8 @@ final class RelationalPropagationRule implements DeductionRule {
       conditionReference,
     );
     return [
-      ?sharedRoomDeduction,
-      ..._deduceRoomsBlockedByThirdParties(
+      ?sharedAreaDeduction,
+      ..._deduceAreasBlockedByThirdParties(
         context,
         options,
         owner,
@@ -154,11 +154,11 @@ final class RelationalPropagationRule implements DeductionRule {
         thirdPartyIds,
         conditionReference,
       ),
-      ?groupForcedRoomDeduction,
+      ?groupForcedAreaDeduction,
     ];
   }
 
-  Deduction? _deduceSharedGroupRooms(
+  Deduction? _deduceSharedGroupAreas(
     SolverContext context,
     PersonOptions options,
     Person owner,
@@ -167,22 +167,22 @@ final class RelationalPropagationRule implements DeductionRule {
     ConditionReference conditionReference,
   ) {
     final trackedOptions = ReadTrackingOptions(options);
-    Set<int>? commonRoomIndices;
+    Set<int>? commonAreaIndices;
     for (final memberId in groupIds) {
-      final memberRooms = _possibleRoomIndices(
+      final memberAreas = _possibleAreaIndices(
         context.mapFacts,
         trackedOptions[memberId] ?? const <CellPosition>{},
       );
-      commonRoomIndices = commonRoomIndices == null
-          ? memberRooms
-          : commonRoomIndices.intersection(memberRooms);
+      commonAreaIndices = commonAreaIndices == null
+          ? memberAreas
+          : commonAreaIndices.intersection(memberAreas);
     }
-    final allowedRooms = commonRoomIndices ?? const <int>{};
+    final allowedAreas = commonAreaIndices ?? const <int>{};
     final excludedCellsByPersonId = <int, Set<CellPosition>>{};
     for (final memberId in groupIds) {
       final excluded = {
         for (final cell in trackedOptions[memberId] ?? const <CellPosition>{})
-          if (!allowedRooms.contains(context.mapFacts.roomIndexOf(cell))) cell,
+          if (!allowedAreas.contains(context.mapFacts.areaIndexOf(cell))) cell,
       };
       if (excluded.isNotEmpty) excludedCellsByPersonId[memberId] = excluded;
     }
@@ -199,15 +199,15 @@ final class RelationalPropagationRule implements DeductionRule {
     );
   }
 
-  Set<int> _possibleRoomIndices(GridFacts mapFacts, Set<CellPosition> cells) =>
-      {for (final cell in cells) ?mapFacts.roomIndexOf(cell)};
+  Set<int> _possibleAreaIndices(GridFacts mapFacts, Set<CellPosition> cells) =>
+      {for (final cell in cells) ?mapFacts.areaIndexOf(cell)};
 
-  int? _forcedRoomIndex(GridFacts mapFacts, Set<CellPosition> cells) {
+  int? _forcedAreaIndex(GridFacts mapFacts, Set<CellPosition> cells) {
     if (cells.isEmpty) return null;
-    return _possibleRoomIndices(mapFacts, cells).singleOrNull;
+    return _possibleAreaIndices(mapFacts, cells).singleOrNull;
   }
 
-  List<Deduction> _deduceRoomsBlockedByThirdParties(
+  List<Deduction> _deduceAreasBlockedByThirdParties(
     SolverContext context,
     PersonOptions options,
     Person owner,
@@ -216,25 +216,25 @@ final class RelationalPropagationRule implements DeductionRule {
     List<int> thirdPartyIds,
     ConditionReference conditionReference,
   ) {
-    final forcedThirdPartiesByRoom = <int, List<int>>{};
+    final forcedThirdPartiesByArea = <int, List<int>>{};
     for (final thirdPartyId in thirdPartyIds) {
-      final roomIndex = _forcedRoomIndex(
+      final areaIndex = _forcedAreaIndex(
         context.mapFacts,
         options[thirdPartyId] ?? const <CellPosition>{},
       );
-      if (roomIndex == null) continue;
-      forcedThirdPartiesByRoom
-          .putIfAbsent(roomIndex, () => [])
+      if (areaIndex == null) continue;
+      forcedThirdPartiesByArea
+          .putIfAbsent(areaIndex, () => [])
           .add(thirdPartyId);
     }
     final deductions = <Deduction>[];
-    for (final MapEntry(key: roomIndex, value: forcedThirdPartyIds)
-        in forcedThirdPartiesByRoom.entries) {
-      final room = context.mapFacts.rooms[roomIndex];
+    for (final MapEntry(key: areaIndex, value: forcedThirdPartyIds)
+        in forcedThirdPartiesByArea.entries) {
+      final area = context.mapFacts.areas[areaIndex];
       final excludedCellsByPersonId = <int, Set<CellPosition>>{};
       for (final memberId in groupIds) {
         final excluded = (options[memberId] ?? const <CellPosition>{})
-            .intersection(room.cells);
+            .intersection(area.cells);
         if (excluded.isNotEmpty) {
           excludedCellsByPersonId[memberId] = excluded;
         }
@@ -248,9 +248,9 @@ final class RelationalPropagationRule implements DeductionRule {
           subtitle: mergeTextSegments([
             ..._joinPersonNames(context, forcedThirdPartyIds),
             TextSegment.plain(
-              ' $verb ${room.definition.gender.locativePreposition} ',
+              ' $verb ${area.definition.gender.locativePreposition} ',
             ),
-            TextSegment.bold(room.label),
+            TextSegment.bold(area.label),
             const TextSegment.plain(' sein, also können '),
             ..._joinPersonNames(context, groupIds),
             const TextSegment.plain(' nicht in diesem Raum sein.'),
@@ -266,7 +266,7 @@ final class RelationalPropagationRule implements DeductionRule {
     return deductions;
   }
 
-  Deduction? _deduceThirdPartiesExcludedFromGroupRoom(
+  Deduction? _deduceThirdPartiesExcludedFromGroupArea(
     SolverContext context,
     PersonOptions options,
     Person owner,
@@ -275,20 +275,20 @@ final class RelationalPropagationRule implements DeductionRule {
     List<int> thirdPartyIds,
     ConditionReference conditionReference,
   ) {
-    final forcedRoomIndices = {
+    final forcedAreaIndices = {
       for (final memberId in groupIds)
-        _forcedRoomIndex(
+        _forcedAreaIndex(
           context.mapFacts,
           options[memberId] ?? const <CellPosition>{},
         ),
     };
-    final roomIndex = forcedRoomIndices.singleOrNull;
-    if (roomIndex == null) return null;
-    final room = context.mapFacts.rooms[roomIndex];
+    final areaIndex = forcedAreaIndices.singleOrNull;
+    if (areaIndex == null) return null;
+    final area = context.mapFacts.areas[areaIndex];
     final excludedCellsByPersonId = <int, Set<CellPosition>>{};
     for (final thirdPartyId in thirdPartyIds) {
       final excluded = (options[thirdPartyId] ?? const <CellPosition>{})
-          .intersection(room.cells);
+          .intersection(area.cells);
       if (excluded.isNotEmpty) {
         excludedCellsByPersonId[thirdPartyId] = excluded;
       }
@@ -300,9 +300,9 @@ final class RelationalPropagationRule implements DeductionRule {
       subtitle: mergeTextSegments([
         ..._joinPersonNames(context, groupIds),
         TextSegment.plain(
-          ' müssen ${room.definition.gender.locativePreposition} ',
+          ' müssen ${area.definition.gender.locativePreposition} ',
         ),
-        TextSegment.bold(room.label),
+        TextSegment.bold(area.label),
         const TextSegment.plain(
           ' sein, also kann keine andere Person in diesem Raum sein.',
         ),

@@ -8,12 +8,12 @@ void main() {
     test('given PNGs in several folders, when listing one, then only its '
         'names are returned without extension', () async {
       const source = AssetPathSourceFake([
-        'assets/rooms/sand.png',
+        'assets/areas/sand.png',
         'assets/persons/steve.png',
-        'assets/rooms/andesit.png',
+        'assets/areas/andesit.png',
       ]);
 
-      final names = await listAssetNames(source, 'assets/rooms');
+      final names = await listAssetNames(source, 'assets/areas');
 
       expect(names, ['andesit', 'sand']);
     });
@@ -21,12 +21,12 @@ void main() {
     test('given unsorted PNGs, when listing, then they are sorted '
         'alphabetically', () async {
       const source = AssetPathSourceFake([
-        'assets/rooms/wasser_sumpf.png',
-        'assets/rooms/wasser.png',
-        'assets/rooms/bretter_eiche.png',
+        'assets/areas/wasser_sumpf.png',
+        'assets/areas/wasser.png',
+        'assets/areas/bretter_eiche.png',
       ]);
 
-      final names = await listAssetNames(source, 'assets/rooms');
+      final names = await listAssetNames(source, 'assets/areas');
 
       expect(names, ['bretter_eiche', 'wasser', 'wasser_sumpf']);
     });
@@ -34,13 +34,13 @@ void main() {
     test('given other files and nested folders, when listing, then they are '
         'ignored', () async {
       const source = AssetPathSourceFake([
-        'assets/rooms/sand.png',
-        'assets/rooms/readme.txt',
-        'assets/rooms/old/kies.png',
-        'assets/rooms_extra/ton.png',
+        'assets/areas/sand.png',
+        'assets/areas/readme.txt',
+        'assets/areas/old/kies.png',
+        'assets/areas_extra/ton.png',
       ]);
 
-      final names = await listAssetNames(source, 'assets/rooms');
+      final names = await listAssetNames(source, 'assets/areas');
 
       expect(names, ['sand']);
     });

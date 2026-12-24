@@ -35,12 +35,12 @@ void main() {
     Future<void> showBadge(WidgetTester tester) =>
         showPreviewBadge(tester, EditorPreviewBadge(controller: controller));
 
-    testWidgets('given the selected room, then its name and texture are '
+    testWidgets('given the selected area, then its name and texture are '
         'shown', (tester) async {
       await showBadge(tester);
 
       expect(find.text('Wald'), findsOneWidget);
-      expect(find.byType(RoomTextureSwatch), findsOneWidget);
+      expect(find.byType(AreaTextureSwatch), findsOneWidget);
     });
 
     testWidgets('given the selected object, then its noun and picture are '
@@ -73,14 +73,14 @@ void main() {
       expect(find.text('Wald'), findsNothing);
     });
 
-    testWidgets('when a new room is created, then its name is shown', (
+    testWidgets('when a new area is created, then its name is shown', (
       tester,
     ) async {
       await showBadge(tester);
 
-      controller.createRoomDefinition(
+      controller.createAreaDefinition(
         name: 'Küche',
-        texture: RoomTexture('wasser'),
+        texture: AreaTexture('wasser'),
       );
       await tester.pump();
 
@@ -88,16 +88,16 @@ void main() {
       expect(find.text('Wald'), findsNothing);
     });
 
-    testWidgets('given the selected room is deleted, then the eraser is '
+    testWidgets('given the selected area is deleted, then the eraser is '
         'shown', (tester) async {
-      controller.createRoomDefinition(
+      controller.createAreaDefinition(
         name: 'Küche',
-        texture: RoomTexture('wasser'),
+        texture: AreaTexture('wasser'),
       );
       await showBadge(tester);
       expect(find.text('Küche'), findsOneWidget);
 
-      controller.deleteRoomDefinition(1);
+      controller.deleteAreaDefinition(1);
       await tester.pump();
 
       expect(find.text('Radierer'), findsOneWidget);
@@ -240,7 +240,7 @@ void main() {
     });
 
     for (final (label, tool) in [
-      ('a room', const RoomTool(0)),
+      ('an area', const AreaTool(0)),
       ('a single-cell object', ObjectTool(ObjectType.craftingTable)),
       ('a window', ObjectTool(ObjectType.window)),
       ('the eraser', const EraserTool()),

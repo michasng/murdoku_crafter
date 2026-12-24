@@ -6,7 +6,7 @@ final class ConditionFormContext {
     required this.persons,
     required this.columnCount,
     required this.rowCount,
-    required this.rooms,
+    required this.areas,
   });
 
   final Person person;
@@ -17,7 +17,7 @@ final class ConditionFormContext {
 
   final int rowCount;
 
-  final List<Room> rooms;
+  final List<Area> areas;
 
   List<Person> get otherPersons => [
     for (final candidate in persons)

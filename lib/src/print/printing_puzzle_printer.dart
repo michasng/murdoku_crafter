@@ -31,7 +31,7 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
   });
 
   // Only the first frame is printed.
-  final Map<RoomTexture, List<ui.Image>> textureFrames;
+  final Map<AreaTexture, List<ui.Image>> textureFrames;
 
   final Map<Skin, ui.Image> skinImages;
 
@@ -99,7 +99,7 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
             child: PrintPageView(
               page: page,
               activeTheme: activeTheme(),
-              roomTextures: firstFrames,
+              areaTextures: firstFrames,
             ),
           ),
         ),

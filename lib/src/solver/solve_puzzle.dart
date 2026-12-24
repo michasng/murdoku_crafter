@@ -1,4 +1,5 @@
 import '../domain/index.dart';
+import '../internal/solver/area_headcount_rule.dart';
 import '../internal/solver/backtracking_search.dart';
 import '../internal/solver/condition_rule.dart';
 import '../internal/solver/deduction_rule.dart';
@@ -7,7 +8,6 @@ import '../internal/solver/last_candidate_line_rule.dart';
 import '../internal/solver/line_axis.dart';
 import '../internal/solver/line_group_rule.dart';
 import '../internal/solver/relational_propagation_rule.dart';
-import '../internal/solver/room_headcount_rule.dart';
 import '../internal/solver/shared_blocking_rule.dart';
 import '../internal/solver/single_placement_rule.dart';
 import '../internal/solver/solver_context.dart';
@@ -27,7 +27,7 @@ const List<DeductionRule> _deductionRules = [
   SharedBlockingRule(),
   LastCandidateLineRule(LineAxis.row),
   LastCandidateLineRule(LineAxis.column),
-  RoomHeadcountRule(),
+  AreaHeadcountRule(),
   LineGroupRule(LineAxis.row),
   LineGroupRule(LineAxis.column),
 ];

@@ -18,12 +18,12 @@ typedef _RelationDescriptor = ({
 final class WithObjectsConditionStrategy implements ConditionStrategy {
   const WithObjectsConditionStrategy({
     required this.label,
-    required this.sameRoomLabel,
+    required this.sameAreaLabel,
     required this.besideLabel,
     required this.onLabel,
     required this.inFrontOfLabel,
     required this.objectsLabel,
-    required this.sameRoomSelectionMode,
+    required this.sameAreaSelectionMode,
     required this.besideSelectionMode,
     required this.onSelectionMode,
     required this.inFrontOfSelectionMode,
@@ -31,7 +31,7 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
   });
 
   static const _relationToggleId = 'relation';
-  static const _sameRoomOptionId = 'sameRoom';
+  static const _sameAreaOptionId = 'sameArea';
   static const _besideOptionId = 'beside';
   static const _onOptionId = 'on';
   static const _inFrontOfOptionId = 'inFrontOf';
@@ -39,7 +39,7 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
   @override
   final String label;
 
-  final String sameRoomLabel;
+  final String sameAreaLabel;
 
   final String besideLabel;
 
@@ -49,7 +49,7 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
 
   final String objectsLabel;
 
-  final MultiSelectMode sameRoomSelectionMode;
+  final MultiSelectMode sameAreaSelectionMode;
 
   final MultiSelectMode besideSelectionMode;
 
@@ -61,9 +61,9 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
 
   List<_RelationDescriptor> get _relations => [
     (
-      id: _sameRoomOptionId,
-      label: sameRoomLabel,
-      selectionMode: sameRoomSelectionMode,
+      id: _sameAreaOptionId,
+      label: sameAreaLabel,
+      selectionMode: sameAreaSelectionMode,
       filter: ObjectTypeFilter.all,
       buildCondition: WithObjectsCondition.new,
     ),
@@ -91,7 +91,7 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
   ];
 
   _RelationDescriptor _descriptorFor(ConditionFormState state) {
-    final relationId = state.toggleValue(_relationToggleId, _sameRoomOptionId);
+    final relationId = state.toggleValue(_relationToggleId, _sameAreaOptionId);
     final relations = _relations;
     for (final relation in relations) {
       if (relation.id == relationId) return relation;
@@ -143,7 +143,7 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
       :final isNegated,
     ) =>
       ConditionFormState(
-        toggles: const {_relationToggleId: _sameRoomOptionId},
+        toggles: const {_relationToggleId: _sameAreaOptionId},
         objectTypes: {...objectTypes},
         isUnique: isUnique,
         isNegated: isNegated,

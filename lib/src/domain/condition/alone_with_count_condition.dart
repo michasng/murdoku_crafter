@@ -1,4 +1,4 @@
-import '../../internal/condition/evaluate_in_room_of.dart';
+import '../../internal/condition/evaluate_in_area_of.dart';
 import '../cell_position.dart';
 import '../grid_facts.dart';
 import '../person.dart';
@@ -55,7 +55,7 @@ final class AloneWithCountCondition extends Condition {
   }) => Truth.countEquals([
     for (final other in mapFacts.puzzle.persons)
       if (other.id != owner.id)
-        evaluateInRoomOf(cell, other, mapFacts, options),
+        evaluateInAreaOf(cell, other, mapFacts, options),
   ], target: count);
 
   @override

@@ -5,7 +5,7 @@ import '../internal/collect_area_edges.dart';
 
 class SketchGridLayout {
   const SketchGridLayout({
-    required this.roomCells,
+    required this.areaCells,
     required this.nonOccupiableCells,
     required this.areaEdges,
     required this.occupiableObjectBounds,
@@ -13,14 +13,14 @@ class SketchGridLayout {
   });
 
   factory SketchGridLayout.fromPuzzle(Puzzle puzzle) {
-    final rooms = computeRooms(puzzle);
+    final areas = computeAreas(puzzle);
     return SketchGridLayout(
-      roomCells: [for (final room in rooms) ...room.cells],
+      areaCells: [for (final area in areas) ...area.cells],
       nonOccupiableCells: [
         for (final position in puzzle.positions)
           if (_isNonOccupiable(puzzle.cellAt(position).objectType)) position,
       ],
-      areaEdges: collectAreaEdges(puzzle, rooms),
+      areaEdges: collectAreaEdges(puzzle, areas),
       occupiableObjectBounds: _collectOccupiableObjectBounds(puzzle),
       edgeObjectEdges: [
         for (final MapEntry(key: edge, value: objectType)
@@ -30,7 +30,7 @@ class SketchGridLayout {
     );
   }
 
-  final List<CellPosition> roomCells;
+  final List<CellPosition> areaCells;
 
   final List<CellPosition> nonOccupiableCells;
 

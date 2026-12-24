@@ -10,7 +10,7 @@ void main() {
       const source = AssetPathSourceFake([
         'assets/persons/zuri.png',
         'assets/persons/steve.png',
-        'assets/rooms/sand.png',
+        'assets/areas/sand.png',
       ]);
 
       final skins = await listSkins(source);

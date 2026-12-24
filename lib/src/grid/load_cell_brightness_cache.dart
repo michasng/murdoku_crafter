@@ -9,33 +9,33 @@ import 'cell_brightness_cache.dart';
 import 'rgba_pixels.dart';
 
 Future<CellBrightnessCache> loadCellBrightnessCache({
-  required Map<RoomTexture, List<ui.Image>> roomTextureFrames,
+  required Map<AreaTexture, List<ui.Image>> areaTextureFrames,
   AssetBundle? bundle,
 }) async {
   final effectiveBundle = bundle ?? rootBundle;
-  final (roomTexturePixels, objectPixelsByAssetPath) = await (
-    _extractRoomTexturePixels(roomTextureFrames),
+  final (areaTexturePixels, objectPixelsByAssetPath) = await (
+    _extractAreaTexturePixels(areaTextureFrames),
     _loadObjectPixels(effectiveBundle),
   ).wait;
   return CellBrightnessCache(
-    roomTexturePixels: roomTexturePixels,
+    areaTexturePixels: areaTexturePixels,
     objectPixelsByAssetPath: objectPixelsByAssetPath,
   );
 }
 
-Future<Map<RoomTexture, RgbaPixels>> _extractRoomTexturePixels(
-  Map<RoomTexture, List<ui.Image>> roomTextureFrames,
+Future<Map<AreaTexture, RgbaPixels>> _extractAreaTexturePixels(
+  Map<AreaTexture, List<ui.Image>> areaTextureFrames,
 ) async {
   final entries = await Future.wait([
     for (final MapEntry(key: texture, value: frames)
-        in roomTextureFrames.entries)
-      if (frames.isNotEmpty) _extractRoomTextureEntry(texture, frames.first),
+        in areaTextureFrames.entries)
+      if (frames.isNotEmpty) _extractAreaTextureEntry(texture, frames.first),
   ]);
   return Map.fromEntries(entries.nonNulls);
 }
 
-Future<MapEntry<RoomTexture, RgbaPixels>?> _extractRoomTextureEntry(
-  RoomTexture texture,
+Future<MapEntry<AreaTexture, RgbaPixels>?> _extractAreaTextureEntry(
+  AreaTexture texture,
   ui.Image image,
 ) async {
   final pixels = await _extractPixels(image);

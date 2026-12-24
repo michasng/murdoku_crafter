@@ -18,24 +18,24 @@ void main() {
       rowCount: 2,
       cells: const [
         Cell(
-          roomDefinitionId: 0,
-          roomId: 0,
+          areaDefinitionId: 0,
+          areaId: 0,
           objectType: ObjectType.craftingTable,
         ),
-        Cell(roomDefinitionId: 1, roomId: 1, draftPersonId: 0),
+        Cell(areaDefinitionId: 1, areaId: 1, draftPersonId: 0),
         Cell.empty,
-        Cell(roomDefinitionId: 1, roomId: 1, objectType: ObjectType.flower),
+        Cell(areaDefinitionId: 1, areaId: 1, objectType: ObjectType.flower),
       ],
-      roomDefinitions: const [
-        RoomDefinition(
+      areaDefinitions: const [
+        AreaDefinition(
           id: 0,
           name: 'Raum',
-          texture: RoomTexture('bretter_eiche'),
+          texture: AreaTexture('bretter_eiche'),
         ),
-        RoomDefinition(
+        AreaDefinition(
           id: 1,
           name: 'Garten',
-          texture: RoomTexture('gras_ebene'),
+          texture: AreaTexture('gras_ebene'),
         ),
       ],
       persons: [
@@ -231,8 +231,8 @@ void main() {
       final withLargeChest = puzzle.copyWith(
         cells: [
           Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.christmasChest,
             objectVariant: largeChest,
             objectOrientation: ObjectType.defaultOrientation,
@@ -250,33 +250,33 @@ void main() {
       expect(() => codec.decode(json), throwsFormatException);
     });
 
-    test('given room textures, when round-tripped, then they are kept', () {
+    test('given area textures, when round-tripped, then they are kept', () {
       for (final texture in [
-        const RoomTexture('wasser'),
-        const RoomTexture('bretter_eiche'),
+        const AreaTexture('wasser'),
+        const AreaTexture('bretter_eiche'),
       ]) {
         final textured = puzzle.copyWith(
-          roomDefinitions: [
-            RoomDefinition(id: 0, name: 'Raum', texture: texture),
-            puzzle.roomDefinitions.last,
+          areaDefinitions: [
+            AreaDefinition(id: 0, name: 'Raum', texture: texture),
+            puzzle.areaDefinitions.last,
           ],
         );
 
         final decoded = codec.decode(codec.encode(textured));
 
-        expect(decoded.roomDefinitions.first.texture, texture);
+        expect(decoded.areaDefinitions.first.texture, texture);
       }
     });
 
-    test('given a room texture, when encoded, then its file name is used', () {
+    test('given an area texture, when encoded, then its file name is used', () {
       final textured = puzzle.copyWith(
-        roomDefinitions: [
-          const RoomDefinition(
+        areaDefinitions: [
+          const AreaDefinition(
             id: 0,
             name: 'Raum',
-            texture: RoomTexture('bruchstein_bemoost'),
+            texture: AreaTexture('bruchstein_bemoost'),
           ),
-          puzzle.roomDefinitions.last,
+          puzzle.areaDefinitions.last,
         ],
       );
 
@@ -325,8 +325,8 @@ void main() {
         final decoded = codec.decode(json);
 
         expect(
-          decoded.roomDefinitions.first.texture,
-          const RoomTexture('oak_planks'),
+          decoded.areaDefinitions.first.texture,
+          const AreaTexture('oak_planks'),
         );
       },
     );
@@ -400,9 +400,9 @@ void main() {
       expect(() => codec.decode('not json'), throwsFormatException);
     });
 
-    test('given an in room condition, when encoded and decoded, then it is '
+    test('given an in area condition, when encoded and decoded, then it is '
         'unchanged', () {
-      final withRooms = puzzle.copyWith(
+      final withAreas = puzzle.copyWith(
         persons: [
           Person(
             id: 0,
@@ -411,14 +411,14 @@ void main() {
             skin: Skin.defaultSkin,
             isVictim: false,
             clue: Clue([
-              InRoomCondition(
-                rooms: {
-                  RoomReference(
+              InAreaCondition(
+                areas: {
+                  AreaReference(
                     id: 0,
                     name: 'Küche',
                     gender: GrammaticalGender.feminine,
                   ),
-                  RoomReference(
+                  AreaReference(
                     id: 1,
                     name: 'Bad',
                     gender: GrammaticalGender.neuter,
@@ -432,7 +432,7 @@ void main() {
         ],
       );
 
-      expect(codec.decode(codec.encode(withRooms)), withRooms);
+      expect(codec.decode(codec.encode(withAreas)), withAreas);
     });
 
     test('given gender person references, when encoded and decoded, then '
@@ -466,21 +466,21 @@ void main() {
       );
     });
 
-    test('given a room definition with a gender, when encoded and decoded, '
+    test('given an area definition with a gender, when encoded and decoded, '
         'then the gender is kept', () {
       final withGender = puzzle.copyWith(
-        roomDefinitions: const [
-          RoomDefinition(
+        areaDefinitions: const [
+          AreaDefinition(
             id: 0,
             name: 'Keller',
-            texture: RoomTexture('bretter_eiche'),
+            texture: AreaTexture('bretter_eiche'),
             gender: GrammaticalGender.masculine,
           ),
         ],
       );
 
       expect(
-        codec.decode(codec.encode(withGender)).roomDefinitions.single.gender,
+        codec.decode(codec.encode(withGender)).areaDefinitions.single.gender,
         GrammaticalGender.masculine,
       );
     });
@@ -490,16 +490,16 @@ void main() {
       final withBed = puzzle.copyWith(
         cells: const [
           Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 0,
           ),
-          Cell(roomDefinitionId: 1, roomId: 1, objectType: ObjectType.flower),
+          Cell(areaDefinitionId: 1, areaId: 1, objectType: ObjectType.flower),
           Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.south,
             objectPartIndex: 1,
@@ -522,8 +522,8 @@ void main() {
         'variant and placement metadata round-trip', () {
       final largeChest = multiCellVariantOf(ObjectType.christmasChest);
       Cell part(int partIndex) => Cell(
-        roomDefinitionId: 0,
-        roomId: 0,
+        areaDefinitionId: 0,
+        areaId: 0,
         objectType: ObjectType.christmasChest,
         objectVariant: largeChest,
         objectOrientation: ObjectType.defaultOrientation,
@@ -594,8 +594,8 @@ void main() {
       expect(
         decoded.cellAt(const CellPosition(column: 0, row: 0)),
         const Cell(
-          roomDefinitionId: 0,
-          roomId: 0,
+          areaDefinitionId: 0,
+          areaId: 0,
           objectType: ObjectType.craftingTable,
         ),
       );
@@ -616,8 +616,8 @@ void main() {
         expect(
           decoded.cellAt(const CellPosition(column: 0, row: 0)),
           const Cell(
-            roomDefinitionId: 0,
-            roomId: 0,
+            areaDefinitionId: 0,
+            areaId: 0,
             objectType: ObjectType.bed,
             objectOrientation: CardinalDirection.east,
             objectPartIndex: 1,
@@ -840,7 +840,7 @@ void main() {
       expect(() => codec.decode(json), throwsFormatException);
     });
 
-    test('given a cell with a room definition but no room, when decoded, then '
+    test('given a cell with an area definition but no area, when decoded, then '
         'it fails', () {
       final json = codec
           .encode(puzzle)

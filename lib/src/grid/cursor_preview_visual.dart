@@ -1,6 +1,6 @@
 import '../domain/index.dart';
 
-part 'room_texture_visual.dart';
+part 'area_texture_visual.dart';
 part 'candidate_initial_visual.dart';
 part 'exclusion_icon_visual.dart';
 part 'object_picture_visual.dart';

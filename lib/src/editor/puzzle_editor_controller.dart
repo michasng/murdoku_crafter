@@ -11,7 +11,7 @@ import 'compute_cursor_preview.dart';
 import 'compute_edge_cursor_preview.dart';
 import 'compute_would_be_edge_edit.dart';
 import 'compute_would_be_edit.dart';
-import 'normalize_room_ids.dart';
+import 'normalize_area_ids.dart';
 import 'solution_preview_controller.dart';
 import 'tool/index.dart';
 import 'verification_report.dart';
@@ -71,9 +71,9 @@ final class PuzzleEditorController extends ChangeNotifier {
       _selectedVariants[objectType] ?? objectType.defaultVariant;
 
   static EditorTool _initialToolFor(Puzzle puzzle) {
-    final firstDefinition = puzzle.roomDefinitions.firstOrNull;
+    final firstDefinition = puzzle.areaDefinitions.firstOrNull;
     if (firstDefinition == null) return const EraserTool();
-    return RoomTool(firstDefinition.id);
+    return AreaTool(firstDefinition.id);
   }
 
   void changeSettings(PuzzleSettings settings) {
@@ -244,29 +244,29 @@ final class PuzzleEditorController extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool isRoomDefinitionDeletable(int id) =>
-      _puzzle.cells.every((cell) => cell.roomDefinitionId != id);
+  bool isAreaDefinitionDeletable(int id) =>
+      _puzzle.cells.every((cell) => cell.areaDefinitionId != id);
 
-  void deleteRoomDefinition(int id) {
-    if (!isRoomDefinitionDeletable(id)) return;
-    if (_selectedTool == RoomTool(id)) _selectedTool = const EraserTool();
+  void deleteAreaDefinition(int id) {
+    if (!isAreaDefinitionDeletable(id)) return;
+    if (_selectedTool == AreaTool(id)) _selectedTool = const EraserTool();
     _applyEdit(
       _puzzle.copyWith(
-        roomDefinitions: [
-          for (final definition in _puzzle.roomDefinitions)
+        areaDefinitions: [
+          for (final definition in _puzzle.areaDefinitions)
             if (definition.id != id) definition,
         ],
       ),
     );
   }
 
-  void updateRoomDefinition(
+  void updateAreaDefinition(
     int id, {
     required String name,
-    required RoomTexture texture,
+    required AreaTexture texture,
     required GrammaticalGender gender,
   }) {
-    final renamed = RoomDefinition(
+    final renamed = AreaDefinition(
       id: id,
       name: name,
       texture: texture,
@@ -274,29 +274,29 @@ final class PuzzleEditorController extends ChangeNotifier {
     );
     _applyEdit(
       _puzzle.copyWith(
-        roomDefinitions: [
-          for (final definition in _puzzle.roomDefinitions)
+        areaDefinitions: [
+          for (final definition in _puzzle.areaDefinitions)
             definition.id == id ? renamed : definition,
         ],
       ),
     );
   }
 
-  void createRoomDefinition({
+  void createAreaDefinition({
     required String name,
-    required RoomTexture texture,
+    required AreaTexture texture,
     GrammaticalGender gender = GrammaticalGender.feminine,
   }) {
-    final highestId = _puzzle.roomDefinitions
+    final highestId = _puzzle.areaDefinitions
         .map((definition) => definition.id)
         .maxOrNull;
     final id = highestId == null ? 0 : highestId + 1;
-    _selectedTool = RoomTool(id);
+    _selectedTool = AreaTool(id);
     _applyEdit(
       _puzzle.copyWith(
-        roomDefinitions: [
-          ..._puzzle.roomDefinitions,
-          RoomDefinition(id: id, name: name, texture: texture, gender: gender),
+        areaDefinitions: [
+          ..._puzzle.areaDefinitions,
+          AreaDefinition(id: id, name: name, texture: texture, gender: gender),
         ],
       ),
     );
@@ -361,12 +361,12 @@ final class PuzzleEditorController extends ChangeNotifier {
 
   void _applyEdit(Puzzle editedPuzzle) {
     _activeVerification = null;
-    final normalizedPuzzle = normalizeRoomIds(editedPuzzle);
-    final rooms = computeRooms(normalizedPuzzle);
+    final normalizedPuzzle = normalizeAreaIds(editedPuzzle);
+    final areas = computeAreas(normalizedPuzzle);
     _puzzle = normalizedPuzzle.copyWith(
       persons: [
         for (final person in normalizedPuzzle.persons)
-          person.copyWith(clue: person.clue.withRoomsSynced(rooms)),
+          person.copyWith(clue: person.clue.withAreasSynced(areas)),
       ],
       status: PuzzleStatus.unchecked,
       solution: () => null,
