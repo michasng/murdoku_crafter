@@ -70,7 +70,7 @@ void main() {
       });
     });
 
-    group('given a area corner check', () {
+    group('given an area corner check', () {
       test('area edges on two perpendicular sides make an area corner', () {
         final facts = GridFacts(_puzzleFromRows(['BB', 'BB']));
 

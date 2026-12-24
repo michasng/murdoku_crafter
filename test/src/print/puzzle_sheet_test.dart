@@ -667,7 +667,7 @@ void main() {
       await showPersons(tester, base.copyWith(persons: createPersons(2)));
       final titleFew = tester.getRect(find.text('1. Villa'));
       final descriptionFew = tester.getRect(find.text(description));
-      final mapFew = tester.getRect(find.byType(PuzzleGridView));
+      final gridFew = tester.getRect(find.byType(PuzzleGridView));
 
       await showPersons(
         tester,
@@ -686,11 +686,11 @@ void main() {
       );
       final titleMany = tester.getRect(find.text('1. Villa'));
       final descriptionMany = tester.getRect(find.text(description));
-      final mapMany = tester.getRect(find.byType(PuzzleGridView));
+      final gridMany = tester.getRect(find.byType(PuzzleGridView));
 
       expect(titleMany.height, titleFew.height);
       expect(descriptionMany.height, descriptionFew.height);
-      expect(mapFew.height, greaterThan(mapMany.height));
+      expect(gridFew.height, greaterThan(gridMany.height));
     });
   });
 }

@@ -647,12 +647,12 @@ void main() {
 
         expect(find.text('Vorschau'), findsOneWidget);
         expect(find.byIcon(Icons.visibility_rounded), findsOneWidget);
-        final initialMap = tester.widget<PuzzleGridView>(
+        final initialGrid = tester.widget<PuzzleGridView>(
           find.byType(PuzzleGridView),
         );
-        expect(initialMap.placements, {topLeft: first});
-        expect(initialMap.blockedCells, isNotEmpty);
-        expect(initialMap.candidateMarks, {
+        expect(initialGrid.placements, {topLeft: first});
+        expect(initialGrid.blockedCells, isNotEmpty);
+        expect(initialGrid.candidateMarks, {
           middle: [second],
           bottomRight: [second],
         });
@@ -661,21 +661,21 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byIcon(Icons.visibility_off_rounded), findsOneWidget);
-        final hiddenMap = tester.widget<PuzzleGridView>(
+        final hiddenGrid = tester.widget<PuzzleGridView>(
           find.byType(PuzzleGridView),
         );
-        expect(hiddenMap.placements, isEmpty);
-        expect(hiddenMap.blockedCells, isEmpty);
-        expect(hiddenMap.candidateMarks, isEmpty);
+        expect(hiddenGrid.placements, isEmpty);
+        expect(hiddenGrid.blockedCells, isEmpty);
+        expect(hiddenGrid.candidateMarks, isEmpty);
 
         await tester.tap(find.text('Vorschau'));
         await tester.pumpAndSettle();
 
         expect(find.byIcon(Icons.visibility_rounded), findsOneWidget);
-        final restoredMap = tester.widget<PuzzleGridView>(
+        final restoredGrid = tester.widget<PuzzleGridView>(
           find.byType(PuzzleGridView),
         );
-        expect(restoredMap.placements, {topLeft: first});
+        expect(restoredGrid.placements, {topLeft: first});
       });
 
       testWidgets('tapping persons toggles only their grid visuals and turns '
@@ -697,12 +697,12 @@ void main() {
         await tester.pump();
 
         expect(controller.selectedTool, initialTool);
-        final filteredMap = tester.widget<PuzzleGridView>(
+        final filteredGrid = tester.widget<PuzzleGridView>(
           find.byType(PuzzleGridView),
         );
-        expect(filteredMap.placements, isEmpty);
-        expect(filteredMap.blockedCells, isEmpty);
-        expect(filteredMap.candidateMarks, {
+        expect(filteredGrid.placements, isEmpty);
+        expect(filteredGrid.blockedCells, isEmpty);
+        expect(filteredGrid.candidateMarks, {
           middle: [second],
           bottomRight: [second],
         });
@@ -1148,7 +1148,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      Finder dialogMaps() => find.descendant(
+      Finder dialogGrids() => find.descendant(
         of: find.byType(AlertDialog),
         matching: find.byType(PuzzleGridView),
       );
@@ -1199,7 +1199,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(dialogMaps(), findsOneWidget);
+        expect(dialogGrids(), findsOneWidget);
         expect(controller.puzzle.status, PuzzleStatus.valid);
       });
 
@@ -1225,7 +1225,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(dialogMaps(), findsNWidgets(2));
+        expect(dialogGrids(), findsNWidgets(2));
         expect(controller.puzzle.status, PuzzleStatus.invalid);
       });
 
@@ -1317,7 +1317,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(dialogMaps(), findsNothing);
+        expect(dialogGrids(), findsNothing);
         await tester.tap(find.text('Schließen'));
         await tester.pumpAndSettle();
         expect(find.byType(AlertDialog), findsNothing);
