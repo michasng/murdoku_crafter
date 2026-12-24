@@ -191,6 +191,9 @@ _Avoid_: Editor preview
 **Print preview (German: Druckvorschau)**:
 An in-app preview of the A4 pages to be printed for the selected puzzles, shown before confirming or canceling a print.
 
+**Help (German: Hilfe)**:
+An in-app reference of printable A4 pages explaining Murdoku's rules.
+
 **Object legend (German: Objektlegende)**:
 The key printed beside the grid on a puzzle sheet, grouping the grid's occupiable and non-occupiable objects with their used object variants and German names.
 
