@@ -83,7 +83,6 @@ void main() {
         );
 
         expect(grid.areaEdges, {
-          // Outer perimeter
           (const Offset(0, 0), const Offset(1, 0)),
           (const Offset(1, 0), const Offset(2, 0)),
           (const Offset(0, 2), const Offset(1, 2)),
@@ -92,7 +91,6 @@ void main() {
           (const Offset(0, 1), const Offset(0, 2)),
           (const Offset(2, 0), const Offset(2, 1)),
           (const Offset(2, 1), const Offset(2, 2)),
-          // Internal boundary between white (col 0) and green (col 1)
           (const Offset(1, 0), const Offset(1, 1)),
           (const Offset(1, 1), const Offset(1, 2)),
         });
@@ -105,17 +103,13 @@ void main() {
         );
 
         expect(grid.areaEdges, {
-          // Top edge
           (const Offset(0, 0), const Offset(1, 0)),
           (const Offset(1, 0), const Offset(2, 0)),
           (const Offset(2, 0), const Offset(3, 0)),
-          // Left and right edges of top bar
           (const Offset(0, 0), const Offset(0, 1)),
           (const Offset(3, 0), const Offset(3, 1)),
-          // Underside of top bar wings (bordering absent cells)
           (const Offset(0, 1), const Offset(1, 1)),
           (const Offset(2, 1), const Offset(3, 1)),
-          // Stem sides and bottom
           (const Offset(1, 1), const Offset(1, 2)),
           (const Offset(2, 1), const Offset(2, 2)),
           (const Offset(1, 2), const Offset(2, 2)),
