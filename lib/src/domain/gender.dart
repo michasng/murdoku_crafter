@@ -3,29 +3,29 @@ import 'grammatical_gender.dart';
 enum Gender {
   man(
     pronoun: 'Er',
-    possessive: 'seines',
+    possessiveGenitive: 'seines',
     germanNoun: 'Mann',
     grammaticalGender: .masculine,
   ),
 
   woman(
     pronoun: 'Sie',
-    possessive: 'ihres',
+    possessiveGenitive: 'ihres',
     germanNoun: 'Frau',
     grammaticalGender: .feminine,
   );
 
   const Gender({
     required this.pronoun,
-    required this.possessive,
+    required this.possessiveGenitive,
     required this.germanNoun,
     required this.grammaticalGender,
   });
 
   final String pronoun;
 
-  // Genitive, masculine or neuter.
-  final String possessive;
+  // Masculine or neuter.
+  final String possessiveGenitive;
 
   final String germanNoun;
 

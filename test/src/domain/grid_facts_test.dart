@@ -487,7 +487,7 @@ void main() {
         );
       });
 
-      test('WithObjects, RowWith, and ColumnWith conditions evaluate border '
+      test('WithObjects, RowWith, and ColumnWith conditions evaluate edge '
           'objects accurately', () {
         Truth evaluate(
           Condition condition,

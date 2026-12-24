@@ -16,7 +16,7 @@ List<TextSegment> describeAreaPartSentence({
   ],
   if (isNegated) ...const [TextSegment.bold('nicht'), TextSegment.plain(' ')],
   ...areaPart,
-  TextSegment.plain(' ${isUnique ? 'eines' : ownerGender.possessive} '),
+  TextSegment.plain(' ${isUnique ? 'eines' : ownerGender.possessiveGenitive} '),
   const TextSegment.bold('Bereichs'),
   if (isUnique) const TextSegment.plain(' war'),
 ];
