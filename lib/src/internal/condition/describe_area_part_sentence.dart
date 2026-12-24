@@ -1,5 +1,6 @@
 import '../../domain/condition/text_segment.dart';
 import '../../domain/gender.dart';
+import 'describe_sentence.dart';
 
 // A unique clue compares all areas, so it names any area, not the owner's.
 List<TextSegment> describeAreaPartSentence({
@@ -7,16 +8,17 @@ List<TextSegment> describeAreaPartSentence({
   required bool isUnique,
   required bool isNegated,
   required List<TextSegment> areaPart,
-}) => [
-  TextSegment.plain('${ownerGender.pronoun} war '),
-  if (isUnique) ...const [
-    TextSegment.plain('die '),
-    TextSegment.bold('einzige'),
-    TextSegment.plain(' Person, die '),
+}) => describeSentence(
+  ownerGender: ownerGender,
+  isUnique: isUnique,
+  isNegated: isNegated,
+  uniqueLink: ', die ',
+  predicate: [
+    ...areaPart,
+    TextSegment.plain(
+      ' ${isUnique ? 'eines' : ownerGender.possessiveGenitive} ',
+    ),
+    const TextSegment.bold('Bereichs'),
+    if (isUnique) const TextSegment.plain(' war'),
   ],
-  if (isNegated) ...const [TextSegment.bold('nicht'), TextSegment.plain(' ')],
-  ...areaPart,
-  TextSegment.plain(' ${isUnique ? 'eines' : ownerGender.possessiveGenitive} '),
-  const TextSegment.bold('Bereichs'),
-  if (isUnique) const TextSegment.plain(' war'),
-];
+);
