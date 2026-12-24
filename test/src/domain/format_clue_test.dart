@@ -166,7 +166,7 @@ void main() {
             ),
           ),
         ),
-        'Er war in einem Raum mit einem Kaktus und einer Werkbank.',
+        'Er war in einem Bereich mit einem Kaktus und einer Werkbank.',
       );
       expect(
         format(
@@ -178,7 +178,7 @@ void main() {
             ),
           ),
         ),
-        'Er war die einzige Person nicht in einem Raum mit einem Kaktus '
+        'Er war die einzige Person nicht in einem Bereich mit einem Kaktus '
         'oder einer Werkbank.',
       );
     });
@@ -346,18 +346,90 @@ void main() {
       );
     });
 
-    test('given area edge and area corner conditions, then they read as in the spec', () {
-      expect(
-        format(
-          _clue(const AtAreaEdgeCondition(isUnique: true, isNegated: true)),
+    group('given area edge and area corner conditions', () {
+      for (final (condition, text) in const <(Condition, String)>[
+        (
+          AtAreaEdgeCondition(isUnique: false, isNegated: false),
+          'Er war am Rand seines Bereichs.',
         ),
-        'Er war die einzige Person nicht an einer Wand.',
+        (
+          AtAreaEdgeCondition(isUnique: false, isNegated: true),
+          'Er war nicht am Rand seines Bereichs.',
+        ),
+        (
+          AtAreaEdgeCondition(isUnique: true, isNegated: false),
+          'Er war die einzige Person, die am Rand eines Bereichs war.',
+        ),
+        (
+          AtAreaEdgeCondition(isUnique: true, isNegated: true),
+          'Er war die einzige Person, die nicht am Rand eines Bereichs war.',
+        ),
+        (
+          InAreaCornerCondition(isUnique: false, isNegated: false),
+          'Er war in einer Ecke seines Bereichs.',
+        ),
+        (
+          InAreaCornerCondition(isUnique: false, isNegated: true),
+          'Er war nicht in einer Ecke seines Bereichs.',
+        ),
+        (
+          InAreaCornerCondition(isUnique: true, isNegated: false),
+          'Er war die einzige Person, die in einer Ecke eines Bereichs war.',
+        ),
+        (
+          InAreaCornerCondition(isUnique: true, isNegated: true),
+          'Er war die einzige Person, die nicht in einer Ecke eines Bereichs '
+              'war.',
+        ),
+      ]) {
+        test('then it reads "$text"', () {
+          expect(format(_clue(condition)), text);
+        });
+      }
+
+      test('given a woman, then the area is hers', () {
+        expect(
+          format(
+            _clue(
+              const InAreaCornerCondition(isUnique: false, isNegated: false),
+            ),
+            owner: bianka,
+          ),
+          'Sie war in einer Ecke ihres Bereichs.',
+        );
+      });
+
+      test('then key terms are bold', () {
+        final clue = _clue(
+          const AtAreaEdgeCondition(isUnique: true, isNegated: true),
+        );
+
+        expect(formatClue(clue, owner: anton, persons: persons), const [
+          TextSegment.plain('Er war die '),
+          TextSegment.bold('einzige'),
+          TextSegment.plain(' Person, die '),
+          TextSegment.bold('nicht'),
+          TextSegment.plain(' am '),
+          TextSegment.bold('Rand'),
+          TextSegment.plain(' eines '),
+          TextSegment.bold('Bereichs'),
+          TextSegment.plain(' war.'),
+        ]);
+      });
+    });
+
+    test('given a with objects condition, then "Bereich" is bold', () {
+      final clue = _clue(
+        WithObjectsCondition(
+          objectTypes: {ObjectType.bed},
+          isUnique: false,
+          isNegated: false,
+        ),
       );
+
       expect(
-        format(
-          _clue(const InAreaCornerCondition(isUnique: false, isNegated: false)),
-        ),
-        'Er war in einer Ecke.',
+        formatClue(clue, owner: anton, persons: persons),
+        contains(const TextSegment.bold('Bereich')),
       );
     });
 
@@ -446,7 +518,7 @@ void main() {
             ),
           ),
         ),
-        'Er war in einem Raum mit einem Bett.',
+        'Er war in einem Bereich mit einem Bett.',
       );
       expect(
         format(

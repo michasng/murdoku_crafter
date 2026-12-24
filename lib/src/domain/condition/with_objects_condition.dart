@@ -88,7 +88,9 @@ final class WithObjectsCondition extends Condition {
     isUnique: isUnique,
     isNegated: isNegated,
     predicate: [
-      const TextSegment.plain('in einem Raum mit '),
+      const TextSegment.plain('in einem '),
+      const TextSegment.bold('Bereich'),
+      const TextSegment.plain(' mit '),
       ...describeObjectTypes(
         objectTypes,
         conjunction: isNegated ? 'oder' : 'und',
