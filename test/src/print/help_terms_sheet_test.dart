@@ -88,6 +88,20 @@ void main() {
       for (final title in titles) {
         expect(find.text(title), findsOneWidget);
       }
+      final positioned = [
+        for (final title in titles)
+          (title: title, offset: tester.getTopLeft(find.text(title))),
+      ]..sort((a, b) {
+        if ((a.offset.dy - b.offset.dy).abs() > 1) {
+          return a.offset.dy.compareTo(b.offset.dy);
+        }
+        return a.offset.dx.compareTo(b.offset.dx);
+      });
+      expect(
+        tester.getTopLeft(find.text('Begriffe')).dy,
+        lessThan(positioned.first.offset.dy),
+      );
+      expect([for (final entry in positioned) entry.title], titles);
       expect(gridFinder(), findsNWidgets(10));
     });
 
