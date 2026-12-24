@@ -48,13 +48,21 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
     required void Function(PrintProgress progress) onProgress,
     PrintHorizontalMargins horizontalMargins =
         PrintHorizontalMargins.defaultMargins,
+  }) => printPages(
+    assembleBatchPrintPages(puzzles, horizontalMargins: horizontalMargins),
+    documentName: 'Murdoku',
+    onProgress: onProgress,
+  );
+
+  @override
+  Future<void> printPages(
+    List<PrintPage> pages, {
+    required String documentName,
+    required void Function(PrintProgress progress) onProgress,
   }) async {
     await preloadPictures(bundle: assetBundle ?? rootBundle);
     await runBatchPrint(
-      pages: assembleBatchPrintPages(
-        puzzles,
-        horizontalMargins: horizontalMargins,
-      ),
+      pages: pages,
       renderPage: _renderPage,
       presentPages: (images) async {
         final document = pdf.Document();
@@ -69,7 +77,7 @@ class PrintingPuzzlePrinter implements PuzzlePrinter {
           );
         }
         final documentBytes = await document.save();
-        await presentPdf(documentBytes, 'Murdoku');
+        await presentPdf(documentBytes, documentName);
       },
       onProgress: onProgress,
     );
