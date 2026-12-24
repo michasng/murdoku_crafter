@@ -892,7 +892,7 @@ void main() {
 
     testWidgets(
       'given the default Mit Objekten strategy, when switching relations, '
-      'then Vor shows only border objects and Neben and Auf exclude them',
+      'then Vor shows only edge objects and Neben and Auf exclude them',
       (tester) async {
         final flower = ObjectType.flower.germanNoun;
         final cactus = ObjectType.cactus.germanNoun;
@@ -925,26 +925,26 @@ void main() {
         await addCondition(tester);
         await choose(tester, 'Bedingung', 'Mit Objekten');
 
-        // Im gleichen Raum: includes cell objects and border objects.
+        // Im gleichen Raum: includes cell objects and edge objects.
         expect(find.widgetWithText(FilterChip, flower), findsOneWidget);
         expect(find.widgetWithText(FilterChip, cactus), findsOneWidget);
         expect(find.widgetWithText(FilterChip, window), findsOneWidget);
 
-        // Neben: excludes border objects.
+        // Neben: excludes edge objects.
         await tester.tap(find.text('Neben'));
         await tester.pumpAndSettle();
         expect(find.widgetWithText(FilterChip, flower), findsOneWidget);
         expect(find.widgetWithText(FilterChip, cactus), findsOneWidget);
         expect(find.widgetWithText(FilterChip, window), findsNothing);
 
-        // Auf: occupiable only (excludes non-occupiable and border objects).
+        // Auf: occupiable only (excludes non-occupiable and edge objects).
         await tester.tap(find.text('Auf'));
         await tester.pumpAndSettle();
         expect(find.widgetWithText(FilterChip, flower), findsOneWidget);
         expect(find.widgetWithText(FilterChip, cactus), findsNothing);
         expect(find.widgetWithText(FilterChip, window), findsNothing);
 
-        // Vor: border objects only, with "Alle davon" / "Keines davon".
+        // Vor: edge objects only, with "Alle davon" / "Keines davon".
         await tester.tap(find.text('Vor'));
         await tester.pumpAndSettle();
         expect(find.widgetWithText(FilterChip, window), findsOneWidget);

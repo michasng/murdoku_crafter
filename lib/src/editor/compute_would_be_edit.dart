@@ -113,7 +113,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPaintingRoom(
   if (objectInstancePositions(puzzle, position).length > 1) return const {};
   final roomId = _roomIdForPainting(puzzle, position, roomDefinitionId);
   final paintedCell = Cell(roomDefinitionId: roomDefinitionId, roomId: roomId);
-  if (_wouldRemoveWallWithBorderObject(puzzle, position, paintedCell)) {
+  if (_wouldRemoveWallWithEdgeObject(puzzle, position, paintedCell)) {
     return const {};
   }
   return {
@@ -132,7 +132,7 @@ Map<CellPosition, Cell> _wouldBeCellsAfterPlacingObject(
   CardinalDirection orientation, {
   ObjectStrokeMode? objectStrokeMode,
 }) {
-  if (objectType.isBorderObject) return const {};
+  if (objectType.isEdgeObject) return const {};
   final cell = puzzle.cellAt(position);
   if (cell.isEmpty) return const {};
   final matchesExisting = _hasSameObject(
@@ -221,21 +221,21 @@ Map<CellPosition, Cell> _wouldBeCellsAfterErasing(
     };
   }
   if (cell.isEmpty) return const {};
-  if (_wouldRemoveWallWithBorderObject(puzzle, position, Cell.empty)) {
+  if (_wouldRemoveWallWithEdgeObject(puzzle, position, Cell.empty)) {
     return const {};
   }
   return {position: Cell.empty};
 }
 
-bool _wouldRemoveWallWithBorderObject(
+bool _wouldRemoveWallWithEdgeObject(
   Puzzle puzzle,
   CellPosition position,
   Cell candidateCell,
 ) {
-  if (puzzle.borderObjects.isEmpty) return false;
+  if (puzzle.edgeObjects.isEmpty) return false;
   final occupiedTouchingEdges = [
     for (final edge in BorderEdge.surrounding(position))
-      if (puzzle.borderObjects.containsKey(edge)) edge,
+      if (puzzle.edgeObjects.containsKey(edge)) edge,
   ];
   if (occupiedTouchingEdges.isEmpty) return false;
   final candidatePuzzle = puzzle.withCellAt(position, candidateCell);

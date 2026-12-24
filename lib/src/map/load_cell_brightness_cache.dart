@@ -45,7 +45,7 @@ Future<MapEntry<RoomTexture, RgbaPixels>?> _extractRoomTextureEntry(
 Future<Map<String, RgbaPixels>> _loadObjectPixels(AssetBundle bundle) async {
   final assetPaths = <String>{
     for (final objectType in ObjectType.values)
-      if (!objectType.isBorderObject)
+      if (!objectType.isEdgeObject)
         for (final variant in objectType.variants)
           if (variant.isMultiCell)
             ...multiCellObjectAssetPaths(objectType, variant)

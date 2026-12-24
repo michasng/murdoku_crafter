@@ -82,7 +82,7 @@ class MapView extends StatelessWidget {
 
   final ValueChanged<BorderEdge>? onBorderEdgePointed;
 
-  // Hover and hit-testing use the narrow eraser zone only on edges that already hold a border object.
+  // Hover and hit-testing use the narrow eraser zone only on edges that already hold an edge object.
   final bool onlyOccupiedBorderEdges;
 
   final ValueChanged<CellPosition>? onCellTapped;
@@ -225,9 +225,9 @@ class MapView extends StatelessWidget {
                 ),
               ),
               for (final MapEntry(key: edge, value: objectType)
-                  in puzzle.borderObjects.entries)
+                  in puzzle.edgeObjects.entries)
                 if (cursorPreview.borderEdges[edge]?.erased != objectType)
-                  _buildBorderObjectPositioned(edge, cellSize),
+                  _buildEdgeObjectPositioned(edge, cellSize),
               for (final position in puzzle.positions)
                 if (puzzle.cellAt(position) case final cell)
                   if (cell.objectType case final objectType?)
@@ -362,7 +362,7 @@ class MapView extends StatelessWidget {
               for (final MapEntry(key: edge, value: edgePreview)
                   in cursorPreview.borderEdges.entries)
                 if ((edgePreview.placed ?? edgePreview.erased) != null)
-                  _buildBorderObjectPositioned(
+                  _buildEdgeObjectPositioned(
                     edge,
                     cellSize,
                     opacity: _previewOpacity,
@@ -654,8 +654,8 @@ class MapView extends StatelessWidget {
           );
   }
 
-  // Only windows are border objects, drawn centered on the wall line.
-  Widget _buildBorderObjectPositioned(
+  // Only windows are edge objects, drawn centered on the wall line.
+  Widget _buildEdgeObjectPositioned(
     BorderEdge edge,
     double cellSize, {
     double? opacity,

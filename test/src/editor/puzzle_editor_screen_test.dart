@@ -1861,7 +1861,7 @@ void main() {
       });
     });
 
-    group('when placing border objects', () {
+    group('when placing edge objects', () {
       Offset pointOnMap(
         WidgetTester tester, {
         required double columnOffset,
@@ -1928,12 +1928,12 @@ void main() {
           await tester.tapAt(outsideTopWall);
           await tester.pumpAndSettle();
 
-          expect(controller.puzzle.borderObjects, {topWall: ObjectType.window});
+          expect(controller.puzzle.edgeObjects, {topWall: ObjectType.window});
         },
       );
 
-      testWidgets('when dragging across multiple walls with a border object '
-          'tool, then only the initially clicked wall gets the border object', (
+      testWidgets('when dragging across multiple walls with an edge object '
+          'tool, then only the initially clicked wall gets the edge object', (
         tester,
       ) async {
         const firstTopWall = BorderEdge.horizontal(
@@ -1956,13 +1956,13 @@ void main() {
         await gesture.up();
         await tester.pumpAndSettle();
 
-        expect(controller.puzzle.borderObjects, {
+        expect(controller.puzzle.edgeObjects, {
           firstTopWall: ObjectType.window,
         });
       });
 
-      testWidgets('when the eraser hovers and clicks a border object edge, '
-          'then it previews and erases only that border object while leaving '
+      testWidgets('when the eraser hovers and clicks an edge object edge, '
+          'then it previews and erases only that edge object while leaving '
           'adjacent cell contents intact', (tester) async {
         const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
         controller
@@ -2006,13 +2006,13 @@ void main() {
         await tester.tapAt(onTopWall);
         await tester.pumpAndSettle();
 
-        expect(controller.puzzle.borderObjects, isEmpty);
+        expect(controller.puzzle.edgeObjects, isEmpty);
         expect(controller.puzzle.cellAt(topLeft), topLeftBefore);
       });
 
       testWidgets('when the eraser hovers and clicks a cell interior next to a '
-          'border object, then cell layers erase until the room erase is '
-          'blocked by the border object', (tester) async {
+          'edge object, then cell layers erase until the room erase is '
+          'blocked by the edge object', (tester) async {
         const topWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
         controller
           ..selectTool(ObjectTool(ObjectType.flower))
@@ -2044,11 +2044,11 @@ void main() {
         await tester.tapAt(cellCenter);
         await tester.pumpAndSettle();
         expect(controller.puzzle.cellAt(topLeft).roomDefinitionId, 0);
-        expect(controller.puzzle.borderObjects, {topWall: ObjectType.window});
+        expect(controller.puzzle.edgeObjects, {topWall: ObjectType.window});
       });
 
       testWidgets('when painting a room would join two rooms across a wall '
-          'with a border object, then no preview is shown and clicking does '
+          'with an edge object, then no preview is shown and clicking does '
           'nothing', (tester) async {
         const innerWall = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
         controller
@@ -2075,7 +2075,7 @@ void main() {
         await tester.tapAt(cellCenter);
         await tester.pumpAndSettle();
         expect(controller.puzzle.cellAt(topLeft).roomDefinitionId, 1);
-        expect(controller.puzzle.borderObjects, {innerWall: ObjectType.window});
+        expect(controller.puzzle.edgeObjects, {innerWall: ObjectType.window});
       });
     });
 

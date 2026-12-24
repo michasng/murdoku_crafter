@@ -333,7 +333,7 @@ void main() {
         await showSheet(
           tester,
           shown: puzzle.copyWith(
-            borderObjects: {
+            edgeObjects: {
               const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 1):
                   ObjectType.window,
             },

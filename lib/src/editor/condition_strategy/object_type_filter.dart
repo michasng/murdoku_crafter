@@ -7,12 +7,12 @@ enum ObjectTypeFilter {
 
   occupiableOnly,
 
-  borderObjectsOnly;
+  edgeObjectsOnly;
 
   bool matches(ObjectType objectType) => switch (this) {
     ObjectTypeFilter.all => true,
-    ObjectTypeFilter.cellObjectsOnly => !objectType.isBorderObject,
+    ObjectTypeFilter.cellObjectsOnly => !objectType.isEdgeObject,
     ObjectTypeFilter.occupiableOnly => objectType.isOccupiable,
-    ObjectTypeFilter.borderObjectsOnly => objectType.isBorderObject,
+    ObjectTypeFilter.edgeObjectsOnly => objectType.isEdgeObject,
   };
 }

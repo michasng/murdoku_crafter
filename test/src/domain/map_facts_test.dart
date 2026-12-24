@@ -15,7 +15,7 @@ const _kitchen = RoomDefinition(
 Puzzle _puzzleFromRows(
   List<String> rows, {
   Map<CellPosition, Cell> cellOverrides = const {},
-  Map<BorderEdge, ObjectType> borderObjects = const {},
+  Map<BorderEdge, ObjectType> edgeObjects = const {},
 }) => Puzzle(
   id: 'id',
   name: 'Villa',
@@ -32,7 +32,7 @@ Puzzle _puzzleFromRows(
             },
   ],
   roomDefinitions: const [_bedroom, _kitchen],
-  borderObjects: borderObjects,
+  edgeObjects: edgeObjects,
   characters: const [],
   status: PuzzleStatus.unchecked,
 );
@@ -263,13 +263,13 @@ void main() {
       });
     });
 
-    group('given border objects', () {
-      test('given a border object on an inner wall, when checking cells, '
+    group('given edge objects', () {
+      test('given an edge object on an inner wall, when checking cells, '
           'then both adjacent cells are in front of it', () {
         final facts = MapFacts(
           _puzzleFromRows(
             ['BKK', 'BKK'],
-            borderObjects: {
+            edgeObjects: {
               const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
                   ObjectType.window,
             },
@@ -282,12 +282,12 @@ void main() {
         expect(facts.isInFrontOfObject(_at(0, 1), ObjectType.window), isFalse);
       });
 
-      test('given a border object on an outer wall, when checking cells, '
+      test('given an edge object on an outer wall, when checking cells, '
           'then only the single touching cell is in front of it', () {
         final facts = MapFacts(
           _puzzleFromRows(
             ['BB', 'BB'],
-            borderObjects: {
+            edgeObjects: {
               const BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 0):
                   ObjectType.window,
               const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 2):
@@ -303,7 +303,7 @@ void main() {
       });
     });
 
-    group('given border objects on inner and outer walls', () {
+    group('given edge objects on inner and outer walls', () {
       const innerWindow = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
       const outerWindow = BorderEdge.horizontal(
         columnIndex: 0,
@@ -319,7 +319,7 @@ void main() {
       final facts = MapFacts(
         _puzzleFromRows(
           ['BK', 'BK'],
-          borderObjects: {
+          edgeObjects: {
             innerWindow: ObjectType.window,
             outerWindow: ObjectType.window,
           },
@@ -328,13 +328,13 @@ void main() {
       final innerFacts = MapFacts(
         _puzzleFromRows(
           ['BK', 'BK'],
-          borderObjects: {innerWindow: ObjectType.window},
+          edgeObjects: {innerWindow: ObjectType.window},
         ),
       );
       final outerFacts = MapFacts(
         _puzzleFromRows(
           ['BK', 'BK'],
-          borderObjects: {outerWindow: ObjectType.window},
+          edgeObjects: {outerWindow: ObjectType.window},
         ),
       );
 
@@ -346,7 +346,7 @@ void main() {
         expect(facts.borderEdgesOfObject(ObjectType.flower), isEmpty);
       });
 
-      test('an inner border object counts for both adjacent rooms', () {
+      test('an inner edge object counts for both adjacent rooms', () {
         expect(
           innerFacts.roomContainsObject(_at(0, 0), ObjectType.window),
           isTrue,
@@ -365,7 +365,7 @@ void main() {
         );
       });
 
-      test('an outer border object counts only for the room it borders', () {
+      test('an outer edge object counts only for the room it borders', () {
         expect(
           outerFacts.roomContainsObject(_at(0, 0), ObjectType.window),
           isTrue,
@@ -384,11 +384,11 @@ void main() {
         );
       });
 
-      test('a vertical border object belongs to its row and to no column', () {
+      test('a vertical edge object belongs to its row and to no column', () {
         final lineFacts = MapFacts(
           _puzzleFromRows(
             ['BK', 'BK'],
-            borderObjects: {
+            edgeObjects: {
               const BorderEdge.vertical(nextColumnIndex: 0, rowIndex: 0):
                   ObjectType.window,
             },
@@ -413,37 +413,34 @@ void main() {
         );
       });
 
-      test(
-        'a horizontal border object belongs to its column and to no row',
-        () {
-          final lineFacts = MapFacts(
-            _puzzleFromRows(
-              ['BB', 'KK'],
-              borderObjects: {
-                const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
-                    ObjectType.window,
-              },
-            ),
-          );
+      test('a horizontal edge object belongs to its column and to no row', () {
+        final lineFacts = MapFacts(
+          _puzzleFromRows(
+            ['BB', 'KK'],
+            edgeObjects: {
+              const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
+                  ObjectType.window,
+            },
+          ),
+        );
 
-          expect(
-            lineFacts.columnContainsObject(_at(0, 1), ObjectType.window),
-            isTrue,
-          );
-          expect(
-            lineFacts.columnContainsObject(_at(1, 0), ObjectType.window),
-            isFalse,
-          );
-          expect(
-            lineFacts.rowContainsObject(_at(0, 0), ObjectType.window),
-            isFalse,
-          );
-          expect(
-            lineFacts.rowContainsObject(_at(1, 1), ObjectType.window),
-            isFalse,
-          );
-        },
-      );
+        expect(
+          lineFacts.columnContainsObject(_at(0, 1), ObjectType.window),
+          isTrue,
+        );
+        expect(
+          lineFacts.columnContainsObject(_at(1, 0), ObjectType.window),
+          isFalse,
+        );
+        expect(
+          lineFacts.rowContainsObject(_at(0, 0), ObjectType.window),
+          isFalse,
+        );
+        expect(
+          lineFacts.rowContainsObject(_at(1, 1), ObjectType.window),
+          isFalse,
+        );
+      });
 
       test('walls holding a window still count as walls and corners', () {
         expect(facts.wallSidesAt(_at(0, 0)), {

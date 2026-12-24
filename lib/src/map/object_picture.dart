@@ -26,7 +26,7 @@ class ObjectPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (objectType.isBorderObject) {
+    if (objectType.isEdgeObject) {
       return SizedBox.square(
         dimension: sizePixels,
         child: Center(

@@ -656,19 +656,19 @@ void main() {
       expect(codec.decode(jsonEncode(json)).colorScheme, isNull);
     });
 
-    test('given a puzzle without border objects, when encoded, then '
-        'borderObjects is omitted and decodes as empty', () {
+    test('given a puzzle without edge objects, when encoded, then '
+        'edgeObjects is omitted and decodes as empty', () {
       final encoded = codec.encode(puzzle);
       final decodedMap = _decodeJsonObject(encoded);
 
       expect(decodedMap, isNot(contains('borderObjects')));
-      expect(codec.decode(encoded).borderObjects, isEmpty);
+      expect(codec.decode(encoded).edgeObjects, isEmpty);
     });
 
-    test('given a puzzle with horizontal and vertical border objects, when '
+    test('given a puzzle with horizontal and vertical edge objects, when '
         'encoded and decoded, then they round-trip with canonical fields', () {
       final withBorders = puzzle.copyWith(
-        borderObjects: {
+        edgeObjects: {
           const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
               ObjectType.window,
           const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
@@ -699,7 +699,7 @@ void main() {
       expect(codec.decode(encoded), withBorders);
     });
 
-    test('given border objects with unexpected extra fields, when decoded, '
+    test('given edge objects with unexpected extra fields, when decoded, '
         'then extra fields are ignored', () {
       final decodedMap = _decodeJsonObject(codec.encode(puzzle));
       decodedMap['unexpectedTopLevel'] = 'ignored';
@@ -715,126 +715,120 @@ void main() {
 
       final decoded = codec.decode(jsonEncode(decodedMap));
 
-      expect(decoded.borderObjects, {
+      expect(decoded.edgeObjects, {
         const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
             ObjectType.window,
       });
     });
 
-    test(
-      'given invalid borderObjects entries, when decoded, then it fails',
-      () {
-        String withBorderObjects(Object? value) {
-          final map = _decodeJsonObject(codec.encode(puzzle));
-          map['borderObjects'] = value;
-          return jsonEncode(map);
-        }
+    test('given invalid edgeObjects entries, when decoded, then it fails', () {
+      String withEdgeObjects(Object? value) {
+        final map = _decodeJsonObject(codec.encode(puzzle));
+        map['borderObjects'] = value;
+        return jsonEncode(map);
+      }
 
-        expect(
-          () => codec.decode(withBorderObjects('bad')),
-          throwsFormatException,
-        );
-        expect(
-          () => codec.decode(
-            withBorderObjects([
-              {
-                'orientation': 'diagonal',
-                'columnIndex': 0,
-                'nextRowIndex': 0,
-                'objectType': 'window',
-              },
-            ]),
-          ),
-          throwsFormatException,
-        );
-        expect(
-          () => codec.decode(
-            withBorderObjects([
-              {
-                'orientation': 'horizontal',
-                'columnIndex': 2,
-                'nextRowIndex': 0,
-                'objectType': 'window',
-              },
-            ]),
-          ),
-          throwsFormatException,
-        );
-        expect(
-          () => codec.decode(
-            withBorderObjects([
-              {
-                'orientation': 'vertical',
-                'nextColumnIndex': 0,
-                'rowIndex': 2,
-                'objectType': 'window',
-              },
-            ]),
-          ),
-          throwsFormatException,
-        );
-        expect(
-          () => codec.decode(
-            withBorderObjects([
-              {
-                'orientation': 'horizontal',
-                'columnIndex': 0,
-                'nextRowIndex': 0,
-                'objectType': 'flower',
-              },
-            ]),
-          ),
-          throwsFormatException,
-        );
-        expect(
-          () => codec.decode(
-            withBorderObjects([
-              {
-                'orientation': 'horizontal',
-                'columnIndex': 0,
-                'nextRowIndex': 0,
-                'objectType': 'window',
-              },
-              {
-                'orientation': 'horizontal',
-                'columnIndex': 0,
-                'nextRowIndex': 0,
-                'objectType': 'window',
-              },
-            ]),
-          ),
-          throwsFormatException,
-        );
-        expect(
-          () => codec.decode(
-            withBorderObjects([
-              {
-                'orientation': 'horizontal',
-                'columnIndex': 1,
-                'nextRowIndex': 1,
-                'objectType': 'window',
-              },
-            ]),
-          ),
-          throwsFormatException,
-        );
-        expect(
-          () => codec.decode(
-            withBorderObjects([
-              {
-                'orientation': 'horizontal',
-                'columnIndex': 0,
-                'nextRowIndex': 2,
-                'objectType': 'window',
-              },
-            ]),
-          ),
-          throwsFormatException,
-        );
-      },
-    );
+      expect(() => codec.decode(withEdgeObjects('bad')), throwsFormatException);
+      expect(
+        () => codec.decode(
+          withEdgeObjects([
+            {
+              'orientation': 'diagonal',
+              'columnIndex': 0,
+              'nextRowIndex': 0,
+              'objectType': 'window',
+            },
+          ]),
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => codec.decode(
+          withEdgeObjects([
+            {
+              'orientation': 'horizontal',
+              'columnIndex': 2,
+              'nextRowIndex': 0,
+              'objectType': 'window',
+            },
+          ]),
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => codec.decode(
+          withEdgeObjects([
+            {
+              'orientation': 'vertical',
+              'nextColumnIndex': 0,
+              'rowIndex': 2,
+              'objectType': 'window',
+            },
+          ]),
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => codec.decode(
+          withEdgeObjects([
+            {
+              'orientation': 'horizontal',
+              'columnIndex': 0,
+              'nextRowIndex': 0,
+              'objectType': 'flower',
+            },
+          ]),
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => codec.decode(
+          withEdgeObjects([
+            {
+              'orientation': 'horizontal',
+              'columnIndex': 0,
+              'nextRowIndex': 0,
+              'objectType': 'window',
+            },
+            {
+              'orientation': 'horizontal',
+              'columnIndex': 0,
+              'nextRowIndex': 0,
+              'objectType': 'window',
+            },
+          ]),
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => codec.decode(
+          withEdgeObjects([
+            {
+              'orientation': 'horizontal',
+              'columnIndex': 1,
+              'nextRowIndex': 1,
+              'objectType': 'window',
+            },
+          ]),
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => codec.decode(
+          withEdgeObjects([
+            {
+              'orientation': 'horizontal',
+              'columnIndex': 0,
+              'nextRowIndex': 2,
+              'objectType': 'window',
+            },
+          ]),
+        ),
+        throwsFormatException,
+      );
+    });
 
-    test('given a cell holding a border object type, when decoded, then it '
+    test('given a cell holding an edge object type, when decoded, then it '
         'fails', () {
       final json = codec
           .encode(puzzle)

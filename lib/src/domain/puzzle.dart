@@ -23,7 +23,7 @@ final class Puzzle {
     required this.status,
     this.description = '',
     this.colorScheme,
-    this.borderObjects = const {},
+    this.edgeObjects = const {},
     this.solution,
     this.difficulty,
   }) : assert(cells.length == columnCount * rowCount);
@@ -49,7 +49,7 @@ final class Puzzle {
 
   final PuzzleStatus status;
 
-  final Map<BorderEdge, ObjectType> borderObjects;
+  final Map<BorderEdge, ObjectType> edgeObjects;
 
   final Solution? solution;
 
@@ -125,7 +125,7 @@ final class Puzzle {
     List<RoomDefinition>? roomDefinitions,
     List<Character>? characters,
     PuzzleStatus? status,
-    Map<BorderEdge, ObjectType>? borderObjects,
+    Map<BorderEdge, ObjectType>? edgeObjects,
     Solution? Function()? solution,
     int? Function()? difficulty,
   }) => Puzzle(
@@ -139,7 +139,7 @@ final class Puzzle {
     roomDefinitions: roomDefinitions ?? this.roomDefinitions,
     characters: characters ?? this.characters,
     status: status ?? this.status,
-    borderObjects: borderObjects ?? this.borderObjects,
+    edgeObjects: edgeObjects ?? this.edgeObjects,
     solution: solution == null ? this.solution : solution(),
     difficulty: difficulty == null ? this.difficulty : difficulty(),
   );
@@ -161,8 +161,8 @@ final class Puzzle {
       const ListEquality<Character>().equals(other.characters, characters) &&
       other.status == status &&
       const MapEquality<BorderEdge, ObjectType>().equals(
-        other.borderObjects,
-        borderObjects,
+        other.edgeObjects,
+        edgeObjects,
       ) &&
       other.solution == solution &&
       other.difficulty == difficulty;
@@ -179,7 +179,7 @@ final class Puzzle {
     Object.hashAll(roomDefinitions),
     Object.hashAll(characters),
     status,
-    const MapEquality<BorderEdge, ObjectType>().hash(borderObjects),
+    const MapEquality<BorderEdge, ObjectType>().hash(edgeObjects),
     solution,
     difficulty,
   );

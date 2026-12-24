@@ -19,11 +19,11 @@ final class InFrontOfCondition extends Condition {
     required super.isNegated,
   }) {
     for (final objectType in objectTypes) {
-      if (!objectType.isBorderObject) {
+      if (!objectType.isEdgeObject) {
         throw ArgumentError.value(
           objectType,
           'objectTypes',
-          'A character can only be in front of a border object',
+          'A character can only be in front of an edge object',
         );
       }
     }

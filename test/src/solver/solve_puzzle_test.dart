@@ -679,7 +679,7 @@ void main() {
       });
     });
 
-    group('given Anton is in front of a border object', () {
+    group('given Anton is in front of an edge object', () {
       test(
         'as the only person in front of a door, then nobody else is in front '
         'of a door',
@@ -700,7 +700,7 @@ void main() {
                   otto,
                 ],
               ).copyWith(
-                borderObjects: {
+                edgeObjects: {
                   const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 1):
                       ObjectType.window,
                 },

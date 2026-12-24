@@ -5,14 +5,14 @@ typedef ObjectLegend = ({
   Map<ObjectType, List<ObjectVariant>> nonOccupiable,
 });
 
-// Border objects such as windows are not part of the legend.
+// Edge objects such as windows are not part of the legend.
 ObjectLegend collectObjectLegend(Puzzle puzzle) {
   final usedVariants = <ObjectType, Set<ObjectVariant>>{};
   for (final cell in puzzle.cells) {
     final objectType = cell.objectType;
     final variant = cell.resolvedObjectVariant;
     if (objectType == null || variant == null) continue;
-    if (objectType.isBorderObject) continue;
+    if (objectType.isEdgeObject) continue;
     usedVariants.putIfAbsent(objectType, () => {}).add(variant);
   }
   Map<ObjectType, List<ObjectVariant>> groupBy({required bool occupiable}) => {

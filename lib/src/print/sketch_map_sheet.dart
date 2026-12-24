@@ -147,7 +147,7 @@ class _SketchMapPainter extends CustomPainter {
     const shortSide = 0.2;
     final fill = Paint()..color = Colors.white;
     final outline = _objectOutlinePaint(cellSize);
-    for (final edge in layout.borderObjectEdges) {
+    for (final edge in layout.edgeObjectEdges) {
       final midpoint = edge.midpoint;
       final isHorizontal = edge.orientation == BorderEdgeOrientation.horizontal;
       final windowRect = Rect.fromCenter(

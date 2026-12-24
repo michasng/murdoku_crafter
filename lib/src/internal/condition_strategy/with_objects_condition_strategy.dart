@@ -85,7 +85,7 @@ final class WithObjectsConditionStrategy implements ConditionStrategy {
       id: _inFrontOfOptionId,
       label: inFrontOfLabel,
       selectionMode: inFrontOfSelectionMode,
-      filter: ObjectTypeFilter.borderObjectsOnly,
+      filter: ObjectTypeFilter.edgeObjectsOnly,
       buildCondition: InFrontOfCondition.new,
     ),
   ];

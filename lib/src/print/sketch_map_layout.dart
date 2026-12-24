@@ -9,7 +9,7 @@ class SketchMapLayout {
     required this.nonOccupiableCells,
     required this.roomBorderEdges,
     required this.occupiableObjectBounds,
-    required this.borderObjectEdges,
+    required this.edgeObjectEdges,
   });
 
   factory SketchMapLayout.fromPuzzle(Puzzle puzzle) {
@@ -22,10 +22,10 @@ class SketchMapLayout {
       ],
       roomBorderEdges: collectRoomBorderEdges(puzzle, rooms),
       occupiableObjectBounds: _collectOccupiableObjectBounds(puzzle),
-      borderObjectEdges: [
+      edgeObjectEdges: [
         for (final MapEntry(key: edge, value: objectType)
-            in puzzle.borderObjects.entries)
-          if (objectType.isBorderObject) edge,
+            in puzzle.edgeObjects.entries)
+          if (objectType.isEdgeObject) edge,
       ],
     );
   }
@@ -38,7 +38,7 @@ class SketchMapLayout {
 
   final List<Rect> occupiableObjectBounds;
 
-  final List<BorderEdge> borderObjectEdges;
+  final List<BorderEdge> edgeObjectEdges;
 
   static bool _isNonOccupiable(ObjectType? objectType) =>
       objectType != null && !objectType.isOccupiable;

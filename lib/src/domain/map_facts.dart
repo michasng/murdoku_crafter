@@ -38,7 +38,7 @@ final class MapFacts {
   ];
 
   List<BorderEdge> borderEdgesOfObject(ObjectType objectType) => [
-    for (final entry in puzzle.borderObjects.entries)
+    for (final entry in puzzle.edgeObjects.entries)
       if (entry.value == objectType) entry.key,
   ];
 
@@ -61,10 +61,10 @@ final class MapFacts {
 
   bool isInFrontOfObject(CellPosition position, ObjectType objectType) =>
       BorderEdge.surrounding(position)
-          .any((edge) => puzzle.borderObjects[edge] == objectType);
+          .any((edge) => puzzle.edgeObjects[edge] == objectType);
 
   bool rowContainsObject(CellPosition position, ObjectType objectType) {
-    if (objectType.isBorderObject) {
+    if (objectType.isEdgeObject) {
       return borderEdgesOfObject(objectType)
           .any((edge) => edge.alignedRow == position.row);
     }
@@ -76,7 +76,7 @@ final class MapFacts {
   }
 
   bool columnContainsObject(CellPosition position, ObjectType objectType) {
-    if (objectType.isBorderObject) {
+    if (objectType.isEdgeObject) {
       return borderEdgesOfObject(objectType)
           .any((edge) => edge.alignedColumn == position.column);
     }
@@ -91,7 +91,7 @@ final class MapFacts {
     final roomIndex = _roomIndexByCell[position];
     if (roomIndex == null) return false;
     final cellsInRoom = roomCells[roomIndex];
-    if (objectType.isBorderObject) {
+    if (objectType.isEdgeObject) {
       return borderEdgesOfObject(objectType)
           .any((edge) => edge.touchingCells(puzzle).any(cellsInRoom.contains));
     }

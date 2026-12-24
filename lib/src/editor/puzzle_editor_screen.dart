@@ -179,10 +179,9 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
   CursorPreview _cursorPreview() =>
       switch ((controller.selectedTool, _hoveredBorderEdge, _hoveredCell)) {
         (ObjectTool(:final objectType), final hoveredEdge?, _)
-            when objectType.isBorderObject =>
+            when objectType.isEdgeObject =>
           controller.cursorPreviewAtEdge(hoveredEdge),
-        (ObjectTool(:final objectType), null, _)
-            when objectType.isBorderObject =>
+        (ObjectTool(:final objectType), null, _) when objectType.isEdgeObject =>
           CursorPreview.none,
         (EraserTool(), final hoveredEdge?, _) => controller.cursorPreviewAtEdge(
           hoveredEdge,
@@ -196,14 +195,14 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
     _ => false,
   };
 
-  bool get _isBorderObjectTool => switch (controller.selectedTool) {
-    ObjectTool(:final objectType) => objectType.isBorderObject,
+  bool get _isEdgeObjectTool => switch (controller.selectedTool) {
+    ObjectTool(:final objectType) => objectType.isEdgeObject,
     _ => false,
   };
 
   bool get _isEraserTool => controller.selectedTool is EraserTool;
 
-  bool get _targetsBorderEdges => _isBorderObjectTool || _isEraserTool;
+  bool get _targetsBorderEdges => _isEdgeObjectTool || _isEraserTool;
 
   @override
   Widget build(BuildContext context) {
@@ -265,10 +264,10 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
                           candidateMarks:
                               controller.solutionPreview.candidateMarks,
                           cursorPreview: _cursorPreview(),
-                          onCellPointed: _isBorderObjectTool
+                          onCellPointed: _isEdgeObjectTool
                               ? null
                               : controller.applySelectedToolInStrokeAt,
-                          onCellStrokeEnd: _isBorderObjectTool
+                          onCellStrokeEnd: _isEdgeObjectTool
                               ? null
                               : controller.endToolStroke,
                           allowsPointedDrag: !_isMultiCellObjectTool,
@@ -276,9 +275,7 @@ class _PuzzleEditorScreenState extends State<PuzzleEditorScreen> {
                               ? controller.applySelectedToolAtEdge
                               : null,
                           onlyOccupiedBorderEdges: _isEraserTool,
-                          onHoveredCell: _isBorderObjectTool
-                              ? null
-                              : _hoverCell,
+                          onHoveredCell: _isEdgeObjectTool ? null : _hoverCell,
                           onHoveredBorderEdge: _targetsBorderEdges
                               ? _hoverBorderEdge
                               : null,

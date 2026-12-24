@@ -2003,13 +2003,13 @@ void main() {
       });
     });
 
-    group('when a border object is selected', () {
+    group('when an edge object is selected', () {
       const outerWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
       const innerEdge = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
 
       setUp(() => controller.selectTool(ObjectTool(ObjectType.window)));
 
-      test('when hovering an outer wall, then placing the border object is '
+      test('when hovering an outer wall, then placing the edge object is '
           'previewed', () {
         expect(
           controller.cursorPreviewAtEdge(outerWall),
@@ -2024,29 +2024,24 @@ void main() {
         );
       });
 
-      test(
-        'when applied on an outer wall, then the border object is placed',
-        () {
-          controller.applySelectedToolAtEdge(outerWall);
+      test('when applied on an outer wall, then the edge object is placed', () {
+        controller.applySelectedToolAtEdge(outerWall);
 
-          expect(controller.puzzle.borderObjects, {
-            outerWall: ObjectType.window,
-          });
-        },
-      );
+        expect(controller.puzzle.edgeObjects, {outerWall: ObjectType.window});
+      });
 
       test('when applied on an inner wall between different rooms, then the '
-          'border object is placed', () {
+          'edge object is placed', () {
         controller
           ..createRoomDefinition(name: 'Flur', texture: RoomTexture('sand'))
           ..applySelectedToolAt(topLeft)
           ..selectTool(ObjectTool(ObjectType.window))
           ..applySelectedToolAtEdge(innerEdge);
 
-        expect(controller.puzzle.borderObjects, {innerEdge: ObjectType.window});
+        expect(controller.puzzle.edgeObjects, {innerEdge: ObjectType.window});
       });
 
-      test('when the same border object is already on the wall, then hovering '
+      test('when the same edge object is already on the wall, then hovering '
           'previews erasing it and clicking erases it', () {
         controller.applySelectedToolAtEdge(outerWall);
 
@@ -2064,7 +2059,7 @@ void main() {
 
         controller.applySelectedToolAtEdge(outerWall);
 
-        expect(controller.puzzle.borderObjects, isEmpty);
+        expect(controller.puzzle.edgeObjects, isEmpty);
       });
 
       test('when hovering or clicking a non-wall edge, then nothing is '
@@ -2085,7 +2080,7 @@ void main() {
         expect(controller.puzzle, before);
       });
 
-      test('when a border object is placed on a verified puzzle, then the '
+      test('when an edge object is placed on a verified puzzle, then the '
           'puzzle becomes unverified', () async {
         solver.result = const SolverResult(
           status: SolverStatus.unique,
@@ -2103,7 +2098,7 @@ void main() {
       });
     });
 
-    group('given placed border objects', () {
+    group('given placed edge objects', () {
       const outerWindowEdge = BorderEdge.horizontal(
         columnIndex: 0,
         nextRowIndex: 0,
@@ -2124,8 +2119,8 @@ void main() {
           ..applySelectedToolAtEdge(innerWindowEdge);
       });
 
-      test('when the eraser hovers an edge with a border object, then erasing '
-          'that border object is previewed', () {
+      test('when the eraser hovers an edge with an edge object, then erasing '
+          'that edge object is previewed', () {
         controller.selectTool(const EraserTool());
 
         expect(
@@ -2141,7 +2136,7 @@ void main() {
         );
       });
 
-      test('when the eraser hovers an edge without a border object, then '
+      test('when the eraser hovers an edge without an edge object, then '
           'nothing is previewed and clicking is a no-op', () {
         const emptyWall = BorderEdge.vertical(nextColumnIndex: 0, rowIndex: 0);
         controller.selectTool(const EraserTool());
@@ -2152,8 +2147,8 @@ void main() {
         expect(controller.puzzle, before);
       });
 
-      test('when the eraser clicks an edge with a border object, then only '
-          'that border object is removed and adjacent cell contents stay '
+      test('when the eraser clicks an edge with an edge object, then only '
+          'that edge object is removed and adjacent cell contents stay '
           'intact', () {
         controller
           ..selectTool(ObjectTool(ObjectType.flower))
@@ -2166,7 +2161,7 @@ void main() {
 
         controller.applySelectedToolAtEdge(innerWindowEdge);
 
-        expect(controller.puzzle.borderObjects, {
+        expect(controller.puzzle.edgeObjects, {
           outerWindowEdge: ObjectType.window,
         });
         expect(controller.puzzle.cellAt(topLeft), topLeftBefore);
@@ -2174,7 +2169,7 @@ void main() {
       });
 
       test('when painting a room would join two rooms across a wall with a '
-          'border object, then it is blocked', () {
+          'edge object, then it is blocked', () {
         controller.selectTool(const RoomTool(0));
         final before = controller.puzzle;
 
@@ -2183,8 +2178,8 @@ void main() {
         expect(controller.puzzle, before);
       });
 
-      test('when painting a different room keeps every adjacent border object '
-          'on a wall, then it succeeds and keeps the border objects', () {
+      test('when painting a different room keeps every adjacent edge object '
+          'on a wall, then it succeeds and keeps the edge objects', () {
         controller.createRoomDefinition(
           name: 'Küche',
           texture: RoomTexture('ziegel'),
@@ -2201,14 +2196,14 @@ void main() {
         controller.applySelectedToolAt(topLeft);
 
         expect(controller.puzzle.cellAt(topLeft).roomDefinitionId, kitchenId);
-        expect(controller.puzzle.borderObjects, {
+        expect(controller.puzzle.edgeObjects, {
           outerWindowEdge: ObjectType.window,
           innerWindowEdge: ObjectType.window,
         });
       });
 
       test('when erasing a cell room would leave both sides of a wall with a '
-          'border object empty or outside the map, then it is blocked', () {
+          'edge object empty or outside the map, then it is blocked', () {
         controller.selectTool(const EraserTool());
         final before = controller.puzzle;
 
@@ -2217,8 +2212,8 @@ void main() {
         expect(controller.puzzle, before);
       });
 
-      test('when erasing one side of an inner wall with a border object, then '
-          'it succeeds and keeps the border object on the remaining outer '
+      test('when erasing one side of an inner wall with an edge object, then '
+          'it succeeds and keeps the edge object on the remaining outer '
           'wall', () {
         controller
           ..selectTool(const EraserTool())
@@ -2234,7 +2229,7 @@ void main() {
         controller.applySelectedToolAt(topLeft);
 
         expect(controller.puzzle.cellAt(topLeft), Cell.empty);
-        expect(controller.puzzle.borderObjects, {
+        expect(controller.puzzle.edgeObjects, {
           innerWindowEdge: ObjectType.window,
         });
 
@@ -2247,7 +2242,7 @@ void main() {
         expect(controller.puzzle, afterFirstErase);
       });
 
-      test('when erasing a cell object on a cell next to a border object, then '
+      test('when erasing a cell object on a cell next to an edge object, then '
           'it still succeeds', () {
         controller
           ..selectTool(ObjectTool(ObjectType.flower))

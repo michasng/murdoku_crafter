@@ -6,23 +6,23 @@ Map<BorderEdge, ObjectType>? computeWouldBeBorderEdit(
   EditorTool tool,
   BorderEdge edge,
 ) => switch (tool) {
-  ObjectTool(:final objectType) when objectType.isBorderObject =>
-    puzzle.borderObjects[edge] == objectType
-        ? _removeBorderObject(puzzle.borderObjects, edge)
+  ObjectTool(:final objectType) when objectType.isEdgeObject =>
+    puzzle.edgeObjects[edge] == objectType
+        ? _removeEdgeObject(puzzle.edgeObjects, edge)
         : edge.isWallOn(puzzle)
-        ? {...puzzle.borderObjects, edge: objectType}
+        ? {...puzzle.edgeObjects, edge: objectType}
         : null,
   EraserTool() =>
-    puzzle.borderObjects.containsKey(edge)
-        ? _removeBorderObject(puzzle.borderObjects, edge)
+    puzzle.edgeObjects.containsKey(edge)
+        ? _removeEdgeObject(puzzle.edgeObjects, edge)
         : null,
   _ => null,
 };
 
-Map<BorderEdge, ObjectType> _removeBorderObject(
-  Map<BorderEdge, ObjectType> borderObjects,
+Map<BorderEdge, ObjectType> _removeEdgeObject(
+  Map<BorderEdge, ObjectType> edgeObjects,
   BorderEdge edge,
 ) => {
-  for (final entry in borderObjects.entries)
+  for (final entry in edgeObjects.entries)
     if (entry.key != edge) entry.key: entry.value,
 };

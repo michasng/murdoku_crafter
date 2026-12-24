@@ -110,8 +110,8 @@ void main() {
         columnIndex: 0,
         nextRowIndex: 0,
       );
-      final puzzleWithBorderObjects = _puzzle.copyWith(
-        borderObjects: {
+      final puzzleWithEdgeObjects = _puzzle.copyWith(
+        edgeObjects: {
           innerWindowEdge: ObjectType.window,
           outerWindowEdge: ObjectType.window,
         },
@@ -119,13 +119,13 @@ void main() {
 
       BorderEdge? locateOccupied(Offset localPosition) => locateBorderEdge(
         localPosition,
-        puzzle: puzzleWithBorderObjects,
+        puzzle: puzzleWithEdgeObjects,
         cellSizePixels: 100,
         onlyOccupied: true,
       );
 
       test('when hovering within the narrow hit zone of an inner or outer '
-          'border object, then that edge is found', () {
+          'edge object, then that edge is found', () {
         expect(locateOccupied(const Offset(90, 50)), innerWindowEdge);
         expect(locateOccupied(const Offset(110, 50)), innerWindowEdge);
         expect(locateOccupied(const Offset(50, 10)), outerWindowEdge);
@@ -139,7 +139,7 @@ void main() {
         expect(locateOccupied(const Offset(50, -25)), isNull);
       });
 
-      test('when hovering directly on a wall without a border object, then no '
+      test('when hovering directly on a wall without an edge object, then no '
           'edge is found', () {
         expect(locateOccupied(const Offset(0, 50)), isNull);
         expect(locateOccupied(const Offset(100, 150)), isNull);

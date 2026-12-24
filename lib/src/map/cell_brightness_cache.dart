@@ -37,7 +37,7 @@ class CellBrightnessCache {
     CardinalDirection? objectOrientation,
     int? objectPartIndex,
   }) {
-    if (objectType == null || objectType.isBorderObject) {
+    if (objectType == null || objectType.isEdgeObject) {
       return _resolveRoomBrightness(roomTexture);
     }
     final variant = objectVariant ?? objectType.defaultVariant;

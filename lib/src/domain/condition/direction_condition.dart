@@ -97,7 +97,7 @@ final class DirectionCondition extends Condition {
         holdsBetween(cell, referencedCell);
     final referencedObjectType = objectType;
     if (referencedObjectType != null) {
-      if (referencedObjectType.isBorderObject) {
+      if (referencedObjectType.isEdgeObject) {
         final cellCenterColumn = cell.column + 0.5;
         final cellCenterRow = cell.row + 0.5;
         return Truth.of(

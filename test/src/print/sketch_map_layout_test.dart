@@ -179,8 +179,8 @@ void main() {
       }
     });
 
-    group('given border objects', () {
-      test('collects horizontal and vertical border object edges', () {
+    group('given edge objects', () {
+      test('collects horizontal and vertical edge object edges', () {
         const horizontal = BorderEdge.horizontal(
           columnIndex: 1,
           nextRowIndex: 2,
@@ -188,7 +188,7 @@ void main() {
         const vertical = BorderEdge.vertical(nextColumnIndex: 2, rowIndex: 1);
         const ignored = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 1);
         final withBorders = puzzle.copyWith(
-          borderObjects: {
+          edgeObjects: {
             horizontal: ObjectType.window,
             vertical: ObjectType.window,
             ignored: ObjectType.barrel,
@@ -197,7 +197,7 @@ void main() {
 
         final layout = SketchMapLayout.fromPuzzle(withBorders);
 
-        expect(layout.borderObjectEdges, [horizontal, vertical]);
+        expect(layout.edgeObjectEdges, [horizontal, vertical]);
       });
     });
   });

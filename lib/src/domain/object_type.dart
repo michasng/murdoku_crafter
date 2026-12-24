@@ -277,7 +277,7 @@ enum ObjectType {
     gender: .neuter,
     isOccupiable: false,
     defaultTextureName: 'window_horizontal',
-    isBorderObject: true,
+    isEdgeObject: true,
   );
 
   const ObjectType({
@@ -286,7 +286,7 @@ enum ObjectType {
     required this.isOccupiable,
     required this.defaultTextureName,
     this.otherVariants = const [],
-    this.isBorderObject = false,
+    this.isEdgeObject = false,
     this.defaultFootprint = const [CellOffset.zero],
     this.isRotatable = false,
   });
@@ -308,7 +308,7 @@ enum ObjectType {
 
   final List<ObjectVariant> otherVariants;
 
-  final bool isBorderObject;
+  final bool isEdgeObject;
 
   final List<CellOffset> defaultFootprint;
 

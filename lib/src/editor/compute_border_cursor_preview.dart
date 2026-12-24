@@ -8,14 +8,14 @@ CursorPreview computeBorderCursorPreview(
   EditorTool tool,
   BorderEdge edge,
 ) {
-  final wouldBeBorderObjects = computeWouldBeBorderEdit(puzzle, tool, edge);
-  if (wouldBeBorderObjects == null) return CursorPreview.none;
+  final wouldBeEdgeObjects = computeWouldBeBorderEdit(puzzle, tool, edge);
+  if (wouldBeEdgeObjects == null) return CursorPreview.none;
   return CursorPreview(
     const {},
     borderEdges: {
       edge: BorderEdgeCursorPreview(
-        placed: wouldBeBorderObjects[edge],
-        erased: puzzle.borderObjects[edge],
+        placed: wouldBeEdgeObjects[edge],
+        erased: puzzle.edgeObjects[edge],
       ),
     },
   );

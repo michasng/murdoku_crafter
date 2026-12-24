@@ -24,7 +24,7 @@ BorderEdge? locateBorderEdge(
   void consider(BorderEdge edge, double distance) {
     if (distance > nearestDistance) return;
     if (onlyOccupied) {
-      if (!puzzle.borderObjects.containsKey(edge)) return;
+      if (!puzzle.edgeObjects.containsKey(edge)) return;
     } else if (!edge.isWallOn(puzzle)) {
       return;
     }

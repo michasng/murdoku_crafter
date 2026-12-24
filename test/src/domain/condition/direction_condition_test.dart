@@ -312,7 +312,7 @@ void main() {
       );
     });
 
-    group('given the clue references a border object', () {
+    group('given the clue references an edge object', () {
       Truth evaluateBorderDirection({
         required MapFacts facts,
         required CellPosition cell,
@@ -330,7 +330,7 @@ void main() {
             options: const {},
           );
 
-      test('given a horizontal inner border object, then cells on either side '
+      test('given a horizontal inner edge object, then cells on either side '
           'including those directly in front satisfy strict directions from '
           'its midpoint', () {
         final base = buildTestPuzzle(
@@ -339,7 +339,7 @@ void main() {
         );
         final facts = MapFacts(
           base.copyWith(
-            borderObjects: {
+            edgeObjects: {
               const BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 2):
                   ObjectType.window,
             },
@@ -411,7 +411,7 @@ void main() {
         );
       });
 
-      test('given a vertical inner border object, then cells on either side '
+      test('given a vertical inner edge object, then cells on either side '
           'including those directly in front satisfy strict directions from '
           'its midpoint', () {
         final base = buildTestPuzzle(
@@ -420,7 +420,7 @@ void main() {
         );
         final facts = MapFacts(
           base.copyWith(
-            borderObjects: {
+            edgeObjects: {
               const BorderEdge.vertical(nextColumnIndex: 2, rowIndex: 1):
                   ObjectType.window,
             },
@@ -474,7 +474,7 @@ void main() {
         );
       });
 
-      test('given outer border objects, then cells inside the map are strictly '
+      test('given outer edge objects, then cells inside the map are strictly '
           'in the inward direction from them', () {
         final base = buildTestPuzzle(
           roomRows: ['aaa', 'aaa', 'aaa'],
@@ -482,7 +482,7 @@ void main() {
         );
         final facts = MapFacts(
           base.copyWith(
-            borderObjects: {
+            edgeObjects: {
               const BorderEdge.horizontal(columnIndex: 1, nextRowIndex: 0):
                   ObjectType.window,
             },
@@ -490,7 +490,7 @@ void main() {
         );
         final verticalFacts = MapFacts(
           base.copyWith(
-            borderObjects: {
+            edgeObjects: {
               const BorderEdge.vertical(nextColumnIndex: 0, rowIndex: 1):
                   ObjectType.window,
             },
@@ -553,7 +553,7 @@ void main() {
         );
       });
 
-      test('given multiple border objects of the same type, then the clue '
+      test('given multiple edge objects of the same type, then the clue '
           'holds if any of them is in that direction', () {
         final base = buildTestPuzzle(
           roomRows: ['aaa', 'aaa', 'aaa'],
@@ -561,7 +561,7 @@ void main() {
         );
         final facts = MapFacts(
           base.copyWith(
-            borderObjects: {
+            edgeObjects: {
               const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
                   ObjectType.window,
               const BorderEdge.horizontal(columnIndex: 2, nextRowIndex: 3):

@@ -1325,12 +1325,12 @@ void main() {
       );
     });
 
-    group('given border objects on the map', () {
+    group('given edge objects on the map', () {
       testWidgets('given a horizontal and a vertical window, then each is '
           'centered on its wall edge, an eighth of a cell thick and not '
           'rotated', (tester) async {
         final puzzle = _puzzle.copyWith(
-          borderObjects: {
+          edgeObjects: {
             const BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0):
                 ObjectType.window,
             const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
@@ -1379,8 +1379,8 @@ void main() {
         expect(find.byType(RotatedBox), findsNothing);
       });
 
-      testWidgets('given a border object alongside a cell object, then the '
-          'border object is layered above walls and below cell objects', (
+      testWidgets('given an edge object alongside a cell object, then the '
+          'edge object is layered above walls and below cell objects', (
         tester,
       ) async {
         final cells = [..._puzzle.cells];
@@ -1391,7 +1391,7 @@ void main() {
         );
         final puzzle = _puzzle.copyWith(
           cells: cells,
-          borderObjects: {
+          edgeObjects: {
             const BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0):
                 ObjectType.window,
           },
@@ -1491,12 +1491,10 @@ void main() {
       });
 
       testWidgets('given a border edge replacement cursor preview, then the '
-          'solid existing border object is suppressed and the new one is '
+          'solid existing edge object is suppressed and the new one is '
           'shown at half opacity', (tester) async {
         const wall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
-        final puzzle = _puzzle.copyWith(
-          borderObjects: {wall: ObjectType.window},
-        );
+        final puzzle = _puzzle.copyWith(edgeObjects: {wall: ObjectType.window});
 
         await tester.pumpWidget(
           MaterialApp(
@@ -1613,7 +1611,7 @@ void main() {
       });
 
       testWidgets('given a border edge erase cursor preview, then the solid '
-          'border object is suppressed and drawn at half opacity without '
+          'edge object is suppressed and drawn at half opacity without '
           'disturbing adjacent cell objects', (tester) async {
         const wall = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
         final cells = [..._puzzle.cells];
@@ -1624,7 +1622,7 @@ void main() {
         );
         final puzzle = _puzzle.copyWith(
           cells: cells,
-          borderObjects: {wall: ObjectType.window},
+          edgeObjects: {wall: ObjectType.window},
         );
 
         await tester.pumpWidget(
@@ -1666,13 +1664,13 @@ void main() {
 
       testWidgets('given occupied border edges and cells can both be targeted, '
           'then hovering and clicking within the narrow edge zone targets the '
-          'border object while cell interiors target cells', (tester) async {
+          'edge object while cell interiors target cells', (tester) async {
         const innerWindowEdge = BorderEdge.vertical(
           nextColumnIndex: 1,
           rowIndex: 0,
         );
         final puzzle = _puzzle.copyWith(
-          borderObjects: {innerWindowEdge: ObjectType.window},
+          edgeObjects: {innerWindowEdge: ObjectType.window},
         );
         final hoveredEdges = <BorderEdge?>[];
         final hoveredCells = <CellPosition?>[];

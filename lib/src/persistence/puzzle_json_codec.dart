@@ -62,11 +62,11 @@ final class PuzzleJsonCodec {
     'columnCount': puzzle.columnCount,
     'rowCount': puzzle.rowCount,
     'cells': [for (final cell in puzzle.cells) _encodeCell(cell)],
-    if (puzzle.borderObjects.isNotEmpty)
+    if (puzzle.edgeObjects.isNotEmpty)
       'borderObjects': [
         for (final MapEntry(key: edge, value: objectType)
-            in puzzle.borderObjects.entries)
-          _encodeBorderObject(edge, objectType),
+            in puzzle.edgeObjects.entries)
+          _encodeEdgeObject(edge, objectType),
       ],
     'roomDefinitions': [
       for (final definition in puzzle.roomDefinitions)
@@ -199,9 +199,9 @@ final class PuzzleJsonCodec {
         solution: solution == null ? null : _decodeSolution(solution),
         difficulty: difficulty,
       );
-      if (decoded case {'borderObjects': final Object? borderObjects}) {
+      if (decoded case {'borderObjects': final Object? edgeObjects}) {
         return puzzle.copyWith(
-          borderObjects: _decodeBorderObjects(borderObjects, puzzle),
+          edgeObjects: _decodeEdgeObjects(edgeObjects, puzzle),
         );
       }
       return puzzle;
@@ -209,7 +209,7 @@ final class PuzzleJsonCodec {
     throw const FormatException('Not a puzzle');
   }
 
-  Map<String, Object?> _encodeBorderObject(
+  Map<String, Object?> _encodeEdgeObject(
     BorderEdge edge,
     ObjectType objectType,
   ) => switch (edge.orientation) {
@@ -227,25 +227,22 @@ final class PuzzleJsonCodec {
     },
   };
 
-  Map<BorderEdge, ObjectType> _decodeBorderObjects(
-    Object? json,
-    Puzzle puzzle,
-  ) {
+  Map<BorderEdge, ObjectType> _decodeEdgeObjects(Object? json, Puzzle puzzle) {
     if (json is! List<Object?>) {
-      throw const FormatException('Not a borderObjects list');
+      throw const FormatException('Not an edgeObjects list');
     }
     final result = <BorderEdge, ObjectType>{};
     for (final entry in json) {
-      final (edge, objectType) = _decodeBorderObject(entry, puzzle);
+      final (edge, objectType) = _decodeEdgeObject(entry, puzzle);
       if (result.containsKey(edge)) {
-        throw FormatException('Duplicate border object at $edge');
+        throw FormatException('Duplicate edge object at $edge');
       }
       result[edge] = objectType;
     }
     return result;
   }
 
-  (BorderEdge, ObjectType) _decodeBorderObject(Object? json, Puzzle puzzle) {
+  (BorderEdge, ObjectType) _decodeEdgeObject(Object? json, Puzzle puzzle) {
     final BorderEdge edge;
     final String rawObjectType;
     switch (json) {
@@ -272,20 +269,20 @@ final class PuzzleJsonCodec {
         );
         rawObjectType = objectType;
       default:
-        throw const FormatException('Not a border object');
+        throw const FormatException('Not an edge object');
     }
     final objectType = decodeEnum(ObjectType.values, rawObjectType);
-    if (!objectType.isBorderObject) {
-      throw FormatException('Object ${objectType.name} is not a border object');
+    if (!objectType.isEdgeObject) {
+      throw FormatException('Object ${objectType.name} is not an edge object');
     }
     if (!edge.isWithinBounds(
       columnCount: puzzle.columnCount,
       rowCount: puzzle.rowCount,
     )) {
-      throw FormatException('Border object edge $edge is out of bounds');
+      throw FormatException('Edge object edge $edge is out of bounds');
     }
     if (!edge.isWallOn(puzzle)) {
-      throw FormatException('Border object edge $edge is not a wall');
+      throw FormatException('Edge object edge $edge is not a wall');
     }
     return (edge, objectType);
   }
@@ -316,9 +313,9 @@ final class PuzzleJsonCodec {
       final decodedObjectType = objectType == null
           ? null
           : decodeEnum(ObjectType.values, objectType);
-      if (decodedObjectType != null && decodedObjectType.isBorderObject) {
+      if (decodedObjectType != null && decodedObjectType.isEdgeObject) {
         throw FormatException(
-          'Border object ${decodedObjectType.name} cannot sit on a cell',
+          'Edge object ${decodedObjectType.name} cannot sit on a cell',
         );
       }
       final objectVariant = _decodeObjectVariant(json, decodedObjectType);

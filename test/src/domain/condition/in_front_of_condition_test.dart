@@ -9,12 +9,12 @@ void main() {
     final woman = bianka();
     final characters = [owner, woman, otto];
 
-    MapFacts mapFactsWithBorderObjects(
-      Map<BorderEdge, ObjectType> borderObjects, {
+    MapFacts mapFactsWithEdgeObjects(
+      Map<BorderEdge, ObjectType> edgeObjects, {
       List<String> roomRows = const ['ab', 'ab'],
     }) {
       final base = buildTestPuzzle(roomRows: roomRows, characters: characters);
-      return MapFacts(base.copyWith(borderObjects: borderObjects));
+      return MapFacts(base.copyWith(edgeObjects: edgeObjects));
     }
 
     Truth evaluate(
@@ -28,7 +28,7 @@ void main() {
       options: const {},
     );
 
-    group('when constructed with a non-border object type', () {
+    group('when constructed with a non-edge object type', () {
       test('then an ArgumentError is thrown', () {
         expect(
           () => InFrontOfCondition(
@@ -41,23 +41,23 @@ void main() {
       });
     });
 
-    group('given border objects on inner and outer walls', () {
+    group('given edge objects on inner and outer walls', () {
       // Inner vertical wall between (0, 0) and (1, 0)
       const innerWall = BorderEdge.vertical(nextColumnIndex: 1, rowIndex: 0);
       // Outer northern wall on (0, 0)
       const outerWall = BorderEdge.horizontal(columnIndex: 0, nextRowIndex: 0);
-      final facts = mapFactsWithBorderObjects({
+      final facts = mapFactsWithEdgeObjects({
         innerWall: ObjectType.window,
         outerWall: ObjectType.window,
       });
-      final innerFacts = mapFactsWithBorderObjects({
+      final innerFacts = mapFactsWithEdgeObjects({
         innerWall: ObjectType.window,
       });
-      final outerFacts = mapFactsWithBorderObjects({
+      final outerFacts = mapFactsWithEdgeObjects({
         outerWall: ObjectType.window,
       });
 
-      test('given a single border object on an inner wall, then both touching '
+      test('given a single edge object on an inner wall, then both touching '
           'cells hold and other cells fail', () {
         final condition = InFrontOfCondition(
           objectTypes: const {ObjectType.window},
@@ -91,7 +91,7 @@ void main() {
         );
       });
 
-      test('given a single border object on an outer wall, then only the '
+      test('given a single edge object on an outer wall, then only the '
           'single touching cell holds', () {
         final condition = InFrontOfCondition(
           objectTypes: const {ObjectType.window},
@@ -117,7 +117,7 @@ void main() {
         );
       });
 
-      test('given border objects negated, then none of them may touch '
+      test('given edge objects negated, then none of them may touch '
           'the cell', () {
         final condition = InFrontOfCondition(
           objectTypes: const {ObjectType.window},
@@ -153,7 +153,7 @@ void main() {
     });
 
     group('when formatted in German', () {
-      test('given one border object, then "vor" and the noun are bold', () {
+      test('given one edge object, then "vor" and the noun are bold', () {
         final condition = InFrontOfCondition(
           objectTypes: const {ObjectType.window},
           isUnique: false,
@@ -172,7 +172,7 @@ void main() {
         );
       });
 
-      test('given border objects negated, then "nicht" precedes the '
+      test('given edge objects negated, then "nicht" precedes the '
           'preposition', () {
         final condition = InFrontOfCondition(
           objectTypes: const {ObjectType.window},
@@ -222,7 +222,7 @@ void main() {
         expect(decoded.type, InFrontOfCondition.typeKey);
       });
 
-      test('given a non-border object type in JSON, then FormatException is '
+      test('given a non-edge object type in JSON, then FormatException is '
           'thrown', () {
         expect(
           () => InFrontOfCondition.fromJson(const {
